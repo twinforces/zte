@@ -41,6 +41,8 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md).
 
 Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-governance-knobs.md)).
 
+**Later slice (capture, not registration):** eSCL / AirScan `ImagingDriver`. TWAIN Direct and IPP Scan are optional twins. [08](08-capture.md).
+
 ## Not product work (answered)
 
 - **Endorsement:** co-signature of a ledger mutation. [15](15-endorsement.md).

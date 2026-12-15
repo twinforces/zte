@@ -4,6 +4,8 @@
 
 A scanner that returns totals cannot be audited against paper independently. This port is a camera. Any sheet-fed document scanner that meets the 300 dpi qualification floor in [19-wire-ballot.md](../../architecture/19-wire-ballot.md) may implement it. Counting is not this port.
 
+**Later live impl:** eSCL / AirScan (Mopria HTTP+XML on the device). TWAIN Direct or IPP Scan are fine twins. Registration does not speak to scanners.
+
 ## Contract
 
 - `emit_image` returns `ZTE.ImageCapture`: PNG bytes (or object-store id after ingest), `device_id`, `captured_at` (UTC ISO-8601), `png_sha256`, `content_type=image/png`.

@@ -1,0 +1,405 @@
+"""Registration CQRS HTTP (REST + JSON only).
+
+Why FastAPI: one file a tired person can grep. Why no hard-delete handler:
+shipping one is a bug. Why pending-then-endorse: 3-of-5 is co-signature of a
+ledger mutation, not a clerk UPDATE.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from fastapi import FastAPI, Header, Query
+from fastapi.responses import JSONResponse
+
+from ledger import Ledger, utc_now
+from uuidv7 import uuidv7
+
+M = 3
+HARD_DELETE_NAMES = {
+    "HardDelete",
+    "HardDeleteVoter",
+    "PurgeVoter",
+    "EraseVoter",
+}
+
+
+def _err(code: str, message: str, status: int) -> JSONResponse:
+    return JSONResponse(
+        status_code=status,
+        content={"@type": "ZTE.Error", "code": code, "message": message},
+    )
+
+
+def _ok_cmd(tx_id: str, extra: dict | None = None) -> dict:
+    body = {"accepted": True, "ledger_tx_id": tx_id}
+    if extra:
+        body.update(extra)
+    return body
+
+
+def create_app(db_path: str = ":memory:") -> FastAPI:
+    ledger = Ledger(db_path)
+    app = FastAPI(title="ZTE registration")
+    app.state.ledger = ledger
+
+    @app.post("/commands/{name}")
+    def post_command(name: str, payload: dict[str, Any]) -> Any:
+        if name in HARD_DELETE_NAMES:
+            return _err(
+                "hard_delete_forbidden",
+                "Hard erase is a bug. Soft-delete only.",
+                400,
+            )
+        meta = payload.get("meta") or {}
+        body = payload.get("body") or {}
+        if not isinstance(meta, dict) or not isinstance(body, dict):
+            return _err("bad_envelope", "meta and body must be objects", 400)
+        idem = meta.get("idempotency_key")
+        prior = ledger.idempotent(idem)
+        if prior:
+            return _ok_cmd(prior)
+        actor = meta.get("actor_key_id")
+        seat = ledger.seat_for_key(actor)
+        if name in (
+            "RegisterVoter",
+            "SoftDeleteVoter",
+            "EndorsePending",
+            "PublishRollCutoff",
+            "EnrollHardwareKey",
+        ):
+            if not seat:
+                return _err("unknown_actor", "actor_key_id is not an enrolled seat", 401)
+
+        if name == "EnrollHardwareKey":
+            # Slice 1: seats already exist; this records the PIV-shaped fact.
+            tx = ledger.append_fact(
+                "ZTE.HardwareKeyEnrollment",
+                {
+                    "@type": "ZTE.HardwareKeyEnrollment",
+                    "key_id": body.get("key_id") or actor,
+                    "role": body.get("role") or "official",
+                    "enrolled_at": utc_now(),
+                    "attestation": body.get("attestation")
+                    or {"protocol": "piv", "fips": True},
+                },
+            )
+            if idem:
+                ledger.remember_idempotency(idem, tx)
+            return _ok_cmd(tx)
+
+        if name == "PublishRollCutoff":
+            cutoff_at = body.get("cutoff_at")
+            if not cutoff_at:
+                return _err("missing_cutoff", "body.cutoff_at required", 400)
+            tx = ledger.set_cutoff(cutoff_at)
+            if idem:
+                ledger.remember_idempotency(idem, tx)
+            return _ok_cmd(tx)
+
+        if name == "EndorsePending":
+            pid = body.get("proposal_id")
+            if not pid:
+                return _err("missing_proposal", "body.proposal_id required", 400)
+            return _endorse(ledger, pid, seat, actor, idem)
+
+        if name == "RegisterVoter":
+            return _propose(
+                ledger,
+                "RegisterVoter",
+                body,
+                seat,
+                actor,
+                idem,
+                shrink=False,
+            )
+
+        if name == "SoftDeleteVoter":
+            return _propose(
+                ledger,
+                "SoftDeleteVoter",
+                body,
+                seat,
+                actor,
+                idem,
+                shrink=True,
+            )
+
+        return _err("unknown_command", f"no handler for {name}", 404)
+
+    @app.get("/queries/{name}")
+    def get_query(
+        name: str,
+        id: str | None = Query(default=None),
+        precinct_id: str | None = Query(default=None),
+        x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
+    ) -> Any:
+        as_of = utc_now()
+        if name == "LastNameFrequencies":
+            rows = ledger.con.execute(
+                """
+                SELECT family_name AS lastname, COUNT(*)::INTEGER AS count
+                FROM voters WHERE valid = TRUE
+                GROUP BY family_name ORDER BY lastname
+                """
+            ).fetchall()
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.LastNameFrequencyReport",
+                    "as_of": as_of,
+                    "rows": [{"lastname": r[0], "count": r[1]} for r in rows],
+                },
+            }
+        if name == "FirstNameFrequencies":
+            rows = ledger.con.execute(
+                """
+                SELECT given_name AS firstname, COUNT(*)::INTEGER AS count
+                FROM voters WHERE valid = TRUE
+                GROUP BY given_name ORDER BY firstname
+                """
+            ).fetchall()
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.FirstNameFrequencyReport",
+                    "as_of": as_of,
+                    "rows": [{"firstname": r[0], "count": r[1]} for r in rows],
+                },
+            }
+        if name == "PublicAggregates":
+            active = ledger.con.execute(
+                "SELECT COUNT(*)::INTEGER FROM voters WHERE valid = TRUE"
+            ).fetchone()[0]
+            removed = ledger.con.execute(
+                "SELECT COUNT(*)::INTEGER FROM voters WHERE valid = FALSE"
+            ).fetchone()[0]
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.PublicAggregates",
+                    "active_count": active,
+                    "removed_count": removed,
+                    "cutoff_at": ledger.cutoff_at(),
+                },
+            }
+        if name == "PersonalStatus":
+            if not id:
+                return _err("missing_id", "id query required", 400)
+            row = ledger.con.execute(
+                "SELECT valid, created_at FROM voters WHERE id = ?", [id]
+            ).fetchone()
+            if not row:
+                return _err("not_found", "no such voter", 404)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.PersonalViewAck",
+                    "kind": "participation" if row[0] else "provisional",
+                    "at": row[1],
+                    "note": "registered" if row[0] else "soft-deleted",
+                },
+            }
+        if name == "OfficialVoterRecord":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            if not id:
+                return _err("missing_id", "id query required", 400)
+            row = ledger.con.execute(
+                """
+                SELECT id, given_name, family_name, precinct_id, valid, created_at
+                FROM voters WHERE id = ?
+                """,
+                [id],
+            ).fetchone()
+            if not row:
+                return _err("not_found", "no such voter", 404)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.OfficialVoterRecord",
+                    "id": row[0],
+                    "given_name": row[1],
+                    "family_name": row[2],
+                    "precinct_id": row[3],
+                    "valid": row[4],
+                    "created_at": row[5],
+                },
+            }
+        if name == "PrecinctMirror":
+            if not precinct_id:
+                return _err("missing_precinct", "precinct_id query required", 400)
+            cutoff = ledger.cutoff_at()
+            table = "mirror_frozen" if cutoff else "voters"
+            rows = ledger.con.execute(
+                f"""
+                SELECT id, given_name, family_name, valid, created_at
+                FROM {table} WHERE precinct_id = ?
+                """,
+                [precinct_id],
+            ).fetchall()
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.PrecinctMirror",
+                    "precinct_id": precinct_id,
+                    "cutoff_at": cutoff,
+                    "voters": [
+                        {
+                            "id": r[0],
+                            "given_name": r[1],
+                            "family_name": r[2],
+                            "valid": r[3],
+                            "created_at": r[4],
+                        }
+                        for r in rows
+                    ],
+                },
+            }
+        return _err("unknown_query", f"no handler for {name}", 404)
+
+    return app
+
+
+def _propose(
+    ledger: Ledger,
+    command_name: str,
+    body: dict,
+    seat: str,
+    actor: str,
+    idem: str | None,
+    shrink: bool,
+) -> Any:
+    if command_name == "RegisterVoter":
+        for field in ("given_name", "family_name", "precinct_id"):
+            if not body.get(field):
+                return _err("missing_field", f"body.{field} required", 400)
+    if command_name == "SoftDeleteVoter" and not body.get("record_id"):
+        return _err("missing_field", "body.record_id required", 400)
+
+    pid = uuidv7()
+    ledger.con.execute(
+        """
+        INSERT INTO proposals (id, command_name, body_json, status, created_at)
+        VALUES (?, ?, ?, 'pending', ?)
+        """,
+        [pid, command_name, json.dumps(body), utc_now()],
+    )
+    ledger.con.execute(
+        "INSERT INTO proposal_sigs (proposal_id, seat_id, key_id) VALUES (?, ?, ?)",
+        [pid, seat, actor],
+    )
+    ledger.append_fact(
+        "ZTE.PendingProposal",
+        {
+            "@type": "ZTE.PendingProposal",
+            "id": pid,
+            "command_name": command_name,
+            "status": "pending",
+            "signed_seat_ids": [seat],
+            "shrink": shrink,
+        },
+    )
+    if idem:
+        ledger.remember_idempotency(idem, pid)
+    return {
+        "accepted": True,
+        "ledger_tx_id": pid,
+        "proposal_id": pid,
+        "status": "pending",
+        "signatures": 1,
+        "m": M,
+    }
+
+
+def _endorse(
+    ledger: Ledger, pid: str, seat: str, actor: str, idem: str | None
+) -> Any:
+    row = ledger.con.execute(
+        "SELECT command_name, body_json, status FROM proposals WHERE id = ?",
+        [pid],
+    ).fetchone()
+    if not row:
+        return _err("not_found", "no such proposal", 404)
+    command_name, body_json, status = row
+    if status != "pending":
+        return _err("not_pending", "proposal already decided", 409)
+    try:
+        ledger.con.execute(
+            "INSERT INTO proposal_sigs (proposal_id, seat_id, key_id) VALUES (?, ?, ?)",
+            [pid, seat, actor],
+        )
+    except Exception:
+        return _err("duplicate_seat", "this seat already signed", 409)
+    n = ledger.con.execute(
+        "SELECT COUNT(*)::INTEGER FROM proposal_sigs WHERE proposal_id = ?",
+        [pid],
+    ).fetchone()[0]
+    if n < M:
+        if idem:
+            ledger.remember_idempotency(idem, pid)
+        return {
+            "accepted": True,
+            "ledger_tx_id": pid,
+            "proposal_id": pid,
+            "status": "pending",
+            "signatures": n,
+            "m": M,
+        }
+    body = json.loads(body_json)
+    tx, extra = _apply(ledger, command_name, body)
+    ledger.con.execute(
+        "UPDATE proposals SET status = 'accepted' WHERE id = ?", [pid]
+    )
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    out = {
+        "accepted": True,
+        "ledger_tx_id": tx,
+        "proposal_id": pid,
+        "status": "accepted",
+        "signatures": n,
+        "m": M,
+    }
+    out.update(extra)
+    return out
+
+
+def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
+    if command_name == "RegisterVoter":
+        vid = uuidv7()
+        now = utc_now()
+        ledger.con.execute(
+            """
+            INSERT INTO voters (id, given_name, family_name, precinct_id, valid, created_at)
+            VALUES (?, ?, ?, ?, TRUE, ?)
+            """,
+            [vid, body["given_name"], body["family_name"], body["precinct_id"], now],
+        )
+        tx = ledger.append_fact(
+            "ZTE.RegisterVoter",
+            {"@type": "ZTE.RegisterVoter", "voter_id": vid, **body},
+        )
+        return tx, {"voter_id": vid}
+    if command_name == "SoftDeleteVoter":
+        rid = body["record_id"]
+        ledger.con.execute(
+            "UPDATE voters SET valid = FALSE WHERE id = ?", [rid]
+        )
+        tx = ledger.append_fact(
+            "ZTE.SoftDeleteAttribution",
+            {
+                "@type": "ZTE.SoftDeleteAttribution",
+                "record_id": rid,
+                "valid": False,
+                "attributed_key_id": body.get("attributed_key_id") or "endorsed",
+                "at": utc_now(),
+                "reason": body.get("reason") or "soft-delete",
+            },
+        )
+        return tx, {"record_id": rid}
+    raise RuntimeError(f"cannot apply {command_name}")
+
+
+app = create_app()

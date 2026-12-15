@@ -1,5 +1,23 @@
 # RECENTGOALS
 
+## Registration slice 1 (active)
+
+**What:** Implement registration CQRS: FastAPI, DuckDB LedgerDriver fake, Python HTTP tests. No scanners.
+
+**Why:** Roll mutations are the highest-value toxic-office target. Architect is closed.
+
+**How:** `POST /commands/{name}`, `GET /queries/{name}`; 3-of-5 pending; frequencies public; ACK only.
+
+**Hash:** pending
+
+## AirScan / eSCL (later capture)
+
+**What:** First live ImagingDriver is eSCL (AirScan). Not this slice.
+
+**Why:** Public network scan APIs already return images, not tallies.
+
+**How:** [08-capture.md](architecture/08-capture.md).
+
 ## Tie epsilon + distinctive emoji allow-list (active)
 
 **What:** Tie epsilon is half the fill threshold. Official emoji list is distinctive glyphs only.

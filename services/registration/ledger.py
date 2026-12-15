@@ -1,0 +1,149 @@
+"""DuckDB LedgerDriver fake.
+
+Why a fake: tests must run without Fabric. Why DuckDB: local non-ledger store
+is already DuckDB; the *port* is append-only JSON facts. There is no
+hard_delete on purpose — that method would be a bug.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+
+import duckdb
+
+from uuidv7 import uuidv7
+
+UTC = timezone.utc
+
+# Slice-1 seats. Labels are jurisdiction data; tests need a stable five.
+BOOTSTRAP_SEATS = (
+    ("gov", "government"),
+    ("party-a", "party_a"),
+    ("party-b", "party_b"),
+    ("civic", "civic_observer"),
+    ("auditor", "auditor"),
+)
+
+
+def utc_now() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+class Ledger:
+    def __init__(self, path: str = ":memory:") -> None:
+        self.con = duckdb.connect(path)
+        self.con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS facts (
+              id VARCHAR PRIMARY KEY,
+              fact_type VARCHAR NOT NULL,
+              body_json VARCHAR NOT NULL,
+              ts VARCHAR NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS idempotency (
+              idempotency_key VARCHAR PRIMARY KEY,
+              ledger_tx_id VARCHAR NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS seats (
+              seat_id VARCHAR PRIMARY KEY,
+              label VARCHAR NOT NULL,
+              key_id VARCHAR
+            );
+            CREATE TABLE IF NOT EXISTS proposals (
+              id VARCHAR PRIMARY KEY,
+              command_name VARCHAR NOT NULL,
+              body_json VARCHAR NOT NULL,
+              status VARCHAR NOT NULL,
+              created_at VARCHAR NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS proposal_sigs (
+              proposal_id VARCHAR NOT NULL,
+              seat_id VARCHAR NOT NULL,
+              key_id VARCHAR NOT NULL,
+              PRIMARY KEY (proposal_id, seat_id)
+            );
+            CREATE TABLE IF NOT EXISTS voters (
+              id VARCHAR PRIMARY KEY,
+              given_name VARCHAR NOT NULL,
+              family_name VARCHAR NOT NULL,
+              precinct_id VARCHAR NOT NULL,
+              valid BOOLEAN NOT NULL,
+              created_at VARCHAR NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS cutoff (
+              id INTEGER PRIMARY KEY,
+              cutoff_at VARCHAR NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS mirror_frozen (
+              id VARCHAR PRIMARY KEY,
+              given_name VARCHAR NOT NULL,
+              family_name VARCHAR NOT NULL,
+              precinct_id VARCHAR NOT NULL,
+              valid BOOLEAN NOT NULL,
+              created_at VARCHAR NOT NULL
+            );
+            """
+        )
+        for seat_id, label in BOOTSTRAP_SEATS:
+            self.con.execute(
+                """
+                INSERT INTO seats (seat_id, label, key_id)
+                SELECT ?, ?, ?
+                WHERE NOT EXISTS (SELECT 1 FROM seats WHERE seat_id = ?)
+                """,
+                [seat_id, label, seat_id, seat_id],
+            )
+
+    def append_fact(self, fact_type: str, body: dict) -> str:
+        fid = body.get("id") or uuidv7()
+        body = {**body, "id": fid}
+        self.con.execute(
+            "INSERT INTO facts (id, fact_type, body_json, ts) VALUES (?, ?, ?, ?)",
+            [fid, fact_type, json.dumps(body), utc_now()],
+        )
+        return fid
+
+    def idempotent(self, key: str | None) -> str | None:
+        if not key:
+            return None
+        row = self.con.execute(
+            "SELECT ledger_tx_id FROM idempotency WHERE idempotency_key = ?",
+            [key],
+        ).fetchone()
+        return row[0] if row else None
+
+    def remember_idempotency(self, key: str, tx_id: str) -> None:
+        self.con.execute(
+            "INSERT INTO idempotency (idempotency_key, ledger_tx_id) VALUES (?, ?)",
+            [key, tx_id],
+        )
+
+    def seat_for_key(self, key_id: str | None) -> str | None:
+        if not key_id:
+            return None
+        row = self.con.execute(
+            "SELECT seat_id FROM seats WHERE key_id = ?", [key_id]
+        ).fetchone()
+        return row[0] if row else None
+
+    def cutoff_at(self) -> str | None:
+        row = self.con.execute("SELECT cutoff_at FROM cutoff WHERE id = 1").fetchone()
+        return row[0] if row else None
+
+    def set_cutoff(self, cutoff_at: str) -> str:
+        # Freeze the pollbook as it is *now*. Later ledger facts still append;
+        # they must not rewrite this cache (gist freeze cutoff).
+        self.con.execute("DELETE FROM cutoff WHERE id = 1")
+        self.con.execute(
+            "INSERT INTO cutoff (id, cutoff_at) VALUES (1, ?)", [cutoff_at]
+        )
+        self.con.execute("DELETE FROM mirror_frozen")
+        self.con.execute(
+            """
+            INSERT INTO mirror_frozen
+            SELECT id, given_name, family_name, precinct_id, valid, created_at
+            FROM voters
+            """
+        )
+        return self.append_fact("ZTE.RollCutoff", {"cutoff_at": cutoff_at})

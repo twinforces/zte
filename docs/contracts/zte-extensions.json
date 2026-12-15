@@ -464,6 +464,32 @@
         "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
         "note": { "type": "string", "description": "Ink outside selection regions; none allowed" }
       }
+    },
+    "ZTE.RegisterVoter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "given_name", "family_name", "precinct_id"],
+      "properties": {
+        "@type": { "const": "ZTE.RegisterVoter" },
+        "given_name": { "type": "string", "minLength": 1 },
+        "family_name": { "type": "string", "minLength": 1 },
+        "precinct_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "ZTE.PendingProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "id", "command_name", "status"],
+      "properties": {
+        "@type": { "const": "ZTE.PendingProposal" },
+        "id": { "$ref": "#/definitions/ZTE.UuidV7" },
+        "command_name": { "type": "string" },
+        "status": { "enum": ["pending", "accepted", "status_quo"] },
+        "signed_seat_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
     }
   }
 }

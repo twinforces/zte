@@ -1,0 +1,14 @@
+[project]
+name = "zte"
+version = "0.0.1"
+description = "Zero-trust election — registration slice"
+requires-python = ">=3.11"
+readme = "README.md"
+
+[tool.setuptools]
+packages = []
+
+[tool.pytest.ini_options]
+pythonpath = ["services/registration"]
+testpaths = ["tests/harness"]
+addopts = "-q"

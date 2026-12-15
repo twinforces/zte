@@ -17,6 +17,12 @@ A scanner that tallies is an unauditable computer. ZTE scanners are cameras with
 
 Scanners never receive "this sheet is a test" in band.
 
+## Network ingest (later; not registration)
+
+When we implement capture, prefer **eSCL** (Mopria; Apple **AirScan**) as the first live `ImagingDriver`: HTTP to a sheet-fed scanner, pull PNG (or lossless, then store PNG), stamp `device_id` + UTC. Also acceptable: TWAIN Direct (HTTPS JSON) or IPP Scan (PWG 5100.17). Classic TWAIN/ISIS/WIA stay USB/local adapters behind the same port.
+
+None of these protocols return contest totals. If a vendor box adds a tally endpoint, do not call it. See [ImagingDriver.md](../contracts/drivers/ImagingDriver.md).
+
 ## Precinct close (door vs paper vs processed)
 
 The three-way audit is **physical vs electronic reality**, not contest totals from a scanner:

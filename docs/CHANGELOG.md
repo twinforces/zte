@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Hygiene: AirScan later; start registration Implementer
+
+**What:** Note eSCL/AirScan as first live ImagingDriver (capture slice). Registration vertical starts: CQRS HTTP + DuckDB fake.
+
+**Why:** Network scanners already speak image APIs. Do not wait to invent one. Registration is the highest-value toxic-office target.
+
+**How:** [08-capture.md](architecture/08-capture.md), [ImagingDriver.md](contracts/drivers/ImagingDriver.md); `services/registration`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Tie epsilon half threshold; distinctive emoji allow-list
 
 **What:** `mark_fill_tie_epsilon = 0.5 * mark_fill_threshold`. Official emoji **allow-list** of very distinctive glyphs (no frown-vs-smile squinting). Off-list is a designer reject.

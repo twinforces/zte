@@ -30,6 +30,8 @@ paths:
               - EnrollHardwareKey
               - RegisterVoter
               - SoftDeleteVoter
+              - EndorsePending
+              - PublishRollCutoff
               - RecordCanaryClaim
               - RevealCanary
               - CommitTestBallot
@@ -72,6 +74,8 @@ paths:
             type: string
             enum:
               - PersonalStatus
+              - OfficialVoterRecord
+              - PrecinctMirror
               - PublicAggregates
               - LastNameFrequencies
               - FirstNameFrequencies
