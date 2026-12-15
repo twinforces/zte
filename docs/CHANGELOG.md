@@ -10,6 +10,8 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Index only; numbered notes remain the detailed spec. ORIGIN-PROMPT stays historical.
 
+**Hash:** `f83ce581798d15039ebde66b677de101808d027f`
+
 ## 2026-12-15 — DuckDB not Postgres
 
 **What:** Local non-ledger store is DuckDB (embedded file). Removed Postgres from Compose.

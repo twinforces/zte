@@ -8,6 +8,8 @@
 
 **How:** [architecture/CHOICES.md](architecture/CHOICES.md). Linked from README, 00, 14, ORIGIN-PROMPT.
 
+**Hash:** `f83ce581798d15039ebde66b677de101808d027f`
+
 ## DuckDB local store (active)
 
 **What:** Replace Postgres with DuckDB for local non-ledger working sets.
