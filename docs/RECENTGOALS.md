@@ -8,7 +8,7 @@
 
 **How:** [28-emoji-sequences.md](architecture/28-emoji-sequences.md); gist #13.
 
-**Hash:** pending
+**Hash:** `7ba229bf779d6516bf46fc6c052fbc2d147a194a`
 
 ## Known red-team catalog (active)
 

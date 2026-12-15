@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Note 28; gist #13; `ZTE.EmojiSequence.sequence` min 2 with slot order.
 
-**Hash:** pending
+**Hash:** `7ba229bf779d6516bf46fc6c052fbc2d147a194a`
 
 ## 2026-12-15 — Known red-team catalog; IRL vs software; want attack tests
 
