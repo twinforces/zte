@@ -8,7 +8,7 @@
 
 **How:** [23-canary-oracle.md](architecture/23-canary-oracle.md).
 
-**Hash:** pending
+**Hash:** `63dc0fb17c9b8ca449fbcfa1d9fbcc44e92f375c`
 
 ## Architect decisions lock-in (active)
 

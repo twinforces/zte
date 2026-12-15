@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [docs/architecture/23-canary-oracle.md](architecture/23-canary-oracle.md), coupon types, sequence 03.
 
-**Hash:** pending
+**Hash:** `63dc0fb17c9b8ca449fbcfa1d9fbcc44e92f375c`
 
 ## 2026-12-15 — Decision lock-in
 
