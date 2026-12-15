@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** README reader step 7. Not a second spec.
 
-**Hash:** pending
+**Hash:** `131972d97c9a3e680c1fb087566a9f05666b8b3b`
 
 ## 2026-12-15 — Canary coupons and Patriots
 

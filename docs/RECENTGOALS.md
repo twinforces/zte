@@ -8,7 +8,7 @@
 
 **How:** [ORIGIN-PROMPT.md](ORIGIN-PROMPT.md). Architecture notes remain the spec.
 
-**Hash:** pending
+**Hash:** `131972d97c9a3e680c1fb087566a9f05666b8b3b`
 
 ## Canary coupons (active)
 
