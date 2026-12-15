@@ -10,6 +10,8 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [docs/sources/election-infrastructure-gist-raw.md](sources/election-infrastructure-gist-raw.md). GitHub gist updated.
 
+**Hash:** `b5b15812dbfb061187b4b108a196ce586570458a`
+
 ## 2026-12-15 — Optional checksum; government decision list
 
 **What:** Checksum is a jurisdiction optional (default off). New [27-government-decisions.md](architecture/27-government-decisions.md).

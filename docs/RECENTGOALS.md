@@ -8,6 +8,8 @@
 
 **How:** gist `d99236e3…` DESIGN BASELINE 2026-12-15 #9; [sources/election-infrastructure-gist.md](sources/election-infrastructure-gist.md).
 
+**Hash:** `b5b15812dbfb061187b4b108a196ce586570458a`
+
 ## Optional checksum + government decision list (active)
 
 **What:** Canary checksum `E`+`U` is optional (default off). Collected government decisions in one note.
