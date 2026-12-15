@@ -10,6 +10,8 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Notes 11, 21, 22, 23, 27.
 
+**Hash:** `ec72e6c4d6d23a9034bda5cc4dc97aefa9722667`
+
 ## 2026-12-15 — Mulligan discretion, shufflers, composite ballot id
 
 **What:** Detection is published; mulligan is a government command; bad actors pay either way. Physical vs virtual shufflers. Two-part checksum key `E || U`.
@@ -24,7 +26,7 @@ Long-term history. What / Why / How + git hash.
 
 **Why:** Cannot implement registration until the red-team gist and the notes tell the same story.
 
-**How:** Notes 23 rewrite, 25-auth-piv, 04, 17, CHOICES, OpenAPI command names, `ZTE.FirstNameFrequencyReport`, `ZTE.CanaryClaim`. Public gist edit still owed if GitHub copy is #7.
+**How:** Notes 23 rewrite, 25-auth-piv, 04, 17, CHOICES, OpenAPI command names, `ZTE.FirstNameFrequencyReport`, `ZTE.CanaryClaim`. Public gist is baseline #8.
 
 ## 2026-12-15 — Election-infrastructure gist as source
 

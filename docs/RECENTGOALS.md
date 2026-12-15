@@ -8,6 +8,8 @@
 
 **How:** [27-government-decisions.md](architecture/27-government-decisions.md).
 
+**Hash:** `ec72e6c4d6d23a9034bda5cc4dc97aefa9722667`
+
 ## Mulligan, shufflers, two-part ballot id (active)
 
 **What:** Mulligan is government; detection still names cheats and they still pay. Physical shufflers documented; virtual shufflers at count. Checksum id is SHA-256(envelope secret || paper unique).
