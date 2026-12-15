@@ -11,16 +11,17 @@ sequenceDiagram
 
   ScanA->>Store: put_png
   ScanB->>Store: put_png
-  ScanA->>Agree: ZTE.ImageCapture role a
-  ScanB->>Agree: ZTE.ImageCapture role b
-  alt Pair mismatch
+  ScanA->>Agree: ImageCapture plus WireBallot mark no-mark
+  ScanB->>Agree: ImageCapture plus WireBallot mark no-mark
+  alt Wire ballots differ
     Agree->>CQRS: EEL disagreement event
-    Note over Agree: no commitment
-  else Pair matches
+    Note over Agree: no commitment pixels do not matter
+  else Boxes agree
     Agree->>CQRS: POST /commands/CommitImagePair
     CQRS->>Ledger: ZTE.ImageCommitment
     CQRS->>BB: public hash
     Note over CQRS: later
+    CQRS->>Ledger: ZTE.ImageSubstitution original plus canonical
     CQRS->>BB: POST /commands/PublishImages
-    Note over BB: cleaned ordinary plus full canary and test
+    Note over BB: public canonical ordinary only; full canary and test; originals stay permissioned
   end

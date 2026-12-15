@@ -7,13 +7,13 @@ The roll is the highest-value target for a toxic office. Mutations must be multi
 ## Services (design)
 
 - Permissioned ledger (Fabric-style peers, orderers, chaincode) behind `LedgerDriver`.
-- Registration service: VRI-shaped commands, soft-delete only, endorsement policy (parties + jurisdiction; exact M-of-N is an [open question](14-open-questions.md)).
+- Registration service: VRI-shaped commands, soft-delete only, **3-of-5 endorsement**. Government is a seat. Withholding is an attack. Policy details: [15-endorsement.md](15-endorsement.md).
 - Oracle adapters: eligibility and aliveness. Office-run oracles are insufficient alone.
 - Precinct mirrors: read replicas of permissioned facts for poll operations; they cannot silently drop `valid=false` history.
 - Personal-view: status, public aggregates, participation ACK, provisional ACK.
-- Canary issuance: rate-limited public page-id, external oracle enforcement.
+- Canary issuance: public page-id, external oracle. Rate **1 * party * hour per precinct**.
 - Official hardware-key enrollment: FIDO2/PIV, ledger-recorded.
 
 ## Invariants here
 
-No hard erase. No personal-view field that is the ordinary ballot. Canary page-ids are scarce on purpose.
+No hard erase (a hard-delete handler is a bug). No personal-view field that is the ordinary ballot. Canary page-ids are scarce on purpose (`1 * party * hour` per precinct).

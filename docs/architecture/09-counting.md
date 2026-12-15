@@ -6,13 +6,13 @@ One counter is a vendor. Three counters that disagree are a detection. Agreement
 
 ## Triple `CounterDriver`
 
-Each implementation consumes a published image set id and produces:
+Each implementation consumes published images (canonical ordinary, full canary/test) and must also pass the **generated PNG suite** for every `ZTE.WireBallot` variant of each style. Output:
 
 - NIST `CVR.CastVoteRecordReport`
 - ERR-shaped contest aggregates
 - Hash of the per-ballot interpretation log
 
-Codebases must be independent (different authors and stacks). The public validation suite reruns fixtures against all three.
+Independent stacks: **C++**, **Go**, **Rust**. Shared C++ LCD is allowed for SHA-256 of files and selection-region geometry only. Mark classification must not live in a shared library. The public validation suite is the ballot-subsystem image set keyed by wire ballot. Public ordinary input is the **canonical** image; auditors may rerun against originals when checking a substitution.
 
 ## Agreement handler
 

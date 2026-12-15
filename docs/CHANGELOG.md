@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Decision lock-in (uncommitted)
+
+**What:** 3-of-5 endorsement with withholding-as-attack; native Swift/Kotlin; counters C++/Go/Rust; SHA-256 of file bytes; canonical public ballots with substitution; stray marks forbidden outside selection regions; canary 1*party*hour per precinct; MIT; Redis Streams; Mark/No-Mark `ZTE.WireBallot`; Fabric as first ledger because it exists; YAML forests with class tags; ordinary personal-view ACK only.
+
+**Why:** Close Architect questions that would otherwise leak into the first Implementer slice. Hard-delete remains a bug, not a GDPR button.
+
+**How:** docs/architecture/15–22 plus `ZTE.WireBallot`, `ZTE.ElectionKnobs`, `ZTE.UuidV7`. Pretty flow-style YAML on disk; compact JSON on the wire.
+
+**Hash:** pending
+
 ## 2026-12-15 — Architect skeleton
 
 **What:** Created public GitHub repository `twinforces/zte`. Landed architecture notes, NIST CDF JSON snapshots, ZTE extension schema, CQRS OpenAPI stub, driver Why-notes, sequence diagrams, and empty service/client placeholders.

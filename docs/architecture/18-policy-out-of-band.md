@@ -1,0 +1,20 @@
+# 18 — Legal and policy (not code)
+
+Software records facts. Courts, legislatures, and election codes punish people. Do not hide law inside handlers.
+
+Documented here so Implementers do not "help" by adding decoy features or GDPR-style roll purge.
+
+## In scope for documentation only
+
+- Decoy campaign materials: illegal under severe penalty. No decoy generator, no decoy ballot style in the designer.
+- Double-cost fine on detected attack / mulligan: the software emits `ZTE.MulliganTrigger` and freezes ordinary counting. Amounts, who pays, and collection are outside the repo.
+- Assisted marking: both parties' observers. The console can require two observer key ids on the command; the statute is not in code.
+- Hard erasure of roll or images: not a product feature. A real byte-purge would be a presidential / act-of-Congress (or state constitutional) ceremony so heavy that nobody ships a button for it. See [15-endorsement.md](15-endorsement.md).
+
+## Out of coding scope (v0 and likely forever)
+
+- Kubernetes.
+- XML on the wire or as interchange. On disk: **YAML forests** with aliases as relationships. See [20-yaml.md](20-yaml.md). CQRS remains REST + JSON.
+- Direct-record electronic voting as ground truth. It violates paper-as-truth.
+- Ordinary hard-delete APIs.
+- Scanner-side contest totals.

@@ -34,6 +34,7 @@ paths:
               - CommitTestBallot
               - RevealTestBallot
               - CommitImagePair
+              - RecordImageSubstitution
               - PublishImages
               - RecordCounterReport
               - TriggerMulligan

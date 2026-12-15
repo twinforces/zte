@@ -8,12 +8,12 @@ Details: [docs/contracts/drivers/](../contracts/drivers/).
 
 ## Ports
 
-- **ImagingDriver:** `emit_image` -> PNG bytes + `device_id` + `captured_at`. No totals. Dual physical scanners are two instances; agreement is not this port.
-- **LedgerDriver:** append facts; `soft_delete` with attribution; endorsement metadata. No hard delete method exists.
-- **OracleDriver:** eligibility, aliveness, canary rate-limit, test-ballot commit/reveal. Reveal after shuffle and image commitment.
-- **CounterDriver:** image set id in; NIST CVR report + ERR-shaped contest results + interpretation log hash out. Three implementations required.
-- **BulletinBoardDriver:** public ERR aggregates, lastname frequencies, image-set index. Backed by OpenSearch. Not the ledger.
-- **ObjectStoreDriver:** PNG and other blobs by content hash.
+- **ImagingDriver:** `emit_image` -> PNG bytes + `device_id` + `captured_at`. No totals. Dual physical scanners are two instances; agreement compares `ZTE.WireBallot` values, not this port.
+- **LedgerDriver:** append facts; `soft_delete` with attribution; 3-of-5 endorsement; withholding events. No hard delete method exists.
+- **OracleDriver:** eligibility, aliveness, canary `1*party*hour` per precinct, test-ballot commit/reveal of a `ZTE.WireBallot`. Reveal after shuffle and image commitment.
+- **CounterDriver:** image set id in; NIST CVR report + ERR-shaped contest results + interpretation log hash out. Implementations: C++, Go, Rust.
+- **BulletinBoardDriver:** public ERR aggregates, lastname frequencies, image-set index, substitution metadata (not original marked images). Backed by OpenSearch. Not the ledger.
+- **ObjectStoreDriver:** blobs by SHA-256 of bytes. Originals immutable. Canonical images are new objects.
 - **NotificationDriver:** out-of-band ACKs (participation, provisional). Never includes ordinary ballot content.
 
 ## Indistinguishability

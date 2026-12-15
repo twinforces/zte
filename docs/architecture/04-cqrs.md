@@ -6,7 +6,7 @@ Commands change permissioned facts or enqueue physical-world jobs. Queries never
 
 ## Rules
 
-- JSON request and response bodies only. No XML, no SOAP, no multipart except documented image ingest that immediately becomes an object-store id (PNG bytes do not ride around as base64 in query responses).
+- JSON request and response bodies only. No XML, no SOAP, no multipart except documented image ingest that immediately becomes an object-store id (PNG bytes do not ride around as base64 in query responses). YAML forests author fixtures and ballot defs; ingest emits JSON. [20-yaml.md](20-yaml.md).
 - Every command and query handler records Micrometer/Dropwizard-style metrics and an OpenTelemetry span.
 - Idempotency keys on commands that might be retried (registration mutations, image commit).
 - Time fields are UTC ISO-8601.
@@ -15,7 +15,7 @@ Commands change permissioned facts or enqueue physical-world jobs. Queries never
 
 ## Command vs query ownership (sketch)
 
-Commands (examples): `EnrollHardwareKey`, `RegisterVoter`, `SoftDeleteVoter`, `IssueCanary`, `CommitTestBallot`, `CommitImagePair`, `PublishImages`, `RecordCounterReport`, `TriggerMulligan`, `SubmitObserverReport`.
+Commands (examples): `EnrollHardwareKey`, `RegisterVoter`, `SoftDeleteVoter`, `IssueCanary`, `CommitTestBallot`, `CommitImagePair`, `RecordImageSubstitution`, `PublishImages`, `RecordCounterReport`, `TriggerMulligan`, `SubmitObserverReport`.
 
 Queries (examples): `PersonalStatus`, `PublicAggregates`, `LastNameFrequencies`, `ImageSet`, `CounterAgreement`, `CanaryPage`, `RLASample`.
 

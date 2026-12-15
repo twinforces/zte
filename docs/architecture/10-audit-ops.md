@@ -10,7 +10,7 @@ Aggregates (ERR), reconciliation (committed images vs paper batches vs roll turn
 
 ## RLA
 
-Sampler/expander over committed image ids (ballot comparison against paper). Exact RLA family is an [open question](14-open-questions.md). Expansion is a command with an audit trail (EEL + ledger).
+Sampler/expander over committed image ids (ballot comparison against paper). **Risk limit `alpha` is a governance knob**, not an architecture constant. Stratification lists too. See [21-governance-knobs.md](21-governance-knobs.md). Expansion is a command with an audit trail (EEL + ledger). Auditors also compare original marked PNG vs canonical substitution vs paper. Public cannot fetch originals.
 
 ## Early public commitment
 

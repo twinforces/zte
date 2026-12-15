@@ -9,9 +9,15 @@
       "format": "date-time",
       "description": "UTC instant, ISO-8601, e.g. 2026-11-03T19:05:01Z"
     },
+    "ZTE.UuidV7": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "RFC 9562 UUID version 7, lowercase. With @type, the unique pointer in the data space."
+    },
     "ZTE.Sha256Hex": {
       "type": "string",
-      "pattern": "^[a-f0-9]{64}$"
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of stored file bytes, lowercase hex. No second hash family."
     },
     "ZTE.Error": {
       "type": "object",
@@ -68,11 +74,12 @@
     "ZTE.CanaryIssuance": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["@type", "page_id", "oracle_id", "issued_at"],
+      "required": ["@type", "page_id", "oracle_id", "party_id", "issued_at", "precinct_id"],
       "properties": {
         "@type": { "const": "ZTE.CanaryIssuance" },
-        "page_id": { "type": "string", "description": "Rate-limited public page id" },
+        "page_id": { "type": "string", "description": "Rate-limited public page id; 1 * party * hour per precinct" },
         "oracle_id": { "type": "string" },
+        "party_id": { "type": "string", "description": "Ballot-qualified party for the rate bucket" },
         "issued_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
         "precinct_id": { "type": "string" }
       }
@@ -84,7 +91,7 @@
       "properties": {
         "@type": { "const": "ZTE.TestBallotCommit" },
         "oracle_id": { "type": "string" },
-        "intent_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "intent_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex", "description": "SHA-256 of canonical ZTE.WireBallot JSON bytes" },
         "committed_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
         "ballot_style_id": { "type": "string" }
       }
@@ -275,6 +282,119 @@
         "kind": { "enum": ["canary", "test"] },
         "oracle_id": { "type": "string" },
         "page_id": { "type": "string" }
+      }
+    },
+    "ZTE.EndorsementPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "m", "n", "seat_ids", "pending_sla_seconds"],
+      "properties": {
+        "@type": { "const": "ZTE.EndorsementPolicy" },
+        "m": { "type": "integer", "minimum": 1, "description": "Default 3" },
+        "n": { "type": "integer", "minimum": 1, "description": "Default 5; government is always a seat" },
+        "seat_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "government_seat_id": { "type": "string" },
+        "alternate_seat_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Pre-registered toxic-case expand-N seats"
+        },
+        "pending_sla_seconds": { "type": "integer", "minimum": 1, "description": "Governance knob, not compiled" }
+      }
+    },
+    "ZTE.ElectionKnobs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "rla_alpha", "mark_fill_threshold"],
+      "properties": {
+        "@type": { "const": "ZTE.ElectionKnobs" },
+        "rla_alpha": { "type": "number", "minimum": 0, "maximum": 1, "description": "RLA risk limit; governance" },
+        "mark_fill_threshold": { "type": "number", "minimum": 0, "maximum": 1, "description": "Start 0.10; fill fraction that counts as a mark" },
+        "mark_fill_tie_epsilon": { "type": "number", "minimum": 0, "maximum": 1, "description": "Vote-for-1: if top two fills differ by less than this, do not pick; start 0.02" },
+        "vote_for_one_argmax": { "type": "boolean", "description": "If true, single office uses most-filled box at or above threshold" }
+      }
+    },
+    "ZTE.EndorsementWithholding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "proposal_id", "missing_seat_ids", "detected_at"],
+      "properties": {
+        "@type": { "const": "ZTE.EndorsementWithholding" },
+        "proposal_id": { "type": "string" },
+        "missing_seat_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "outcome": { "enum": ["status_quo", "expand_n", "freeze"] }
+      }
+    },
+    "ZTE.ImageSubstitution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "original_png_sha256", "cleaned_png_sha256", "substituted_at"],
+      "properties": {
+        "@type": { "const": "ZTE.ImageSubstitution" },
+        "original_png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "cleaned_png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "substituted_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "actor_key_id": { "type": "string" },
+        "note": { "type": "string", "description": "Original is never deleted; public sees cleaned only" }
+      }
+    },
+    "ZTE.SelectionRegion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "ballot_style_id", "contest_id", "x", "y", "width", "height"],
+      "properties": {
+        "@type": { "const": "ZTE.SelectionRegion" },
+        "ballot_style_id": { "type": "string" },
+        "contest_id": { "type": "string" },
+        "option_id": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "unit": { "enum": ["px", "mm"], "default": "px" }
+      }
+    },
+    "ZTE.WireBallot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "id", "ballot_id", "marks"],
+      "properties": {
+        "@type": { "const": "ZTE.WireBallot" },
+        "id": { "$ref": "#/definitions/ZTE.UuidV7" },
+        "ballot_id": { "type": "string", "description": "Printed/scanner sheet code; not a substitute for id" },
+        "marks": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ZTE.BoxMark" }
+        }
+      }
+    },
+    "ZTE.BoxMark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["option_id", "state"],
+      "properties": {
+        "option_id": { "type": "string" },
+        "state": { "enum": ["mark", "no_mark"] }
+      }
+    },
+    "ZTE.StrayMarkEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "png_sha256", "detected_at"],
+      "properties": {
+        "@type": { "const": "ZTE.StrayMarkEvent" },
+        "png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "note": { "type": "string", "description": "Ink outside selection regions; none allowed" }
       }
     }
   }

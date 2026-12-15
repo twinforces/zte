@@ -6,6 +6,6 @@ PNG bytes should not travel through every JSON command. Content-addressed storag
 
 ## Contract
 
-- `put_png(bytes) -> object_store_id` with `png_sha256`.
+- `put(bytes) -> object_store_id` with `sha256` of those bytes (any file; PNG for images).
 - `get(id) -> bytes`.
-- Originals are immutable. Canonical replacements are new objects with a derivation pointer, never overwrites.
+- Originals are immutable. Canonical cleaned ballots are **new** objects. Record `ZTE.ImageSubstitution`. Never overwrite. Ordinary marked originals are permissioned (auditor), not public.

@@ -10,9 +10,9 @@ services:
       POSTGRES_DB: zte_local
     # Local non-ledger DB. Not the permissioned ledger.
 
-  nats:
-    image: nats:2
-    # Async bus candidate. Redis Streams is the alternative; do not run both in production.
+  redis:
+    image: redis:7
+    # Async bus: Redis Streams. Not the ledger. Prefix keys zte:.
 
   opensearch:
     image: opensearchproject/opensearch:2

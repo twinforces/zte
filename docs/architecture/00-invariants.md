@@ -7,13 +7,15 @@ These are load-bearing. A feature that violates one is a defect, not a product c
 - Zero-trust: the election office is a potentially toxic actor by default. No office role receives a "correctness" privilege.
 - Paper is ground truth. Digital artifacts (images, commitments, CVRs, aggregates, ledger facts) are evidence about paper, not replacements for it.
 - Ordinary voter ballots remain secret. Only rate-limited public canaries and identified test ballots are linkable to an identity or an oracle id.
-- Soft-delete only: `valid=false` plus attribution (who, when, why). Hard erasure is forbidden on every port, including the ledger.
+- Soft-delete only: `valid=false` plus attribution (who, when, why). Hard erasure is forbidden on every port, including the ledger. A true byte-purge is not a feature; it would require a presidential / act-of-Congress class ceremony. Shipping an ordinary hard-delete is a bug.
+- We never destroy evidence. Original marked ballot images stay in object storage. Public ordinary images are canonical substitutions (pure filled bubbles). The substitution is a recorded fact. Auditors see original plus cleaned and judge whether cleaning was appropriate.
+- Marks are allowed only inside ballot-definition selection regions. Anything outside those regions is a stray mark; **none are allowed** (detection, not silent crop).
 
 ## Capture and count
 
 - Scanners produce images only: PNG + device id + UTC ISO-8601 timestamp. No tally, no NIST CVR, no contest totals on the scanner.
-- Dual independent scanners must agree on the image (or a defined transform of it) before commitment. Disagreement is an event, not a silent pick-one.
-- Counting is separate from capture and is triple: three independent implementations of `CounterDriver`, different codebases, public validation suite.
+- Dual independent scanners must agree on **vote boxes**, not pixels: each side yields a `ZTE.WireBallot`. Fill threshold and vote-for-1 "most filled" are knobs (start threshold at 10%). Disagreement is an event, not a silent pick-one. See [19-wire-ballot.md](19-wire-ballot.md) and [21-governance-knobs.md](21-governance-knobs.md).
+- Counting is separate from capture and is triple: three independent implementations of `CounterDriver` (C++, Go, Rust), public validation suite. Shared C++ LCD may hash files and compute geometry only, never classify marks.
 - Test ballots are injected via external oracles plus a physical shuffler so scanners cannot distinguish them in advance.
 
 ## Detection and process
@@ -24,7 +26,15 @@ These are load-bearing. A feature that violates one is a defect, not a product c
 
 ## Architecture defaults
 
-- CQRS over REST + JSON only. No XML on the backbone. Any implementation of a CQRS API is indistinguishable from any other behind the same OpenAPI.
+- CQRS over REST + JSON only (JSON on the wire is compact). No XML on the backbone. On disk, pretty **flow-style** YAML (`{}` `[]`, 2-space indent, wrap at 100 columns) with aliases as relationships. See [20-yaml.md](20-yaml.md). Any implementation of a CQRS API is indistinguishable from any other behind the same OpenAPI.
+- Primary keys are **UUIDv7**. The unique pointer is **class + UUID**. See [22-identity.md](22-identity.md).
+- Async bus: Redis Streams. Not NATS. Not the ledger.
+- Permissioned ledger **principle** is append-only dual-control ink (double-entry). Hyperledger Fabric is the first implementation because it exists. The port is `LedgerDriver`; Jepsen tests the port, not the brand.
+- Content hashes are SHA-256 of the stored file bytes, lowercase hex.
+- Roll mutations default to 3-of-5 endorsement. Government is a seat we cannot drop. Withholding a signature is an attack channel (public, timed). See [15-endorsement.md](15-endorsement.md).
+- Canary issuance: `1 * party * hour` per precinct (ballot-qualified parties).
+- Mobile clients are fully native (Swift iOS, **Kotlin** Android). No React Native. No Flutter. No DRE as ground truth.
+- Personal view for ordinary voters is a **you voted, we got it** ACK only. Richer personal view is for **canaries** (rate-limited, linkable by design).
 - Every external dependency sits behind a narrow driver. Live, synthetic, and red-team implementations share DTOs.
 - Public aggregates and lastname frequencies are continuously visible on the public bulletin board (OpenSearch). That store is not the permissioned ledger.
 - Official actions authenticate with YubiKey 5 FIPS or equivalent FIDO2/PIV.

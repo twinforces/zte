@@ -31,10 +31,10 @@ flowchart TB
     ObjectStoreDriver
   end
   subgraph stores [Stores]
-    Fabric[Permissioned ledger]
+    Fabric[Permissioned ledger Fabric first]
     Pg[Postgres local]
     OS[OpenSearch public BB]
-    Bus[NATS or Redis Streams]
+    Bus[Redis Streams]
   end
   people --> clients
   clients --> cqrs
@@ -48,7 +48,7 @@ flowchart TB
 
 ## Pieces (design now, implement later)
 
-**Registration / roll:** permissioned ledger (Fabric-style peers, orderers, chaincode), registration service (soft-delete, multi-party endorsement), oracle adapters (eligibility, aliveness), precinct mirrors, personal-view service, canary issuance, official hardware-key enrollment.
+**Registration / roll:** permissioned ledger (principle: ink double-entry; Fabric first because it exists), registration service (soft-delete, 3-of-5 endorsement), oracle adapters, precinct mirrors, personal-view (ordinary ACK vs canary), canary issuance, official hardware-key enrollment.
 
 **Ballot production:** ballot designer (standard grid, registration marks, emoji sequences), printer plus just-in-time test-ballot injector, independent test-oracle services (commit/reveal).
 

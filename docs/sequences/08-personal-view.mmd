@@ -9,7 +9,8 @@ sequenceDiagram
 
   Voter->>Phone: Open personal view
   Phone->>CQRS: GET /queries/PersonalStatus
-  CQRS-->>Phone: status no contest choices
+  CQRS-->>Phone: you voted we got it ACK
+  Note over CQRS: contest or page-id detail only if canary
   Phone->>CQRS: GET /queries/PublicAggregates
   CQRS->>BB: read model
   CQRS-->>Phone: aggregates as_of
