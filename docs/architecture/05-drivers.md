@@ -12,7 +12,7 @@ Details: [docs/contracts/drivers/](../contracts/drivers/).
 - **LedgerDriver:** append facts; `soft_delete` with attribution; 3-of-5 endorsement; withholding events. No hard delete method exists.
 - **OracleDriver:** eligibility, aliveness, canary `1*party*hour` per precinct, test-ballot commit/reveal of a `ZTE.WireBallot`. Reveal after shuffle and image commitment.
 - **CounterDriver:** image set id in; NIST CVR report + ERR-shaped contest results + interpretation log hash out. Implementations: C++, Go, Rust.
-- **BulletinBoardDriver:** public ERR aggregates, lastname frequencies, image-set index, substitution metadata (not original marked images). Backed by OpenSearch. Not the ledger.
+- **BulletinBoardDriver:** public ERR aggregates, last-name and first-name frequencies, image-set index, substitution metadata (not original marked images). Backed by OpenSearch. Not the ledger.
 - **ObjectStoreDriver:** blobs by SHA-256 of bytes. Originals immutable. Canonical images are new objects.
 - **NotificationDriver:** out-of-band ACKs (participation, provisional). Never includes ordinary ballot content.
 

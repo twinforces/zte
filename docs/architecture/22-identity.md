@@ -10,6 +10,25 @@ Do not use serial integers, UUIDv4 as the default, or database-assigned ids that
 
 ## What is not a UUIDv7
 
-Printed **ballot sheet codes** in registration marks may be shorter human/scanner codes. They are labels, not primary keys. Internally the sheet still has a UUIDv7. Wire `ballot_id` in CQRS JSON should be the UUID; the printed code is a separate field if needed.
+Printed **ballot sheet codes** in registration marks may be shorter human/scanner codes. They are labels, not primary keys. Internally the sheet still has a UUIDv7. SHA-256 of a PNG names **bytes**, not an object row.
 
-SHA-256 of a PNG names **bytes**, not an object row. Keep both: file hash and object id.
+## Composite ballot id (optional checksum)
+
+The two-part checksum is a **government optional**. Default **off**. Canaries still work without it: envelope slip, shuffle, scan, reveal image + `WireBallot` after commit. Ordinary voters still get ACK only.
+
+When **on**, public canary lookup must **not** work from the paper alone. If it did, a booth selfie of the unique code would be a receipt. The verify key has **two parts**:
+
+1. **Paper unique `U`.** Printed in registration marks. Scanners read it. Every sheet has one. You can photograph it. It identifies the physical sheet to the cameras and to `ZTE.WireBallot` as `printed_code` / internal UUIDv7. It is **not** enough to run the public checksum.
+2. **Envelope secret `E`.** A high-entropy value on the canary **slip** (not a literal one bit: one bit only doubles a brute-force search). Ordinary voters never receive `E`. The hourly envelope is a stack of `E`s. Taking a slip is taking one `E`.
+
+**Verify id** (what you plug into the checksum or the public canary page):
+
+`checksum_id = SHA-256(E || U)` (domain-separated; lowercase hex). Structured JSON may carry both halves only on the **canary reveal** path, never in ordinary `PersonalStatus`.
+
+Without `E`, `U` plus a photo of marks proves you marked a piece of paper. It does **not** prove that sheet is row *k* in the published digital set. A vote buyer who wants "counted as X" needs `checksum_id`, which needs both halves.
+
+Without `U`, a stolen or leftover slip `E` is an unusable half. Staff void unused `E`s at hour end (they do not carry over).
+
+**Ordinary public images** must not make `U` a self-serve index into a marks table. Canonical ordinary publication is filled bubbles plus substitution metadata, not "search by printed code, here is that voter's contest." Canary pages after reveal are keyed by `checksum_id`.
+
+Internal CQRS `ballot_id` for a sheet remains the UUIDv7. `printed_code` is `U`. `envelope_secret` is `E` and is permissioned until reveal. The checksum is a derived id, class `ZTE.ChecksumId`.

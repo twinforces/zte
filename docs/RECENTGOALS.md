@@ -1,5 +1,37 @@
 # RECENTGOALS
 
+## Optional checksum + government decision list (active)
+
+**What:** Canary checksum `E`+`U` is optional (default off). Collected government decisions in one note.
+
+**Why:** Re-run, envelope size, RLA alpha, fill threshold, and checksum on/off are political. Implementers must not compile them.
+
+**How:** [27-government-decisions.md](architecture/27-government-decisions.md).
+
+## Mulligan, shufflers, two-part ballot id (active)
+
+**What:** Mulligan is government; detection still names cheats and they still pay. Physical shufflers documented; virtual shufflers at count. Checksum id is SHA-256(envelope secret || paper unique).
+
+**Why:** Auto-voiding a race is not the design. Hoppers are hardware. A booth photo of `U` must not be a digital inclusion proof.
+
+**How:** [10-audit-ops.md](architecture/10-audit-ops.md), [26-shufflers.md](architecture/26-shufflers.md), [22-identity.md](architecture/22-identity.md).
+
+## Reconcile gist and architecture (active)
+
+**What:** First-name frequencies into the gist/BB/clients. Canaries back to precinct envelopes. Official auth is FIPS 201 PIV (token unlocks the key). Many implementations; REST+JSON required, gRPC optional later.
+
+**Why:** Registration cannot start while the red-team baseline and the notes disagree. Physical metering matches the gist. YubiKey is not a Fabric product.
+
+**How:** [23-canary-oracle.md](architecture/23-canary-oracle.md), [25-auth-piv.md](architecture/25-auth-piv.md), [04-cqrs.md](architecture/04-cqrs.md), [17-languages.md](architecture/17-languages.md), gist snapshot #8 locally.
+
+## Election-rules gist provenance (active)
+
+**What:** Document the GitHub gist that already held the zero-trust election baseline (2026-11-27 #7). ORIGIN-PROMPT never named it.
+
+**Why:** Registration, soft-delete, public lastname frequencies, and detection-is-enough were not invented in the Grok session.
+
+**How:** [sources/election-infrastructure-gist.md](sources/election-infrastructure-gist.md) plus a fetched snapshot.
+
 ## Canonical choices list (active)
 
 **What:** One Why-first index of intentional design picks (DuckDB, languages, Redis, YAML, Fabric, NIST, endorsement, canaries, knobs, …).

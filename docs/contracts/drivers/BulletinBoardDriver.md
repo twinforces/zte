@@ -6,7 +6,7 @@ The public must see aggregates and commitments without querying the permissioned
 
 ## Contract
 
-- Publish ERR-shaped aggregates, `ZTE.LastNameFrequencyReport`, image-set index, commitment ids.
+- Publish ERR-shaped aggregates, `ZTE.LastNameFrequencyReport`, `ZTE.FirstNameFrequencyReport`, image-set index, commitment ids.
 - Every document has `as_of` (UTC).
 - Read is public. Write is from CQRS handlers, not from scanners.
 

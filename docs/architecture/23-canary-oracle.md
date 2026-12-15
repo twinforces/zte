@@ -1,43 +1,37 @@
-# 23 — Canary coupons, parties, Patriots
+# 23 — Canaries (precinct envelope)
 
 ## Why
 
-A canary is a scarce, **willingly linkable** sheet so the public can notice missing or swapped ballots. The election office must not issue them, starve them, or publish the day's list before the shutter. There is **no canary NGO**.
+A canary is a scarce, **willingly linkable** sheet so the public can notice missing or swapped ballots. The office must not print an unlimited stack or publish the day's list before the shutter. There is **no canary NGO**. Chaincode coupons and a Patriots virtual party were a software rate limiter. The gist already had the simpler thing: people say "I am a canary" at the precinct, and **staff meter** the rate.
 
-Ballot-qualified **parties** spend their own coupons with **one hardware key** (enough; no second observer). Unaffiliated volunteers are not blessed by a party. They are a **virtual party**, publicly named **Patriots**. Internally `party_id` is the well-known slug `patriots`. That inventory **auto-redeems** in chaincode when a prior intent checks in. No YubiKey in a drawer labeled Patriots, and no government co-sign.
+The meter can be **physical**: each precinct has an **envelope of canary slips allowed this hour**. When the envelope is empty, that hour is done. Observers from both parties watch the envelope the same way they watch ballot stock. Software records that a slip was used. It does not invent extra slips.
 
-Test ballots stay a separate inject/reveal path. Do not mix them.
+## How it works
 
-## Coupons (the rate, made spendable)
+1. Voter (or party worker) asks at check-in: I am a canary.
+2. Staff take one slip from this hour's envelope (or refuse if empty). Dual-control / observers. If government enabled the optional checksum, the slip carries envelope secret **`E`** and the paper has unique **`U`**; lookup needs both. If checksum is off, the slip is only a meter.
+3. Ledger records a **claim** (precinct, hour, slip id), not a public page-id yet. Scanners stay blind.
+4. Ordinary shuffle, dual-scan, image commit.
+5. **Then** reveal: public canary page (image, `WireBallot`). If checksum is on, the page is keyed by `checksum_id = SHA-256(E || U)`. Early reveal is an EEL event. See [22-identity.md](22-identity.md).
 
-The rate `1 * party * hour` per precinct is an **inventory**. `party` here includes every ballot-qualified party **and** Patriots.
+Starting envelope size can still be `1 * party * hour` of slips if governance wants that density. The number is how many slips they stuffed, not a mint transaction the office can quietly retry. Unused slips **do not** carry to the next hour (no morning dump of the afternoon inventory).
 
-Pre-election, 3-of-5 **mints** `ZTE.CanaryCoupon` rows: one UUIDv7 per `(party_id, precinct_id, hour_window)` for polling hours. Minting is public. Government cannot mint extras alone. Parties cannot mint their own extras.
+Walk-up is allowed. Prior intent is optional, not required. Coercion risk exists; the envelope plus observers and the public count of claims are the detection, not a software ban on asking.
 
-**Party redeem:** that party's single hardware key. Not 3-of-5. If gov had to co-sign, a toxic office would withhold canaries.
+## Spoiler canaries
 
-**Patriot redeem:** chaincode predicate, not a key. Preconditions: a `ZTE.CanaryVolunteerIntent` for this election, voter checked in at this precinct in this hour, a Patriot coupon still `minted` for that window. Then the coupon becomes `redeemed` and an issuance **commit** is written. If the Patriot coupon for that hour is already gone, they vote ordinary (ACK only).
+A canary may say how they will vote (or publish an expected `WireBallot`) and then mark the paper differently. **Paper is ground truth.** The published image and the paper match each other; they need not match the speech. That gap is not a silent steal of someone else's ballot. It is a spoiled or dishonest canary. Call it DETECTED for that sheet if you were using their speech as an oracle; do not mulligan the precinct on speech-vs-paper alone.
 
-Unused coupons **expire** at the end of their hour. They do not pile up for a morning dump. Skip is allowed; overspend is not.
+Identified **test ballots** (external oracles, commit/reveal) stay a separate path. Do not mix them with canaries.
 
-Public bulletin board shows minted / redeemed / expired by party (label **Patriots**, never "randos"), precinct, hour.
+## What this replaces
 
-## Who the human is
+3-of-5 **minted coupons**, party hardware-key redeem, and Patriots chaincode auto-sign are **not** the table stake. They may return later as an overlay on the same envelope. Until then, do not require a YubiKey in a drawer labeled Patriots, and do not require gov co-sign to hand out a slip.
 
-**Party path:** party spends a coupon on a worker it already trusts. One key.
+Office-printed "here is your canary, we picked you" remains forbidden. The voter asks; the envelope limits.
 
-**Patriot path:** a voter **registers intent ahead of time** (`ZTE.CanaryVolunteerIntent`). Commitment hash of voter-record id + election id, not a public name list. Day of, they check in; chaincode auto-signs the Patriot coupon. No walk-up opt-in with no prior intent (coercion-adjacent).
+## Public vs permissioned
 
-## Commit / reveal (scanners stay blind)
+**Public:** claims used vs remaining this hour, precinct, hour, post-reveal page-id and canary images.
 
-Redeeming writes a **commitment** (hash of page-id + emoji sequence + coupon id), not the public page-id. JIT print, physical shuffle, dual-scan, image commitment. **Then** reveal: public canary page gets page-id, full image, `WireBallot`. Early reveal is an EEL event.
-
-## What is public vs permissioned
-
-**Public:** coupon lifecycle, `party_id` (including Patriots), precinct, hour, post-reveal page-id and canary images.
-
-**Not public before reveal:** volunteer legal name, raw page-id, emoji secret. After reveal the sheet is linkable; the civil name need not hit the billboard.
-
-## Threats this accepts
-
-Parties only canary their own people: other parties and Patriots still run. Patriot slots exhaust: later volunteers vote ordinary; the public sees redeemed vs expired Patriot coupons. Expanding the mint list is a 3-of-5 election-definition change, not a surprise issuer on election day.
+**Not public before reveal:** legal name, raw page-id. After reveal the sheet is linkable; the civil name need not hit the billboard.

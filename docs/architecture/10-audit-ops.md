@@ -6,7 +6,7 @@ RLA, observers, and mulligan are the human half of zero-trust. Software must mak
 
 ## Dashboard
 
-Aggregates (ERR), reconciliation (committed images vs paper batches vs roll turnout), canary hit rates, provisional rates, lastname frequencies. Backed by OpenSearch queries, not by trusting a single counter process.
+Aggregates (ERR), reconciliation (committed images vs paper batches vs roll turnout), canary hit rates, provisional rates, last-name and first-name frequencies. Backed by OpenSearch queries, not by trusting a single counter process.
 
 ## RLA
 
@@ -16,9 +16,13 @@ Sampler/expander over committed image ids (ballot comparison against paper). **R
 
 Hashes of image batches and ballot definitions publish as soon as they exist, so a later rewrite is visible.
 
-## Mulligan
+## Detection vs mulligan
 
-`ZTE.MulliganTrigger` from disagreement, failed canaries, dual-scan systematic mismatch, or accepted observer reports. Policy attaches a double-cost fine; the software records the trigger and freezes further ordinary counting commands until a new election event id.
+Software **detects** (disagreement, failed canaries, dual-scan systematic mismatch, observer reports). It emits facts (`ZTE.DetectionEvent`, evidence ids) on the ledger and the bulletin board. That is enough for **future elections** and for naming **bad actors**.
+
+A **mulligan** (re-run the race) is a **government decision**, not an automatic handler. The race may not matter, the error may be too small, they may refuse the cost. `POST /commands/TriggerMulligan` is that decision, recorded. Software does not void a contest because a detector fired.
+
+**Bad actors still pay** even if there is no re-run. The double-cost fine (and any smaller statutory penalty) is policy collection, not a "we skipped the mulligan so nobody owes." Amounts stay out of code. [18-policy-out-of-band.md](18-policy-out-of-band.md).
 
 ## Observer/captain intake
 

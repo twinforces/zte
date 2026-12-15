@@ -13,7 +13,7 @@ If the architecture assumes a benign clerk, a compromised clerk is invisible. ZT
 - **Counter implementations:** untrusted individually; trusted only in agreement or in documented disagreement that triggers process (mulligan / RLA expansion).
 - **Oracles (eligibility, aliveness, canary, test-ballot):** external. The office does not solely control commit/reveal. Reveal is after image commitment.
 - **Observers / captains:** dual-party witnesses for assisted marking and incident reports. Their intake is evidence, not a veto hidden from the public board.
-- **Public:** can read bulletin-board aggregates, lastname frequencies, commitments, published images, and counter validation artifacts.
+- **Public:** can read bulletin-board aggregates, last-name and first-name frequencies, commitments, published images, and counter validation artifacts.
 
 ## Privilege that does not exist
 
@@ -23,5 +23,5 @@ There is no role whose token makes a tally authoritative. There is no API that h
 
 - **Secret:** ordinary voter-ballot association.
 - **Permissioned:** roll facts, hardware-key enrollment, endorsement sets, oracle enrollments, **original marked ordinary ballot images**. Ledger plus object store ACLs.
-- **Public:** ERR-shaped aggregates, lastname frequencies, image commitments, **canonical** ordinary images plus substitution metadata, full canary/test images, disagreement events, mulligan triggers, pending-endorsement and withholding events.
+- **Public:** ERR-shaped aggregates, last-name and first-name frequencies, image commitments, **canonical** ordinary images plus substitution metadata, full canary/test images, disagreement events, mulligan triggers, pending-endorsement and withholding events.
 - **Operational:** GELF logs, traces, metrics. Not a substitute for EEL election events.

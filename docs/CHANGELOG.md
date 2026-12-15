@@ -2,6 +2,38 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Optional checksum; government decision list
+
+**What:** Checksum is a jurisdiction optional (default off). New [27-government-decisions.md](architecture/27-government-decisions.md).
+
+**Why:** One list for mulligan, knobs, envelope, parties, freeze cutoff.
+
+**How:** Notes 11, 21, 22, 23, 27.
+
+## 2026-12-15 — Mulligan discretion, shufflers, composite ballot id
+
+**What:** Detection is published; mulligan is a government command; bad actors pay either way. Physical vs virtual shufflers. Two-part checksum key `E || U`.
+
+**Why:** Re-run is political (materiality, cost, which race). Capture shuffle is a hopper. Paper unique alone must not unlock the digital row.
+
+**How:** notes 10, 18, 22, 26; sequence 07.
+
+## 2026-12-15 — Gist/architecture reconcile
+
+**What:** First-name frequencies (sex proxy) beside last-name (ethnicity proxy) on BB and clients. Canaries: walk-up + hourly envelope; spoiler speech loses to paper. Officials: FIPS 201 PIV. Protocols language-independent; gRPC optional second binding. Scanner live path stays boxes; qualification may be stricter.
+
+**Why:** Cannot implement registration until the red-team gist and the notes tell the same story.
+
+**How:** Notes 23 rewrite, 25-auth-piv, 04, 17, CHOICES, OpenAPI command names, `ZTE.FirstNameFrequencyReport`, `ZTE.CanaryClaim`. Public gist edit still owed if GitHub copy is #7.
+
+## 2026-12-15 — Election-infrastructure gist as source
+
+**What:** Added provenance note and snapshot of gist `twinforces/d99236e3da06118ee14506f6979997e5` (DESIGN BASELINE 2026-11-27 #7).
+
+**Why:** The Grok ORIGIN-PROMPT distilled that gist and never cited it. Registration work should trace to the baseline, not look invented on 2026-12-15.
+
+**How:** [docs/sources/election-infrastructure-gist.md](sources/election-infrastructure-gist.md). Architecture notes still win on later locks (WireBallot, coupons, ACK-only personal view).
+
 ## 2026-12-15 — Canonical design choices
 
 **What:** Added `docs/architecture/CHOICES.md`: locked picks with why, refused alternatives, and pointers. README reader step 1.

@@ -7,7 +7,7 @@ Documented here so Implementers do not "help" by adding decoy features or GDPR-s
 ## In scope for documentation only
 
 - Decoy campaign materials: illegal under severe penalty. No decoy generator, no decoy ballot style in the designer.
-- Double-cost fine on detected attack / mulligan: the software emits `ZTE.MulliganTrigger` and freezes ordinary counting. Amounts, who pays, and collection are outside the repo.
+- Detection vs mulligan: software publishes detection. Government decides whether to re-run. Bad actors still pay. Amounts, who pays, and collection are outside the repo. Software must not auto-void a contest. [10-audit-ops.md](10-audit-ops.md).
 - Assisted marking: both parties' observers. The console can require two observer key ids on the command; the statute is not in code.
 - Hard erasure of roll or images: not a product feature. A real byte-purge would be a presidential / act-of-Congress (or state constitutional) ceremony so heavy that nobody ships a button for it. See [15-endorsement.md](15-endorsement.md).
 

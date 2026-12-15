@@ -71,6 +71,20 @@
         "batch_id": { "type": "string" }
       }
     },
+    "ZTE.CanaryClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "id", "precinct_id", "hour_window_start", "slip_id", "claimed_at"],
+      "properties": {
+        "@type": { "const": "ZTE.CanaryClaim" },
+        "id": { "$ref": "#/definitions/ZTE.UuidV7" },
+        "precinct_id": { "type": "string" },
+        "hour_window_start": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "slip_id": { "$ref": "#/definitions/ZTE.UuidV7" },
+        "claimed_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "commit_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" }
+      }
+    },
     "ZTE.CanaryCoupon": {
       "type": "object",
       "additionalProperties": false,
@@ -284,6 +298,28 @@
             "required": ["lastname", "count"],
             "properties": {
               "lastname": { "type": "string" },
+              "count": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "ZTE.FirstNameFrequencyReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "as_of", "rows"],
+      "properties": {
+        "@type": { "const": "ZTE.FirstNameFrequencyReport" },
+        "as_of": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "jurisdiction_id": { "type": "string" },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["firstname", "count"],
+            "properties": {
+              "firstname": { "type": "string" },
               "count": { "type": "integer", "minimum": 0 }
             }
           }

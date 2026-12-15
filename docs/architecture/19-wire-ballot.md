@@ -2,9 +2,11 @@
 
 ## Why
 
-Pixels lie and cameras disagree on dust. **Vote boxes** are the election. Two scans agree when they produce the same `ZTE.WireBallot`: ballot style / sheet id plus a mark/no-mark bit per selection region. Broad agreement, not pixel identity.
+Pixels lie and cameras disagree on dust. On **election day**, **vote boxes** are the election. Two live scans agree when they produce the same `ZTE.WireBallot`: ballot style / sheet id plus a mark/no-mark bit per selection region. Broad agreement, not pixel identity.
 
-This is also the language of the counter test suite. The ballot subsystem can **draw a PNG for every wire-ballot variant** so C++, Go, and Rust counters prove they read boxes the same way.
+**Qualification** (lab / test ballots) is stricter and closer to the gist: locate registration marks precisely; agree on known test sheets; published **black/white thresholds**. A tight pixel grid (even a 4-pixel fuzz, as in an old PDF-to-HTML pass) is a **stretch goal** for that suite only. Pixel agreement is not sufficient: that pass still missed turning every `f` into the `fl` ligature. Qualification must catch semantic misses on test ballots, not only aligned pixels.
+
+This `WireBallot` language is also the counter test suite. The ballot subsystem can **draw a PNG for every wire-ballot variant** so independent counters prove they read boxes the same way.
 
 ## Wire type
 

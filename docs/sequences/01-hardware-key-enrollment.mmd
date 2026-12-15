@@ -7,7 +7,7 @@ sequenceDiagram
   participant Ledger as LedgerDriver
   actor Endorsers
 
-  Official->>Console: Present YubiKey 5 FIPS or FIDO2/PIV
+  Official->>Console: Present FIPS 201 PIV token (YubiKey or CAC-class)
   Console->>CQRS: POST /commands/EnrollHardwareKey
   Note over CQRS: ZTE.HardwareKeyEnrollment
   CQRS->>Ledger: append enrollment fact

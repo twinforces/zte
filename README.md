@@ -1,6 +1,6 @@
 # ZTE (Zero-Trust Election)
 
-Paper is ground truth. The election office is a potentially toxic actor by default. Ordinary ballots stay secret. Scanners produce images only. Counting is separate and triple. Detection is enough: a detected attack triggers a mulligan and a double-cost fine.
+Paper is ground truth. The election office is a potentially toxic actor by default. Ordinary ballots stay secret. Scanners produce images only. Counting is separate and triple. Detection is enough: software names the cheat and the actors; a mulligan is a government decision; bad actors still pay.
 
 This repository is in **Architect** phase. There is no application implementation yet. Read the docs, contracts, and sequence diagrams before writing code.
 
@@ -12,25 +12,26 @@ This repository is in **Architect** phase. There is no application implementatio
 4. [docs/contracts/](docs/contracts/) — driver ports, ZTE JSON Schema extensions, CQRS OpenAPI (REST + JSON only).
 5. [docs/sequences/](docs/sequences/) — message flows.
 6. [docs/architecture/14-open-questions.md](docs/architecture/14-open-questions.md) — remaining decisions.
-7. Notes [15](docs/architecture/15-endorsement.md)–[24](docs/architecture/24-local-store.md).
+7. Notes [15](docs/architecture/15-endorsement.md)–[27](docs/architecture/27-government-decisions.md).
 8. [docs/ORIGIN-PROMPT.md](docs/ORIGIN-PROMPT.md) — historical session prompt and leftover decisions. **Not the spec.**
+9. [docs/sources/election-infrastructure-gist.md](docs/sources/election-infrastructure-gist.md) — prior public baseline (GitHub gist) the session distilled from. **Not the spec.**
 
 Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_party/nist-cdf/NOTICE.md). XML is never on the ZTE wire. YAML is for human files only, compiled to JSON at ingest.
 
 ## Locked executive defaults
 
-- Test harnesses: Python (Playwright bindings allowed).
-- Languages (preference): C++ LCD, Go, Rust, Python, JavaScript; Swift on iOS. Triple counters: C++, Go, Rust.
+- Test harnesses: Python (Playwright bindings allowed). Many implementations of each component; protocols language-independent.
+- Languages (first copies): C++ LCD, Go, Rust, Python, JavaScript; Swift on iOS; Kotlin on Android. Triple counters start C++, Go, Rust.
 - Web: React + Tailwind. Mobile: Swift iOS, Kotlin Android. No React Native. No Flutter.
-- Local non-ledger DB: DuckDB (embedded file). Public bulletin board / search: OpenSearch. Ledger is Fabric, not SQL.
-- Async bus: Redis Streams.
+- Local non-ledger DB: DuckDB (embedded file). Public bulletin board / search: OpenSearch (includes last-name and first-name frequencies). Ledger is Fabric, not SQL.
+- Async bus: Redis Streams. CQRS: REST+JSON required; gRPC optional later.
 - License: MIT.
-- Endorsement: 3-of-5; withholding is an attack. Canaries: 1 per party per hour per precinct.
+- Endorsement: 3-of-5; withholding is an attack. Canaries: precinct hourly envelope; page-id after commit.
 - File identity: SHA-256 of bytes.
 - Containers: Docker Compose + plain Dockerfiles. No Kubernetes.
 - CI: GitHub Actions. Logging: GELF to Graylog. Metrics: Micrometer/Dropwizard-style. Tracing: OpenTelemetry to Grafana Tempo.
 - Time: UTC everywhere, ISO-8601 on the wire.
-- Official auth: YubiKey 5 FIPS or equivalent FIDO2/PIV.
+- Official auth: FIPS 201 PIV (YubiKey/CAC unlocks the key).
 
 ## Status
 

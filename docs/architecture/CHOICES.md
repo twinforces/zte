@@ -2,7 +2,7 @@
 
 This is the posterity index. **Invariants** stay in [00-invariants.md](00-invariants.md). **Open items** stay in [14-open-questions.md](14-open-questions.md). This file records *what we deliberately picked*, *why*, and *what we refused*. Detail lives in the numbered notes.
 
-If this list and a later commit disagree, the later architecture note plus git history win. Do not "fix" a rejected option back in because the original prompt still names it. Historical prompt: [ORIGIN-PROMPT.md](../ORIGIN-PROMPT.md) (not the spec).
+If this list and a later commit disagree, the later architecture note plus git history win. Do not "fix" a rejected option back in because the original prompt still names it. Historical prompt: [ORIGIN-PROMPT.md](../ORIGIN-PROMPT.md) (not the spec). Prior public baseline: [election-infrastructure gist](../sources/election-infrastructure-gist.md) (not the spec).
 
 ## Ground truth and process
 
@@ -15,9 +15,11 @@ If this list and a later commit disagree, the later architecture note plus git h
 | Never destroy original images | Public ordinary images are canonical filled-bubble substitutions. Substitution is a recorded fact. Auditors see original + cleaned. | Silent crop; destroy after clean | [08](08-capture.md), [19](19-wire-ballot.md) |
 | Stray marks outside selection regions: none allowed | Detection, not silent ignore. Marks live in ballot-definition boxes. | Crop and count | [00](00-invariants.md) |
 | Scanners emit images only (PNG + device + UTC) | A scanner that tallies is a counter you cannot independently re-run. | Contest totals or CVR on the scanner | [08](08-capture.md) |
-| Dual scan agrees on **vote boxes**, not pixels | Cameras disagree on dust. The election is mark / no-mark per region (`ZTE.WireBallot`). | Pixel identity; pick-one on mismatch | [19](19-wire-ballot.md) |
-| Triple independent counters (C++, Go, Rust) | Three interpreters must not share a mark-reading library. Shared C++ LCD may hash and do geometry only. | One counter; shared classification lib | [09](09-counting.md), [17](17-languages.md) |
-| Detection is enough | A detected attack triggers mulligan + double-cost fine. Software does not have to prove who first. | Silent continue until attribution | [00](00-invariants.md), [18](18-policy-out-of-band.md) |
+| Live dual-scan agrees on **vote boxes** | Cameras disagree on dust. The election is mark / no-mark (`ZTE.WireBallot`). Qualification may be stricter (marks, B/W, stretch pixel grid). | Pixel identity as the live contract; pick-one on mismatch | [19](19-wire-ballot.md) |
+| Many implementations, many languages | A single stack is a single bug. Protocols are language-independent. Python is the Mac test harness. | One blessed language; proto-only types | [17](17-languages.md), [04](04-cqrs.md) |
+| Detection is enough | Software publishes the cheat and the actors. Mulligan is **government**. Bad actors still pay. | Auto-void the race; silent continue | [10](10-audit-ops.md), [18](18-policy-out-of-band.md) |
+| Physical shuffler at capture; virtual at count | Hopper is hardware. Counters get a permuted image set so order is not a side channel. | Software-fake paper shuffle; counters see scan order | [26](26-shufflers.md) |
+| Optional checksum **E + U** (default off) | Government may add digital inclusion proof for canaries. Envelope still meters. | Required checksum; `U` or voter-record id as the only key | [22](22-identity.md), [27](27-government-decisions.md) |
 | Test ballots via external oracles + physical shuffler | Scanners must not know which sheets are tests in advance. | Office-printed "test mode" | [07](07-ballot-production.md) |
 
 ## Data formats and identity
@@ -25,7 +27,7 @@ If this list and a later commit disagree, the later architecture note plus git h
 | Choice | Why | Refused | Note |
 |---|---|---|---|
 | NIST Voting CDF JSON (VRI, ERR v2, CVR, EEL, Ballot Definition) | US contests, geography, CVR, layout already modeled. Interop beats a private dialect. ZTE invariants are extensions, not forks of vendored files. | Invent our own election XML/JSON | [03](03-nist-cdf-profile.md) |
-| CQRS REST + **compact JSON** on the wire | Commands vs queries. One OpenAPI; services are interchangeable. YAML is not an HTTP body. | XML, SOAP, YAML-on-REST | [04](04-cqrs.md) |
+| CQRS REST + **compact JSON** (required); gRPC optional later | Commands vs queries. JSON/NIST documents stay canonical. gRPC is a second binding, not a private dialect. | XML, SOAP, YAML-on-REST; proto-only election types | [04](04-cqrs.md) |
 | Pretty **flow-style YAML** on disk (`{}` `[]`, 2-space, wrap at 100) | Forests (many roots), class tags, aliases as **graph pointers**. A DB can be a YAML file. Tools emit formatted flow, not one-liners or indent-only block. Read any legal YAML. | XML; JSON-only files; runtime tags (`!!python/object`) | [20](20-yaml.md) |
 | UUIDv7 primary keys; unique pointer is **class + UUID** | Time-ordered, no central sequence. Same 128 bits under two classes are two objects. Mint before persist. | Serial ints; UUIDv4 default; DB-assigned ids | [22](22-identity.md) |
 | SHA-256 of **stored file bytes** (lowercase hex) | Names the bytes in object storage. Distinct from object id. | MD5; hash of a canonicalized tree instead of the file | [00](00-invariants.md) |
@@ -37,7 +39,7 @@ If this list and a later commit disagree, the later architecture note plus git h
 |---|---|---|---|
 | **DuckDB** (embedded file) for local non-ledger working sets | Permissioned truth is already on the ledger. A county-wide SQL server is extra ops and extra surface. Rebuild the file from ledger + object store if it dies. One writer per file. | Postgres as always-on local DB | [24](24-local-store.md) |
 | **Hyperledger Fabric** as first ledger impl | The *principle* is append-only dual-control ink (double-entry). Fabric exists. Port is `LedgerDriver`. **Jepsen tests the port**, not the brand. | SQL as ledger; skip Jepsen | [05](05-drivers.md), [13](13-jepsen-ledger.md) |
-| **OpenSearch** for public bulletin board / search | Continuous public aggregates and lastname frequencies. Not the permissioned ledger. | Putting public search on Fabric or DuckDB | [01](01-system-context.md) |
+| **OpenSearch** for public bulletin board / search | Continuous public aggregates plus last-name and first-name frequencies. Not the permissioned ledger. | Putting public search on Fabric or DuckDB | [01](01-system-context.md) |
 | **Redis Streams** for async fan-out | Counties already run Redis. One process covers cache, canary rate tokens, and job streams. CQRS HTTP remains the API. Prefix `zte:`. AOF + replica before a real election. | NATS / JetStream in the production stack; bus as second API | [16](16-bus-nats-vs-redis.md) |
 | Narrow **drivers** for every external dep | Live, synthetic, and red-team twins share DTOs. Implementation of a CQRS API is indistinguishable from any other. | Calling Fabric/OpenSearch from Views | [05](05-drivers.md) |
 
@@ -45,12 +47,12 @@ If this list and a later commit disagree, the later architecture note plus git h
 
 | Choice | Why | Refused | Note |
 |---|---|---|---|
-| Preference: **C++ LCD, Go, Rust, Python, JavaScript**; Swift iOS | LCD for bit-identical hash/geometry. Counters must diverge on classification. Python for harness (Playwright allowed). JS for web View/VM. | One language everywhere | [17](17-languages.md) |
+| Preference: **C++ LCD, Go, Rust, Python, JavaScript**; Swift/Kotlin clients | First copies on a Mac. More implementations of each driver are a feature. Python for harness. | One language everywhere | [17](17-languages.md) |
 | Triple counters: **C++, Go, Rust** (that order) | Independent codebases on the same published image set. | Sharing a mark classifier | [17](17-languages.md) |
 | Web: **React + Tailwind** | Matches the View layer we will test via ViewModels, not via CSS frameworks as business logic. | Electron wrapping RN | [11](11-clients-mvvm.md) |
 | Mobile: **native Swift iOS, native Kotlin Android** | AI assist makes two native UIs cheaper than fighting a cross-compiled toolkit. Shared **contracts** and Python VM vectors, not a shared UI codebase. | React Native, Flutter | [17](17-languages.md) |
 | M-V-VM; heavy Model and ViewModel tests | Election rules do not live in widgets. | Fat Views; RN "one codebase" | [11](11-clients-mvvm.md) |
-| Ordinary personal view: **ACK only** | "You voted, we got it." Richer linkable view is canary-only by design. | Per-contest personal lookup for all voters | [11](11-clients-mvvm.md) |
+| Ordinary personal view: **ACK only** | Marks confirmable only with **ballot id**. Ordinary voters never get the id. Canaries do (after commit). | Handing ballot id or checksum to everyone; voter-record id as checksum key; audio souvenir | [11](11-clients-mvvm.md), [23](23-canary-oracle.md) |
 
 ## Endorsement, canaries, governance
 
@@ -58,8 +60,7 @@ If this list and a later commit disagree, the later architecture note plus git h
 |---|---|---|---|
 | Endorsement **3-of-5**; gov is a permanent seat | 2-of-3 with required gov lets one party plus gov steamroll, or one withholder freeze. `m`/`n` are ledger data. | Compiled 2-of-3; timeout as yes; drop M to finish | [15](15-endorsement.md) |
 | **Withholding is an attack** (public, timed) | Silence is not consent. SLA seconds are a knob. Status-quo / expand-N / freeze are outcomes. | Wait forever; treat missing sig as approval | [15](15-endorsement.md) |
-| Canary mint rate **1 × party × hour** per precinct | Rate limit is the privacy budget. Includes virtual party Patriots. | Unlimited public page-id | [23](23-canary-oracle.md) |
-| Party **coupons** (one hardware key) + **Patriots** auto-redeem in chaincode | Citizens should not need a party bless. Auto-sign is a rule, not a drawer key. Intent ahead, check-in day-of. Page-id **after** image commit. | NGO issuer; gov veto on redeem; office-printed canaries | [23](23-canary-oracle.md) |
+| Canary **hourly envelope** at the precinct | Gist: walk-up, staff meter. Physical slips beat chaincode mint. Page-id after image commit. Paper wins spoiler speech. | Unlimited page-id; office-picked canaries; required Patriots chaincode | [23](23-canary-oracle.md) |
 | RLA `alpha`, endorsement SLA, mark-fill threshold: **governance knobs** | Political and empirical numbers must not hide in headers. Changing a knob is a 3-of-5 fact. | Compile `0.05` / 50% fill as law | [21](21-governance-knobs.md) |
 | Start mark threshold **10%**; vote-for-1 **most filled** | Voter-intent generous (check, X, weak pencil). 50% throws those away. Dual-scan still compares bits, not percents. | 50% fill as default; silent pick on fill ties | [21](21-governance-knobs.md) |
 | Policy, fines, decoy ban: **documented, not coded** | Software must not ship decoy features. Courts and statutes own penalties. | Encode double-cost fine as a payment API | [18](18-policy-out-of-band.md) |
@@ -72,7 +73,7 @@ If this list and a later commit disagree, the later architecture note plus git h
 | Docker Compose + plain Dockerfiles | Precinct laptop and developer harness. | Kubernetes in v1 | compose |
 | GitHub Actions | Public CI on the public repo. | Private-only contract checks | `.github/workflows` |
 | GELF → Graylog; Micrometer/Dropwizard-style metrics; OTel → Grafana Tempo | Every CQRS and driver boundary is observable. | Logs as the only audit | [12](12-observability.md) |
-| Official auth: **YubiKey 5 FIPS** or equivalent FIDO2/PIV | Officials are not a password. | Shared clerk passwords | [00](00-invariants.md) |
+| Official auth: **FIPS 201 PIV** (YubiKey/CAC unlocks the key) | Biometric/PIN unlocks a private key. Same *idea* as Fabric MSP, not a Fabric product. | Shared clerk passwords; treating YubiKey as a ledger brand | [25](25-auth-piv.md) |
 | Assisted marking: observers from **both parties** | Process invariant; software still must not hide the path. | Unobserved assist | [00](00-invariants.md) |
 
 ## Explicitly not in the product

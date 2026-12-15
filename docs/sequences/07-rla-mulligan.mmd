@@ -1,4 +1,4 @@
-%% Why: detection is enough. RLA expansion and mulligan are commands with evidence ids, not office discretion off-record.
+%% Why: detection is published. Mulligan is a government command. Bad actors still pay if there is no re-run.
 sequenceDiagram
   autonumber
   actor Auditor
@@ -19,8 +19,10 @@ sequenceDiagram
     CQRS->>Ledger: append RLA facts
   else Detection
     Observers->>CQRS: POST /commands/SubmitObserverReport
-    Auditor->>CQRS: POST /commands/TriggerMulligan
-    Note over CQRS: ZTE.MulliganTrigger
-    CQRS->>Ledger: append trigger
-    CQRS->>BB: publish trigger freeze ordinary counting
+    CQRS->>Ledger: append ZTE.DetectionEvent
+    CQRS->>BB: publish detection bad actors still pay
+    Note over CQRS: mulligan is optional government
+    actor Government
+    Government->>CQRS: POST /commands/TriggerMulligan
+    CQRS->>Ledger: append trigger if they choose a re-run
   end

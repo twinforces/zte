@@ -6,7 +6,7 @@ A scanner that tallies is an unauditable computer. ZTE scanners are cameras with
 
 ## Flow
 
-1. Physical shuffler mixes ordinary, canary, and test paper.
+1. **Physical** shuffler mixes ordinary, canary, and test paper (not implemented in software). [26-shufflers.md](26-shufflers.md).
 2. Two image-only scanners emit `ZTE.ImageCapture` (PNG, device id, UTC timestamp).
 3. Each PNG is identified by **SHA-256 of its file bytes**. Dual-scan agreement is **not** those hashes and **not** pixels.
 4. Each scan is reduced to `ZTE.WireBallot` (ballot id + Mark/No-Mark per vote box). Agreement service compares the two wire ballots. Mismatch -> EEL event, no commit.

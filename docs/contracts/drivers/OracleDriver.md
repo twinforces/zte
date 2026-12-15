@@ -7,10 +7,10 @@ Eligibility, aliveness, canaries, and test ballots must not be solely office-con
 ## Contract
 
 - Eligibility/aliveness lookups: VRI-shaped records, no ballot content.
-- Canary coupons live on `LedgerDriver` (public). This port does not mint inventory.
-- `redeem_canary_coupon`: party hardware key **or** Patriot chaincode auto-sign on check-in plus prior intent. -> `ZTE.CanaryIssuance` **commit** (no page-id yet).
+- Canary **envelope** is physical; staff record `ZTE.CanaryClaim` on `LedgerDriver`. This port does not print extra slips.
 - `reveal_canary` only after image commitment.
+- Test-ballot oracles stay on this port. Do not mix them with walk-up canaries.
 - `commit_test_ballot` -> `ZTE.TestBallotCommit` of a `ZTE.WireBallot` intent before print.
 - `reveal_test_ballot` -> `ZTE.TestBallotReveal` only after image commitment exists.
 
-Red-team twin: early reveal, coupon floods, mint without 3-of-5, gov veto on redeem, eligibility flips without attribution.
+Red-team twin: early reveal, envelope stuffing, eligibility flips without attribution.

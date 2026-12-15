@@ -4,7 +4,7 @@
 
 Why keep it: coding is easy later; we still need to remember *why* the Architect pass started, including constraints that only show up as a bullet in README.
 
-Current rules: [architecture/CHOICES.md](architecture/CHOICES.md) (why we picked the stack), [architecture/00-invariants.md](architecture/00-invariants.md), and notes [15](architecture/15-endorsement.md)–[24](architecture/24-local-store.md).
+Current rules: [architecture/CHOICES.md](architecture/CHOICES.md) (why we picked the stack), [architecture/00-invariants.md](architecture/00-invariants.md), and notes [15](architecture/15-endorsement.md)–[27](architecture/27-government-decisions.md).
 
 ---
 
@@ -95,6 +95,7 @@ Begin in architect mode. Produce the repository skeleton, interface contracts, a
 | (no license) | MIT (tried Apache first, then MIT) | root `LICENSE` |
 | Crib NIST CDF (follow-on, not in the quote) | Vendored JSON, no XML on the wire | [03-nist-cdf-profile.md](architecture/03-nist-cdf-profile.md), `third_party/nist-cdf/` |
 | `twinforces/ringmaster` plugin | GitHub repo does not exist; session used installed grokdevprompts Ringmaster pack v0.2.3 | this log |
+| (gist never named in the quote) | Election-rules baseline lived in gist `d99236e3da06118ee14506f6979997e5` (2026-11-27 #7) | [sources/election-infrastructure-gist.md](sources/election-infrastructure-gist.md) |
 
 ---
 
@@ -127,6 +128,6 @@ These were decided in the Architect session and are **not** duplicated as 15–2
 
 - YAML on disk is pretty **flow** `{}` `[]`, 2-space indent, wrap at 100 columns; JSON on the wire is compact. Aliases are graph pointers. A huge file means huge data.
 - Unique pointer in the data space is **class + UUIDv7**. Printed sheet codes are labels. SHA-256 names file bytes.
-- Patriot canaries: public name **Patriots**, slug `patriots`, chaincode auto-redeem, no drawer key, no NGO.
-- Party canary redeem: **one** hardware key, not 3-of-5 (gov must not veto canaries).
-- Coupon unused → expire at hour end (no morning dump of the afternoon inventory).
+- Canaries (later lock): walk-up at precinct; hourly physical envelope; page-id after commit; paper wins spoiler speech. Coupons/Patriots were an overlay, not the table stake. [23-canary-oracle.md](architecture/23-canary-oracle.md)
+- Official keys (later lock): FIPS 201 PIV; token unlocks the key. [25-auth-piv.md](architecture/25-auth-piv.md)
+- Public first-name frequencies (later lock, belongs in the gist): loose sex proxy beside last-name ethnicity proxy.

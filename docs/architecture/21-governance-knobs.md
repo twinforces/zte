@@ -25,3 +25,7 @@ Each selection region gets a fill fraction in `[0, 1]` (inked pixels over region
 Dual-scan still compares the resulting `ZTE.WireBallot`, not the raw percentages. Threshold and argmax run independently on each scan, then the bits must match.
 
 Publish the knob values with the ballot definition so counters and the public validation suite use the same numbers.
+
+## Optional canary checksum
+
+Whether `checksum_id = SHA-256(E || U)` is offered at all is a knob (default **off**). See [22-identity.md](22-identity.md) and the collected list in [27-government-decisions.md](27-government-decisions.md).

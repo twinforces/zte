@@ -1,22 +1,38 @@
-# 04 — CQRS (REST + JSON)
+# 04 — CQRS (language-independent protocol)
 
 ## Why
 
-Commands change permissioned facts or enqueue physical-world jobs. Queries never do. Mixing them invites "GET that deletes a voter." A uniform `POST /commands/{name}` and `GET /queries/{name}` means every service, including red-team twins, is interchangeable behind [docs/contracts/openapi/zte-cqrs.yaml](../contracts/openapi/zte-cqrs.yaml).
+Commands change permissioned facts or enqueue physical-world jobs. Queries never do. Mixing them invites "GET that deletes a voter." Named commands and queries mean every service, including red-team twins, is interchangeable behind the same contract. The **documents** are JSON (NIST CDF, YAML-on-disk compiled at ingest). The **RPC** can have more than one binding.
+
+## REST + JSON (required public binding)
+
+- Compact JSON bodies. No XML, no SOAP, no multipart except documented image ingest that immediately becomes an object-store id. YAML forests author fixtures; ingest emits JSON. [20-yaml.md](20-yaml.md).
+- `POST /commands/{name}` and `GET /queries/{name}` as in [zte-cqrs.yaml](../contracts/openapi/zte-cqrs.yaml).
+- Browsers, OpenSearch, and citizen clients speak this. Do not make a hardware token or a phone talk protobuf-only.
+
+## gRPC (optional second binding, not a replacement)
+
+Worth doing **later**, not instead:
+
+- Fabric's own control plane is already gRPC. Polyglot counters and ledger adapters like generated stubs.
+- Protobuf is a binding of the **same** command/query names. JSON Schema / NIST JSON remains the canonical type for election documents. Do not let `.proto` become a private dialect that cannot round-trip VRI/ERR/CVR.
+- Practical shape: protobuf + Connect or grpc-gateway so one IDL emits gRPC **and** JSON. If a type cannot be expressed as the JSON we already publish, the proto is wrong.
+- Cost: browsers need a proxy; public bulletin board stays JSON; debugging a county laptop is `curl` unless we keep REST.
+
+**Slice 1 stays REST + JSON.** Add gRPC when a second language implementation of a hot path is blocked by JSON HTTP, not because it is fashionable.
 
 ## Rules
 
-- JSON request and response bodies only. No XML, no SOAP, no multipart except documented image ingest that immediately becomes an object-store id (PNG bytes do not ride around as base64 in query responses). YAML forests author fixtures and ballot defs; ingest emits JSON. [20-yaml.md](20-yaml.md).
 - Every command and query handler records Micrometer/Dropwizard-style metrics and an OpenTelemetry span.
 - Idempotency keys on commands that might be retried (registration mutations, image commit).
 - Time fields are UTC ISO-8601.
-- Errors use the shared envelope in the OpenAPI file (`ZTE.Error`).
+- Errors use the shared envelope (`ZTE.Error`).
 - Read models for the public may lag; the bulletin board says `as_of` on every aggregate.
 
 ## Command vs query ownership (sketch)
 
-Commands (examples): `EnrollHardwareKey`, `RegisterVoter`, `SoftDeleteVoter`, `MintCanaryCoupons`, `RegisterCanaryIntent`, `RedeemCanaryCoupon`, `RevealCanary`, `CommitTestBallot`, `CommitImagePair`, `RecordImageSubstitution`, `PublishImages`, `RecordCounterReport`, `TriggerMulligan`, `SubmitObserverReport`.
+Commands (examples): `EnrollHardwareKey`, `RegisterVoter`, `SoftDeleteVoter`, `RecordCanaryClaim`, `RevealCanary`, `CommitTestBallot`, `CommitImagePair`, `RecordImageSubstitution`, `PublishImages`, `RecordCounterReport`, `TriggerMulligan`, `SubmitObserverReport`.
 
-Queries (examples): `PersonalStatus`, `PublicAggregates`, `LastNameFrequencies`, `ImageSet`, `CounterAgreement`, `CanaryPage`, `RLASample`.
+Queries (examples): `PersonalStatus`, `PublicAggregates`, `LastNameFrequencies`, `FirstNameFrequencies`, `ImageSet`, `CounterAgreement`, `CanaryPage`, `CanaryEnvelopeStatus`, `RLASample`.
 
 Payload `$ref` NIST definitions where they exist; otherwise `zte-extensions.json`.

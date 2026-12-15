@@ -17,7 +17,7 @@ flowchart TB
     Web[Web React Tailwind]
     Console[Official auditor console]
   end
-  subgraph cqrs [CQRS REST JSON]
+  subgraph cqrs [CQRS JSON]
     Commands
     Queries
   end
@@ -48,7 +48,7 @@ flowchart TB
 
 ## Pieces (design now, implement later)
 
-**Registration / roll:** permissioned ledger (principle: ink double-entry; Fabric first because it exists), registration service (soft-delete, 3-of-5 endorsement), oracle adapters, precinct mirrors, personal-view (ordinary ACK vs canary), canary issuance, official hardware-key enrollment.
+**Registration / roll:** permissioned ledger (principle: ink double-entry; Fabric first because it exists), registration service (soft-delete, 3-of-5 endorsement), oracle adapters, precinct mirrors, personal-view (ordinary ACK vs canary), public last-name and first-name frequencies, precinct canary envelope, official PIV enrollment.
 
 **Ballot production:** ballot designer (standard grid, registration marks, emoji sequences), printer plus just-in-time test-ballot injector, independent test-oracle services (commit/reveal).
 

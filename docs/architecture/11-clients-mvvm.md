@@ -6,16 +6,30 @@ When we reach coding, Model-View-ViewModel keeps election rules out of widgets. 
 
 ## Models
 
-Facts: VRI records as shown to the voter, ERR aggregates, image commitment status, ACKs, EEL-derived notifications. Models do not call Fabric or OpenSearch; they consume CQRS query DTOs.
+Facts: VRI records as shown to the voter, ERR aggregates, **last-name and first-name frequencies**, image commitment status, ACKs, EEL-derived notifications. Models do not call Fabric or OpenSearch; they consume CQRS query DTOs. Frequency tables are public counts, not PII.
 
 ## ViewModels
 
 Choose what is on screen (which election, which ACK, which disagreement banner). Never hold scanner PNGs of ordinary ballots in the voter app. Ordinary personal view is **you voted, we got it**. Contest-level or page-id detail is **canary-only**.
 
+## Optional checksum (two-part ballot id)
+
+**Government optional. Default off.** Envelope canaries and ACK-only ordinary view do not depend on it. When **on**, canaries and ids **balance**: you can confirm how a sheet was **counted** only if you can form the checksum key. That key is **two parts**. Detail: [22-identity.md](22-identity.md).
+
+- **`U`:** unique id on the **paper** (registration marks). Scanners need it. A booth photo can capture it.
+- **`E`:** secret on the **envelope slip**. Only canaries get a slip. Ordinary voters never see `E`.
+- **`checksum_id = SHA-256(E || U)`.** Plug that into the public canary page / checksum. That is how you confirm the digital `WireBallot` for that sheet.
+
+A photo of the marked paper is still paper (you marked X). It is not a proof of inclusion in the published set, because the lookup key needs `E`. A stolen slip without the matching paper is equally useless.
+
+Ordinary personal view: ACK only. Do not put `E`, `U`, or `checksum_id` in `PersonalStatus`. Do not use voter-record id as a checksum input. No audio souvenir for non-canaries.
+
+Canary app (after commit + reveal): canary types or scans `E` from the slip and `U` from the paper (or the reveal payload includes both under their control) and fetches `checksum_id`.
+
 ## Views
 
 - Smartphone: fully native iOS (Swift) and Android. Shared contracts and Python ViewModel test vectors, not a shared UI toolkit.
-- Web (React + Tailwind).
-- Official/auditor console (hardware-key gated). Auditors can fetch original marked images plus canonical substitutions; voters cannot.
+- Web (React + Tailwind): `/public` shows aggregates and both name-frequency tables.
+- Official/auditor console (PIV gated). Auditors can fetch original marked images plus canonical substitutions; voters cannot.
 
 No implementation in this pass.

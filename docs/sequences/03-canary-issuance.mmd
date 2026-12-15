@@ -1,31 +1,23 @@
-%% Why: party key spends party coupons; Patriots auto-redeem in chaincode; page-id only after image commit.
+%% Why: walk-up canary; staff take a slip from this hour's envelope; page-id only after image commit.
 sequenceDiagram
   autonumber
-  actor Citizen
+  actor Voter
+  actor Staff
+  participant Envelope as HourlyEnvelope
   participant CQRS
   participant Ledger as LedgerDriver
-  actor Party
   participant Print as JITPrinter
   participant Scan as DualScan
   participant BB as BulletinBoardDriver
 
-  Note over Ledger,BB: 3-of-5 minted coupons including Patriots
-  Citizen->>CQRS: POST RegisterCanaryIntent
-  CQRS->>Ledger: intent commitment not a name list
-
-  alt Party worker
-    Party->>CQRS: POST RedeemCanaryCoupon
-    Note over CQRS: one party key not 3-of-5
-  else Patriot check-in
-    Citizen->>CQRS: POST RedeemCanaryCoupon
-    Note over Ledger: chaincode auto-sign party_id patriots
-  end
-
-  alt No coupon this precinct hour
-    CQRS-->>CQRS: ordinary vote ACK only
-  else Redeemed
-    CQRS->>Ledger: coupon redeemed plus issuance commit
-    CQRS->>BB: public redeemed flag no page-id yet
+  Voter->>Staff: I am a canary
+  alt Envelope empty this hour
+    Staff-->>Voter: ordinary vote ACK only
+  else Slip remains
+    Staff->>Envelope: take one slip observers watch
+    Staff->>CQRS: POST RecordCanaryClaim
+    CQRS->>Ledger: claim precinct hour slip_id no page-id
+    CQRS->>BB: public used vs remaining this hour
     CQRS->>Print: JIT canary sheet
     Print->>Scan: shuffled paper
     Scan->>CQRS: POST CommitImagePair
