@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ORIGIN-PROMPT (active)
+
+**What:** Historical copy of the session-start Grok prompt plus a log of decisions that never got numbered architecture notes.
+
+**Why:** Distilled invariants are easier to implement against; the original intent still needs a home so later-us does not "fix" RN/Flutter back in.
+
+**How:** [ORIGIN-PROMPT.md](ORIGIN-PROMPT.md). Architecture notes remain the spec.
+
+**Hash:** pending
+
 ## Canary coupons (active)
 
 **What:** Party coupons (one key) plus Patriots virtual party (chaincode auto-sign). Intent ahead, check-in day-of.

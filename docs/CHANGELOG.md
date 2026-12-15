@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — ORIGIN-PROMPT historical intent
+
+**What:** Added `docs/ORIGIN-PROMPT.md` (verbatim first prompt, later overrides table, session decisions without their own notes).
+
+**Why:** The spec lives in architecture notes; the prompt still explains why the pass started.
+
+**How:** README reader step 7. Not a second spec.
+
+**Hash:** pending
+
 ## 2026-12-15 — Canary coupons and Patriots
 
 **What:** Public ledger canary coupons. Real parties redeem with one hardware key. Unaffiliated volunteers are virtual party **Patriots** (`party_id=patriots`), auto-redeemed in chaincode on check-in after prior intent. No NGO. Page-id after image commit.
