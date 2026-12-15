@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [docs/RED_TEAM.md](RED_TEAM.md); [18](architecture/18-policy-out-of-band.md); gist #12.
 
-**Hash:** pending
+**Hash:** `1865e44f554c207588021e93868af2aa545a7933`
 
 ## 2026-12-15 — Door-count, NSA writers, scanner floor, legislative freeze
 

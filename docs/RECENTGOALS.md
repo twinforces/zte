@@ -8,7 +8,7 @@
 
 **How:** [docs/RED_TEAM.md](RED_TEAM.md); gist #12.
 
-**Hash:** pending
+**Hash:** `1865e44f554c207588021e93868af2aa545a7933`
 
 ## Door-count, NSA writers, scanner floor (active)
 
