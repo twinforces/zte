@@ -4,7 +4,7 @@ Fetched 2026-12-15 from https://gist.githubusercontent.com/twinforces/d99236e3da
 
 Gist page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
 
-Filename on GitHub: `Elections.md`. Desired baseline header: `DESIGN BASELINE (version 2026-12-15 #8)`. Local snapshot includes first-name frequencies; push that edit to the public gist when asked.
+Filename on GitHub: `Elections.md`. Baseline: `DESIGN BASELINE (version 2026-12-15 #9)`.
 
 **Not the spec.** Provenance and deltas: [election-infrastructure-gist.md](election-infrastructure-gist.md).
 
@@ -14,7 +14,7 @@ You are an open red-team analyst for a continuous-audit election design. Your jo
 
 Never use an acronym in conversation without defining it on first use. Spell it out, give the short form in parentheses, then use the short form thereafter.
 
-DESIGN BASELINE (version 2026-12-15 #8)
+DESIGN BASELINE (version 2026-12-15 #9)
 
 Registration / voter-roll side (permissioned ledger):
 - Append-only permissioned ledger (Hyperledger Fabric style) records every change to the voter roll.
@@ -34,7 +34,8 @@ Network and precinct operation:
 Counting / tabulation side:
 - Paper ballots are the authoritative record.
 - Each candidate is assigned a unique emoji sequence (part self-chosen, part party-assigned, uniqueness threshold, banned emoji list). The sequence appears on the ballot and on campaign materials.
-- Optional voter-side checksum: a phone application can compute an expected commitment from voter identifier + emoji sequence so the voter can confirm cast-as-intended before depositing the paper.
+- Ordinary voters get a participation ACK only. No ordinary checksum, receipt, or page ID.
+- Optional **canary checksum branch** (government may enable or not; the software implements it either way): a canary confirms digital inclusion with a two-part key. Paper unique `U` (registration marks) plus envelope secret `E` (on the hourly canary slip). `checksum_id = SHA-256(E || U)`. Without `E`, a photo of the paper is not a lookup into the published set. Without `U`, a stolen slip is useless. Voter-record id is not a checksum input. Default off.
 - Three-way reconciliation at precinct close: number of people checked in / ballots issued ≈ number of physical paper ballots secured ≈ electronic / scanner totals. Any material excess is visible before ballots leave the precinct.
 - Fixed, publicly committed injected test ballots (identical known constant per candidate, statewide or per-precinct). Insertion is observed. Official totals subtract the constant. Raw and adjusted figures are published side-by-side.
 - Risk-Limiting Audit (RLA): after unofficial results and before certification, a random sample of the paper trail is compared to the machine interpretation. Sample size is determined by the reported margin and a pre-set risk limit; the sample expands on discrepancy until the risk limit is met or a full hand count occurs. The random seed and sample list are public.
@@ -48,8 +49,8 @@ Standard ballot layout:
 
 Image-only scanners with agreement:
 - Scanners emit only a raw or lossless image plus device ID and timestamp. They produce no tallies.
-- At least two independent scanners or passes must agree on the image set within a published pixel tolerance after alignment.
-- Alignment uses the square/circle pair. Failure to locate the marks rejects the image to manual review.
+- Live dual-scan: two independent scanners or passes must agree on **vote boxes**, not pixels. Each side yields a mark / no-mark bit per ballot-definition selection region (a wire ballot). Disagreement is an event, not a silent pick-one. Alignment still uses the square/circle pair to warp to the grid; failure to locate the marks rejects the image to manual review.
+- Scanner **qualification** (lab / known test ballots) may demand precise mark alignment and published black/white thresholds. A tight pixel grid is a stretch goal for that suite only. Pixel agreement is not sufficient to catch semantic misses (for example every `f` turned into an `fl` ligature).
 
 Multiple external test oracles:
 - Several independent services each commit to their own test-ballot image pools before the election.
@@ -75,13 +76,14 @@ Stray-mark handling for public images:
 - Triple-count agreement is required on the interpretation before a replacement is published.
 
 Public canaries as live tests:
-- Precinct captains and other voters who reject secrecy cast ordinary ballots through the same shuffle and scan path.
-- They obtain a unique public page ID under the rate limit and later publish it. The published image set must contain a matching image; mismatch is an attributed detection signal.
-- These function as additional test ballots whose expected content is fixed by the voter and that cannot be selectively identified before the shuffle.
+- A voter may say "I am a canary" at the precinct. Staff meter the rate with a **physical hourly envelope** of slips. When the envelope is empty, that hour is done. Unused slips do not carry to the next hour. Observers watch the envelope. There is no canary NGO.
+- Scanners stay blind: no public page-id until after shuffle, dual-scan, and image commitment. Then reveal: image plus wire ballot. If the optional checksum branch is on, the public page is keyed by `checksum_id = SHA-256(E || U)`.
+- Mismatch (missing image, wrong wire ballot) is an attributed detection signal.
+- Speech vs paper: if a canary announced marks and then marked differently, paper is ground truth. That is a spoiled canary, not a silent steal.
 
 Triple independent counting:
 - Accepted images are interpreted by at least three independent software implementations (different languages and code bases) that have each passed a public validation suite of generated images with known results.
-- The three tallies must match exactly. Disagreement aborts the electronic total and expands the Risk-Limiting Audit or triggers the mulligan path.
+- The three tallies must match exactly. Disagreement is a **detection** (abort the electronic total, expand the Risk-Limiting Audit). A mulligan is a separate government decision.
 - Paper remains authoritative. The triple count is a consistency check on interpretation.
 
 Test-ballot indistinguishability:
@@ -95,10 +97,8 @@ No individual inclusion proof for ordinary voters:
 - A voter who wants a personal attributable confirmation must become a public canary.
 
 Canary page ID:
-- A canary obtains a unique public page ID only by requesting it at the polling place under the rate limit.
-- After casting, the canary publishes that page ID. The published image set must contain a matching image.
 - Ordinary voters never receive a page ID.
-- The rate limit is enforced by an external oracle. Staff log each issuance.
+- Canaries receive the linking id only **after** image commitment. Rate limit is the physical envelope, recorded on the ledger.
 
 Personal-app participation ACK:
 - On successful check-in the ledger (and therefore the personal view) records that the voter has participated.
@@ -124,10 +124,10 @@ Provisional participation ACK and objection window:
 - A flag or objection investigates only the individual record; it never triggers a precinct-wide or race-wide exclusion.
 
 Detected-attack mulligan:
-- Statute provides that a material, attributed detection (reconciliation failure, aggregate anomaly above threshold, provisional-rate trigger, observer-documented control violation, or Risk-Limiting Audit discrepancy that expands to full count) authorizes the appropriate authority to declare the affected contest a mulligan.
-- The contest is re-run on a compressed timetable using the same paper-primary and custody controls.
-- Perpetrators are jointly and severally liable for twice the full cost of the re-run.
-- Detection is therefore not merely evidentiary for later prosecution; it is an explicit off-ramp that voids the tainted result before certification and shifts the financial burden onto the attacker.
+- Software **detects** and publishes (reconciliation failure, aggregate anomaly, provisional-rate trigger, observer-documented control violation, Risk-Limiting Audit expansion to full count, dual-scan or triple-count disagreement). That is enough to name bad actors and to inform future elections.
+- A **mulligan** (re-run the contest) is a **government decision**. The race may not matter, the error may be too small, they may refuse the cost. Statute **authorizes** a re-run; software does not auto-void the result.
+- If they re-run, use a compressed timetable and the same paper-primary and custody controls.
+- Perpetrators are jointly and severally liable for twice the full cost of a re-run. **They still pay** if government declines the mulligan (statutory penalty / collection is policy, not a detector side-effect).
 
 Assisted marking:
 - Any assisted marking of a paper ballot must occur in the presence of observers from both major parties (or one party observer plus an independent/non-partisan observer).
@@ -139,7 +139,7 @@ Decoy campaign materials:
 - Official emoji sequences are published in high-contrast, shape-plus-text form at the polling place and in the personal application well before Election Day.
 
 Audio checksum archive:
-- After a ballot is cast, an audio rendering of the recorded checksum (and optionally the emoji sequence) is archived and made available to the voter via the personal application, mailed media, or a phone-accessible playback service. This applies only where a checksum is still generated for pre-cast confirmation; it does not create a post-cast linking identifier for ordinary voters.
+- Only if the optional canary checksum branch is on, and only for canaries. Ordinary voters get no audio souvenir and no linking identifier.
 
 Value-proposition framing (make it about them):
 When discussing impact, map the scenario onto the relevant audience’s jobs, pains, and gains:

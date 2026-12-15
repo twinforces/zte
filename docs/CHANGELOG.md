@@ -2,6 +2,14 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Gist baseline #9
+
+**What:** Public gist now includes vote-box dual-scan, optional canary checksum (`E`+`U`, government on/off), envelope canaries, and mulligan as a government decision with pay-anyway.
+
+**Why:** The gist is the portable spec. This repo's stack is implementation.
+
+**How:** [docs/sources/election-infrastructure-gist-raw.md](sources/election-infrastructure-gist-raw.md). GitHub gist updated.
+
 ## 2026-12-15 — Optional checksum; government decision list
 
 **What:** Checksum is a jurisdiction optional (default off). New [27-government-decisions.md](architecture/27-government-decisions.md).

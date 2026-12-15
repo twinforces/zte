@@ -2,7 +2,7 @@
 
 This is the posterity index. **Invariants** stay in [00-invariants.md](00-invariants.md). **Open items** stay in [14-open-questions.md](14-open-questions.md). This file records *what we deliberately picked*, *why*, and *what we refused*. Detail lives in the numbered notes.
 
-If this list and a later commit disagree, the later architecture note plus git history win. Do not "fix" a rejected option back in because the original prompt still names it. Historical prompt: [ORIGIN-PROMPT.md](../ORIGIN-PROMPT.md) (not the spec). Prior public baseline: [election-infrastructure gist](../sources/election-infrastructure-gist.md) (not the spec).
+If this list and a later commit disagree, the later architecture note plus git history win. Do not "fix" a rejected option back in because the original prompt still names it. Historical prompt: [ORIGIN-PROMPT.md](../ORIGIN-PROMPT.md) (not the spec). Portable rules: [election-infrastructure gist](../sources/election-infrastructure-gist.md) (#9). Stack picks in this file are session implementation.
 
 ## Ground truth and process
 
