@@ -4,7 +4,7 @@
 
 RLA, observers, and mulligan are the human half of zero-trust. Software must make the honest path easy and the dishonest path loud.
 
-Known attacks already run: [RED_TEAM.md](../RED_TEAM.md). Lookalike emoji and sole-office paper capture are **IRL** (operator uniqueness + custody law), not remaining software bugs. We **want unit tests** that inject each DETECTED / patched scenario and assert the signal.
+Known attacks already run: [RED_TEAM.md](../RED_TEAM.md). Lookalike **official** sequences are a designer reject ([28](28-emoji-sequences.md)). Lookalike **shirts** and sole-office paper capture are IRL. We **want unit tests** that inject each DETECTED / patched scenario and assert the signal, including designer reject of lookalike emoji.
 
 ## Dashboard
 

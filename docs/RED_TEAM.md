@@ -29,7 +29,7 @@ Outcome labels match the gist: **FAILURE** (no independent signal), **DETECTED**
 | Selective scanner under-count | DETECTED | Scanner drops or under-counts one candidate |
 | Single corrupt official bulk ledger write | DETECTED | One identity tries multi-party write |
 | Single operator controls paper custody | **FAILURE (IRL)** | Dystopia: same office produces, issues, and holds paper. Blocked by real-world dual-control / observers / seals, not by a software patch. If those IRL controls are also defeated, no technical design can save the election. |
-| Lookalike emoji shirt (Fake Dan Sullivan) | **FAILURE (IRL)** | Election operator uniqueness / banned-list on official sequences. Decoy shirts are statute. Software refuses colliding official sequences; it cannot police a T-shirt. |
+| Lookalike emoji shirt (Fake Dan Sullivan) | **FAILURE (IRL shirt)** / **DETECTED (designer)** | Ballot creator rejects colliding or lookalike **official** sequences (party + candidate + uniqueness). A decoy shirt is statute. |
 | Partisan poll worker marks ballot for non-verifying voter | **FAILURE** (individual) | Assisted marking by single partisan worker; voter never verifies. Gist/VRA: both-party observers + voter-chosen assistant. Residual if the voter still does not look. |
 | Provisional side door (photo-swapped IDs) | **FAILURE → patched** | Crew triggers provisionals on dormant real registrants; ACK never fires |
 | Check-in ACK bypass via provisionals | **FAILURE → patched** | Same as above; provisionals counted after adjudication |
@@ -61,7 +61,7 @@ Most mass or patterned attacks are **DETECTED** by public aggregates, last-name 
 
 **IRL, not software** (do not hunt a code fix):
 
-- **Lookalike emoji:** the election operator publishes unique official sequences (uniqueness threshold, banned list). Colliding official sequences are a designer reject. A decoy shirt is a crime ([18](architecture/18-policy-out-of-band.md)). Software must not generate lookalikes; it cannot arrest a shirt.
+- **Lookalike emoji:** ballot creator **rejects** colliding or lookalike official sequences ([28](architecture/28-emoji-sequences.md)). Party slot, candidate slot, extra uniqueness. A decoy shirt is a crime ([18](architecture/18-policy-out-of-band.md)). Software cannot arrest a shirt.
 - **One office owns production + custody + observers:** dystopian capture of the physical world. Gist paper-custody rules (role separation, dual seals, live observation) are **in-real-life** procedure. If an attacker also owns the observers, software cannot invent a signal. Door-count vs processed sheets still catches stuffing that does *not* match both sides.
 
 Individual unverified assist remains a single-ballot residual even with both-party observers if the voter never looks at the paper.

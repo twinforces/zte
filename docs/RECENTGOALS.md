@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Emoji sequence design goal (active)
+
+**What:** Party + candidate + uniqueness slots. Designer rejects lookalikes.
+
+**Why:** Official sequence is the public identifier. Shirt policing is not software.
+
+**How:** [28-emoji-sequences.md](architecture/28-emoji-sequences.md); gist #13.
+
+**Hash:** pending
+
 ## Known red-team catalog (active)
 
 **What:** Known attacks file. Lookalike / sole-office are IRL. Want harness tests per DETECTED row.

@@ -6,7 +6,7 @@ Documented here so Implementers do not "help" by adding decoy features or GDPR-s
 
 ## In scope for documentation only
 
-- Decoy campaign materials: illegal under severe penalty. No decoy generator, no decoy ballot style in the designer. **Lookalike emoji** (Fake Dan Sullivan shirt) is blocked by the **election operator** (unique official sequences, uniqueness threshold, banned list) plus statute on decoy shirts. Software rejects colliding official sequences. It does not police a T-shirt.
+- Decoy campaign materials: illegal under severe penalty. No decoy generator, no decoy ballot style in the designer. **Lookalike official sequences** are a **ballot-creator reject** ([28](28-emoji-sequences.md)): party slot, candidate slot, uniqueness slots, banned list. A decoy **shirt** is statute. Software does not police clothing.
 - **Sole-office paper capture** (produce + issue + hold, matching stuffing): dystopia. Dual-control, observers, and seals are **IRL**. Software cannot save an election if those physical controls are also owned by the attacker.
 - Detection vs mulligan: software publishes detection. Government decides whether to re-run. Bad actors still pay. Amounts, who pays, and collection are outside the repo. Software must not auto-void a contest. [10-audit-ops.md](10-audit-ops.md).
 - Assisted marking: both parties' observers. The console can require two observer key ids on the command; the statute is not in code.

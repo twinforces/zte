@@ -8,7 +8,7 @@ If the scanner or printer can tell test ballots from ordinary ones before shuffl
 
 NIST Ballot Definition for geometry and registration marks. Standard grid. The designer **emits known image regions where selections may occur**. Counters and the cleaner only look there. Anything outside those rectangles is a stray mark; none are allowed.
 
-Emoji sequences (`ZTE.EmojiSequence`) are a ZTE control channel for canaries/tests, not decoration.
+Emoji sequences (`ZTE.EmojiSequence`) on the **ballot face** are the public identifier: **party slot, candidate slot, extra uniqueness slots**. The designer **rejects** lookalikes and collisions. [28-emoji-sequences.md](28-emoji-sequences.md). Separate from the canary in-band grid binding.
 
 The designer **writes** a YAML forest: 2-space indent, aliases where a contest or box is shared (same node, not a copy). XML is not used. [20-yaml.md](20-yaml.md)
 

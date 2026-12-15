@@ -31,12 +31,14 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md).
 - CQRS: REST+JSON required; gRPC optional second binding. [04-cqrs.md](04-cqrs.md)
 - Mulligan is government; detection still publishes; bad actors pay. [10-audit-ops.md](10-audit-ops.md)
 - Physical shuffler at capture; virtual shuffler at count. [26-shufflers.md](26-shufflers.md)
+- Emoji sequences: party slot, candidate slot, uniqueness slots; designer rejects lookalikes. [28-emoji-sequences.md](28-emoji-sequences.md)
 
 ## Still owed (must not be silent service defaults)
 
 1. **Tie epsilon** for vote-for-1 most-filled (start `0.02` until real ballots; then it is a public operator knob).
 2. Fabric version pin (implementation detail; does not change `LedgerDriver`).
-3. **Red-team unit tests:** Python harness fixtures for each DETECTED / patched row in [RED_TEAM.md](../RED_TEAM.md). IRL rows (lookalike shirt, sole-office custody) are not software failing tests. Designer reject of colliding official emoji *is* a test.
+3. **Red-team unit tests:** Python harness fixtures for each DETECTED / patched row in [RED_TEAM.md](../RED_TEAM.md). IRL rows (lookalike **shirt**, sole-office custody) are not software failing tests. Designer reject of colliding or lookalike official emoji *is* a test ([28](28-emoji-sequences.md)).
+4. Emoji lookalike **metric** (how close is too close): start conservative; exact distance function is a later public knob.
 
 ## Not product work (answered)
 

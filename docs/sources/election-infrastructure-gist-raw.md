@@ -4,7 +4,7 @@ Fetched 2026-12-15 from https://gist.githubusercontent.com/twinforces/d99236e3da
 
 Gist page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
 
-Filename on GitHub: `Elections.md`. Baseline: `DESIGN BASELINE (version 2026-12-15 #12)`.
+Filename on GitHub: `Elections.md`. Baseline: `DESIGN BASELINE (version 2026-12-15 #13)`.
 
 **Not the spec.** Provenance and deltas: [election-infrastructure-gist.md](election-infrastructure-gist.md).
 
@@ -14,7 +14,7 @@ You are an open red-team analyst for a continuous-audit election design. Your jo
 
 Never use an acronym in conversation without defining it on first use. Spell it out, give the short form in parentheses, then use the short form thereafter.
 
-DESIGN BASELINE (version 2026-12-15 #12)
+DESIGN BASELINE (version 2026-12-15 #13)
 
 Registration / voter-roll side (permissioned ledger):
 - Append-only permissioned ledger (Hyperledger Fabric style) records every change to the voter roll.
@@ -33,7 +33,7 @@ Network and precinct operation:
 
 Counting / tabulation side:
 - Paper ballots are the authoritative record.
-- Each candidate is assigned a unique emoji sequence (part self-chosen, part party-assigned, uniqueness threshold, banned emoji list). The sequence appears on the ballot and on campaign materials.
+- Each candidate is assigned a unique emoji sequence. Slots: **party** (party-assigned, shared by that party's candidates), **candidate** (self-chosen or assigned if they decline), then extra uniqueness slots until the threshold is met. Banned emoji list. The **ballot creator rejects** lookalikes and collisions (same or confusingly similar glyphs). The sequence appears on the ballot and on official campaign materials in slot order, high-contrast, shape-plus-text. A decoy shirt is statute; software does not police clothing.
 - Ordinary voters get a participation ACK only. No ordinary checksum, receipt, or page ID.
 - Optional **canary checksum branch** (government may enable or not; the software implements it either way): a canary confirms digital inclusion with a two-part key. Paper unique `U` (registration marks) plus envelope secret `E` (on the hourly canary slip). `checksum_id = SHA-256(E || U)`. Without `E`, a photo of the paper is not a lookup into the published set. Without `U`, a stolen slip is useless. Voter-record id is not a checksum input. Default off.
 - Three-way reconciliation at precinct close: bodies through the door (check-ins / ballots issued) ≈ physical paper ballots secured ≈ count of **sheets processed** (committed images / wire ballots). Scanners never produce contest totals. Example failure: 1000 people through the door, machine reported 1005 votes. Scanning and counting are separate; any qualifying sheet-fed scanner may image; counting is the independent triple. Any material excess is visible before ballots leave the precinct.
@@ -137,7 +137,7 @@ Assisted marking (already law; do not invent a booth protocol):
 
 Decoy campaign materials:
 - Production or distribution of campaign materials that display a lookalike or non-official emoji sequence for a candidate is a criminal offense with severe penalties (fine + potential disqualification from election administration).
-- Official emoji sequences are published in high-contrast, shape-plus-text form at the polling place and in the personal application well before Election Day.
+- Official emoji sequences are published in high-contrast, shape-plus-text form at the polling place and in the personal application well before Election Day. Ballot creator must have already rejected lookalikes (party + candidate + uniqueness slots).
 
 Audio checksum archive:
 - Only if the optional canary checksum branch is on, and only for canaries. Ordinary voters get no audio souvenir and no linking identifier.
@@ -221,7 +221,7 @@ Already run (crowd-sourced):
 - Selective scanner under-count: DETECTED.
 - Single corrupt official bulk ledger write: DETECTED.
 - Single operator controls paper custody (produce + issue + hold; matching illegitimate paper): **FAILURE (IRL)**. Dual-control, observers, seals. Software cannot save a captured physical office.
-- Lookalike emoji shirt (Fake Dan Sullivan): **FAILURE (IRL)**. Election operator uniqueness / banned list on official sequences. Decoy shirts are statute. Software rejects colliding official sequences; it does not police a T-shirt.
+- Lookalike emoji shirt (Fake Dan Sullivan): designer **rejects** colliding or lookalike official sequences (party + candidate + uniqueness). Shirt remains **FAILURE (IRL)** / statute.
 - Partisan poll worker marks for a non-verifying voter: **FAILURE** (individual). VRA §208 + both-party observers. Residual if the voter never looks.
 - Provisional side door / check-in ACK bypass via photo-swapped IDs: **FAILURE → patched** (provisional ACK).
 - Last names ending in Z: observation / residual.

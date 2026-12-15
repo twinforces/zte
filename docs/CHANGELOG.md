@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Emoji slots + designer lookalike reject
+
+**What:** Design goal [28-emoji-sequences.md](architecture/28-emoji-sequences.md): party slot, candidate slot, uniqueness slots. Ballot creator rejects lookalikes. Shirt remains IRL.
+
+**Why:** Fake Dan Sullivan is a same-name / shirt-confusion attack. Structured official sequences plus designer reject. Clothing is statute.
+
+**How:** Note 28; gist #13; `ZTE.EmojiSequence.sequence` min 2 with slot order.
+
+**Hash:** pending
+
 ## 2026-12-15 — Known red-team catalog; IRL vs software; want attack tests
 
 **What:** Crowd-sourced and academic attacks in [RED_TEAM.md](RED_TEAM.md). Lookalike emoji and sole-office custody are **IRL** (operator uniqueness, dual-control). Want Python unit tests that inject DETECTED / patched rows.

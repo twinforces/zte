@@ -4,7 +4,7 @@
 
 Why keep it: coding is easy later; we still need to remember *why* the Architect pass started, including constraints that only show up as a bullet in README.
 
-Current rules: [architecture/CHOICES.md](architecture/CHOICES.md) (why we picked the stack), [architecture/00-invariants.md](architecture/00-invariants.md), and notes [15](architecture/15-endorsement.md)–[27](architecture/27-government-decisions.md).
+Current rules: [architecture/CHOICES.md](architecture/CHOICES.md) (why we picked the stack), [architecture/00-invariants.md](architecture/00-invariants.md), and notes [15](architecture/15-endorsement.md)–[28](architecture/28-emoji-sequences.md).
 
 ---
 
@@ -114,7 +114,7 @@ These were decided in the Architect session and are **not** duplicated as 15–2
 - Precinct mirror WAN: operational (sneakernet / internet / Fabric). [06-registration.md](architecture/06-registration.md).
 - Notifications: mobile OS APIs; `NotificationDriver` is a thin wrap.
 - Synthetics: test fixtures, not a generator product.
-- Per-service red-team twins: not table stake. Known *attack scenarios* are [RED_TEAM.md](RED_TEAM.md) (gist #12 already-run list). Lookalike / sole-office are IRL. Want DETECTED-row unit tests.
+- Per-service red-team twins: not table stake. Known *attack scenarios* are [RED_TEAM.md](RED_TEAM.md) (gist #13 already-run list). Lookalike official sequences: designer reject. Shirt / sole-office are IRL. Want DETECTED-row unit tests.
 - Observer bodies: `SubmitObserverReport` is enough.
 - Assisted marking: VRA §208 + gist; do not invent.
 - Ballot-qualified `party_id` list: election definition. [27-government-decisions.md](architecture/27-government-decisions.md).

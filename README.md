@@ -12,7 +12,7 @@ This repository is in **Architect** phase. There is no application implementatio
 4. [docs/contracts/](docs/contracts/) — driver ports, ZTE JSON Schema extensions, CQRS OpenAPI (REST + JSON only).
 5. [docs/sequences/](docs/sequences/) — message flows.
 6. [docs/architecture/14-open-questions.md](docs/architecture/14-open-questions.md) — remaining decisions.
-7. Notes [15](docs/architecture/15-endorsement.md)–[27](docs/architecture/27-government-decisions.md).
+7. Notes [15](docs/architecture/15-endorsement.md)–[28](docs/architecture/28-emoji-sequences.md).
 8. [docs/ORIGIN-PROMPT.md](docs/ORIGIN-PROMPT.md) — historical session prompt and leftover decisions. **Not the spec.**
 9. [docs/sources/election-infrastructure-gist.md](docs/sources/election-infrastructure-gist.md) — prior public baseline (GitHub gist) the session distilled from. **Not the spec.**
 10. [docs/RED_TEAM.md](docs/RED_TEAM.md) — known crowd-sourced and academic attacks already run. CLI / Ringmaster: do not treat as novel.
