@@ -8,7 +8,7 @@
 
 **How:** [21](architecture/21-governance-knobs.md), [28](architecture/28-emoji-sequences.md); gist #15.
 
-**Hash:** pending
+**Hash:** `fb2679addb796e1fb4c07999e2e394ff083ab334`
 
 ## Emoji sequence design goal (active)
 

@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [21-governance-knobs.md](architecture/21-governance-knobs.md), [28-emoji-sequences.md](architecture/28-emoji-sequences.md); gist #15.
 
-**Hash:** pending
+**Hash:** `fb2679addb796e1fb4c07999e2e394ff083ab334`
 
 ## 2026-12-15 — Emoji slots + designer lookalike reject
 
