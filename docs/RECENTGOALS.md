@@ -8,4 +8,4 @@
 
 **How:** Independent git repo in `~/Development/zte` (not the unused parent Development git). Vendor NIST JSON schemas by SHA. CQRS OpenAPI + ZTE extensions. Mermaid sequences. Placeholder service/client/infra READMEs.
 
-**Hash:** pending first commit
+**Hash:** `284f745951bf785dc91e0f533f39eac3a1ef79eb`
