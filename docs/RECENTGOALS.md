@@ -8,7 +8,7 @@
 
 **How:** [architecture/24-local-store.md](architecture/24-local-store.md). Compose no longer runs Postgres.
 
-**Hash:** pending
+**Hash:** `037f4c658d4e771b40053978a266e0881d0712fb`
 
 ## ORIGIN-PROMPT (active)
 

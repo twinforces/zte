@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [docs/architecture/24-local-store.md](architecture/24-local-store.md).
 
-**Hash:** pending
+**Hash:** `037f4c658d4e771b40053978a266e0881d0712fb`
 
 ## 2026-12-15 — ORIGIN-PROMPT historical intent
 
