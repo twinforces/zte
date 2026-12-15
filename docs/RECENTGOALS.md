@@ -8,7 +8,7 @@
 
 **How:** Notes 19–21, `ZTE.ElectionKnobs`.
 
-**Hash:** pending (uncommitted)
+**Hash:** `af958d842892662f6410a1588f01662a1a0f8b83`
 
 ## Architect skeleton (done)
 
