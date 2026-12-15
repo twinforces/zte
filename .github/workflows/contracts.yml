@@ -1,0 +1,24 @@
+name: contracts
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  json-parse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse vendored NIST JSON and ZTE extensions
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(".")
+          files = list(root.glob("third_party/nist-cdf/**/*.json"))
+          files.append(root / "docs/contracts/zte-extensions.json")
+          if not files:
+              sys.exit("no json contracts found")
+          for p in files:
+              json.loads(p.read_text())
+              print("ok", p)
+          PY

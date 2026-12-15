@@ -1,0 +1,26 @@
+%% Why: commit hashes first so later image publication cannot silently swap pixels.
+sequenceDiagram
+  autonumber
+  participant ScanA as ImagingDriverA
+  participant ScanB as ImagingDriverB
+  participant Agree as AgreementService
+  participant Store as ObjectStoreDriver
+  participant CQRS
+  participant Ledger as LedgerDriver
+  participant BB as BulletinBoardDriver
+
+  ScanA->>Store: put_png
+  ScanB->>Store: put_png
+  ScanA->>Agree: ZTE.ImageCapture role a
+  ScanB->>Agree: ZTE.ImageCapture role b
+  alt Pair mismatch
+    Agree->>CQRS: EEL disagreement event
+    Note over Agree: no commitment
+  else Pair matches
+    Agree->>CQRS: POST /commands/CommitImagePair
+    CQRS->>Ledger: ZTE.ImageCommitment
+    CQRS->>BB: public hash
+    Note over CQRS: later
+    CQRS->>BB: POST /commands/PublishImages
+    Note over BB: cleaned ordinary plus full canary and test
+  end

@@ -1,0 +1,45 @@
+# 03 — NIST CDF profile
+
+## Why
+
+NIST already modeled US contests, geography, voter-record interchange, cast vote records, ballot layout, and election event logs. Cribbing those JSON schemas keeps ZTE interoperable with VVSG-oriented tooling and stops us from inventing a private dialect. ZTE still has invariants NIST never had (image-only scanners, soft-delete-only, canaries, triple count). Those are extensions, not forks of the NIST files.
+
+Unmodified snapshots: [third_party/nist-cdf/NOTICE.md](../../third_party/nist-cdf/NOTICE.md). ZTE types: [docs/contracts/zte-extensions.json](../contracts/zte-extensions.json).
+
+Wire format is JSON. Do not expose NIST XSD on CQRS endpoints.
+
+## Mapping
+
+### VRI (SP 1500-102) — registration
+
+Use `VRI.VoterRecordsRequest` / `VRI.VoterRecordsResponse` (and related lookup types) for roll commands and queries, precinct-oriented records, and oracle-shaped eligibility lookups.
+
+**Required in ZTE profile:** stable voter record id; jurisdiction/geopolitical identifiers that also appear in ERR; UTC timestamps on mutations.
+
+**Forbidden:** interpreting any VRI status as physical erasure. A "removed" or inactive status is a new fact with `ZTE.SoftDeleteAttribution` (`valid=false`). The previous facts remain on the ledger.
+
+### ERR v2 (SP 1500-100r2) — election definition and public aggregates
+
+Use `ElectionResults.ElectionReport` for pre-election definition (contests, candidates, ballot styles, geopolitics) and for **public aggregates**. Lastname frequencies are `ZTE.LastNameFrequencyReport` published beside ERR contest totals, not inside a forked ERR schema.
+
+**Forbidden on scanners:** `ElectionResults.ContestResult` or any counts.
+
+### CVR (SP 1500-103) — counter output only
+
+Use `CVR.CastVoteRecordReport` as the output of `CounterDriver` and as input to the public validation suite.
+
+**Forbidden on `ImagingDriver`:** any CVR type, `CVR.CVRContest`, annotations that interpret marks.
+
+Ordinary CVRs must not include voter ids. After reveal, canary and identified test ballots may carry `ZTE.OracleLink` on a wrapper, not by stuffing voter ids into NIST CVR fields.
+
+### Ballot Definition (SP 1500-20) — designer
+
+Use `BallotDefinition.BallotDefinition` for grid, registration marks, contest geometry. Emoji sequences are `ZTE.EmojiSequence` on the ballot style, not a NIST class.
+
+### Election Event Logging (SP 1500-101) — election-meaningful events
+
+Use `EventLogging.Event` (and device envelope) for official console actions, driver-visible election events, and ledger-adjacent audit events. GELF/Graylog remains for ops logs. Do not dump stack traces into EEL.
+
+## Profile enforcement (later)
+
+Python harness validates instances against vendored draft-04/07 schemas, then against ZTE predicates (no CVR on image capture, no hard delete, UTC, PNG-only imaging metadata). Red-team twins try to violate the predicates.

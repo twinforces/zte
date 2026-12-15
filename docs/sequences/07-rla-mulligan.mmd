@@ -1,0 +1,26 @@
+%% Why: detection is enough. RLA expansion and mulligan are commands with evidence ids, not office discretion off-record.
+sequenceDiagram
+  autonumber
+  actor Auditor
+  participant Console
+  participant CQRS
+  participant BB as BulletinBoardDriver
+  participant Ledger as LedgerDriver
+  actor Observers
+
+  Auditor->>Console: Request RLA sample
+  Console->>CQRS: GET /queries/RLASample
+  CQRS->>BB: committed image ids
+  CQRS-->>Console: sample
+  Note over Auditor: compare paper to published images
+
+  alt Sample expands cleanly
+    Console->>CQRS: record expansion
+    CQRS->>Ledger: append RLA facts
+  else Detection
+    Observers->>CQRS: POST /commands/SubmitObserverReport
+    Auditor->>CQRS: POST /commands/TriggerMulligan
+    Note over CQRS: ZTE.MulliganTrigger
+    CQRS->>Ledger: append trigger
+    CQRS->>BB: publish trigger freeze ordinary counting
+  end

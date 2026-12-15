@@ -1,0 +1,49 @@
+# Secrets and keys (never commit)
+.env
+.env.*
+*.pem
+*.key
+id_rsa
+id_rsa.pub
+*.p12
+*.pfx
+secrets/
+**/credentials.json
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+*.egg-info/
+
+# Node / web
+node_modules/
+.next/
+.turbo/
+coverage/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+
+# React Native
+ios/Pods/
+*.xcuserstate
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Containers / local data
+*.log
+data/
+volumes/

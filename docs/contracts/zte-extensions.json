@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/07/schema#",
+  "$id": "https://twinforces.github.io/zte/schema/zte-extensions.json",
+  "title": "ZTE extensions to NIST Voting CDF JSON",
+  "description": "Types NIST CDFs do not provide. Used on CQRS and driver ports. Does not fork vendored NIST files. All times are UTC ISO-8601.",
+  "definitions": {
+    "ZTE.UtcInstant": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC instant, ISO-8601, e.g. 2026-11-03T19:05:01Z"
+    },
+    "ZTE.Sha256Hex": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "ZTE.Error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "code", "message"],
+      "properties": {
+        "@type": { "const": "ZTE.Error" },
+        "code": { "type": "string" },
+        "message": { "type": "string" },
+        "retryable": { "type": "boolean" },
+        "correlation_id": { "type": "string" }
+      }
+    },
+    "ZTE.CommandMeta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "idempotency_key", "issued_at"],
+      "properties": {
+        "@type": { "const": "ZTE.CommandMeta" },
+        "idempotency_key": { "type": "string", "minLength": 1 },
+        "issued_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "actor_key_id": { "type": "string", "description": "Hardware-key id when an official signs" }
+      }
+    },
+    "ZTE.ImageCapture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "device_id", "captured_at", "png_sha256", "content_type"],
+      "properties": {
+        "@type": { "const": "ZTE.ImageCapture" },
+        "device_id": { "type": "string", "minLength": 1 },
+        "captured_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "object_store_id": { "type": "string" },
+        "content_type": { "const": "image/png" },
+        "pair_id": { "type": "string", "description": "Dual-scanner agreement pair" },
+        "scanner_role": { "enum": ["a", "b"] }
+      }
+    },
+    "ZTE.ImageCommitment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "png_sha256", "committed_at"],
+      "properties": {
+        "@type": { "const": "ZTE.ImageCommitment" },
+        "png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "pair_id": { "type": "string" },
+        "ledger_tx_id": { "type": "string" },
+        "bulletin_board_id": { "type": "string" },
+        "committed_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "batch_id": { "type": "string" }
+      }
+    },
+    "ZTE.CanaryIssuance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "page_id", "oracle_id", "issued_at"],
+      "properties": {
+        "@type": { "const": "ZTE.CanaryIssuance" },
+        "page_id": { "type": "string", "description": "Rate-limited public page id" },
+        "oracle_id": { "type": "string" },
+        "issued_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "precinct_id": { "type": "string" }
+      }
+    },
+    "ZTE.TestBallotCommit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "oracle_id", "intent_sha256", "committed_at"],
+      "properties": {
+        "@type": { "const": "ZTE.TestBallotCommit" },
+        "oracle_id": { "type": "string" },
+        "intent_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "committed_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "ballot_style_id": { "type": "string" }
+      }
+    },
+    "ZTE.TestBallotReveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "oracle_id", "intent_sha256", "revealed_at"],
+      "properties": {
+        "@type": { "const": "ZTE.TestBallotReveal" },
+        "oracle_id": { "type": "string" },
+        "intent_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "revealed_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "matched_png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "notes": { "type": "string" }
+      }
+    },
+    "ZTE.SoftDeleteAttribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "record_id", "valid", "attributed_key_id", "at", "reason"],
+      "properties": {
+        "@type": { "const": "ZTE.SoftDeleteAttribution" },
+        "record_id": { "type": "string" },
+        "valid": { "const": false },
+        "attributed_key_id": { "type": "string" },
+        "endorsement_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "ZTE.HardwareKeyEnrollment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "key_id", "role", "enrolled_at", "attestation"],
+      "properties": {
+        "@type": { "const": "ZTE.HardwareKeyEnrollment" },
+        "key_id": { "type": "string" },
+        "role": { "enum": ["official", "auditor", "oracle", "observer"] },
+        "enrolled_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "attestation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["protocol"],
+          "properties": {
+            "protocol": { "enum": ["fido2", "piv"] },
+            "aaguid": { "type": "string" },
+            "fips": { "type": "boolean" }
+          }
+        },
+        "endorsement_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "ZTE.CounterReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "counter_id", "image_set_id", "cvr_report_sha256", "contest_result_sha256", "interpretation_log_sha256", "completed_at"],
+      "properties": {
+        "@type": { "const": "ZTE.CounterReport" },
+        "counter_id": { "type": "string" },
+        "image_set_id": { "type": "string" },
+        "cvr_report_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "contest_result_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "interpretation_log_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "completed_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
+      }
+    },
+    "ZTE.CounterAgreement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "image_set_id", "status", "counter_ids", "decided_at"],
+      "properties": {
+        "@type": { "const": "ZTE.CounterAgreement" },
+        "image_set_id": { "type": "string" },
+        "status": { "enum": ["agreed", "disagreed"] },
+        "counter_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "decided_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
+      }
+    },
+    "ZTE.CounterDisagreement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "image_set_id", "counter_ids", "summary", "detected_at"],
+      "properties": {
+        "@type": { "const": "ZTE.CounterDisagreement" },
+        "image_set_id": { "type": "string" },
+        "counter_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 3
+        },
+        "summary": { "type": "string" },
+        "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
+      }
+    },
+    "ZTE.MulliganTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "election_id", "reason_code", "triggered_at"],
+      "properties": {
+        "@type": { "const": "ZTE.MulliganTrigger" },
+        "election_id": { "type": "string" },
+        "reason_code": {
+          "enum": [
+            "counter_disagreement",
+            "canary_miss",
+            "dual_scan_systematic",
+            "observer_accepted",
+            "other"
+          ]
+        },
+        "triggered_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "evidence_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "ZTE.PersonalViewAck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "kind", "at"],
+      "properties": {
+        "@type": { "const": "ZTE.PersonalViewAck" },
+        "kind": { "enum": ["participation", "provisional"] },
+        "at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "precinct_id": { "type": "string" },
+        "note": {
+          "type": "string",
+          "description": "Must not contain ordinary ballot content or contest choices"
+        }
+      }
+    },
+    "ZTE.LastNameFrequencyReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "as_of", "rows"],
+      "properties": {
+        "@type": { "const": "ZTE.LastNameFrequencyReport" },
+        "as_of": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "jurisdiction_id": { "type": "string" },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["lastname", "count"],
+            "properties": {
+              "lastname": { "type": "string" },
+              "count": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "ZTE.EmojiSequence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "ballot_style_id", "sequence"],
+      "properties": {
+        "@type": { "const": "ZTE.EmojiSequence" },
+        "ballot_style_id": { "type": "string" },
+        "sequence": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        }
+      }
+    },
+    "ZTE.OracleLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "kind", "oracle_id"],
+      "properties": {
+        "@type": { "const": "ZTE.OracleLink" },
+        "kind": { "enum": ["canary", "test"] },
+        "oracle_id": { "type": "string" },
+        "page_id": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,169 @@
+openapi: 3.0.3
+info:
+  title: ZTE CQRS API
+  version: 0.0.1
+  description: |
+    REST + JSON only. Commands change facts or enqueue jobs. Queries never mutate.
+    Bodies use ZTE extensions and NIST Voting CDF JSON types (see third_party/nist-cdf).
+    Any implementation of this API is indistinguishable from any other.
+  contact:
+    name: twinforces/zte
+servers:
+  - url: https://cqrs.example.invalid
+    description: Placeholder; no implementation in Architect pass
+tags:
+  - name: commands
+  - name: queries
+paths:
+  /commands/{name}:
+    post:
+      tags: [commands]
+      summary: Execute a named command
+      operationId: postCommand
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+            enum:
+              - EnrollHardwareKey
+              - RegisterVoter
+              - SoftDeleteVoter
+              - IssueCanary
+              - CommitTestBallot
+              - RevealTestBallot
+              - CommitImagePair
+              - PublishImages
+              - RecordCounterReport
+              - TriggerMulligan
+              - SubmitObserverReport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommandEnvelope"
+      responses:
+        "200":
+          description: Command accepted or completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+  /queries/{name}:
+    get:
+      tags: [queries]
+      summary: Run a named query
+      operationId: getQuery
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+            enum:
+              - PersonalStatus
+              - PublicAggregates
+              - LastNameFrequencies
+              - ImageSet
+              - CounterAgreement
+              - CanaryPage
+              - RLASample
+        - in: query
+          name: as_of
+          schema:
+            type: string
+            format: date-time
+          description: UTC ISO-8601; omit for latest public read model
+        - in: query
+          name: id
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Query result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryResult"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+components:
+  responses:
+    Error:
+      description: Error envelope
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ZTE.Error"
+  schemas:
+    ZTE.Error:
+      type: object
+      required: ["@type", "code", "message"]
+      properties:
+        "@type":
+          type: string
+          enum: ["ZTE.Error"]
+        code:
+          type: string
+        message:
+          type: string
+        retryable:
+          type: boolean
+        correlation_id:
+          type: string
+    CommandEnvelope:
+      type: object
+      required: ["meta", "body"]
+      properties:
+        meta:
+          $ref: "#/components/schemas/ZTE.CommandMeta"
+        body:
+          type: object
+          additionalProperties: true
+          description: Command-specific payload; $ref ZTE extensions or NIST CDF in handlers
+    ZTE.CommandMeta:
+      type: object
+      required: ["@type", "idempotency_key", "issued_at"]
+      properties:
+        "@type":
+          type: string
+          enum: ["ZTE.CommandMeta"]
+        idempotency_key:
+          type: string
+        issued_at:
+          type: string
+          format: date-time
+        actor_key_id:
+          type: string
+    CommandResult:
+      type: object
+      required: ["accepted"]
+      properties:
+        accepted:
+          type: boolean
+        ledger_tx_id:
+          type: string
+        bulletin_board_id:
+          type: string
+    QueryResult:
+      type: object
+      required: ["as_of", "body"]
+      properties:
+        as_of:
+          type: string
+          format: date-time
+        body:
+          type: object
+          additionalProperties: true

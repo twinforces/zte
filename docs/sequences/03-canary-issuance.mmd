@@ -1,0 +1,24 @@
+%% Why: scarce public page-ids let the public catch missing canaries without deanonymizing ordinary ballots.
+sequenceDiagram
+  autonumber
+  actor Public
+  participant Page as PublicCanaryPage
+  participant CQRS
+  participant Oracle as OracleDriver
+  participant Ledger as LedgerDriver
+  participant BB as BulletinBoardDriver
+
+  Public->>Page: Request canary page-id
+  Page->>CQRS: POST /commands/IssueCanary
+  CQRS->>Oracle: rate-limit check
+  alt Rate exceeded
+    Oracle-->>CQRS: reject
+    CQRS-->>Page: 409 ZTE.Error
+    Page-->>Public: try later
+  else Allowed
+    Oracle-->>CQRS: ZTE.CanaryIssuance
+    CQRS->>Ledger: append issuance
+    CQRS->>BB: publish page-id not the voter
+    CQRS-->>Page: page_id
+    Page-->>Public: public page-id
+  end

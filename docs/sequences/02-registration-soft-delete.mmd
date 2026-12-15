@@ -1,0 +1,28 @@
+%% Why: roll mutations are VRI-shaped, append-only, mirrored. Soft-delete never erases bytes.
+sequenceDiagram
+  autonumber
+  actor Applicant
+  participant Web
+  participant CQRS
+  participant Oracles as OracleDriver
+  participant Ledger as LedgerDriver
+  participant Mirror as PrecinctMirror
+
+  Applicant->>Web: Submit registration
+  Web->>CQRS: POST /commands/RegisterVoter
+  Note over CQRS: NIST VRI request plus ZTE.CommandMeta
+  CQRS->>Oracles: eligibility lookup
+  Oracles-->>CQRS: VRI-shaped response
+  CQRS->>Ledger: append registration fact
+  Ledger-->>CQRS: ledger_tx_id
+  CQRS->>Mirror: replicate fact
+  Mirror-->>CQRS: ack
+  CQRS-->>Web: accepted
+
+  actor Official
+  Official->>CQRS: POST /commands/SoftDeleteVoter
+  Note over CQRS: ZTE.SoftDeleteAttribution valid equals false
+  CQRS->>Ledger: soft_delete
+  Ledger-->>CQRS: new fact id previous facts remain
+  CQRS->>Mirror: replicate valid false
+  CQRS-->>Official: accepted

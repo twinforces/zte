@@ -1,0 +1,18 @@
+%% Why: official power is attribution, not correctness. Keys are ledger facts with multi-party endorsement.
+sequenceDiagram
+  autonumber
+  actor Official
+  participant Console
+  participant CQRS
+  participant Ledger as LedgerDriver
+  actor Endorsers
+
+  Official->>Console: Present YubiKey 5 FIPS or FIDO2/PIV
+  Console->>CQRS: POST /commands/EnrollHardwareKey
+  Note over CQRS: ZTE.HardwareKeyEnrollment
+  CQRS->>Ledger: append enrollment fact
+  Ledger->>Endorsers: request endorsements
+  Endorsers-->>Ledger: M-of-N signatures
+  Ledger-->>CQRS: ledger_tx_id
+  CQRS-->>Console: accepted
+  Console-->>Official: key_id enrolled

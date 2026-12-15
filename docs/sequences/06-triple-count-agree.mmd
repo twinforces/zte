@@ -1,0 +1,28 @@
+%% Why: three counters, no silent average. Public aggregates ride ERR plus lastname frequencies.
+sequenceDiagram
+  autonumber
+  participant BB as BulletinBoardDriver
+  participant C1 as CounterDriver1
+  participant C2 as CounterDriver2
+  participant C3 as CounterDriver3
+  participant CQRS
+  participant Dash as Dashboard
+
+  BB-->>C1: image_set_id
+  BB-->>C2: image_set_id
+  BB-->>C3: image_set_id
+  C1->>CQRS: POST /commands/RecordCounterReport
+  C2->>CQRS: POST /commands/RecordCounterReport
+  C3->>CQRS: POST /commands/RecordCounterReport
+  Note over CQRS: NIST CVR plus ERR contest hashes
+  alt All three agree
+    CQRS->>BB: ZTE.CounterAgreement agreed
+    CQRS->>BB: ERR aggregates
+    CQRS->>BB: ZTE.LastNameFrequencyReport
+    Dash->>CQRS: GET /queries/PublicAggregates
+    CQRS-->>Dash: as_of plus body
+  else Disagreement
+    CQRS->>BB: ZTE.CounterDisagreement
+    Dash->>CQRS: GET /queries/CounterAgreement
+    CQRS-->>Dash: disagreed
+  end

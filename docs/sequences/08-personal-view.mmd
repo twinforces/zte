@@ -1,0 +1,22 @@
+%% Why: the voter can see status and ACKs without a ballot receipt that enables coercion.
+sequenceDiagram
+  autonumber
+  actor Voter
+  participant Phone
+  participant CQRS
+  participant Notify as NotificationDriver
+  participant BB as BulletinBoardDriver
+
+  Voter->>Phone: Open personal view
+  Phone->>CQRS: GET /queries/PersonalStatus
+  CQRS-->>Phone: status no contest choices
+  Phone->>CQRS: GET /queries/PublicAggregates
+  CQRS->>BB: read model
+  CQRS-->>Phone: aggregates as_of
+  CQRS->>Notify: ZTE.PersonalViewAck participation
+  Notify-->>Voter: ACK
+  opt Provisional
+    CQRS->>Notify: ZTE.PersonalViewAck provisional
+    Notify-->>Voter: provisional ACK
+  end
+  Note over Phone: ordinary ballot content never present
