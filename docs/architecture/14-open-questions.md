@@ -23,7 +23,7 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md).
 - YAML: forests + aliases as relationships. Tools write pretty **flow** `{}` `[]` (2-space, wrap at 100); read all legal YAML. [20-yaml.md](20-yaml.md)
 - Identity: UUIDv7 PKs; class + UUID is the pointer. Optional checksum `E`+`U` (default off). [22-identity.md](22-identity.md)
 - Government decision list: [27-government-decisions.md](27-government-decisions.md).
-- RLA `alpha`, endorsement SLA, mark-fill threshold: **governance knobs**. Start mark threshold at 10%; vote-for-1 uses most-filled box. [21-governance-knobs.md](21-governance-knobs.md)
+- RLA `alpha`, endorsement SLA, mark-fill threshold: **governance knobs**. Start mark threshold at 10%; vote-for-1 uses most-filled box; tie epsilon is half the threshold. [21-governance-knobs.md](21-governance-knobs.md)
 - Canaries: walk-up; staff envelope; page-id after commit; paper wins spoilers. [23-canary-oracle.md](23-canary-oracle.md)
 - Local store: DuckDB file, not Postgres. [24-local-store.md](24-local-store.md)
 - Official keys: FIPS 201 PIV; token only unlocks. [25-auth-piv.md](25-auth-piv.md)
@@ -31,14 +31,15 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md).
 - CQRS: REST+JSON required; gRPC optional second binding. [04-cqrs.md](04-cqrs.md)
 - Mulligan is government; detection still publishes; bad actors pay. [10-audit-ops.md](10-audit-ops.md)
 - Physical shuffler at capture; virtual shuffler at count. [26-shufflers.md](26-shufflers.md)
-- Emoji sequences: party slot, candidate slot, uniqueness slots; designer rejects lookalikes. [28-emoji-sequences.md](28-emoji-sequences.md)
+- Emoji sequences: party slot, candidate slot, uniqueness slots; **official distinctive allow-list**; designer rejects lookalikes. [28-emoji-sequences.md](28-emoji-sequences.md)
 
 ## Still owed (must not be silent service defaults)
 
-1. **Tie epsilon** for vote-for-1 most-filled (start `0.02` until real ballots; then it is a public operator knob).
-2. Fabric version pin (implementation detail; does not change `LedgerDriver`).
-3. **Red-team unit tests:** Python harness fixtures for each DETECTED / patched row in [RED_TEAM.md](../RED_TEAM.md). IRL rows (lookalike **shirt**, sole-office custody) are not software failing tests. Designer reject of colliding or lookalike official emoji *is* a test ([28](28-emoji-sequences.md)).
-4. Emoji lookalike **metric** (how close is too close): start conservative; exact distance function is a later public knob.
+1. Fabric version pin (implementation detail; does not change `LedgerDriver`).
+2. **Red-team unit tests:** Python harness fixtures for each DETECTED / patched row in [RED_TEAM.md](../RED_TEAM.md). IRL rows (lookalike **shirt**, sole-office custody) are not software failing tests. Designer reject of colliding or lookalike official emoji *is* a test ([28](28-emoji-sequences.md)).
+3. Exact members of the official emoji allow-list (jurisdiction publishes distinctive glyphs). Lookalike **metric** among those glyphs: start conservative.
+
+Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-governance-knobs.md)).
 
 ## Not product work (answered)
 

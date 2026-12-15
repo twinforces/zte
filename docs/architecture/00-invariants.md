@@ -16,7 +16,7 @@ Stack and format picks (DuckDB, Redis, YAML, languages, Fabric, …) with **why*
 ## Capture and count
 
 - Scanners produce images only: PNG + device id + UTC ISO-8601 timestamp. No tally, no NIST CVR, no contest totals on the scanner.
-- Dual independent scanners on **live ballots** must agree on **vote boxes**, not pixels: each side yields a `ZTE.WireBallot`. Fill threshold and vote-for-1 "most filled" are knobs (start threshold at 10%). Disagreement is an event, not a silent pick-one. **Qualification** of a scanner vendor: 300 dpi optical floor, fiducial residual ≤ 2 px, box residual ≤ 1 px, published B/W, 1-pixel stretch grid plus a semantic glyph test. Live contract stays boxes. See [19-wire-ballot.md](19-wire-ballot.md) and [21-governance-knobs.md](21-governance-knobs.md).
+- Dual independent scanners on **live ballots** must agree on **vote boxes**, not pixels: each side yields a `ZTE.WireBallot`. Fill threshold (start 10%) and vote-for-1 most-filled are knobs. Tie epsilon is **half the fill threshold**. Disagreement is an event, not a silent pick-one. **Qualification** of a scanner vendor: 300 dpi optical floor, fiducial residual ≤ 2 px, box residual ≤ 1 px, published B/W, 1-pixel stretch grid plus a semantic glyph test. Live contract stays boxes. See [19-wire-ballot.md](19-wire-ballot.md) and [21-governance-knobs.md](21-governance-knobs.md).
 - Counting is separate from capture and is triple: at least three independent implementations of `CounterDriver` (first copies: C++, Go, Rust), public validation suite. Shared C++ LCD may hash files and compute geometry only, never classify marks. More languages are welcome. Any qualifying sheet-fed scanner may image.
 - Precinct close reconciles **door count ≈ physical paper ≈ processed sheet count**, not scanner contest totals.
 - Test ballots are injected via external oracles plus a **physical** shuffler so scanners cannot distinguish them in advance. Virtual shufflers wait for the counting slice. [26-shufflers.md](26-shufflers.md).
@@ -25,7 +25,7 @@ Stack and format picks (DuckDB, Redis, YAML, languages, Fabric, …) with **why*
 
 - Detection is enough. Software publishes the detection and who is on the hook. A **mulligan is a government decision** (race may not matter, error may be small, they may save the money). Bad actors still pay. The system is not required to prove who before shouting, and not required to auto-void the contest.
 - Assisted marking is already law (VRA §208: voter-chosen assistant) and gist (both-party observers; ledger log). Software records. Do not invent a booth protocol.
-- Decoy campaign materials are illegal under severe penalty (policy invariant; the software still must not provide decoy features). Official emoji sequences are party + candidate + uniqueness; the ballot creator rejects lookalikes. [28-emoji-sequences.md](28-emoji-sequences.md).
+- Decoy campaign materials are illegal under severe penalty (policy invariant; the software still must not provide decoy features). Official emoji sequences are party + candidate + uniqueness from a **distinctive allow-list**; the ballot creator rejects lookalikes and off-list glyphs. [28-emoji-sequences.md](28-emoji-sequences.md).
 
 ## Architecture defaults
 

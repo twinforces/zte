@@ -114,14 +114,14 @@ These were decided in the Architect session and are **not** duplicated as 15–2
 - Precinct mirror WAN: operational (sneakernet / internet / Fabric). [06-registration.md](architecture/06-registration.md).
 - Notifications: mobile OS APIs; `NotificationDriver` is a thin wrap.
 - Synthetics: test fixtures, not a generator product.
-- Per-service red-team twins: not table stake. Known *attack scenarios* are [RED_TEAM.md](RED_TEAM.md) (gist #13 already-run list). Lookalike official sequences: designer reject. Shirt / sole-office are IRL. Want DETECTED-row unit tests.
+- Per-service red-team twins: not table stake. Known *attack scenarios* are [RED_TEAM.md](RED_TEAM.md) (gist already-run list). Lookalike official sequences: designer reject. Shirt / sole-office are IRL. Want DETECTED-row unit tests.
 - Observer bodies: `SubmitObserverReport` is enough.
 - Assisted marking: VRA §208 + gist; do not invent.
 - Ballot-qualified `party_id` list: election definition. [27-government-decisions.md](architecture/27-government-decisions.md).
 - Freeze cutoff: legislative trade-off (7-day possible vs time to notice a roll hack).
 - Operator knobs (`alpha`, SLA): public, not harness-owned.
 - Fabric version pin: implementation detail.
-- Vote-for-1 tie epsilon: start `0.02` until real ballots ([21-governance-knobs.md](architecture/21-governance-knobs.md)).
+- Vote-for-1 tie epsilon: **half the fill threshold** ([21-governance-knobs.md](architecture/21-governance-knobs.md)).
 - Official console vs web stack: still undecided, not blocking. [17-languages.md](architecture/17-languages.md).
 
 **Said once, easy to lose**

@@ -2,7 +2,7 @@
 
 This is the posterity index. **Invariants** stay in [00-invariants.md](00-invariants.md). **Open items** stay in [14-open-questions.md](14-open-questions.md). This file records *what we deliberately picked*, *why*, and *what we refused*. Detail lives in the numbered notes.
 
-If this list and a later commit disagree, the later architecture note plus git history win. Do not "fix" a rejected option back in because the original prompt still names it. Historical prompt: [ORIGIN-PROMPT.md](../ORIGIN-PROMPT.md) (not the spec). Portable rules: [election-infrastructure gist](../sources/election-infrastructure-gist.md) (#13). Known attacks: [RED_TEAM.md](../RED_TEAM.md). Stack picks in this file are session implementation.
+If this list and a later commit disagree, the later architecture note plus git history win. Do not "fix" a rejected option back in because the original prompt still names it. Historical prompt: [ORIGIN-PROMPT.md](../ORIGIN-PROMPT.md) (not the spec). Portable rules: [election-infrastructure gist](../sources/election-infrastructure-gist.md) (#15). Known attacks: [RED_TEAM.md](../RED_TEAM.md). Stack picks in this file are session implementation.
 
 ## Ground truth and process
 
@@ -22,7 +22,7 @@ If this list and a later commit disagree, the later architecture note plus git h
 | Physical shuffler at capture; virtual at count | Hopper is hardware. Counters get a permuted image set so order is not a side channel. | Software-fake paper shuffle; counters see scan order | [26](26-shufflers.md) |
 | Optional checksum **E + U** (default off) | Government may add digital inclusion proof for canaries. Envelope still meters. | Required checksum; `U` or voter-record id as the only key | [22](22-identity.md), [27](27-government-decisions.md) |
 | Test ballots via external oracles + physical shuffler | Scanners must not know which sheets are tests in advance. | Office-printed "test mode" | [07](07-ballot-production.md) |
-| Emoji: **party + candidate + uniqueness**; designer rejects lookalikes | Same-name and shirt-confusion attacks. Official sequence is structured. Shirt remains IRL statute. | Unstructured decoration; colliding official sequences | [28](28-emoji-sequences.md) |
+| Emoji: **party + candidate + uniqueness**; **distinctive allow-list**; designer rejects lookalikes | Same-name and shirt-confusion attacks. Voters must not squint (frown vs smile). Shirt remains IRL statute. | Unstructured decoration; Unicode free-for-all; colliding official sequences | [28](28-emoji-sequences.md) |
 
 ## Data formats and identity
 
@@ -64,7 +64,7 @@ If this list and a later commit disagree, the later architecture note plus git h
 | **Withholding is an attack** (public, timed) | Silence is not consent. SLA seconds are a knob. Status-quo / expand-N / freeze are outcomes. | Wait forever; treat missing sig as approval | [15](15-endorsement.md) |
 | Canary **hourly envelope** at the precinct | Gist: walk-up, staff meter. Physical slips beat chaincode mint. Page-id after image commit. Paper wins spoiler speech. | Unlimited page-id; office-picked canaries; required Patriots chaincode | [23](23-canary-oracle.md) |
 | RLA `alpha`, endorsement SLA, mark-fill threshold: **operator knobs, public** | Political and empirical numbers must not hide in headers or in the Python harness. Changing a knob is a 3-of-5 fact on the bulletin board. | Compile `0.05` / 50% fill as law; secret harness-only numbers | [21](21-governance-knobs.md) |
-| Start mark threshold **10%**; vote-for-1 **most filled** | Voter-intent generous (check, X, weak pencil). 50% throws those away. Dual-scan still compares bits, not percents. | 50% fill as default; silent pick on fill ties | [21](21-governance-knobs.md) |
+| Start mark threshold **10%**; vote-for-1 **most filled**; tie epsilon **half the threshold** | Voter-intent generous (check, X, weak pencil). Close fills (within 50% of the threshold, so 5% fill at default) are a tie, not a silent pick. | 50% fill as the mark floor; compiled `0.02` epsilon | [21](21-governance-knobs.md) |
 | Policy, fines, decoy ban: **documented, not coded** | Software must not ship decoy features. Courts and statutes own penalties. | Encode double-cost fine as a payment API | [18](18-policy-out-of-band.md) |
 
 ## Ops, license, auth
@@ -92,4 +92,4 @@ If this list and a later commit disagree, the later architecture note plus git h
 
 ## Still owed (not silent defaults)
 
-See [14-open-questions.md](14-open-questions.md): vote-for-1 tie epsilon (example `0.02` until real ballots), Fabric version pin. `party_id` list and freeze cutoff are legislative / election-definition, not silent service defaults.
+See [14-open-questions.md](14-open-questions.md): Fabric version pin. Tie epsilon is `0.5 * mark_fill_threshold`. `party_id` list and freeze cutoff are legislative / election-definition, not silent service defaults.

@@ -32,7 +32,7 @@ This `WireBallot` language is also the counter test suite. The ballot subsystem 
 
 No contest totals. No voter id on ordinary ballots. Canary/test wrappers may add `ZTE.OracleLink` after reveal.
 
-Dual-scan path: each scanner PNG -> fill fraction per box -> apply **knobs** (default 10% threshold; vote-for-1 uses most-filled box) -> `WireBallot`. Agreement compares the two wire ballots, not the percentages. Equal -> commit both PNG SHA-256s plus the agreed wire ballot. Unequal -> EEL, no commit. See [21-governance-knobs.md](21-governance-knobs.md).
+Dual-scan path: each scanner PNG -> fill fraction per box -> apply **knobs** (default 10% threshold; vote-for-1 uses most-filled box; tie epsilon is **half the threshold**) -> `WireBallot`. Agreement compares the two wire ballots, not the percentages. Equal -> commit both PNG SHA-256s plus the agreed wire ballot. Unequal -> EEL, no commit. See [21-governance-knobs.md](21-governance-knobs.md).
 
 SHA-256 still names the **files**. Agreement names the **marks**.
 

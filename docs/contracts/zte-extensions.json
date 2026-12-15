@@ -382,7 +382,7 @@
         "@type": { "const": "ZTE.ElectionKnobs" },
         "rla_alpha": { "type": "number", "minimum": 0, "maximum": 1, "description": "RLA risk limit; governance" },
         "mark_fill_threshold": { "type": "number", "minimum": 0, "maximum": 1, "description": "Start 0.10; fill fraction that counts as a mark" },
-        "mark_fill_tie_epsilon": { "type": "number", "minimum": 0, "maximum": 1, "description": "Vote-for-1: if top two fills differ by less than this, do not pick; start 0.02" },
+        "mark_fill_tie_epsilon": { "type": "number", "minimum": 0, "maximum": 1, "description": "Derived 0.5 * mark_fill_threshold. Vote-for-1: if top two fills differ by less than this, do not pick. Optional published copy; must match 0.5 * threshold." },
         "vote_for_one_argmax": { "type": "boolean", "description": "If true, single office uses most-filled box at or above threshold" }
       }
     },

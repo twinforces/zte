@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Tie epsilon + distinctive emoji allow-list (active)
+
+**What:** Tie epsilon is half the fill threshold. Official emoji list is distinctive glyphs only.
+
+**Why:** No silent close picks. No squinting at smile vs frown.
+
+**How:** [21](architecture/21-governance-knobs.md), [28](architecture/28-emoji-sequences.md); gist #15.
+
+**Hash:** pending
+
 ## Emoji sequence design goal (active)
 
 **What:** Party + candidate + uniqueness slots. Designer rejects lookalikes.

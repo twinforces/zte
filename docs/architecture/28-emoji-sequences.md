@@ -12,19 +12,29 @@ Each candidate's official sequence is an ordered list of glyphs. Slots have role
 
 1. **Party** — party-assigned. Shared by that party's candidates in this election. Voters can learn "elephant / donkey / whatever this jurisdiction published" once.
 2. **Candidate** — self-chosen (or assigned if they decline). Unique among candidates **within** that party, and unique as a full sequence statewide for this election.
-3. **Etc.** — extra uniqueness slots as needed (contest, uniqueness padding, banned-list replacements). The designer adds slots until the uniqueness threshold is met. Do not invent a long secret passphrase of emoji.
+3. **Etc.** — extra uniqueness slots as needed (contest, uniqueness padding). Glyphs must still come from the official list. The designer adds slots until the uniqueness threshold is met. Do not invent a long secret passphrase of emoji.
 
 The published sequence is the concatenation in slot order. Campaign materials that display the official sequence must show **all** slots, high-contrast, shape-plus-text, same order as the ballot.
 
 `ZTE.EmojiSequence.sequence` is that ordered list. Slot 0 is party, slot 1 is candidate, later slots are uniqueness. Named fields can wait; the order is the contract.
 
+## Official allow-list (distinctive glyphs)
+
+There is an **official list of allowed emoji**, published with the election definition. Only those glyphs may appear in any slot.
+
+The list is a human-factors choice: **very distinctive** shapes, not near-twins. People must not squint to tell a frown from a smile (even though humans are good at facial expressions at conversation distance). Prefer high-contrast silhouettes that survive newsprint, cheap color, and 300 dpi scans: animals, objects, simple symbols. Do not put 😀 and 🙁 on the same list. Skin-tone variants of the same glyph are one glyph or none.
+
+This is an **allow-list**, not a banned list with the rest of Unicode open. Anything not on the list is a designer reject.
+
+The jurisdiction publishes the list (3-of-5). Changing it is a knob. The designer does not invent new faces. Humans are good at facial expressions at conversation distance; a ballot mark is not a face across a table. Distinctive objects beat similar smiles.
+
 ## Designer reject (software)
 
 The ballot creator **must not emit** a ballot definition if any of these fail:
 
+- A glyph is **not on the official allow-list**.
 - Two candidates share the same full sequence.
-- Two sequences are **lookalikes** (same or confusingly similar glyphs: near-duplicate faces, skin-tone-only diffs, obvious homoglyphs). Exact similarity metric is a public operator knob later; start conservative (reject close family matches).
-- A glyph is on the **banned list** (confusable, offensive, or too low-contrast at print size).
+- Two sequences are **lookalikes** even among allowed glyphs (homoglyphs that slipped onto the list). Start conservative.
 - Party slot disagrees with the candidate's `party_id` in the election definition.
 - Uniqueness threshold not met (too few slots or too common a pair).
 

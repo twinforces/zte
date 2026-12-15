@@ -4,7 +4,7 @@
 
 Risk limits, how long a withholder can stall, and how dark a bubble counts as a vote are **political and empirical**. Software exposes them as endorsed election parameters on the ledger. Changing a knob is a 3-of-5 fact, visible on the bulletin board. Implementers do not pick a number in a header file.
 
-Python harness examples (`alpha` 0.05, tie epsilon 0.02) are **not** production values. Production numbers are **election-operator control** and must be **public**. The harness may copy whatever the operator published; it must not be the only place the number exists.
+Python harness examples (`alpha` 0.05) are **not** production values. Production numbers are **election-operator control** and must be **public**. The harness may copy whatever the operator published; it must not be the only place the number exists.
 
 ## RLA risk limit
 
@@ -22,7 +22,7 @@ Each selection region gets a fill fraction in `[0, 1]` (inked pixels over region
 - Below threshold -> `no_mark`.
 - Vote-for-N contests: every box at or above threshold is `mark`. Too many marks is an overvote on that contest (wire ballot still records the bits; counters apply contest rules).
 - **Vote-for-1 (single office):** among boxes in that contest, the **most filled** box that meets the threshold is the vote (`mark`); the others are `no_mark` on the wire ballot. Intent: a stray 12% slash should not overvote a 90% oval.
-- **Tie:** if the top two fills differ by less than `mark_fill_tie_epsilon` (knob, start small, e.g. `0.02`), do not silently pick. Record an overvote-class interpretation (or dual-scan disagreement if the two cameras order them differently). Real data may move epsilon.
+- **Tie epsilon is half the fill threshold.** `mark_fill_tie_epsilon = 0.5 * mark_fill_threshold`. With the starting 10% threshold, epsilon is **5% of region fill**. If the top two fills differ by less than that, do not silently pick. Record an overvote-class interpretation (or dual-scan disagreement if the two cameras order them differently). Changing the threshold automatically changes epsilon. Do not compile a separate `0.02`.
 
 Dual-scan still compares the resulting `ZTE.WireBallot`, not the raw percentages. Threshold and argmax run independently on each scan, then the bits must match.
 

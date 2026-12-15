@@ -2,11 +2,14 @@
 
 The public gist is the **portable design baseline**. In theory anyone can implement the system from it. This repo's session stack (DuckDB, Redis, YAML-on-disk, Swift/Kotlin, gRPC binding, Fabric version pin) is **implementation detail**, not a gist requirement.
 
-**Current gist:** DESIGN BASELINE **2026-12-15 #13**. Snapshot: [election-infrastructure-gist-raw.md](election-infrastructure-gist-raw.md). Page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
+**Current gist:** DESIGN BASELINE **2026-12-15 #15**. Snapshot: [election-infrastructure-gist-raw.md](election-infrastructure-gist-raw.md). Page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
 
 Architecture notes in this repo still win on contracts (OpenAPI, JSON Schema) and on stack choices. If gist and notes disagree on **rules**, fix the gist.
 
-## In the gist as of #13 (moved from session notes)
+## In the gist as of #15 (moved from session notes)
+
+- Mark fill start 10%. Vote-for-1 most-filled box. Tie epsilon is **half the fill threshold**.
+- Official **distinctive emoji allow-list** (not frown vs smile). Off-list is a designer reject.
 
 - Known red-team attacks already run. Lookalike **official** sequences: ballot creator reject (party + candidate + uniqueness). Shirt and sole-office custody are IRL. Want unit tests on DETECTED / patched rows and designer lookalike reject.
 

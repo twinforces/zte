@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Tie epsilon half threshold; distinctive emoji allow-list
+
+**What:** `mark_fill_tie_epsilon = 0.5 * mark_fill_threshold`. Official emoji **allow-list** of very distinctive glyphs (no frown-vs-smile squinting). Off-list is a designer reject.
+
+**Why:** Tie slack scales with the mark floor. Voters must read sequences at a glance, not as facial micro-expressions.
+
+**How:** [21-governance-knobs.md](architecture/21-governance-knobs.md), [28-emoji-sequences.md](architecture/28-emoji-sequences.md); gist #15.
+
+**Hash:** pending
+
 ## 2026-12-15 — Emoji slots + designer lookalike reject
 
 **What:** Design goal [28-emoji-sequences.md](architecture/28-emoji-sequences.md): party slot, candidate slot, uniqueness slots. Ballot creator rejects lookalikes. Shirt remains IRL.

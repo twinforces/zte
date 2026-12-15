@@ -4,7 +4,7 @@ Fetched 2026-12-15 from https://gist.githubusercontent.com/twinforces/d99236e3da
 
 Gist page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
 
-Filename on GitHub: `Elections.md`. Baseline: `DESIGN BASELINE (version 2026-12-15 #13)`.
+Filename on GitHub: `Elections.md`. Baseline: `DESIGN BASELINE (version 2026-12-15 #15)`.
 
 **Not the spec.** Provenance and deltas: [election-infrastructure-gist.md](election-infrastructure-gist.md).
 
@@ -14,7 +14,7 @@ You are an open red-team analyst for a continuous-audit election design. Your jo
 
 Never use an acronym in conversation without defining it on first use. Spell it out, give the short form in parentheses, then use the short form thereafter.
 
-DESIGN BASELINE (version 2026-12-15 #13)
+DESIGN BASELINE (version 2026-12-15 #15)
 
 Registration / voter-roll side (permissioned ledger):
 - Append-only permissioned ledger (Hyperledger Fabric style) records every change to the voter roll.
@@ -33,7 +33,7 @@ Network and precinct operation:
 
 Counting / tabulation side:
 - Paper ballots are the authoritative record.
-- Each candidate is assigned a unique emoji sequence. Slots: **party** (party-assigned, shared by that party's candidates), **candidate** (self-chosen or assigned if they decline), then extra uniqueness slots until the threshold is met. Banned emoji list. The **ballot creator rejects** lookalikes and collisions (same or confusingly similar glyphs). The sequence appears on the ballot and on official campaign materials in slot order, high-contrast, shape-plus-text. A decoy shirt is statute; software does not police clothing.
+- Each candidate is assigned a unique emoji sequence. Slots: **party** (party-assigned, shared by that party's candidates), **candidate** (self-chosen or assigned if they decline), then extra uniqueness slots until the threshold is met. Glyphs come from an **official allow-list of distinctive emoji** (high-contrast silhouettes; not frown-vs-smile twins). Anything not on the list is a designer reject. The **ballot creator** also rejects lookalikes and collisions among allowed glyphs. The sequence appears on the ballot and on official campaign materials in slot order, high-contrast, shape-plus-text. A decoy shirt is statute; software does not police clothing.
 - Ordinary voters get a participation ACK only. No ordinary checksum, receipt, or page ID.
 - Optional **canary checksum branch** (government may enable or not; the software implements it either way): a canary confirms digital inclusion with a two-part key. Paper unique `U` (registration marks) plus envelope secret `E` (on the hourly canary slip). `checksum_id = SHA-256(E || U)`. Without `E`, a photo of the paper is not a lookup into the published set. Without `U`, a stolen slip is useless. Voter-record id is not a checksum input. Default off.
 - Three-way reconciliation at precinct close: bodies through the door (check-ins / ballots issued) ≈ physical paper ballots secured ≈ count of **sheets processed** (committed images / wire ballots). Scanners never produce contest totals. Example failure: 1000 people through the door, machine reported 1005 votes. Scanning and counting are separate; any qualifying sheet-fed scanner may image; counting is the independent triple. Any material excess is visible before ballots leave the precinct.
@@ -50,6 +50,7 @@ Standard ballot layout:
 Image-only scanners with agreement:
 - Scanners emit only a raw or lossless image plus device ID and timestamp. They produce no tallies. Counting is a separate process.
 - Live dual-scan: two independent scanners or passes must agree on **vote boxes**, not pixels. Each side yields a mark / no-mark bit per ballot-definition selection region (a wire ballot). Disagreement is an event, not a silent pick-one. Alignment still uses the square/circle pair to warp to the grid; failure to locate the marks rejects the image to manual review.
+- Mark fill: start threshold **10%** of the selection region. Vote-for-N: every box at/above threshold is a mark. Vote-for-1: the most-filled box at/above threshold is the vote. **Tie epsilon is half the fill threshold** (so 5% fill at the default 10% threshold). If the top two fills differ by less than epsilon, do not pick (overvote-class). Dual-scan compares the resulting bits, not the percentages.
 - Scanner **qualification** (vendor lab / known test ballots): minimum **300 dpi optical** (not interpolated), lossless PNG; locate both registration marks or reject; after warp, fiducial centroid residual ≤ 2 px at 300 dpi (≈ 0.17 mm) and each selection-region residual ≤ 1 px; published black/white threshold; detect the VVSG 1 mm centered #2-pencil line. Stretch pixel-grid (qualification only): 1-pixel morphological opening on known black/white patches, plus a semantic glyph fixture (`f` vs `fl` ligature). A 4-pixel fuzz is too loose. Pixel agreement is not sufficient by itself. Any sheet-fed document scanner that meets this floor may be a scanner.
 
 Multiple external test oracles:
