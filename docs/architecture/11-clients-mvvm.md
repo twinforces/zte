@@ -32,4 +32,4 @@ Canary app (after commit + reveal): canary types or scans `E` from the slip and 
 - Web (React + Tailwind): `/public` shows aggregates and both name-frequency tables.
 - Official/auditor console (PIV gated). Auditors can fetch original marked images plus canonical substitutions; voters cannot.
 
-No implementation in this pass.
+Web ACK + public board: [clients/web](../../clients/web/README.md). Python ViewModel vectors: `services/personal-view/viewmodel.py`. Native Swift/Kotlin still stubs.

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Registration attacks, ACK web, Fabric 2.5.16 pin
+
+**What:** Toxic-office HTTP fixtures; React+Tailwind ACK/public board; Hyperledger Fabric 2.5.16 LTS pin plus thin JSON `LedgerDriver`.
+
+**Why:** Coding the roll without attack tests is a clerk database. ACK UI must not become a receipt. Fabric version must not float.
+
+**How:** `tests/harness/test_registration_attacks.py`, `clients/web`, `infra/fabric/VERSION`, `fabric_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Footnotes and official source links
 
 **What:** Canonical bibliography plus inline links / footnotes for NIST CDFs, VVSG 2.0, HAVA, VRA §208, FIPS 201-3 / SP 800-73, RFC 9562, FIPS 180-4, eSCL, PWG 5100.17, TWAIN Direct.

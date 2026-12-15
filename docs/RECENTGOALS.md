@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Registration slice 2 (active)
+
+**What:** Attack tests, public ACK web, Fabric 2.5.16 pin.
+
+**Why:** Stay on the registration vertical. Capture is later.
+
+**How:** pytest attack + VM + fabric mock; `clients/web`; `infra/fabric/VERSION`.
+
+**Hash:** pending
+
 ## Source footnotes (active)
 
 **What:** Every NIST, VVSG, statute, FIPS, RFC, and scanner spec we name is linked.

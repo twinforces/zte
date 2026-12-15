@@ -35,8 +35,8 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md). External citations
 
 ## Still owed (must not be silent service defaults)
 
-1. Fabric version pin (implementation detail; does not change `LedgerDriver`).
-2. **Red-team unit tests:** Python harness fixtures for each DETECTED / patched row in [RED_TEAM.md](../RED_TEAM.md). IRL rows (lookalike **shirt**, sole-office custody) are not software failing tests. Designer reject of colliding or lookalike official emoji *is* a test ([28](28-emoji-sequences.md)).
+1. Fabric version pin: **2.5.16** (2.5 LTS). [infra/fabric/VERSION](../../infra/fabric/VERSION). Does not change `LedgerDriver`.
+2. **Red-team unit tests (registration rows):** [tests/harness/test_registration_attacks.py](../../tests/harness/test_registration_attacks.py). Remaining: capture/count DETECTED rows, designer emoji reject ([28](28-emoji-sequences.md)). IRL shirt / sole-office are not software tests.
 3. Exact members of the official emoji allow-list (jurisdiction publishes distinctive glyphs). Lookalike **metric** among those glyphs: start conservative.
 
 Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-governance-knobs.md)).

@@ -1,0 +1,87 @@
+"""Thin Fabric LedgerDriver.
+
+Why thin: CQRS documents stay JSON. Fabric is the first *implementation*
+of append-only dual-control ink, not a private dialect. Why HTTP to a
+gateway: the Go SDK is not the product; tests mock this port. Why no
+hard_delete method: that method would be a bug.
+
+Pin: infra/fabric/VERSION (Hyperledger Fabric 2.5.16 LTS).
+Jepsen talks to this port later; this slice does not spin a network.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import httpx
+
+from uuidv7 import uuidv7
+
+# Keep in lockstep with infra/fabric/VERSION
+FABRIC_VERSION = "2.5.16"
+
+
+class FabricLedgerDriver:
+    def __init__(
+        self,
+        gateway_url: str,
+        channel: str = "zte",
+        chaincode: str = "zte-ledger",
+        client: httpx.Client | None = None,
+    ) -> None:
+        self.gateway_url = gateway_url.rstrip("/")
+        self.channel = channel
+        self.chaincode = chaincode
+        self._client = client or httpx.Client()
+
+    def append(self, fact: dict[str, Any]) -> str:
+        body = dict(fact)
+        body.setdefault("id", uuidv7())
+        tx = self._invoke("AppendFact", [json.dumps(body)])
+        return tx or body["id"]
+
+    def query(self, fact_id: str) -> dict[str, Any]:
+        raw = self._query("GetFact", [fact_id])
+        if isinstance(raw, dict):
+            return raw
+        return json.loads(raw)
+
+    def soft_delete(self, attribution: dict[str, Any]) -> str:
+        if attribution.get("valid") is not False:
+            raise ValueError("soft_delete requires valid=false")
+        body = {
+            **attribution,
+            "@type": attribution.get("@type") or "ZTE.SoftDeleteAttribution",
+            "valid": False,
+        }
+        return self.append(body)
+
+    def _invoke(self, function: str, args: list[str]) -> str:
+        r = self._client.post(
+            f"{self.gateway_url}/invoke",
+            json={
+                "channel": self.channel,
+                "chaincode": self.chaincode,
+                "function": function,
+                "args": args,
+                "fabric_version": FABRIC_VERSION,
+            },
+        )
+        r.raise_for_status()
+        data = r.json()
+        return data.get("tx_id") or data.get("ledger_tx_id") or ""
+
+    def _query(self, function: str, args: list[str]) -> Any:
+        r = self._client.post(
+            f"{self.gateway_url}/query",
+            json={
+                "channel": self.channel,
+                "chaincode": self.chaincode,
+                "function": function,
+                "args": args,
+                "fabric_version": FABRIC_VERSION,
+            },
+        )
+        r.raise_for_status()
+        return r.json().get("result")

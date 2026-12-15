@@ -2,4 +2,9 @@
 
 **Why:** Models, ViewModels, CQRS contract tests, end-to-end, and Jepsen-style LedgerDriver tests should share one language. Playwright bindings are allowed. This harness is not bound to the triple-counter language rule.
 
-Slice 1: `tests/harness/test_registration_http.py` against the FastAPI registration service. Run `pytest` from the repo root (`pyproject.toml` sets `pythonpath`).
+- `test_registration_http.py` — CQRS happy path.
+- `test_registration_attacks.py` — toxic-office DETECTED / patched rows (hard-delete, skip 3-of-5, freeze, ACK leak, last-name cohort).
+- `test_personal_status_vm.py` — ACK ViewModel refuses PII.
+- `test_fabric_ledger.py` — Fabric 2.5.16 pin and no `hard_delete` method (mock gateway).
+
+Run `pytest` from the repo root (`pyproject.toml` sets `pythonpath`).

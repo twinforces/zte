@@ -1,0 +1,63 @@
+"""Fabric LedgerDriver port tests (mock gateway). No live peer."""
+
+from __future__ import annotations
+
+import json
+
+import httpx
+
+from fabric_ledger import FABRIC_VERSION, FabricLedgerDriver
+from ledger import Ledger
+
+
+class _Transport(httpx.BaseTransport):
+    def __init__(self) -> None:
+        self.calls: list[httpx.Request] = []
+        self.facts: dict[str, dict] = {}
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        self.calls.append(request)
+        payload = json.loads(request.content.decode())
+        assert payload["fabric_version"] == "2.5.16"
+        if request.url.path.endswith("/invoke"):
+            fact = json.loads(payload["args"][0])
+            self.facts[fact["id"]] = fact
+            return httpx.Response(200, json={"tx_id": fact["id"]})
+        fid = payload["args"][0]
+        return httpx.Response(200, json={"result": self.facts[fid]})
+
+
+def test_pin_is_2_5_16_lts() -> None:
+    assert FABRIC_VERSION == "2.5.16"
+
+
+def test_no_hard_delete_method_on_fabric_or_duckdb() -> None:
+    assert not hasattr(FabricLedgerDriver, "hard_delete")
+    assert not hasattr(Ledger, "hard_delete")
+    assert not hasattr(FabricLedgerDriver, "purge")
+    assert not hasattr(Ledger, "purge")
+
+
+def test_append_and_query_round_trip() -> None:
+    t = _Transport()
+    client = httpx.Client(transport=t, base_url="http://fabric.test")
+    drv = FabricLedgerDriver("http://fabric.test", client=client)
+    tx = drv.append({"@type": "ZTE.RegisterVoter", "id": "fact-1", "voter_id": "v1"})
+    assert tx == "fact-1"
+    got = drv.query("fact-1")
+    assert got["@type"] == "ZTE.RegisterVoter"
+    assert got["voter_id"] == "v1"
+
+
+def test_soft_delete_requires_valid_false() -> None:
+    t = _Transport()
+    client = httpx.Client(transport=t, base_url="http://fabric.test")
+    drv = FabricLedgerDriver("http://fabric.test", client=client)
+    try:
+        drv.soft_delete({"record_id": "v1", "valid": True})
+        raise AssertionError("must refuse valid=true")
+    except ValueError as e:
+        assert "valid=false" in str(e)
+    tx = drv.soft_delete({"record_id": "v1", "valid": False, "id": "sd-1"})
+    assert tx == "sd-1"
+    assert t.facts["sd-1"]["valid"] is False

@@ -9,6 +9,6 @@ readme = "README.md"
 packages = []
 
 [tool.pytest.ini_options]
-pythonpath = ["services/registration"]
+pythonpath = ["services/registration", "services/personal-view", "tests/harness"]
 testpaths = ["tests/harness"]
 addopts = "-q"

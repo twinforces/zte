@@ -1,6 +1,9 @@
 # Named infrastructure only. No ZTE application services yet.
 # Images are upstream; adjust versions when Implementers wire healthchecks.
 
+# Ledger: Hyperledger Fabric 2.5.16 LTS (infra/fabric/VERSION). Not a Compose
+# service in this slice — thin driver in services/registration/fabric_ledger.py.
+
 services:
   # Local non-ledger store is DuckDB in-process (a file). No Compose service.
 

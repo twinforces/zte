@@ -11,6 +11,7 @@ import json
 from typing import Any
 
 from fastapi import FastAPI, Header, Query
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from ledger import Ledger, utc_now
@@ -43,6 +44,16 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
     ledger = Ledger(db_path)
     app = FastAPI(title="ZTE registration")
     app.state.ledger = ledger
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+        allow_methods=["GET", "POST"],
+        allow_headers=["*"],
+    )
+
+    @app.get("/health")
+    def health() -> dict:
+        return {"ok": True, "service": "registration"}
 
     @app.post("/commands/{name}")
     def post_command(name: str, payload: dict[str, Any]) -> Any:

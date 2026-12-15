@@ -2,4 +2,5 @@
 
 **Why:** Status, public aggregates, participation and provisional ACKs. Never ordinary ballot content.
 
-Not implemented.
+Slice 2: ViewModel in `viewmodel.py` (Python test vectors). Web View is `clients/web`. HTTP still served by registration queries (`PersonalStatus`, frequencies). No separate process yet.
+

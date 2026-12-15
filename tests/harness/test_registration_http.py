@@ -7,61 +7,19 @@ rewrite the precinct pollbook.
 
 from __future__ import annotations
 
-import uuid
-
-import pytest
 from fastapi.testclient import TestClient
 
-from app import create_app
-
-
-@pytest.fixture
-def client() -> TestClient:
-    return TestClient(create_app(":memory:"))
-
-
-def _meta(actor: str, key: str | None = None) -> dict:
-    return {
-        "@type": "ZTE.CommandMeta",
-        "idempotency_key": key or str(uuid.uuid4()),
-        "issued_at": "2026-12-15T20:00:00Z",
-        "actor_key_id": actor,
-    }
-
-
-def _cmd(client: TestClient, name: str, actor: str, body: dict, key: str | None = None):
-    return client.post(
-        f"/commands/{name}",
-        json={"meta": _meta(actor, key), "body": body},
-    )
-
-
-def _commit_register(client: TestClient, given: str, family: str, precinct: str = "p1") -> str:
-    r = _cmd(
-        client,
-        "RegisterVoter",
-        "gov",
-        {"@type": "ZTE.RegisterVoter", "given_name": given, "family_name": family, "precinct_id": precinct},
-    )
-    assert r.status_code == 200, r.text
-    pid = r.json()["proposal_id"]
-    assert r.json()["status"] == "pending"
-    r2 = _cmd(client, "EndorsePending", "party-a", {"proposal_id": pid})
-    assert r2.json()["status"] == "pending"
-    r3 = _cmd(client, "EndorsePending", "party-b", {"proposal_id": pid})
-    assert r3.status_code == 200, r3.text
-    assert r3.json()["status"] == "accepted"
-    return r3.json()["voter_id"]
+from http_helpers import cmd, commit_register
 
 
 def test_hard_delete_is_a_bug(client: TestClient) -> None:
-    r = _cmd(client, "HardDeleteVoter", "gov", {"record_id": "x"})
+    r = cmd(client, "HardDeleteVoter", "gov", {"record_id": "x"})
     assert r.status_code == 400
     assert r.json()["code"] == "hard_delete_forbidden"
 
 
 def test_one_seat_cannot_register(client: TestClient) -> None:
-    r = _cmd(
+    r = cmd(
         client,
         "RegisterVoter",
         "gov",
@@ -78,7 +36,7 @@ def test_one_seat_cannot_register(client: TestClient) -> None:
 
 
 def test_three_of_five_register_bumps_frequencies(client: TestClient) -> None:
-    vid = _commit_register(client, "Ada", "Lovelace")
+    vid = commit_register(client, "Ada", "Lovelace")
     last = client.get("/queries/LastNameFrequencies").json()["body"]["rows"]
     first = client.get("/queries/FirstNameFrequencies").json()["body"]["rows"]
     assert last == [{"lastname": "Lovelace", "count": 1}]
@@ -101,16 +59,16 @@ def test_three_of_five_register_bumps_frequencies(client: TestClient) -> None:
 
 
 def test_soft_delete_history_and_frequency_drop(client: TestClient) -> None:
-    vid = _commit_register(client, "Ada", "Lovelace")
-    r = _cmd(
+    vid = commit_register(client, "Ada", "Lovelace")
+    r = cmd(
         client,
         "SoftDeleteVoter",
         "gov",
         {"record_id": vid, "reason": "moved"},
     )
     pid = r.json()["proposal_id"]
-    _cmd(client, "EndorsePending", "party-a", {"proposal_id": pid})
-    done = _cmd(client, "EndorsePending", "civic", {"proposal_id": pid})
+    cmd(client, "EndorsePending", "party-a", {"proposal_id": pid})
+    done = cmd(client, "EndorsePending", "civic", {"proposal_id": pid})
     assert done.json()["status"] == "accepted"
     last = client.get("/queries/LastNameFrequencies").json()["body"]["rows"]
     assert last == []
@@ -124,10 +82,10 @@ def test_soft_delete_history_and_frequency_drop(client: TestClient) -> None:
 
 
 def test_cutoff_hides_new_from_mirror_not_ledger(client: TestClient) -> None:
-    old = _commit_register(client, "Old", "Name")
-    r = _cmd(client, "PublishRollCutoff", "gov", {"cutoff_at": "2026-12-15T20:00:01Z"})
+    old = commit_register(client, "Old", "Name")
+    r = cmd(client, "PublishRollCutoff", "gov", {"cutoff_at": "2026-12-15T20:00:01Z"})
     assert r.status_code == 200
-    new = _commit_register(client, "New", "Name")
+    new = commit_register(client, "New", "Name")
     mirror = client.get("/queries/PrecinctMirror", params={"precinct_id": "p1"}).json()["body"]
     ids = {v["id"] for v in mirror["voters"]}
     assert old in ids

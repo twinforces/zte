@@ -2,7 +2,7 @@
 
 Paper is ground truth. The election office is a potentially toxic actor by default. Ordinary ballots stay secret. Scanners produce images only. Counting is separate and triple. Detection is enough: software names the cheat and the actors; a mulligan is a government decision; bad actors still pay.
 
-This repository is in **Architect** phase. There is no application implementation yet. Read the docs, contracts, and sequence diagrams before writing code.
+Registration slice is in motion: CQRS HTTP, DuckDB ledger fake, public ACK web view, Fabric 2.5.16 pin. Capture (scanners) is later. Read the docs and contracts before extending the roll.
 
 ## How to read this repo
 
@@ -38,5 +38,7 @@ Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_par
 ## Status
 
 Public repo: https://github.com/twinforces/zte
+
+Run registration + tests: `pip install -r requirements.txt && pytest`. ACK web: `uvicorn app:app --app-dir services/registration` then `npm install && npm run dev` in `clients/web`.
 
 Hygiene: [docs/RECENTGOALS.md](docs/RECENTGOALS.md), [docs/CHANGELOG.md](docs/CHANGELOG.md).
