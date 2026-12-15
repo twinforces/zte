@@ -8,7 +8,7 @@
 
 **How:** pytest attack + VM + fabric mock; `clients/web`; `infra/fabric/VERSION`.
 
-**Hash:** pending
+**Hash:** `7a551346b64fd03149f0999d03bc0d73e8e22dc1`
 
 ## Source footnotes (active)
 

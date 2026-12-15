@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `tests/harness/test_registration_attacks.py`, `clients/web`, `infra/fabric/VERSION`, `fabric_ledger.py`.
 
-**Hash:** pending
+**Hash:** `7a551346b64fd03149f0999d03bc0d73e8e22dc1`
 
 ## 2026-12-15 — Footnotes and official source links
 
