@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [docs/sources/REFERENCES.md](sources/REFERENCES.md); first-mention links in notes 00, 03, 06, 08, 10, 19, 22, 25 and related files.
 
-**Hash:** pending
+**Hash:** `44119df50e5d7ab6164ca8e69b70b779c060f79b`
 
 ## 2026-12-15 — Hygiene: AirScan later; start registration Implementer
 

@@ -8,7 +8,7 @@
 
 **How:** [docs/sources/REFERENCES.md](sources/REFERENCES.md).
 
-**Hash:** pending
+**Hash:** `44119df50e5d7ab6164ca8e69b70b779c060f79b`
 
 ## Registration slice 1 (active)
 
