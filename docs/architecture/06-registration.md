@@ -11,9 +11,9 @@ The roll is the highest-value target for a toxic office. Mutations must be multi
 - Oracle adapters: eligibility and aliveness. Office-run oracles are insufficient alone.
 - Precinct mirrors: read replicas of permissioned facts for poll operations; they cannot silently drop `valid=false` history.
 - Personal-view: status, public aggregates, participation ACK, provisional ACK.
-- Canary issuance: public page-id, external oracle. Rate **1 * party * hour per precinct**.
+- Canary coupons: 3-of-5 **mint**, party **redeem** with one key, **Patriots** auto-redeem on check-in. [23-canary-oracle.md](23-canary-oracle.md).
 - Official hardware-key enrollment: FIDO2/PIV, ledger-recorded.
 
 ## Invariants here
 
-No hard erase (a hard-delete handler is a bug). No personal-view field that is the ordinary ballot. Canary page-ids are scarce on purpose (`1 * party * hour` per precinct).
+No hard erase (a hard-delete handler is a bug). No personal-view field that is the ordinary ballot. Canary coupons are scarce; unused ones expire in public.

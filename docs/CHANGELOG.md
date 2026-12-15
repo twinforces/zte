@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Canary coupons and Patriots
+
+**What:** Public ledger canary coupons. Real parties redeem with one hardware key. Unaffiliated volunteers are virtual party **Patriots** (`party_id=patriots`), auto-redeemed in chaincode on check-in after prior intent. No NGO. Page-id after image commit.
+
+**Why:** Office-issued canaries are self-graded. Party bless was an unnecessary gate for citizens. Auto-sign is a chaincode rule, not a drawer key.
+
+**How:** [docs/architecture/23-canary-oracle.md](architecture/23-canary-oracle.md), coupon types, sequence 03.
+
+**Hash:** pending
+
 ## 2026-12-15 — Decision lock-in
 
 **What:** 3-of-5 endorsement with withholding-as-attack; native Swift/Kotlin; counters C++/Go/Rust; SHA-256 of file bytes; canonical public ballots with substitution; stray marks forbidden outside selection regions; canary 1*party*hour per precinct; MIT; Redis Streams; Mark/No-Mark `ZTE.WireBallot`; Fabric as first ledger because it exists; YAML forests with class tags; ordinary personal-view ACK only.

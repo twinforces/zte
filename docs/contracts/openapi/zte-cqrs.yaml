@@ -30,7 +30,10 @@ paths:
               - EnrollHardwareKey
               - RegisterVoter
               - SoftDeleteVoter
-              - IssueCanary
+              - MintCanaryCoupons
+              - RegisterCanaryIntent
+              - RedeemCanaryCoupon
+              - RevealCanary
               - CommitTestBallot
               - RevealTestBallot
               - CommitImagePair
@@ -76,6 +79,7 @@ paths:
               - ImageSet
               - CounterAgreement
               - CanaryPage
+              - CanaryCouponInventory
               - RLASample
         - in: query
           name: as_of

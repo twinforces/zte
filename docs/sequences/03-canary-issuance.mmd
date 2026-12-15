@@ -1,24 +1,34 @@
-%% Why: scarce public page-ids let the public catch missing canaries without deanonymizing ordinary ballots.
+%% Why: party key spends party coupons; Patriots auto-redeem in chaincode; page-id only after image commit.
 sequenceDiagram
   autonumber
-  actor Public
-  participant Page as PublicCanaryPage
+  actor Citizen
   participant CQRS
-  participant Oracle as OracleDriver
   participant Ledger as LedgerDriver
+  actor Party
+  participant Print as JITPrinter
+  participant Scan as DualScan
   participant BB as BulletinBoardDriver
 
-  Public->>Page: Request canary page-id
-  Page->>CQRS: POST /commands/IssueCanary
-  CQRS->>Oracle: rate-limit check
-  alt Rate exceeded
-    Oracle-->>CQRS: reject
-    CQRS-->>Page: 409 ZTE.Error
-    Page-->>Public: try later
-  else Allowed
-    Oracle-->>CQRS: ZTE.CanaryIssuance
-    CQRS->>Ledger: append issuance
-    CQRS->>BB: publish page-id not the voter
-    CQRS-->>Page: page_id
-    Page-->>Public: public page-id
+  Note over Ledger,BB: 3-of-5 minted coupons including Patriots
+  Citizen->>CQRS: POST RegisterCanaryIntent
+  CQRS->>Ledger: intent commitment not a name list
+
+  alt Party worker
+    Party->>CQRS: POST RedeemCanaryCoupon
+    Note over CQRS: one party key not 3-of-5
+  else Patriot check-in
+    Citizen->>CQRS: POST RedeemCanaryCoupon
+    Note over Ledger: chaincode auto-sign party_id patriots
+  end
+
+  alt No coupon this precinct hour
+    CQRS-->>CQRS: ordinary vote ACK only
+  else Redeemed
+    CQRS->>Ledger: coupon redeemed plus issuance commit
+    CQRS->>BB: public redeemed flag no page-id yet
+    CQRS->>Print: JIT canary sheet
+    Print->>Scan: shuffled paper
+    Scan->>CQRS: POST CommitImagePair
+    CQRS->>Ledger: reveal page-id
+    CQRS->>BB: public canary page plus image
   end

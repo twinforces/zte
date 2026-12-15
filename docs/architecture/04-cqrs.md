@@ -15,7 +15,7 @@ Commands change permissioned facts or enqueue physical-world jobs. Queries never
 
 ## Command vs query ownership (sketch)
 
-Commands (examples): `EnrollHardwareKey`, `RegisterVoter`, `SoftDeleteVoter`, `IssueCanary`, `CommitTestBallot`, `CommitImagePair`, `RecordImageSubstitution`, `PublishImages`, `RecordCounterReport`, `TriggerMulligan`, `SubmitObserverReport`.
+Commands (examples): `EnrollHardwareKey`, `RegisterVoter`, `SoftDeleteVoter`, `MintCanaryCoupons`, `RegisterCanaryIntent`, `RedeemCanaryCoupon`, `RevealCanary`, `CommitTestBallot`, `CommitImagePair`, `RecordImageSubstitution`, `PublishImages`, `RecordCounterReport`, `TriggerMulligan`, `SubmitObserverReport`.
 
 Queries (examples): `PersonalStatus`, `PublicAggregates`, `LastNameFrequencies`, `ImageSet`, `CounterAgreement`, `CanaryPage`, `RLASample`.
 

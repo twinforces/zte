@@ -21,13 +21,14 @@ The skeleton is enough to refuse bad code. These decisions still change the firs
 - YAML: forests + aliases as relationships. Tools write pretty **flow** `{}` `[]` (2-space, wrap at 100); read all legal YAML. [20-yaml.md](20-yaml.md)
 - Identity: UUIDv7 PKs; class + UUID is the pointer. [22-identity.md](22-identity.md)
 - RLA `alpha`, endorsement SLA, mark-fill threshold: **governance knobs**. Start mark threshold at 10%; vote-for-1 uses most-filled box. [21-governance-knobs.md](21-governance-knobs.md)
+- Canaries: party coupons (one key) plus virtual party **Patriots** (auto-sign). Citizen intent ahead, check-in day-of. [23-canary-oracle.md](23-canary-oracle.md)
 
 ## Still owed
 
-1. **Who runs the canary oracle** (external), and the jurisdiction's list of ballot-qualified `party` ids.
-2. **Tie epsilon** for vote-for-1 most-filled (start `0.02` until real ballots).
-3. Fabric version pin (implementation detail; does not change `LedgerDriver`).
-4. Example default SLA seconds and example `alpha` for the Python harness only (not production law).
+1. **Tie epsilon** for vote-for-1 most-filled (start `0.02` until real ballots).
+2. Fabric version pin (implementation detail; does not change `LedgerDriver`).
+3. Example default SLA seconds and example `alpha` for the Python harness only (not production law).
+4. Ballot-qualified `party_id` list is jurisdiction data (election definition), not a ZTE builtin.
 
 ## Explicitly out of scope for coding
 

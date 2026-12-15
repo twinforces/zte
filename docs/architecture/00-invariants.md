@@ -32,7 +32,7 @@ These are load-bearing. A feature that violates one is a defect, not a product c
 - Permissioned ledger **principle** is append-only dual-control ink (double-entry). Hyperledger Fabric is the first implementation because it exists. The port is `LedgerDriver`; Jepsen tests the port, not the brand.
 - Content hashes are SHA-256 of the stored file bytes, lowercase hex.
 - Roll mutations default to 3-of-5 endorsement. Government is a seat we cannot drop. Withholding a signature is an attack channel (public, timed). See [15-endorsement.md](15-endorsement.md).
-- Canary issuance: `1 * party * hour` per precinct (ballot-qualified parties).
+- Canaries: 3-of-5 **mints** coupons (`1 * party * hour` per precinct, including virtual party **Patriots**). A real party redeems with **one** hardware key. Patriots auto-redeem in chaincode when a prior intent checks in. No NGO, no gov veto on redeem. Page-id after image commit only. See [23-canary-oracle.md](23-canary-oracle.md).
 - Mobile clients are fully native (Swift iOS, **Kotlin** Android). No React Native. No Flutter. No DRE as ground truth.
 - Personal view for ordinary voters is a **you voted, we got it** ACK only. Richer personal view is for **canaries** (rate-limited, linkable by design).
 - Every external dependency sits behind a narrow driver. Live, synthetic, and red-team implementations share DTOs.

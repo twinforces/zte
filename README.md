@@ -11,7 +11,7 @@ This repository is in **Architect** phase. There is no application implementatio
 3. [docs/contracts/](docs/contracts/) — driver ports, ZTE JSON Schema extensions, CQRS OpenAPI (REST + JSON only).
 4. [docs/sequences/](docs/sequences/) — message flows.
 5. [docs/architecture/14-open-questions.md](docs/architecture/14-open-questions.md) — remaining decisions.
-6. Notes [15](docs/architecture/15-endorsement.md)–[22](docs/architecture/22-identity.md) (endorsement through UUIDv7 identity).
+6. Notes [15](docs/architecture/15-endorsement.md)–[23](docs/architecture/23-canary-oracle.md).
 
 Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_party/nist-cdf/NOTICE.md). XML is never on the ZTE wire. YAML is for human files only, compiled to JSON at ingest.
 

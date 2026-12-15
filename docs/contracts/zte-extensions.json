@@ -71,17 +71,48 @@
         "batch_id": { "type": "string" }
       }
     },
+    "ZTE.CanaryCoupon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "id", "party_id", "precinct_id", "hour_window_start", "status"],
+      "properties": {
+        "@type": { "const": "ZTE.CanaryCoupon" },
+        "id": { "$ref": "#/definitions/ZTE.UuidV7" },
+        "party_id": { "type": "string", "description": "Ballot-qualified party or well-known patriots" },
+        "precinct_id": { "type": "string" },
+        "hour_window_start": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "redeem_mode": { "enum": ["party_key", "patriot_auto"] },
+        "status": { "enum": ["minted", "redeemed", "expired"] },
+        "redeemed_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "intent_id": { "$ref": "#/definitions/ZTE.UuidV7" }
+      }
+    },
+    "ZTE.CanaryVolunteerIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "id", "commitment_sha256", "registered_at"],
+      "properties": {
+        "@type": { "const": "ZTE.CanaryVolunteerIntent" },
+        "id": { "$ref": "#/definitions/ZTE.UuidV7" },
+        "commitment_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex", "description": "Hash of voter-record id plus election id; not a public name" },
+        "registered_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
+      }
+    },
     "ZTE.CanaryIssuance": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["@type", "page_id", "oracle_id", "party_id", "issued_at", "precinct_id"],
+      "required": ["@type", "id", "coupon_id", "party_id", "precinct_id", "issued_at", "commit_sha256"],
       "properties": {
         "@type": { "const": "ZTE.CanaryIssuance" },
-        "page_id": { "type": "string", "description": "Rate-limited public page id; 1 * party * hour per precinct" },
+        "id": { "$ref": "#/definitions/ZTE.UuidV7" },
+        "coupon_id": { "$ref": "#/definitions/ZTE.UuidV7" },
+        "party_id": { "type": "string" },
         "oracle_id": { "type": "string" },
-        "party_id": { "type": "string", "description": "Ballot-qualified party for the rate bucket" },
         "issued_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
-        "precinct_id": { "type": "string" }
+        "precinct_id": { "type": "string" },
+        "commit_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex", "description": "Hash of page-id plus emoji sequence; reveal after image commit" },
+        "page_id": { "type": "string", "description": "Public only after image commitment" },
+        "intent_id": { "$ref": "#/definitions/ZTE.UuidV7" }
       }
     },
     "ZTE.TestBallotCommit": {

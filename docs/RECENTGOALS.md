@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Canary coupons (active)
+
+**What:** Party coupons (one key) plus Patriots virtual party (chaincode auto-sign). Intent ahead, check-in day-of.
+
+**Why:** Citizens should not need a party bless. Auto-sign is a rule, not a hidden key.
+
+**How:** [23-canary-oracle.md](architecture/23-canary-oracle.md).
+
+**Hash:** pending
+
 ## Architect decisions lock-in (active)
 
 **What:** Redis Streams; wire ballot; Fabric-as-first-impl; ACK-only personal view; Kotlin; pretty flow-style YAML on disk; UUIDv7 PKs (class+UUID pointer); governance knobs.
