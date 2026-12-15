@@ -2,6 +2,8 @@
 
 These are load-bearing. A feature that violates one is a defect, not a product choice.
 
+Stack and format picks (DuckDB, Redis, YAML, languages, Fabric, …) with **why** and refused alternatives: [CHOICES.md](CHOICES.md).
+
 ## Trust and ground truth
 
 - Zero-trust: the election office is a potentially toxic actor by default. No office role receives a "correctness" privilege.

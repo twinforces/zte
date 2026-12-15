@@ -2,7 +2,9 @@
 
 The skeleton is enough to refuse bad code. These decisions still change the first Implementer slices. Do not silently pick them inside a service.
 
-## Locked this round (see also 15–18)
+Canonical **why** for locked picks: [CHOICES.md](CHOICES.md).
+
+## Locked this round (see also 15–24 and CHOICES)
 
 - Endorsement: 3-of-5, `m`/`n` as ledger data, gov is a permanent seat, withholding is an attack. [15-endorsement.md](15-endorsement.md)
 - Counters: C++, Go, Rust. C++ LCD for hash + geometry only. [17-languages.md](17-languages.md)

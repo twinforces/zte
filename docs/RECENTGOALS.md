@@ -1,5 +1,13 @@
 # RECENTGOALS
 
+## Canonical choices list (active)
+
+**What:** One Why-first index of intentional design picks (DuckDB, languages, Redis, YAML, Fabric, NIST, endorsement, canaries, knobs, …).
+
+**Why:** Posterity should not hunt 24 notes or the original prompt to learn what we refused (Postgres, NATS, RN/Flutter, XML-on-REST).
+
+**How:** [architecture/CHOICES.md](architecture/CHOICES.md). Linked from README, 00, 14, ORIGIN-PROMPT.
+
 ## DuckDB local store (active)
 
 **What:** Replace Postgres with DuckDB for local non-ledger working sets.

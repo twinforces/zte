@@ -6,13 +6,14 @@ This repository is in **Architect** phase. There is no application implementatio
 
 ## How to read this repo
 
-1. [docs/architecture/00-invariants.md](docs/architecture/00-invariants.md) — locked rules. Do not violate them.
-2. [docs/architecture/03-nist-cdf-profile.md](docs/architecture/03-nist-cdf-profile.md) — which NIST Voting CDF types we use, and which fields are forbidden on which ports.
-3. [docs/contracts/](docs/contracts/) — driver ports, ZTE JSON Schema extensions, CQRS OpenAPI (REST + JSON only).
-4. [docs/sequences/](docs/sequences/) — message flows.
-5. [docs/architecture/14-open-questions.md](docs/architecture/14-open-questions.md) — remaining decisions.
-6. Notes [15](docs/architecture/15-endorsement.md)–[24](docs/architecture/24-local-store.md).
-7. [docs/ORIGIN-PROMPT.md](docs/ORIGIN-PROMPT.md) — historical session prompt and leftover decisions. **Not the spec.**
+1. [docs/architecture/CHOICES.md](docs/architecture/CHOICES.md) — canonical list of intentional picks (DuckDB, Redis, YAML, languages, …) with why and what we refused.
+2. [docs/architecture/00-invariants.md](docs/architecture/00-invariants.md) — locked rules. Do not violate them.
+3. [docs/architecture/03-nist-cdf-profile.md](docs/architecture/03-nist-cdf-profile.md) — which NIST Voting CDF types we use, and which fields are forbidden on which ports.
+4. [docs/contracts/](docs/contracts/) — driver ports, ZTE JSON Schema extensions, CQRS OpenAPI (REST + JSON only).
+5. [docs/sequences/](docs/sequences/) — message flows.
+6. [docs/architecture/14-open-questions.md](docs/architecture/14-open-questions.md) — remaining decisions.
+7. Notes [15](docs/architecture/15-endorsement.md)–[24](docs/architecture/24-local-store.md).
+8. [docs/ORIGIN-PROMPT.md](docs/ORIGIN-PROMPT.md) — historical session prompt and leftover decisions. **Not the spec.**
 
 Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_party/nist-cdf/NOTICE.md). XML is never on the ZTE wire. YAML is for human files only, compiled to JSON at ingest.
 

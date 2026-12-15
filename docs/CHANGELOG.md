@@ -2,6 +2,14 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Canonical design choices
+
+**What:** Added `docs/architecture/CHOICES.md`: locked picks with why, refused alternatives, and pointers. README reader step 1.
+
+**Why:** A canonical list so later implementers do not re-litigate DuckDB, Redis, YAML forests, native mobile, or 3-of-5.
+
+**How:** Index only; numbered notes remain the detailed spec. ORIGIN-PROMPT stays historical.
+
 ## 2026-12-15 — DuckDB not Postgres
 
 **What:** Local non-ledger store is DuckDB (embedded file). Removed Postgres from Compose.

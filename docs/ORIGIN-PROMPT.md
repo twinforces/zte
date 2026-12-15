@@ -4,7 +4,7 @@
 
 Why keep it: coding is easy later; we still need to remember *why* the Architect pass started, including constraints that only show up as a bullet in README.
 
-Current rules: [architecture/00-invariants.md](architecture/00-invariants.md) and notes [15](architecture/15-endorsement.md)–[24](architecture/24-local-store.md).
+Current rules: [architecture/CHOICES.md](architecture/CHOICES.md) (why we picked the stack), [architecture/00-invariants.md](architecture/00-invariants.md), and notes [15](architecture/15-endorsement.md)–[24](architecture/24-local-store.md).
 
 ---
 
