@@ -15,6 +15,7 @@ This repository is in **Architect** phase. There is no application implementatio
 7. Notes [15](docs/architecture/15-endorsement.md)–[27](docs/architecture/27-government-decisions.md).
 8. [docs/ORIGIN-PROMPT.md](docs/ORIGIN-PROMPT.md) — historical session prompt and leftover decisions. **Not the spec.**
 9. [docs/sources/election-infrastructure-gist.md](docs/sources/election-infrastructure-gist.md) — prior public baseline (GitHub gist) the session distilled from. **Not the spec.**
+10. [docs/RED_TEAM.md](docs/RED_TEAM.md) — known crowd-sourced and academic attacks already run. CLI / Ringmaster: do not treat as novel.
 
 Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_party/nist-cdf/NOTICE.md). XML is never on the ZTE wire. YAML is for human files only, compiled to JSON at ingest.
 

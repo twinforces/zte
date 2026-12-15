@@ -2,11 +2,13 @@
 
 The public gist is the **portable design baseline**. In theory anyone can implement the system from it. This repo's session stack (DuckDB, Redis, YAML-on-disk, Swift/Kotlin, gRPC binding, Fabric version pin) is **implementation detail**, not a gist requirement.
 
-**Current gist:** DESIGN BASELINE **2026-12-15 #10**. Snapshot: [election-infrastructure-gist-raw.md](election-infrastructure-gist-raw.md). Page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
+**Current gist:** DESIGN BASELINE **2026-12-15 #12**. Snapshot: [election-infrastructure-gist-raw.md](election-infrastructure-gist-raw.md). Page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
 
 Architecture notes in this repo still win on contracts (OpenAPI, JSON Schema) and on stack choices. If gist and notes disagree on **rules**, fix the gist.
 
-## In the gist as of #10 (moved from session notes)
+## In the gist as of #12 (moved from session notes)
+
+- Known red-team attacks already run. Lookalike emoji and sole-office custody are **IRL**. Want unit tests on DETECTED / patched rows.
 
 - Writers: FIPS 201 PIV / NSA-evaluated hardware (not Fabric MSP as the product).
 - Three-way close: door count ≈ physical paper ≈ processed sheets. Not scanner contest totals. Scan ≠ count.

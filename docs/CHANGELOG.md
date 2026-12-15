@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Known red-team catalog; IRL vs software; want attack tests
+
+**What:** Crowd-sourced and academic attacks in [RED_TEAM.md](RED_TEAM.md). Lookalike emoji and sole-office custody are **IRL** (operator uniqueness, dual-control). Want Python unit tests that inject DETECTED / patched rows.
+
+**Why:** Agents must not re-litigate known rows. Software cannot police a shirt or a captured physical office. Tests should lock the detection signals.
+
+**How:** [docs/RED_TEAM.md](RED_TEAM.md); [18](architecture/18-policy-out-of-band.md); gist #12.
+
+**Hash:** pending
+
 ## 2026-12-15 — Door-count, NSA writers, scanner floor, legislative freeze
 
 **What:** Endorsement explained as co-signature. Writers: NSA-evaluated PIV hardware. Precinct close is door vs paper vs processed sheets. Scanner vendor floor 300 dpi / 2 px / 1 px. Operator knobs public. `party_id` is election-definition. Freeze cutoff legislative. Drop invented WAN / synthetics / observer-body / booth-protocol work.

@@ -6,7 +6,8 @@ Documented here so Implementers do not "help" by adding decoy features or GDPR-s
 
 ## In scope for documentation only
 
-- Decoy campaign materials: illegal under severe penalty. No decoy generator, no decoy ballot style in the designer.
+- Decoy campaign materials: illegal under severe penalty. No decoy generator, no decoy ballot style in the designer. **Lookalike emoji** (Fake Dan Sullivan shirt) is blocked by the **election operator** (unique official sequences, uniqueness threshold, banned list) plus statute on decoy shirts. Software rejects colliding official sequences. It does not police a T-shirt.
+- **Sole-office paper capture** (produce + issue + hold, matching stuffing): dystopia. Dual-control, observers, and seals are **IRL**. Software cannot save an election if those physical controls are also owned by the attacker.
 - Detection vs mulligan: software publishes detection. Government decides whether to re-run. Bad actors still pay. Amounts, who pays, and collection are outside the repo. Software must not auto-void a contest. [10-audit-ops.md](10-audit-ops.md).
 - Assisted marking: both parties' observers. The console can require two observer key ids on the command; the statute is not in code.
 - Hard erasure of roll or images: not a product feature. A real byte-purge would be a presidential / act-of-Congress (or state constitutional) ceremony so heavy that nobody ships a button for it. See [15-endorsement.md](15-endorsement.md).

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Known red-team catalog (active)
+
+**What:** Known attacks file. Lookalike / sole-office are IRL. Want harness tests per DETECTED row.
+
+**Why:** Do not hunt code for a T-shirt or a captured warehouse. Do lock detection with tests.
+
+**How:** [docs/RED_TEAM.md](RED_TEAM.md); gist #12.
+
+**Hash:** pending
+
 ## Door-count, NSA writers, scanner floor (active)
 
 **What:** Apply human-factors clarifications; publish gist #10.

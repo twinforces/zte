@@ -36,6 +36,7 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md).
 
 1. **Tie epsilon** for vote-for-1 most-filled (start `0.02` until real ballots; then it is a public operator knob).
 2. Fabric version pin (implementation detail; does not change `LedgerDriver`).
+3. **Red-team unit tests:** Python harness fixtures for each DETECTED / patched row in [RED_TEAM.md](../RED_TEAM.md). IRL rows (lookalike shirt, sole-office custody) are not software failing tests. Designer reject of colliding official emoji *is* a test.
 
 ## Not product work (answered)
 
@@ -45,7 +46,8 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md).
 - **Operator knobs** (`alpha`, SLA, fill threshold): public on the bulletin board. Python harness copies them; it does not own them.
 - **Precinct-mirror WAN:** operational (sneakernet, internet, or Fabric). [06](06-registration.md).
 - **Notifications:** mobile OS notification APIs. `NotificationDriver` is a thin wrap. ACK payloads only.
-- **Synthetics / red-team catalog / extra observer bodies:** leftover ORIGIN-PROMPT nouns. Synthetics = fake data in tests. Red-team catalog = a fault list per service. Observer bodies = extra schema beyond `SubmitObserverReport`. None of these are table stake.
+- **Synthetics / extra observer bodies:** leftover ORIGIN-PROMPT nouns. Synthetics = fake data in tests. Observer bodies = extra schema beyond `SubmitObserverReport`. Not table stake.
+- **Attack catalog:** known scenarios live in [RED_TEAM.md](../RED_TEAM.md). That is not a per-service fault-injection product.
 - **Assisted marking:** already law and gist. Do not invent. [10](10-audit-ops.md).
 
 ## Explicitly out of scope for coding

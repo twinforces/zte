@@ -4,6 +4,8 @@
 
 RLA, observers, and mulligan are the human half of zero-trust. Software must make the honest path easy and the dishonest path loud.
 
+Known attacks already run: [RED_TEAM.md](../RED_TEAM.md). Lookalike emoji and sole-office paper capture are **IRL** (operator uniqueness + custody law), not remaining software bugs. We **want unit tests** that inject each DETECTED / patched scenario and assert the signal.
+
 ## Dashboard
 
 Aggregates (ERR), reconciliation (**bodies through the door / ballots issued ≈ physical paper ≈ committed image / wire-ballot sheet count**), canary hit rates, provisional rates, last-name and first-name frequencies. Backed by OpenSearch queries, not by trusting a single counter process. Do not reconcile against scanner contest totals; scanners have none.

@@ -114,7 +114,7 @@ These were decided in the Architect session and are **not** duplicated as 15–2
 - Precinct mirror WAN: operational (sneakernet / internet / Fabric). [06-registration.md](architecture/06-registration.md).
 - Notifications: mobile OS APIs; `NotificationDriver` is a thin wrap.
 - Synthetics: test fixtures, not a generator product.
-- Red-team catalog per service: not table stake.
+- Per-service red-team twins: not table stake. Known *attack scenarios* are [RED_TEAM.md](RED_TEAM.md) (gist #12 already-run list). Lookalike / sole-office are IRL. Want DETECTED-row unit tests.
 - Observer bodies: `SubmitObserverReport` is enough.
 - Assisted marking: VRA §208 + gist; do not invent.
 - Ballot-qualified `party_id` list: election definition. [27-government-decisions.md](architecture/27-government-decisions.md).
