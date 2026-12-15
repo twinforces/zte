@@ -4,7 +4,22 @@
 
 Pixels lie and cameras disagree on dust. On **election day**, **vote boxes** are the election. Two live scans agree when they produce the same `ZTE.WireBallot`: ballot style / sheet id plus a mark/no-mark bit per selection region. Broad agreement, not pixel identity.
 
-**Qualification** (lab / test ballots) is stricter and closer to the gist: locate registration marks precisely; agree on known test sheets; published **black/white thresholds**. A tight pixel grid (even a 4-pixel fuzz, as in an old PDF-to-HTML pass) is a **stretch goal** for that suite only. Pixel agreement is not sufficient: that pass still missed turning every `f` into the `fl` ligature. Qualification must catch semantic misses on test ballots, not only aligned pixels.
+**Qualification** (lab / known test ballots) is how a **scanner vendor** gets on the list. Live election day still agrees on vote boxes. Scanning and counting stay separate: any sheet-fed document scanner that meets the floor may image; counting is the independent triple, not firmware on the camera.
+
+Voluntary Voting System Guidelines (VVSG) 2.0 does **not** name a dots-per-inch (DPI) floor. It requires published mark-detection thresholds (1.1.6-G) and detection of a 1 mm centered #2-pencil line (1.1.6-H). National Institute of Standards and Technology (NIST) optical-scan mark research used **300 dpi** as working quality; 100–150 dpi recount archives are too coarse for fill-fraction knobs. ZTE **decrees 300 dpi optical** (not interpolated upscale) as the vendor minimum.
+
+### Vendor qualification floor (starting point)
+
+1. **Resolution:** ≥ 300 dpi optical, letter or legal ballot stock, lossless PNG. JPEG is not a qualification format.
+2. **Fiducials:** locate both registration marks (square upper-left, circle lower-right) or **reject**. After warp to the ballot-definition grid:
+   - Fiducial centroid residual ≤ **2 px at 300 dpi** (≈ 0.17 mm).
+   - Each selection-region rectangle residual ≤ **1 px** vs the published layout.
+3. **Published black/white** (or grayscale-to-binary) threshold. Not proprietary.
+4. **VVSG 1.1.6-H:** detect the 1 mm centered #2-pencil line across the target.
+5. **Dual-scan on known test sheets:** identical `ZTE.WireBallot`.
+6. **Stretch pixel-grid** (qualification only): after warp, interiors of known black and white patches agree within a **1-pixel** morphological opening. A 4-pixel fuzz is too loose (it missed every `f` becoming an `fl` ligature). Pixel match is still **not sufficient**; include a **semantic glyph** fixture (`f` vs `fl`, known printed strings).
+
+These numbers are the starting vendor bar. A jurisdiction may tighten them as a published 3-of-5 knob. They are not the live dual-scan contract.
 
 This `WireBallot` language is also the counter test suite. The ballot subsystem can **draw a PNG for every wire-ballot variant** so independent counters prove they read boxes the same way.
 

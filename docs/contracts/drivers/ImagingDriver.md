@@ -2,7 +2,7 @@
 
 ## Why
 
-A scanner that returns totals cannot be audited against paper independently. This port is a camera.
+A scanner that returns totals cannot be audited against paper independently. This port is a camera. Any sheet-fed document scanner that meets the 300 dpi qualification floor in [19-wire-ballot.md](../../architecture/19-wire-ballot.md) may implement it. Counting is not this port.
 
 ## Contract
 

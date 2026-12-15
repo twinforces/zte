@@ -4,6 +4,8 @@
 
 Risk limits, how long a withholder can stall, and how dark a bubble counts as a vote are **political and empirical**. Software exposes them as endorsed election parameters on the ledger. Changing a knob is a 3-of-5 fact, visible on the bulletin board. Implementers do not pick a number in a header file.
 
+Python harness examples (`alpha` 0.05, tie epsilon 0.02) are **not** production values. Production numbers are **election-operator control** and must be **public**. The harness may copy whatever the operator published; it must not be the only place the number exists.
+
 ## RLA risk limit
 
 Ballot-comparison RLA (paper vs committed images / wire ballots). The risk limit `alpha` is settable per election (or per contest if governance wants that). Default can be a documented example (for tests: `0.05`) but production values are governance. Stratification (by precinct, by batch) is also a parameter list, not architecture.

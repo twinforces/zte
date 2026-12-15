@@ -2,7 +2,7 @@
 
 ## Why
 
-Imaging, ledger, oracles, counters, notifications, and object storage will change. The rest of the system must not. A driver is a narrow interface. Live Fabric, an in-memory fake, and a red-team partition injector all implement `LedgerDriver` with the same JSON DTOs. Local scratch is DuckDB, not a second ledger.
+Imaging, ledger, oracles, counters, notifications, and object storage will change. The rest of the system must not. A driver is a narrow interface. Live Fabric and an in-memory fake implement `LedgerDriver` with the same JSON DTOs. Local scratch is DuckDB, not a second ledger. Tests may inject faults; that is not a product "red-team catalog."
 
 Details: [docs/contracts/drivers/](../contracts/drivers/).
 
@@ -14,7 +14,7 @@ Details: [docs/contracts/drivers/](../contracts/drivers/).
 - **CounterDriver:** image set id in; NIST CVR report + ERR-shaped contest results + interpretation log hash out. Implementations: C++, Go, Rust.
 - **BulletinBoardDriver:** public ERR aggregates, last-name and first-name frequencies, image-set index, substitution metadata (not original marked images). Backed by OpenSearch. Not the ledger.
 - **ObjectStoreDriver:** blobs by SHA-256 of bytes. Originals immutable. Canonical images are new objects.
-- **NotificationDriver:** out-of-band ACKs (participation, provisional). Never includes ordinary ballot content.
+- **NotificationDriver:** thin wrap around **mobile OS** (and web) notification APIs. Out-of-band ACKs (participation, provisional). Never includes ordinary ballot content. There is no extra notification product.
 
 ## Indistinguishability
 

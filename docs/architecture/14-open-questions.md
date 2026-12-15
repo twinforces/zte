@@ -16,7 +16,7 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md).
 - License: MIT.
 - Policy/fines/decoy ban: documented, not coded. [18-policy-out-of-band.md](18-policy-out-of-band.md)
 - Bus: Redis Streams. [16-bus-nats-vs-redis.md](16-bus-nats-vs-redis.md)
-- Dual-scan live: Mark/No-Mark wire ballot. Qualification: marks + B/W; pixel grid stretch. [19-wire-ballot.md](19-wire-ballot.md)
+- Dual-scan live: Mark/No-Mark wire ballot. Vendor qualification floor: 300 dpi, 2 px / 1 px residuals, 1-pixel stretch grid. [19-wire-ballot.md](19-wire-ballot.md)
 - Fabric: first ledger impl because it exists; principle is ink double-entry. Jepsen on the port.
 - Personal view: ordinary ACK only; canaries get the linkable view.
 - Android UI: Kotlin.
@@ -32,12 +32,21 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md).
 - Mulligan is government; detection still publishes; bad actors pay. [10-audit-ops.md](10-audit-ops.md)
 - Physical shuffler at capture; virtual shuffler at count. [26-shufflers.md](26-shufflers.md)
 
-## Still owed
+## Still owed (must not be silent service defaults)
 
-1. **Tie epsilon** for vote-for-1 most-filled (start `0.02` until real ballots).
+1. **Tie epsilon** for vote-for-1 most-filled (start `0.02` until real ballots; then it is a public operator knob).
 2. Fabric version pin (implementation detail; does not change `LedgerDriver`).
-3. Example default SLA seconds and example `alpha` for the Python harness only (not production law).
-4. Ballot-qualified `party_id` list is jurisdiction data (election definition), not a ZTE builtin.
+
+## Not product work (answered)
+
+- **Endorsement:** co-signature of a ledger mutation. [15](15-endorsement.md).
+- **`party_id` list:** ballot-qualified parties in **this** election definition (who gets a line, canary density). Not a ZTE builtin party table. [27](27-government-decisions.md).
+- **Freeze cutoff:** legislative, negotiated with counties. As short as 7 days with good rolls + HAVA provisionals; longer if we need time to notice a hacked registration dump. [06](06-registration.md).
+- **Operator knobs** (`alpha`, SLA, fill threshold): public on the bulletin board. Python harness copies them; it does not own them.
+- **Precinct-mirror WAN:** operational (sneakernet, internet, or Fabric). [06](06-registration.md).
+- **Notifications:** mobile OS notification APIs. `NotificationDriver` is a thin wrap. ACK payloads only.
+- **Synthetics / red-team catalog / extra observer bodies:** leftover ORIGIN-PROMPT nouns. Synthetics = fake data in tests. Red-team catalog = a fault list per service. Observer bodies = extra schema beyond `SubmitObserverReport`. None of these are table stake.
+- **Assisted marking:** already law and gist. Do not invent. [10](10-audit-ops.md).
 
 ## Explicitly out of scope for coding
 

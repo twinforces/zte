@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Door-count, NSA writers, scanner floor, legislative freeze
+
+**What:** Endorsement explained as co-signature. Writers: NSA-evaluated PIV hardware. Precinct close is door vs paper vs processed sheets. Scanner vendor floor 300 dpi / 2 px / 1 px. Operator knobs public. `party_id` is election-definition. Freeze cutoff legislative. Drop invented WAN / synthetics / observer-body / booth-protocol work.
+
+**Why:** Human-factors answers, not extra product. Gist "scanner totals" was sloppy; counting is separate.
+
+**How:** Notes 08, 10, 14, 15, 19, 25, 27; gist #10.
+
+**Hash:** pending
+
 ## 2026-12-15 — Gist baseline #9
 
 **What:** Public gist now includes vote-box dual-scan, optional canary checksum (`E`+`U`, government on/off), envelope canaries, and mulligan as a government decision with pay-anyway.

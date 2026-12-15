@@ -6,7 +6,7 @@ RLA, observers, and mulligan are the human half of zero-trust. Software must mak
 
 ## Dashboard
 
-Aggregates (ERR), reconciliation (committed images vs paper batches vs roll turnout), canary hit rates, provisional rates, last-name and first-name frequencies. Backed by OpenSearch queries, not by trusting a single counter process.
+Aggregates (ERR), reconciliation (**bodies through the door / ballots issued ≈ physical paper ≈ committed image / wire-ballot sheet count**), canary hit rates, provisional rates, last-name and first-name frequencies. Backed by OpenSearch queries, not by trusting a single counter process. Do not reconcile against scanner contest totals; scanners have none.
 
 ## RLA
 
@@ -26,4 +26,8 @@ A **mulligan** (re-run the race) is a **government decision**, not an automatic 
 
 ## Observer/captain intake
 
-Dual-party reports. Stored, listed on the bulletin board at a non-identifying summary grain, full text permissioned.
+Dual-party reports. Stored, listed on the bulletin board at a non-identifying summary grain, full text permissioned. Command body is `SubmitObserverReport`. Do not invent extra observer-body types.
+
+## Assisted marking
+
+Already defined in law (Voting Rights Act §208: voter designates an assistant of their choice) and in the gist (both-party observers present; log voter, assistant, observers). Software records that log. Do not invent a new booth protocol.

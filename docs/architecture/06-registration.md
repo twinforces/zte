@@ -11,7 +11,7 @@ This slice of the design comes from the public election-infrastructure gist (pri
 - Permissioned ledger (Fabric-style peers, orderers, chaincode) behind `LedgerDriver`.
 - Registration service: VRI-shaped commands, soft-delete only, **3-of-5 endorsement**. Government is a seat. Withholding is an attack. Policy details: [15-endorsement.md](15-endorsement.md).
 - Oracle adapters: eligibility and aliveness. Office-run oracles are insufficient alone.
-- Precinct mirrors: read replicas of permissioned facts for poll operations; they cannot silently drop `valid=false` history.
+- Precinct mirrors: read replicas of permissioned facts for poll operations; they cannot silently drop `valid=false` history. How the slice arrives (sneakernet, internet, Fabric) is **operational**, not a product fork.
 - Personal-view: status, public last-name and first-name frequencies, participation ACK, provisional ACK.
 - Canaries: precinct hourly **envelope**, walk-up claim, page-id after commit. [23-canary-oracle.md](23-canary-oracle.md).
 - Official hardware-key enrollment: FIPS 201 PIV, ledger-recorded. [25-auth-piv.md](25-auth-piv.md).
@@ -19,3 +19,5 @@ This slice of the design comes from the public election-infrastructure gist (pri
 ## Invariants here
 
 No hard erase (a hard-delete handler is a bug). No personal-view field that is the ordinary ballot. Public frequency tables are counts only. Canary slips unused this hour do not carry over.
+
+**Freeze cutoff** is a legislative number, not a compiled constant. Statute (with counties) picks how many days before election the check-in mirror stops taking new roll facts. A competent registration system plus Help America Vote Act (HAVA) provisionals can be as short as **seven days**. A shorter freeze is faster reconciliation and less last-minute shenanigans; a longer freeze is more time for the public to notice a hacked dump of the rolls and demand a fix. Software publishes the date and refuses to apply post-cutoff mutations to the precinct check-in cache.

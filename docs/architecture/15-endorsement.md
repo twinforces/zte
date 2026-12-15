@@ -4,6 +4,14 @@
 
 A 2-of-3 policy with government as a required signer lets one party plus gov steamroll, or lets one withholder freeze the roll. Default is **3 of 5**. Government is a seat we cannot remove. Silence is not consent. **Withholding endorsement is an attack channel** and must be visible on the public bulletin board.
 
+## In plain English
+
+**Endorsement here is not political backing of a candidate.** It is co-signature of a ledger fact.
+
+When someone tries to add, change, or soft-delete a voter, or to change an election knob, that is not a clerk typing into a private database. It is a **proposal** on the public ledger. Named seats (government, parties, civic observer, auditor, as the jurisdiction lists them) must **sign that proposal** with their hardware keys. Default: **three of five** seats. Until enough signatures exist, the mutation is `pending`, not live.
+
+That is the same idea as dual-control on a vault: more than one independent key. It is the Hyperledger Fabric word "endorsement" used for election-office mutations, not a campaign endorsement.
+
 ## Default policy
 
 `ZTE.EndorsementPolicy`: `m=3`, `n=5`. Seats are named on the ledger (example: government, party A, party B, civic observer, auditor). Exact seat labels are jurisdiction data. Government is always one of the N seats.

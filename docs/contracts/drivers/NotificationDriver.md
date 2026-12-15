@@ -2,7 +2,7 @@
 
 ## Why
 
-Voters and officials need out-of-band ACKs. A notification that includes contest choices is a receipt and a coercion tool.
+Voters and officials need out-of-band ACKs. Every mobile OS already has a notification system. This driver is a **thin wrap** around that (and the equivalent web/push channel). A notification that includes contest choices is a receipt and a coercion tool.
 
 ## Contract
 

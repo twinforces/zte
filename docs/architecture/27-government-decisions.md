@@ -2,7 +2,7 @@
 
 Software detects, records, and publishes. **Government** (the jurisdiction: statute, canvass board, 3-of-5 policy on the ledger) chooses numbers and whether to re-run. Implementers do not hide these in headers. Changing a knob is a 3-of-5 fact on the bulletin board unless this list says it is a later political act (mulligan).
 
-Harness examples in Python tests are not law.
+Python tests may use example numbers. Production knobs are **election-operator control** and must be **public** on the bulletin board with the election definition. They are not secret harness constants.
 
 ## After detection (political acts)
 
@@ -12,7 +12,9 @@ Harness examples in Python tests are not law.
 | **Who pays, how much** | Bad actors still pay even if there is no mulligan. Amounts and collection are statute. | [18](18-policy-out-of-band.md) |
 | Freeze ordinary counting until a new election id | Optional with a mulligan, not a detector side effect. | [10](10-audit-ops.md) |
 
-## Endorsement
+## Endorsement (co-signature, not campaign backing)
+
+See [15-endorsement.md](15-endorsement.md) for the human-language definition.
 
 | Decision | Architecture default | Note |
 |---|---|---|
@@ -26,8 +28,8 @@ Harness examples in Python tests are not law.
 
 | Decision | Architecture default | Note |
 |---|---|---|
-| Ballot-qualified `party_id` list | Election definition, not a ZTE builtin | [14](14-open-questions.md) |
-| Registration freeze cutoff | Published pre-election; post-cutoff facts do not change the check-in mirror | gist / [06](06-registration.md) |
+| Ballot-qualified `party_id` list | Who qualified for **this** ballot (lines, canary envelope density, optional overlay seats). Not a ZTE hardcoded Democrat/Republican table. Counties publish it with the election definition. | [14](14-open-questions.md) |
+| Registration freeze cutoff | **Legislative**, negotiated with counties on how fast they can respond. Trade-off: short freeze (Help America Vote Act provisionals plus a good registration system can go as short as **7 days** before election) vs time for people to **notice a hacked roll**, sound the alarm, and fix it. Post-cutoff facts do not change the check-in mirror. | gist / [06](06-registration.md) |
 | Canary envelope size this hour | Physical slips stuffed; may start `1 * party * hour` | [23](23-canary-oracle.md) |
 | **Optional checksum** (`E` from slip + `U` from paper) | Off unless they turn it on. Canaries still exist either way. | [22](22-identity.md), [11](11-clients-mvvm.md) |
 | Provisional objection window | Gist example 7–10 days; statute | gist |
@@ -41,7 +43,7 @@ Harness examples in Python tests are not law.
 | Mark-fill threshold | Start 0.10 | [21](21-governance-knobs.md) |
 | Vote-for-1: most-filled box | Start that way | [21](21-governance-knobs.md) |
 | `mark_fill_tie_epsilon` | Start 0.02 until real ballots | [21](21-governance-knobs.md) |
-| Scanner **qualification** tightness (B/W, stretch pixel grid) | Live path stays vote boxes | [19](19-wire-ballot.md) |
+| Scanner **qualification** tightness | Floor: 300 dpi optical, fiducial residual ≤ 2 px, box residual ≤ 1 px, 1-pixel stretch grid, published B/W, VVSG 1 mm pencil line. Live path stays vote boxes. Jurisdiction may tighten. | [19](19-wire-ballot.md) |
 
 ## Not government (architecture)
 

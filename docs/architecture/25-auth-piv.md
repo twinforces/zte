@@ -4,11 +4,13 @@
 
 Officials are not a shared password. A hardware token holds a private key. **Biometrics (or PIN) unlock the token**, they are not the identity the ledger stores. The ledger stores that a PIV credential signed a fact.
 
-YubiKey 5 FIPS is one **token that speaks PIV**. It is not a Fabric feature. Hyperledger Fabric MSP/CA is the same *idea* (known enrolled identities, certificates) on the ledger side. The DoD/HSPD-12 card is also PIV. Same standard, different plastic.
+This started from "whatever the Department of Defense (DoD) does." We are human-factors people, not hardware cryptographers. After enough token crackage in the wild, **National Security Agency (NSA) hardware evaluation** of the physical token is the bar we want, not a clever Membership Service Provider (MSP) story.
+
+YubiKey 5 FIPS is one **token that speaks PIV**. It is not a Fabric feature. Hyperledger Fabric MSP/CA is the same *idea* (known enrolled identities, certificates) on the ledger adapter. The DoD/HSPD-12 card is also PIV. Same standard, different plastic.
 
 ## Standard
 
-Use **FIPS 201** Personal Identity Verification (PIV), the HSPD-12 / NIST SP 800-73 card interface family. That is the DoD Common Access Card (CAC) class of credential, without requiring an actual CAC.
+Use **FIPS 201** Personal Identity Verification (PIV), the HSPD-12 / NIST SP 800-73 card interface family. That is the DoD Common Access Card (CAC) class of credential, without requiring an actual CAC. Prefer tokens and cards that have been through NSA hardware evaluation (or the current DoD-approved PIV product list). We do not invent a custom writer protocol.
 
 - Protocol on the token: **PIV** (FIDO2 WebAuthn is acceptable where PIV is impractical in a browser, same enrolled `key_id`).
 - Unlock: PIN or biometric on the token. Software never sees the raw private key.

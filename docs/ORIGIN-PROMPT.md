@@ -109,20 +109,20 @@ These were decided in the Architect session and are **not** duplicated as 15–2
 - Architect first; no application implementation in this pass.
 - Grok usage ≤ 10%: stop new implementation and summarize (session rule from the prompt; not a runtime feature).
 
-**Still only a sentence or a README bullet (design debt)**
+**Closed as not product work (was leftover prompt nouns)**
 
-- Precinct mirror topology (how many, lag, who may write): named in [06-registration.md](architecture/06-registration.md), not designed.
-- Notification service beyond ACK / no contest choices: driver Why-note only.
-- Synthetic data generators: harness README placeholder.
-- Red-team twin of *every* service: stated; no catalog of faults per service.
-- Early public commitment publisher as its own process: folded into capture/audit notes, not a service shape.
-- Observer/captain intake schema: mentioned in audit; no command body beyond `SubmitObserverReport`.
-- Assisted-marking observer protocol (two people at the booth): invariant only.
-- Official console vs web stack: "maybe same React, maybe not," [17-languages.md](architecture/17-languages.md).
-- Ballot-qualified `party_id` list: jurisdiction data, not a ZTE builtin ([14-open-questions.md](architecture/14-open-questions.md)).
+- Precinct mirror WAN: operational (sneakernet / internet / Fabric). [06-registration.md](architecture/06-registration.md).
+- Notifications: mobile OS APIs; `NotificationDriver` is a thin wrap.
+- Synthetics: test fixtures, not a generator product.
+- Red-team catalog per service: not table stake.
+- Observer bodies: `SubmitObserverReport` is enough.
+- Assisted marking: VRA §208 + gist; do not invent.
+- Ballot-qualified `party_id` list: election definition. [27-government-decisions.md](architecture/27-government-decisions.md).
+- Freeze cutoff: legislative trade-off (7-day possible vs time to notice a roll hack).
+- Operator knobs (`alpha`, SLA): public, not harness-owned.
 - Fabric version pin: implementation detail.
-- Harness example RLA `alpha` and SLA seconds: tests only, not law.
 - Vote-for-1 tie epsilon: start `0.02` until real ballots ([21-governance-knobs.md](architecture/21-governance-knobs.md)).
+- Official console vs web stack: still undecided, not blocking. [17-languages.md](architecture/17-languages.md).
 
 **Said once, easy to lose**
 

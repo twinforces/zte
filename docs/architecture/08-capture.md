@@ -2,7 +2,7 @@
 
 ## Why
 
-A scanner that tallies is an unauditable computer. ZTE scanners are cameras with clocks.
+A scanner that tallies is an unauditable computer. ZTE scanners are cameras with clocks. **Scanning and counting are separate.** Any sheet-fed document scanner that meets the qualification floor ([19-wire-ballot.md](19-wire-ballot.md)) may image. Counting is the independent triple, not firmware on the device.
 
 ## Flow
 
@@ -16,3 +16,13 @@ A scanner that tallies is an unauditable computer. ZTE scanners are cameras with
 8. Public publication: canonical ordinary images + substitution records; **full** canary and test images.
 
 Scanners never receive "this sheet is a test" in band.
+
+## Precinct close (door vs paper vs processed)
+
+The three-way audit is **physical vs electronic reality**, not contest totals from a scanner:
+
+1. Bodies through the door: check-ins / ballots issued.
+2. Physical paper ballots in the hopper or sealed container.
+3. Count of **sheets processed** (committed image sets / agreed wire ballots).
+
+Example failure from last election: "1000 people came through the door, the machine reported 1005 votes." That mismatch is the signal. Scanners must not emit contest totals that could be compared instead of sheet counts.

@@ -2,14 +2,18 @@
 
 The public gist is the **portable design baseline**. In theory anyone can implement the system from it. This repo's session stack (DuckDB, Redis, YAML-on-disk, Swift/Kotlin, gRPC binding, Fabric version pin) is **implementation detail**, not a gist requirement.
 
-**Current gist:** DESIGN BASELINE **2026-12-15 #9**. Snapshot: [election-infrastructure-gist-raw.md](election-infrastructure-gist-raw.md). Page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
+**Current gist:** DESIGN BASELINE **2026-12-15 #10**. Snapshot: [election-infrastructure-gist-raw.md](election-infrastructure-gist-raw.md). Page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
 
 Architecture notes in this repo still win on contracts (OpenAPI, JSON Schema) and on stack choices. If gist and notes disagree on **rules**, fix the gist.
 
-## In the gist as of #9 (moved from session notes)
+## In the gist as of #10 (moved from session notes)
 
+- Writers: FIPS 201 PIV / NSA-evaluated hardware (not Fabric MSP as the product).
+- Three-way close: door count ≈ physical paper ≈ processed sheets. Not scanner contest totals. Scan ≠ count.
+- Vendor qualification floor: 300 dpi, 2 px fiducials, 1 px boxes, 1-pixel stretch grid + glyph test.
+- Freeze cutoff is legislative (7-day possible vs time to notice a roll hack).
 - First- and last-name frequencies on the bulletin board and in client apps (loose ethnicity / sex proxies; counts only).
-- Live **dual-scan on vote boxes** (mark / no-mark per selection region), not pixels. Qualification may be stricter (marks, black/white; pixel grid is a stretch).
+- Live **dual-scan on vote boxes** (mark / no-mark per selection region), not pixels.
 - **Canary checksum branch:** implemented; government may offer it or not (default off). Key is envelope secret `E` plus paper unique `U`. Ordinary voters: ACK only.
 - Canaries: walk-up, hourly physical envelope, page-id **after** image commit. Paper wins spoiler speech.
 - **Mulligan:** detection is published; re-run is a government decision; bad actors still pay if they decline the re-run.

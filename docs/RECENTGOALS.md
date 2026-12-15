@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Door-count, NSA writers, scanner floor (active)
+
+**What:** Apply human-factors clarifications; publish gist #10.
+
+**Why:** Writers are hardware, not Fabric MSP. Reconciliation is bodies vs paper vs sheets. Qualification numbers let us fail a vendor. Remaining ORIGIN nouns were not product.
+
+**How:** [19-wire-ballot.md](architecture/19-wire-ballot.md), [15-endorsement.md](architecture/15-endorsement.md), [27-government-decisions.md](architecture/27-government-decisions.md), gist `d99236e3…` #10.
+
+**Hash:** pending
+
 ## Gist #9 portable baseline (active)
 
 **What:** Dual-scan (vote boxes), optional canary checksum branch, and mulligan-as-government-decision moved into the public gist.
