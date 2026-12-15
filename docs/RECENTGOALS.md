@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## DuckDB local store (active)
+
+**What:** Replace Postgres with DuckDB for local non-ledger working sets.
+
+**Why:** Important facts are already on Fabric. A county-wide SQL server is overkill and extra ops.
+
+**How:** [architecture/24-local-store.md](architecture/24-local-store.md). Compose no longer runs Postgres.
+
+**Hash:** pending
+
 ## ORIGIN-PROMPT (active)
 
 **What:** Historical copy of the session-start Grok prompt plus a log of decisions that never got numbered architecture notes.

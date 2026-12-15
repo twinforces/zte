@@ -22,6 +22,7 @@ The skeleton is enough to refuse bad code. These decisions still change the firs
 - Identity: UUIDv7 PKs; class + UUID is the pointer. [22-identity.md](22-identity.md)
 - RLA `alpha`, endorsement SLA, mark-fill threshold: **governance knobs**. Start mark threshold at 10%; vote-for-1 uses most-filled box. [21-governance-knobs.md](21-governance-knobs.md)
 - Canaries: party coupons (one key) plus virtual party **Patriots** (auto-sign). Citizen intent ahead, check-in day-of. [23-canary-oracle.md](23-canary-oracle.md)
+- Local store: DuckDB file, not Postgres. [24-local-store.md](24-local-store.md)
 
 ## Still owed
 

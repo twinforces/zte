@@ -2,13 +2,7 @@
 # Images are upstream; adjust versions when Implementers wire healthchecks.
 
 services:
-  postgres:
-    image: postgres:16
-    environment:
-      POSTGRES_USER: zte
-      POSTGRES_PASSWORD: zte
-      POSTGRES_DB: zte_local
-    # Local non-ledger DB. Not the permissioned ledger.
+  # Local non-ledger store is DuckDB in-process (a file). No Compose service.
 
   redis:
     image: redis:7

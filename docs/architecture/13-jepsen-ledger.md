@@ -4,7 +4,7 @@
 
 The **principle** is double-entry in ink: every fact has a counter-fact, nothing is erased, third parties can read the book. Hyperledger Fabric is the first implementation **because it exists**, not because the brand is the architecture. `LedgerDriver` is the port. A future non-Fabric backend that passes this suite is a valid driver.
 
-A ledger that loses a soft-delete, dual-writes a voter, or heals a partition by erasing history is worse than Postgres. No implementation is accepted until the suite below passes.
+A ledger that loses a soft-delete, dual-writes a voter, or heals a partition by erasing history is worse than a disposable DuckDB file. No implementation is accepted until the suite below passes.
 
 ## Suite (minimum)
 

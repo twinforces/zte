@@ -32,7 +32,7 @@ flowchart TB
   end
   subgraph stores [Stores]
     Fabric[Permissioned ledger Fabric first]
-    Pg[Postgres local]
+    Duck[DuckDB local file]
     OS[OpenSearch public BB]
     Bus[Redis Streams]
   end
@@ -42,7 +42,7 @@ flowchart TB
   LedgerDriver --> Fabric
   ImagingDriver --> ObjectStoreDriver
   BulletinBoardDriver --> OS
-  cqrs --> Pg
+  cqrs --> Duck
   cqrs --> Bus
 ```
 

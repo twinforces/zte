@@ -4,7 +4,7 @@
 
 Why keep it: coding is easy later; we still need to remember *why* the Architect pass started, including constraints that only show up as a bullet in README.
 
-Current rules: [architecture/00-invariants.md](architecture/00-invariants.md) and notes [15](architecture/15-endorsement.md)–[23](architecture/23-canary-oracle.md).
+Current rules: [architecture/00-invariants.md](architecture/00-invariants.md) and notes [15](architecture/15-endorsement.md)–[24](architecture/24-local-store.md).
 
 ---
 
@@ -89,6 +89,7 @@ Begin in architect mode. Produce the repository skeleton, interface contracts, a
 
 | Original | Later decision | Where it lives now |
 | --- | --- | --- |
+| Local non-ledger DB: Postgres | DuckDB embedded file | [24-local-store.md](architecture/24-local-store.md) |
 | Mobile: React Native or Flutter | Fully native Swift iOS, Kotlin Android | [17-languages.md](architecture/17-languages.md) |
 | Bus: NATS or Redis Streams | Redis Streams | [16-bus-nats-vs-redis.md](architecture/16-bus-nats-vs-redis.md) |
 | (no license) | MIT (tried Apache first, then MIT) | root `LICENSE` |

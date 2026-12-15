@@ -11,7 +11,7 @@ This repository is in **Architect** phase. There is no application implementatio
 3. [docs/contracts/](docs/contracts/) — driver ports, ZTE JSON Schema extensions, CQRS OpenAPI (REST + JSON only).
 4. [docs/sequences/](docs/sequences/) — message flows.
 5. [docs/architecture/14-open-questions.md](docs/architecture/14-open-questions.md) — remaining decisions.
-6. Notes [15](docs/architecture/15-endorsement.md)–[23](docs/architecture/23-canary-oracle.md).
+6. Notes [15](docs/architecture/15-endorsement.md)–[24](docs/architecture/24-local-store.md).
 7. [docs/ORIGIN-PROMPT.md](docs/ORIGIN-PROMPT.md) — historical session prompt and leftover decisions. **Not the spec.**
 
 Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_party/nist-cdf/NOTICE.md). XML is never on the ZTE wire. YAML is for human files only, compiled to JSON at ingest.
@@ -21,7 +21,7 @@ Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_par
 - Test harnesses: Python (Playwright bindings allowed).
 - Languages (preference): C++ LCD, Go, Rust, Python, JavaScript; Swift on iOS. Triple counters: C++, Go, Rust.
 - Web: React + Tailwind. Mobile: Swift iOS, Kotlin Android. No React Native. No Flutter.
-- Local non-ledger DB: Postgres. Public bulletin board / search: OpenSearch.
+- Local non-ledger DB: DuckDB (embedded file). Public bulletin board / search: OpenSearch. Ledger is Fabric, not SQL.
 - Async bus: Redis Streams.
 - License: MIT.
 - Endorsement: 3-of-5; withholding is an attack. Canaries: 1 per party per hour per precinct.

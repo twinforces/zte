@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — DuckDB not Postgres
+
+**What:** Local non-ledger store is DuckDB (embedded file). Removed Postgres from Compose.
+
+**Why:** Ledger holds permissioned truth. Postgres was a second always-on database we do not need.
+
+**How:** [docs/architecture/24-local-store.md](architecture/24-local-store.md).
+
+**Hash:** pending
+
 ## 2026-12-15 — ORIGIN-PROMPT historical intent
 
 **What:** Added `docs/ORIGIN-PROMPT.md` (verbatim first prompt, later overrides table, session decisions without their own notes).

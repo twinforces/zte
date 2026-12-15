@@ -2,7 +2,7 @@
 
 ## Why
 
-Imaging, ledger, oracles, counters, notifications, and object storage will change. The rest of the system must not. A driver is a narrow interface. Live Fabric, a Postgres fake, and a red-team partition injector all implement `LedgerDriver` with the same JSON DTOs.
+Imaging, ledger, oracles, counters, notifications, and object storage will change. The rest of the system must not. A driver is a narrow interface. Live Fabric, an in-memory fake, and a red-team partition injector all implement `LedgerDriver` with the same JSON DTOs. Local scratch is DuckDB, not a second ledger.
 
 Details: [docs/contracts/drivers/](../contracts/drivers/).
 

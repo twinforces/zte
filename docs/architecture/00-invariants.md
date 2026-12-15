@@ -29,6 +29,7 @@ These are load-bearing. A feature that violates one is a defect, not a product c
 - CQRS over REST + JSON only (JSON on the wire is compact). No XML on the backbone. On disk, pretty **flow-style** YAML (`{}` `[]`, 2-space indent, wrap at 100 columns) with aliases as relationships. See [20-yaml.md](20-yaml.md). Any implementation of a CQRS API is indistinguishable from any other behind the same OpenAPI.
 - Primary keys are **UUIDv7**. The unique pointer is **class + UUID**. See [22-identity.md](22-identity.md).
 - Async bus: Redis Streams. Not NATS. Not the ledger.
+- Local non-ledger store: **DuckDB** (embedded file). Not Postgres. Rebuild from ledger if the file dies. See [24-local-store.md](24-local-store.md).
 - Permissioned ledger **principle** is append-only dual-control ink (double-entry). Hyperledger Fabric is the first implementation because it exists. The port is `LedgerDriver`; Jepsen tests the port, not the brand.
 - Content hashes are SHA-256 of the stored file bytes, lowercase hex.
 - Roll mutations default to 3-of-5 endorsement. Government is a seat we cannot drop. Withholding a signature is an attack channel (public, timed). See [15-endorsement.md](15-endorsement.md).

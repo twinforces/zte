@@ -2,7 +2,7 @@
 
 ## Why
 
-A YAML alias is a pointer **inside one file**. Across files, ledgers, Postgres, and OpenSearch you still need a stable key. **UUIDv7** is time-ordered (fits append-only facts) and does not require a central sequence. The unique pointer in the data space is **class + UUID**: `!ZTE.SelectionRegion` plus `0192...` is not the same object as `!ZTE.WireBallot` plus that same 128 bits.
+A YAML alias is a pointer **inside one file**. Across files, ledgers, DuckDB, and OpenSearch you still need a stable key. **UUIDv7** is time-ordered (fits append-only facts) and does not require a central sequence. The unique pointer in the data space is **class + UUID**: `!ZTE.SelectionRegion` plus `0192...` is not the same object as `!ZTE.WireBallot` plus that same 128 bits.
 
 JSON on the wire uses `"@type"` + `"id"`. YAML on disk uses a local tag and an `id` field; aliases may additionally name the node in-file (`&0192...` or a short anchor that equals the id).
 

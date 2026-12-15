@@ -20,7 +20,7 @@ CQRS HTTP remains the command/query surface. A bus is for fan-out (image-set rea
 
 **Cons**
 
-- Another piece of infrastructure beside Postgres and OpenSearch. Redis may already be in a county stack; NATS often is not.
+- Another piece of infrastructure beside OpenSearch. Redis may already be in a county stack; NATS often is not.
 - JetStream is the durable story; accidental use of core NATS (fire-and-forget) can drop election-meaningful events.
 - Stream retention and idempotency are ours to get right. NATS will not be the ledger.
 - Fewer "every developer has used this" hours than Redis.
