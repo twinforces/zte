@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Notes 08, 10, 14, 15, 19, 25, 27; gist #10.
 
-**Hash:** pending
+**Hash:** `5da5971023bf92f5eaca68cfd1b561f2f94b519e`
 
 ## 2026-12-15 — Gist baseline #9
 

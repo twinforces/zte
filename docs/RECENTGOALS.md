@@ -8,7 +8,7 @@
 
 **How:** [19-wire-ballot.md](architecture/19-wire-ballot.md), [15-endorsement.md](architecture/15-endorsement.md), [27-government-decisions.md](architecture/27-government-decisions.md), gist `d99236e3…` #10.
 
-**Hash:** pending
+**Hash:** `5da5971023bf92f5eaca68cfd1b561f2f94b519e`
 
 ## Gist #9 portable baseline (active)
 
