@@ -14,10 +14,16 @@ This slice of the design comes from the public election-infrastructure gist (pri
 - Precinct mirrors: read replicas of permissioned facts for poll operations; they cannot silently drop `valid=false` history. How the slice arrives (sneakernet, internet, Fabric) is **operational**, not a product fork.
 - Personal-view: status, public last-name and first-name frequencies, participation ACK, provisional ACK.
 - Canaries: precinct hourly **envelope**, walk-up claim, page-id after commit. [23-canary-oracle.md](23-canary-oracle.md).
-- Official hardware-key enrollment: FIPS 201 PIV, ledger-recorded. [25-auth-piv.md](25-auth-piv.md).
+- Official hardware-key enrollment: [FIPS 201-3](https://doi.org/10.6028/NIST.FIPS.201-3) PIV, ledger-recorded. [25-auth-piv.md](25-auth-piv.md).
 
 ## Invariants here
 
 No hard erase (a hard-delete handler is a bug). No personal-view field that is the ordinary ballot. Public frequency tables are counts only. Canary slips unused this hour do not carry over.
 
-**Freeze cutoff** is a legislative number, not a compiled constant. Statute (with counties) picks how many days before election the check-in mirror stops taking new roll facts. A competent registration system plus Help America Vote Act (HAVA) provisionals can be as short as **seven days**. A shorter freeze is faster reconciliation and less last-minute shenanigans; a longer freeze is more time for the public to notice a hacked dump of the rolls and demand a fix. Software publishes the date and refuses to apply post-cutoff mutations to the precinct check-in cache.
+**Freeze cutoff** is a legislative number, not a compiled constant. Statute (with counties) picks how many days before election the check-in mirror stops taking new roll facts. A competent registration system plus [Help America Vote Act (HAVA)](https://www.congress.gov/107/plaws/publ252/PLAW-107publ252.pdf) [provisionals](https://www.law.cornell.edu/uscode/text/52/21082) ([52 U.S.C. § 21082](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title52-section21082&num=0&edition=prelim)) can be as short as **seven days**. The seven-day figure is a design trade-off, not a number in the statute. A shorter freeze is faster reconciliation and less last-minute shenanigans; a longer freeze is more time for the public to notice a hacked dump of the rolls and demand a fix. Software publishes the date and refuses to apply post-cutoff mutations to the precinct check-in cache.
+
+## Sources
+
+- HAVA §302 provisionals: [52 U.S.C. § 21082](https://www.law.cornell.edu/uscode/text/52/21082).
+- FIPS 201-3 PIV: [DOI](https://doi.org/10.6028/NIST.FIPS.201-3).
+- Catalog: [REFERENCES.md](../sources/REFERENCES.md).

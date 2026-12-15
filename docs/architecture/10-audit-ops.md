@@ -32,4 +32,9 @@ Dual-party reports. Stored, listed on the bulletin board at a non-identifying su
 
 ## Assisted marking
 
-Already defined in law (Voting Rights Act §208: voter designates an assistant of their choice) and in the gist (both-party observers present; log voter, assistant, observers). Software records that log. Do not invent a new booth protocol.
+Already defined in law ([Voting Rights Act §208](https://www.law.cornell.edu/uscode/text/52/10508): voter designates an assistant of their choice; [52 U.S.C. § 10508](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title52-section10508&num=0&edition=prelim)) and in the gist (both-party observers present; log voter, assistant, observers). Software records that log. Do not invent a new booth protocol.
+
+## Sources
+
+- VRA §208: [52 U.S.C. § 10508](https://www.law.cornell.edu/uscode/text/52/10508) (House: [uscode.house.gov](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title52-section10508&num=0&edition=prelim)).
+- Catalog: [REFERENCES.md](../sources/REFERENCES.md).

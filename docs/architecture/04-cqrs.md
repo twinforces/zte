@@ -2,7 +2,7 @@
 
 ## Why
 
-Commands change permissioned facts or enqueue physical-world jobs. Queries never do. Mixing them invites "GET that deletes a voter." Named commands and queries mean every service, including red-team twins, is interchangeable behind the same contract. The **documents** are JSON (NIST CDF, YAML-on-disk compiled at ingest). The **RPC** can have more than one binding.
+Commands change permissioned facts or enqueue physical-world jobs. Queries never do. Mixing them invites "GET that deletes a voter." Named commands and queries mean every service, including red-team twins, is interchangeable behind the same contract. The **documents** are JSON ([NIST CDF](../sources/REFERENCES.md#nist-voting-common-data-format), YAML-on-disk compiled at ingest). The **RPC** can have more than one binding.
 
 ## REST + JSON (required public binding)
 
@@ -25,7 +25,7 @@ Worth doing **later**, not instead:
 
 - Every command and query handler records Micrometer/Dropwizard-style metrics and an OpenTelemetry span.
 - Idempotency keys on commands that might be retried (registration mutations, image commit).
-- Time fields are UTC ISO-8601.
+- Time fields are UTC [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) / [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339.html).
 - Errors use the shared envelope (`ZTE.Error`).
 - Read models for the public may lag; the bulletin board says `as_of` on every aggregate.
 

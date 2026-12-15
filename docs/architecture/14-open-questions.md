@@ -2,14 +2,14 @@
 
 The skeleton is enough to refuse bad code. These decisions still change the first Implementer slices. Do not silently pick them inside a service.
 
-Canonical **why** for locked picks: [CHOICES.md](CHOICES.md).
+Canonical **why** for locked picks: [CHOICES.md](CHOICES.md). External citations: [REFERENCES.md](../sources/REFERENCES.md).
 
 ## Locked this round (see also 15–24 and CHOICES)
 
 - Endorsement: 3-of-5, `m`/`n` as ledger data, gov is a permanent seat, withholding is an attack. [15-endorsement.md](15-endorsement.md)
 - Counters: many implementations; first copies C++, Go, Rust. C++ LCD for hash + geometry only. [17-languages.md](17-languages.md)
 - Mobile: native Swift / native Android. No RN, no Flutter.
-- Hash: SHA-256 of stored file bytes.
+- Hash: [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of stored file bytes.
 - Cleaning: never destroy; public sees canonical filled-bubble images; originals permissioned; substitution recorded.
 - Stray marks: outside selection regions, none allowed.
 - Canary meter: physical hourly envelope at the precinct (size may still start `1 * party * hour` of slips).
@@ -21,12 +21,12 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md).
 - Personal view: ordinary ACK only; canaries get the linkable view.
 - Android UI: Kotlin.
 - YAML: forests + aliases as relationships. Tools write pretty **flow** `{}` `[]` (2-space, wrap at 100); read all legal YAML. [20-yaml.md](20-yaml.md)
-- Identity: UUIDv7 PKs; class + UUID is the pointer. Optional checksum `E`+`U` (default off). [22-identity.md](22-identity.md)
+- Identity: [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7) PKs; class + UUID is the pointer. Optional checksum `E`+`U` (default off). [22-identity.md](22-identity.md)
 - Government decision list: [27-government-decisions.md](27-government-decisions.md).
 - RLA `alpha`, endorsement SLA, mark-fill threshold: **governance knobs**. Start mark threshold at 10%; vote-for-1 uses most-filled box; tie epsilon is half the threshold. [21-governance-knobs.md](21-governance-knobs.md)
 - Canaries: walk-up; staff envelope; page-id after commit; paper wins spoilers. [23-canary-oracle.md](23-canary-oracle.md)
 - Local store: DuckDB file, not Postgres. [24-local-store.md](24-local-store.md)
-- Official keys: FIPS 201 PIV; token only unlocks. [25-auth-piv.md](25-auth-piv.md)
+- Official keys: [FIPS 201-3](https://doi.org/10.6028/NIST.FIPS.201-3) PIV; token only unlocks. [25-auth-piv.md](25-auth-piv.md)
 - Public first-name and last-name frequencies (loose sex / ethnicity proxies).
 - CQRS: REST+JSON required; gRPC optional second binding. [04-cqrs.md](04-cqrs.md)
 - Mulligan is government; detection still publishes; bad actors pay. [10-audit-ops.md](10-audit-ops.md)
@@ -41,13 +41,13 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md).
 
 Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-governance-knobs.md)).
 
-**Later slice (capture, not registration):** eSCL / AirScan `ImagingDriver`. TWAIN Direct and IPP Scan are optional twins. [08](08-capture.md).
+**Later slice (capture, not registration):** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan `ImagingDriver`. [TWAIN Direct](https://twaindirect.org/) and IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) are optional twins. [08](08-capture.md).
 
 ## Not product work (answered)
 
 - **Endorsement:** co-signature of a ledger mutation. [15](15-endorsement.md).
 - **`party_id` list:** ballot-qualified parties in **this** election definition (who gets a line, canary density). Not a ZTE builtin party table. [27](27-government-decisions.md).
-- **Freeze cutoff:** legislative, negotiated with counties. As short as 7 days with good rolls + HAVA provisionals; longer if we need time to notice a hacked registration dump. [06](06-registration.md).
+- **Freeze cutoff:** legislative, negotiated with counties. As short as 7 days with good rolls + [HAVA provisionals](https://www.law.cornell.edu/uscode/text/52/21082); longer if we need time to notice a hacked registration dump. [06](06-registration.md).
 - **Operator knobs** (`alpha`, SLA, fill threshold): public on the bulletin board. Python harness copies them; it does not own them.
 - **Precinct-mirror WAN:** operational (sneakernet, internet, or Fabric). [06](06-registration.md).
 - **Notifications:** mobile OS notification APIs. `NotificationDriver` is a thin wrap. ACK payloads only.

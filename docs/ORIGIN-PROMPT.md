@@ -116,7 +116,7 @@ These were decided in the Architect session and are **not** duplicated as 15–2
 - Synthetics: test fixtures, not a generator product.
 - Per-service red-team twins: not table stake. Known *attack scenarios* are [RED_TEAM.md](RED_TEAM.md) (gist already-run list). Lookalike official sequences: designer reject. Shirt / sole-office are IRL. Want DETECTED-row unit tests.
 - Observer bodies: `SubmitObserverReport` is enough.
-- Assisted marking: VRA §208 + gist; do not invent.
+- Assisted marking: [VRA §208](https://www.law.cornell.edu/uscode/text/52/10508) + gist; do not invent.
 - Ballot-qualified `party_id` list: election definition. [27-government-decisions.md](architecture/27-government-decisions.md).
 - Freeze cutoff: legislative trade-off (7-day possible vs time to notice a roll hack).
 - Operator knobs (`alpha`, SLA): public, not harness-owned.
@@ -127,7 +127,8 @@ These were decided in the Architect session and are **not** duplicated as 15–2
 **Said once, easy to lose**
 
 - YAML on disk is pretty **flow** `{}` `[]`, 2-space indent, wrap at 100 columns; JSON on the wire is compact. Aliases are graph pointers. A huge file means huge data.
-- Unique pointer in the data space is **class + UUIDv7**. Printed sheet codes are labels. SHA-256 names file bytes.
+- Unique pointer in the data space is **class + [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7)**. Printed sheet codes are labels. [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) names file bytes.
 - Canaries (later lock): walk-up at precinct; hourly physical envelope; page-id after commit; paper wins spoiler speech. Coupons/Patriots were an overlay, not the table stake. [23-canary-oracle.md](architecture/23-canary-oracle.md)
-- Official keys (later lock): FIPS 201 PIV; token unlocks the key. [25-auth-piv.md](architecture/25-auth-piv.md)
+- Official keys (later lock): [FIPS 201-3](https://doi.org/10.6028/NIST.FIPS.201-3) PIV; token unlocks the key. [25-auth-piv.md](architecture/25-auth-piv.md)
+- Bibliography: [sources/REFERENCES.md](sources/REFERENCES.md).
 - Public first-name frequencies (later lock, belongs in the gist): loose sex proxy beside last-name ethnicity proxy.

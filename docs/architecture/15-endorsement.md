@@ -10,7 +10,7 @@ A 2-of-3 policy with government as a required signer lets one party plus gov ste
 
 When someone tries to add, change, or soft-delete a voter, or to change an election knob, that is not a clerk typing into a private database. It is a **proposal** on the public ledger. Named seats (government, parties, civic observer, auditor, as the jurisdiction lists them) must **sign that proposal** with their hardware keys. Default: **three of five** seats. Until enough signatures exist, the mutation is `pending`, not live.
 
-That is the same idea as dual-control on a vault: more than one independent key. It is the Hyperledger Fabric word "endorsement" used for election-office mutations, not a campaign endorsement.
+That is the same idea as dual-control on a vault: more than one independent key. It is the [Hyperledger Fabric](https://hyperledger-fabric.readthedocs.io/) word "endorsement" used for election-office mutations, not a campaign endorsement.
 
 ## Default policy
 

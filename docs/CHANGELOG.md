@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Footnotes and official source links
+
+**What:** Canonical bibliography plus inline links / footnotes for NIST CDFs, VVSG 2.0, HAVA, VRA §208, FIPS 201-3 / SP 800-73, RFC 9562, FIPS 180-4, eSCL, PWG 5100.17, TWAIN Direct.
+
+**Why:** Architecture notes named standards and statutes without URLs. Reviewers must reach the instrument, not a paraphrase.
+
+**How:** [docs/sources/REFERENCES.md](sources/REFERENCES.md); first-mention links in notes 00, 03, 06, 08, 10, 19, 22, 25 and related files.
+
+**Hash:** pending
+
 ## 2026-12-15 — Hygiene: AirScan later; start registration Implementer
 
 **What:** Note eSCL/AirScan as first live ImagingDriver (capture slice). Registration vertical starts: CQRS HTTP + DuckDB fake.

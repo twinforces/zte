@@ -6,7 +6,7 @@ A toxic office can lie in the product UI. Metrics, traces, and public aggregates
 
 ## Logging
 
-GELF to Graylog for ops. Election-meaningful events also as NIST EEL JSON.
+GELF to Graylog for ops. Election-meaningful events also as NIST [EEL](https://doi.org/10.6028/NIST.SP.1500-101) JSON.
 
 ## Metrics
 
@@ -22,4 +22,4 @@ OpenSearch: public bulletin board, aggregates, image-set index, dashboard backin
 
 ## Time
 
-UTC. ISO-8601 on the wire. Scanner clocks are untrusted; clock skew is a Jepsen and capture concern, not something we "fix" by taking the office NTP as gospel.
+UTC. [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) / [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339.html) on the wire. Scanner clocks are untrusted; clock skew is a Jepsen and capture concern, not something we "fix" by taking the office NTP as gospel.

@@ -16,8 +16,9 @@ This repository is in **Architect** phase. There is no application implementatio
 8. [docs/ORIGIN-PROMPT.md](docs/ORIGIN-PROMPT.md) — historical session prompt and leftover decisions. **Not the spec.**
 9. [docs/sources/election-infrastructure-gist.md](docs/sources/election-infrastructure-gist.md) — prior public baseline (GitHub gist) the session distilled from. **Not the spec.**
 10. [docs/RED_TEAM.md](docs/RED_TEAM.md) — known crowd-sourced and academic attacks already run. CLI / Ringmaster: do not treat as novel.
+11. [docs/sources/REFERENCES.md](docs/sources/REFERENCES.md) — footnotes and official URLs for NIST SPs, VVSG, statutes, FIPS, RFCs, scanner specs.
 
-Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_party/nist-cdf/NOTICE.md). XML is never on the ZTE wire. YAML is for human files only, compiled to JSON at ingest.
+Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_party/nist-cdf/NOTICE.md). Official publications and statutes: [docs/sources/REFERENCES.md](docs/sources/REFERENCES.md). XML is never on the ZTE wire. YAML is for human files only, compiled to JSON at ingest.
 
 ## Locked executive defaults
 
@@ -28,11 +29,11 @@ Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_par
 - Async bus: Redis Streams. CQRS: REST+JSON required; gRPC optional later.
 - License: MIT.
 - Endorsement: 3-of-5; withholding is an attack. Canaries: precinct hourly envelope; page-id after commit.
-- File identity: SHA-256 of bytes.
+- File identity: [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of bytes.
 - Containers: Docker Compose + plain Dockerfiles. No Kubernetes.
 - CI: GitHub Actions. Logging: GELF to Graylog. Metrics: Micrometer/Dropwizard-style. Tracing: OpenTelemetry to Grafana Tempo.
-- Time: UTC everywhere, ISO-8601 on the wire.
-- Official auth: FIPS 201 PIV (YubiKey/CAC unlocks the key).
+- Time: UTC everywhere, [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) / [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339.html) on the wire.
+- Official auth: [FIPS 201-3 PIV](https://doi.org/10.6028/NIST.FIPS.201-3) (YubiKey/CAC unlocks the key).
 
 ## Status
 

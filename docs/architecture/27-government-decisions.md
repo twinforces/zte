@@ -31,7 +31,7 @@ See [15-endorsement.md](15-endorsement.md) for the human-language definition.
 | Ballot-qualified `party_id` list | Who qualified for **this** ballot (lines, canary envelope density, optional overlay seats, **party emoji slot**). Not a ZTE hardcoded Democrat/Republican table. Counties publish it with the election definition. | [14](14-open-questions.md), [28](28-emoji-sequences.md) |
 | Official **emoji allow-list** (distinctive glyphs only) | Published with the election definition. Not a Unicode free-for-all. | [28](28-emoji-sequences.md) |
 | Emoji uniqueness / lookalike tightness | Designer reject; start conservative | [28](28-emoji-sequences.md) |
-| Registration freeze cutoff | **Legislative**, negotiated with counties on how fast they can respond. Trade-off: short freeze (Help America Vote Act provisionals plus a good registration system can go as short as **7 days** before election) vs time for people to **notice a hacked roll**, sound the alarm, and fix it. Post-cutoff facts do not change the check-in mirror. | gist / [06](06-registration.md) |
+| Registration freeze cutoff | **Legislative**, negotiated with counties on how fast they can respond. Trade-off: short freeze ([HAVA](https://www.law.cornell.edu/uscode/text/52/21082) provisionals plus a good registration system can go as short as **7 days** before election; seven days is not a number in the statute) vs time for people to **notice a hacked roll**, sound the alarm, and fix it. Post-cutoff facts do not change the check-in mirror. | gist / [06](06-registration.md) |
 | Canary envelope size this hour | Physical slips stuffed; may start `1 * party * hour` | [23](23-canary-oracle.md) |
 | **Optional checksum** (`E` from slip + `U` from paper) | Off unless they turn it on. Canaries still exist either way. | [22](22-identity.md), [11](11-clients-mvvm.md) |
 | Provisional objection window | Gist example 7–10 days; statute | gist |
@@ -45,7 +45,7 @@ See [15-endorsement.md](15-endorsement.md) for the human-language definition.
 | Mark-fill threshold | Start 0.10 | [21](21-governance-knobs.md) |
 | Vote-for-1: most-filled box | Start that way | [21](21-governance-knobs.md) |
 | `mark_fill_tie_epsilon` | **Derived:** `0.5 * mark_fill_threshold` (at 10% fill, epsilon is 5%) | [21](21-governance-knobs.md) |
-| Scanner **qualification** tightness | Floor: 300 dpi optical, fiducial residual ≤ 2 px, box residual ≤ 1 px, 1-pixel stretch grid, published B/W, VVSG 1 mm pencil line. Live path stays vote boxes. Jurisdiction may tighten. | [19](19-wire-ballot.md) |
+| Scanner **qualification** tightness | Floor: 300 dpi optical, fiducial residual ≤ 2 px, box residual ≤ 1 px, 1-pixel stretch grid, published B/W, [VVSG 2.0](https://www.eac.gov/voting-equipment/voluntary-voting-system-guidelines) 1.1.6-H 1 mm pencil line. Live path stays vote boxes. Jurisdiction may tighten. | [19](19-wire-ballot.md) |
 
 ## Not government (architecture)
 

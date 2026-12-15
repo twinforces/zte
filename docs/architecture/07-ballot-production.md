@@ -6,7 +6,7 @@ If the scanner or printer can tell test ballots from ordinary ones before shuffl
 
 ## Designer
 
-NIST Ballot Definition for geometry and registration marks. Standard grid. The designer **emits known image regions where selections may occur**. Counters and the cleaner only look there. Anything outside those rectangles is a stray mark; none are allowed.
+[NIST Ballot Definition](https://doi.org/10.6028/NIST.SP.1500-20) for geometry and registration marks. Standard grid. The designer **emits known image regions where selections may occur**. Counters and the cleaner only look there. Anything outside those rectangles is a stray mark; none are allowed.
 
 Emoji sequences (`ZTE.EmojiSequence`) on the **ballot face** are the public identifier: **party slot, candidate slot, extra uniqueness slots**. The designer **rejects** lookalikes and collisions. [28-emoji-sequences.md](28-emoji-sequences.md). Separate from the canary in-band grid binding.
 

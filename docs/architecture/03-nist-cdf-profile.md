@@ -2,15 +2,15 @@
 
 ## Why
 
-NIST already modeled US contests, geography, voter-record interchange, cast vote records, ballot layout, and election event logs. Cribbing those JSON schemas keeps ZTE interoperable with VVSG-oriented tooling and stops us from inventing a private dialect. ZTE still has invariants NIST never had (image-only scanners, soft-delete-only, canaries, triple count). Those are extensions, not forks of the NIST files.
+NIST already modeled US contests, geography, voter-record interchange, cast vote records, ballot layout, and election event logs. Cribbing those JSON schemas keeps ZTE interoperable with [VVSG 2.0](https://www.eac.gov/voting-equipment/voluntary-voting-system-guidelines)-oriented tooling and stops us from inventing a private dialect. ZTE still has invariants NIST never had (image-only scanners, soft-delete-only, canaries, triple count). Those are extensions, not forks of the NIST files.
 
-Unmodified snapshots: [third_party/nist-cdf/NOTICE.md](../../third_party/nist-cdf/NOTICE.md). ZTE types: [docs/contracts/zte-extensions.json](../contracts/zte-extensions.json).
+Unmodified snapshots: [third_party/nist-cdf/NOTICE.md](../../third_party/nist-cdf/NOTICE.md). Official PDFs and DOIs: [REFERENCES.md](../sources/REFERENCES.md). ZTE types: [docs/contracts/zte-extensions.json](../contracts/zte-extensions.json).
 
 Wire format is JSON. Do not expose NIST XSD on CQRS endpoints.
 
 ## Mapping
 
-### VRI (SP 1500-102) — registration
+### VRI ([SP 1500-102](https://doi.org/10.6028/NIST.SP.1500-102)) — registration
 
 Use `VRI.VoterRecordsRequest` / `VRI.VoterRecordsResponse` (and related lookup types) for roll commands and queries, precinct-oriented records, and oracle-shaped eligibility lookups.
 
@@ -18,13 +18,13 @@ Use `VRI.VoterRecordsRequest` / `VRI.VoterRecordsResponse` (and related lookup t
 
 **Forbidden:** interpreting any VRI status as physical erasure. A "removed" or inactive status is a new fact with `ZTE.SoftDeleteAttribution` (`valid=false`). The previous facts remain on the ledger.
 
-### ERR v2 (SP 1500-100r2) — election definition and public aggregates
+### ERR v2 ([SP 1500-100r2](https://doi.org/10.6028/NIST.SP.1500-100r2)) — election definition and public aggregates
 
 Use `ElectionResults.ElectionReport` for pre-election definition (contests, candidates, ballot styles, geopolitics) and for **public aggregates**. Last-name and first-name frequencies are `ZTE.LastNameFrequencyReport` and `ZTE.FirstNameFrequencyReport` published beside ERR contest totals, not inside a forked ERR schema. Last name is a loose ethnicity proxy; first name is a loose sex proxy. Counts only.
 
 **Forbidden on scanners:** `ElectionResults.ContestResult` or any counts.
 
-### CVR (SP 1500-103) — counter output only
+### CVR ([SP 1500-103](https://doi.org/10.6028/NIST.SP.1500-103)) — counter output only
 
 Use `CVR.CastVoteRecordReport` as the output of `CounterDriver` and as input to the public validation suite.
 
@@ -32,14 +32,19 @@ Use `CVR.CastVoteRecordReport` as the output of `CounterDriver` and as input to 
 
 Ordinary CVRs must not include voter ids. After reveal, canary and identified test ballots may carry `ZTE.OracleLink` on a wrapper, not by stuffing voter ids into NIST CVR fields.
 
-### Ballot Definition (SP 1500-20) — designer
+### Ballot Definition ([SP 1500-20](https://doi.org/10.6028/NIST.SP.1500-20)) — designer
 
 Use `BallotDefinition.BallotDefinition` for grid, registration marks, contest geometry. ZTE adds `ZTE.SelectionRegion` for the only pixels where a choice may appear. Emoji sequences are `ZTE.EmojiSequence` on the ballot style, not a NIST class. YAML authoring is allowed; the stored interchange after ingest is JSON.
 
-### Election Event Logging (SP 1500-101) — election-meaningful events
+### Election Event Logging ([SP 1500-101](https://doi.org/10.6028/NIST.SP.1500-101)) — election-meaningful events
 
 Use `EventLogging.Event` (and device envelope) for official console actions, driver-visible election events, and ledger-adjacent audit events. GELF/Graylog remains for ops logs. Do not dump stack traces into EEL.
 
 ## Profile enforcement (later)
 
 Python harness validates instances against vendored draft-04/07 schemas, then against ZTE predicates (no CVR on image capture, no hard delete, UTC, PNG-only imaging metadata). Red-team twins try to violate the predicates.
+
+## Sources
+
+- [NIST Voting CDF publications](../sources/REFERENCES.md#nist-voting-common-data-format)
+- [VVSG 2.0 (EAC)](../sources/REFERENCES.md#voluntary-voting-system-guidelines-eac)

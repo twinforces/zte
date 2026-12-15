@@ -8,12 +8,12 @@ Details: [docs/contracts/drivers/](../contracts/drivers/).
 
 ## Ports
 
-- **ImagingDriver:** `emit_image` -> PNG bytes + `device_id` + `captured_at`. No totals. Dual physical scanners are two instances; agreement compares `ZTE.WireBallot` values, not this port. Capture slice: eSCL/AirScan first.
+- **ImagingDriver:** `emit_image` -> PNG bytes + `device_id` + `captured_at`. No totals. Dual physical scanners are two instances; agreement compares `ZTE.WireBallot` values, not this port. Capture slice: [eSCL](https://mopria.org/mopria-escl-specification)/AirScan first.
 - **LedgerDriver:** append facts; `soft_delete` with attribution; 3-of-5 endorsement; withholding events. No hard delete method exists.
 - **OracleDriver:** eligibility, aliveness, canary `1*party*hour` per precinct, test-ballot commit/reveal of a `ZTE.WireBallot`. Reveal after shuffle and image commitment.
-- **CounterDriver:** image set id in; NIST CVR report + ERR-shaped contest results + interpretation log hash out. Implementations: C++, Go, Rust.
+- **CounterDriver:** image set id in; NIST [CVR](https://doi.org/10.6028/NIST.SP.1500-103) report + [ERR](https://doi.org/10.6028/NIST.SP.1500-100r2)-shaped contest results + interpretation log hash out. Implementations: C++, Go, Rust.
 - **BulletinBoardDriver:** public ERR aggregates, last-name and first-name frequencies, image-set index, substitution metadata (not original marked images). Backed by OpenSearch. Not the ledger.
-- **ObjectStoreDriver:** blobs by SHA-256 of bytes. Originals immutable. Canonical images are new objects.
+- **ObjectStoreDriver:** blobs by [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of bytes. Originals immutable. Canonical images are new objects.
 - **NotificationDriver:** thin wrap around **mobile OS** (and web) notification APIs. Out-of-band ACKs (participation, provisional). Never includes ordinary ballot content. There is no extra notification product.
 
 ## Indistinguishability

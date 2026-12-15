@@ -2,7 +2,7 @@
 
 ## Why
 
-Implementers should not invent request bodies. Public JSON Schema plus OpenAPI is the CQRS surface. NIST types are vendored; ZTE types live in `zte-extensions.json`.
+Implementers should not invent request bodies. Public JSON Schema plus OpenAPI is the CQRS surface. NIST types are vendored; ZTE types live in `zte-extensions.json`. Publications: [REFERENCES.md](../sources/REFERENCES.md).
 
 ## Files
 
@@ -13,6 +13,6 @@ Implementers should not invent request bodies. Public JSON Schema plus OpenAPI i
 ## Rules
 
 - No XML on the wire.
-- ImagingDriver never accepts or returns NIST CVR.
+- ImagingDriver never accepts or returns NIST [CVR](https://doi.org/10.6028/NIST.SP.1500-103).
 - LedgerDriver has no hard-delete operation.
-- Times are UTC ISO-8601.
+- Times are UTC [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html).

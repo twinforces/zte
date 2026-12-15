@@ -30,7 +30,7 @@ Outcome labels match the gist: **FAILURE** (no independent signal), **DETECTED**
 | Single corrupt official bulk ledger write | DETECTED | One identity tries multi-party write |
 | Single operator controls paper custody | **FAILURE (IRL)** | Dystopia: same office produces, issues, and holds paper. Blocked by real-world dual-control / observers / seals, not by a software patch. If those IRL controls are also defeated, no technical design can save the election. |
 | Lookalike emoji shirt (Fake Dan Sullivan) | **FAILURE (IRL shirt)** / **DETECTED (designer)** | Ballot creator rejects colliding or lookalike **official** sequences (party + candidate + uniqueness). A decoy shirt is statute. |
-| Partisan poll worker marks ballot for non-verifying voter | **FAILURE** (individual) | Assisted marking by single partisan worker; voter never verifies. Gist/VRA: both-party observers + voter-chosen assistant. Residual if the voter still does not look. |
+| Partisan poll worker marks ballot for non-verifying voter | **FAILURE** (individual) | Assisted marking by single partisan worker; voter never verifies. Gist/[VRA §208](https://www.law.cornell.edu/uscode/text/52/10508): both-party observers + voter-chosen assistant. Residual if the voter still does not look. |
 | Provisional side door (photo-swapped IDs) | **FAILURE → patched** | Crew triggers provisionals on dormant real registrants; ACK never fires |
 | Check-in ACK bypass via provisionals | **FAILURE → patched** | Same as above; provisionals counted after adjudication |
 | Last names ending in Z | Observation / residual | Demographic proxy attack on rolls |
@@ -66,7 +66,7 @@ Most mass or patterned attacks are **DETECTED** by public aggregates, last-name 
 
 Individual unverified assist remains a single-ballot residual even with both-party observers if the voter never looks at the paper.
 
-Patches already in the baseline: provisional ACK, rate-limited canaries, stray-mark canonical replacement, dual-party assisted marking (VRA §208 + gist), decoy materials illegal (policy), mulligan as a government decision with pay-anyway.
+Patches already in the baseline: provisional ACK, rate-limited canaries, stray-mark canonical replacement, dual-party assisted marking ([VRA §208](https://www.law.cornell.edu/uscode/text/52/10508) + gist), decoy materials illegal (policy), mulligan as a government decision with pay-anyway. Statutes and standards: [REFERENCES.md](sources/REFERENCES.md).
 
 ## Unit tests (want)
 

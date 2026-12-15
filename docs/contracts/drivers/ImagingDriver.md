@@ -4,7 +4,7 @@
 
 A scanner that returns totals cannot be audited against paper independently. This port is a camera. Any sheet-fed document scanner that meets the 300 dpi qualification floor in [19-wire-ballot.md](../../architecture/19-wire-ballot.md) may implement it. Counting is not this port.
 
-**Later live impl:** eSCL / AirScan (Mopria HTTP+XML on the device). TWAIN Direct or IPP Scan are fine twins. Registration does not speak to scanners.
+**Later live impl:** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan (Mopria HTTP+XML on the device). [TWAIN Direct](https://twaindirect.org/) or IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) are fine twins. Registration does not speak to scanners. Sources: [REFERENCES.md](../../sources/REFERENCES.md).
 
 ## Contract
 

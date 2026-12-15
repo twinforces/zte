@@ -2,7 +2,7 @@
 
 This is the posterity index. **Invariants** stay in [00-invariants.md](00-invariants.md). **Open items** stay in [14-open-questions.md](14-open-questions.md). This file records *what we deliberately picked*, *why*, and *what we refused*. Detail lives in the numbered notes.
 
-If this list and a later commit disagree, the later architecture note plus git history win. Do not "fix" a rejected option back in because the original prompt still names it. Historical prompt: [ORIGIN-PROMPT.md](../ORIGIN-PROMPT.md) (not the spec). Portable rules: [election-infrastructure gist](../sources/election-infrastructure-gist.md) (#15). Known attacks: [RED_TEAM.md](../RED_TEAM.md). Stack picks in this file are session implementation.
+If this list and a later commit disagree, the later architecture note plus git history win. Do not "fix" a rejected option back in because the original prompt still names it. Historical prompt: [ORIGIN-PROMPT.md](../ORIGIN-PROMPT.md) (not the spec). Portable rules: [election-infrastructure gist](../sources/election-infrastructure-gist.md) (#15). Known attacks: [RED_TEAM.md](../RED_TEAM.md). External standards and statutes: [REFERENCES.md](../sources/REFERENCES.md). Stack picks in this file are session implementation.
 
 ## Ground truth and process
 
@@ -28,12 +28,12 @@ If this list and a later commit disagree, the later architecture note plus git h
 
 | Choice | Why | Refused | Note |
 |---|---|---|---|
-| NIST Voting CDF JSON (VRI, ERR v2, CVR, EEL, Ballot Definition) | US contests, geography, CVR, layout already modeled. Interop beats a private dialect. ZTE invariants are extensions, not forks of vendored files. | Invent our own election XML/JSON | [03](03-nist-cdf-profile.md) |
+| [NIST Voting CDF](../sources/REFERENCES.md#nist-voting-common-data-format) JSON (VRI, ERR v2, CVR, EEL, Ballot Definition) | US contests, geography, CVR, layout already modeled. Interop beats a private dialect. ZTE invariants are extensions, not forks of vendored files. | Invent our own election XML/JSON | [03](03-nist-cdf-profile.md) |
 | CQRS REST + **compact JSON** (required); gRPC optional later | Commands vs queries. JSON/NIST documents stay canonical. gRPC is a second binding, not a private dialect. | XML, SOAP, YAML-on-REST; proto-only election types | [04](04-cqrs.md) |
 | Pretty **flow-style YAML** on disk (`{}` `[]`, 2-space, wrap at 100) | Forests (many roots), class tags, aliases as **graph pointers**. A DB can be a YAML file. Tools emit formatted flow, not one-liners or indent-only block. Read any legal YAML. | XML; JSON-only files; runtime tags (`!!python/object`) | [20](20-yaml.md) |
-| UUIDv7 primary keys; unique pointer is **class + UUID** | Time-ordered, no central sequence. Same 128 bits under two classes are two objects. Mint before persist. | Serial ints; UUIDv4 default; DB-assigned ids | [22](22-identity.md) |
-| SHA-256 of **stored file bytes** (lowercase hex) | Names the bytes in object storage. Distinct from object id. | MD5; hash of a canonicalized tree instead of the file | [00](00-invariants.md) |
-| Time: UTC everywhere, ISO-8601 on the wire | One clock domain. No local-offset election facts. | County local time as stored truth | [00](00-invariants.md) |
+| [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7) primary keys; unique pointer is **class + UUID** | Time-ordered, no central sequence. Same 128 bits under two classes are two objects. Mint before persist. | Serial ints; UUIDv4 default; DB-assigned ids | [22](22-identity.md) |
+| [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of **stored file bytes** (lowercase hex) | Names the bytes in object storage. Distinct from object id. | MD5; hash of a canonicalized tree instead of the file | [00](00-invariants.md) |
+| Time: UTC everywhere, [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) on the wire | One clock domain. No local-offset election facts. | County local time as stored truth | [00](00-invariants.md) |
 
 ## Stores and buses
 
@@ -75,8 +75,8 @@ If this list and a later commit disagree, the later architecture note plus git h
 | Docker Compose + plain Dockerfiles | Precinct laptop and developer harness. | Kubernetes in v1 | compose |
 | GitHub Actions | Public CI on the public repo. | Private-only contract checks | `.github/workflows` |
 | GELF → Graylog; Micrometer/Dropwizard-style metrics; OTel → Grafana Tempo | Every CQRS and driver boundary is observable. | Logs as the only audit | [12](12-observability.md) |
-| Official auth: **FIPS 201 PIV** (YubiKey/CAC unlocks the key) | Whatever DoD does: NSA-evaluated hardware, PIN/biometric unlock. Same *idea* as Fabric MSP, not a Fabric product. | Shared clerk passwords; treating YubiKey as a ledger brand; inventing a writer protocol | [25](25-auth-piv.md) |
-| Assisted marking | Already VRA §208 + gist. Software logs. | Invent a booth protocol | [10](10-audit-ops.md) |
+| Official auth: **[FIPS 201-3](https://doi.org/10.6028/NIST.FIPS.201-3) PIV** (YubiKey/CAC unlocks the key) | Whatever DoD does: NSA-evaluated hardware, PIN/biometric unlock. Same *idea* as Fabric MSP, not a Fabric product. | Shared clerk passwords; treating YubiKey as a ledger brand; inventing a writer protocol | [25](25-auth-piv.md) |
+| Assisted marking | Already [VRA §208](https://www.law.cornell.edu/uscode/text/52/10508) + gist. Software logs. | Invent a booth protocol | [10](10-audit-ops.md) |
 
 ## Explicitly not in the product
 

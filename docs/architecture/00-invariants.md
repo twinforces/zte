@@ -2,7 +2,7 @@
 
 These are load-bearing. A feature that violates one is a defect, not a product choice.
 
-Stack and format picks (DuckDB, Redis, YAML, languages, Fabric, …) with **why** and refused alternatives: [CHOICES.md](CHOICES.md).
+Stack and format picks (DuckDB, Redis, YAML, languages, Fabric, …) with **why** and refused alternatives: [CHOICES.md](CHOICES.md). External standards and statutes: [REFERENCES.md](../sources/REFERENCES.md).
 
 ## Trust and ground truth
 
@@ -15,7 +15,7 @@ Stack and format picks (DuckDB, Redis, YAML, languages, Fabric, …) with **why*
 
 ## Capture and count
 
-- Scanners produce images only: PNG + device id + UTC ISO-8601 timestamp. No tally, no NIST CVR, no contest totals on the scanner.
+- Scanners produce images only: PNG + device id + UTC [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) timestamp. No tally, no NIST [CVR](https://doi.org/10.6028/NIST.SP.1500-103), no contest totals on the scanner.
 - Dual independent scanners on **live ballots** must agree on **vote boxes**, not pixels: each side yields a `ZTE.WireBallot`. Fill threshold (start 10%) and vote-for-1 most-filled are knobs. Tie epsilon is **half the fill threshold**. Disagreement is an event, not a silent pick-one. **Qualification** of a scanner vendor: 300 dpi optical floor, fiducial residual ≤ 2 px, box residual ≤ 1 px, published B/W, 1-pixel stretch grid plus a semantic glyph test. Live contract stays boxes. See [19-wire-ballot.md](19-wire-ballot.md) and [21-governance-knobs.md](21-governance-knobs.md).
 - Counting is separate from capture and is triple: at least three independent implementations of `CounterDriver` (first copies: C++, Go, Rust), public validation suite. Shared C++ LCD may hash files and compute geometry only, never classify marks. More languages are welcome. Any qualifying sheet-fed scanner may image.
 - Precinct close reconciles **door count ≈ physical paper ≈ processed sheet count**, not scanner contest totals.
@@ -24,23 +24,27 @@ Stack and format picks (DuckDB, Redis, YAML, languages, Fabric, …) with **why*
 ## Detection and process
 
 - Detection is enough. Software publishes the detection and who is on the hook. A **mulligan is a government decision** (race may not matter, error may be small, they may save the money). Bad actors still pay. The system is not required to prove who before shouting, and not required to auto-void the contest.
-- Assisted marking is already law (VRA §208: voter-chosen assistant) and gist (both-party observers; ledger log). Software records. Do not invent a booth protocol.
+- Assisted marking is already law ([VRA §208](https://www.law.cornell.edu/uscode/text/52/10508): voter-chosen assistant) and gist (both-party observers; ledger log). Software records. Do not invent a booth protocol.
 - Decoy campaign materials are illegal under severe penalty (policy invariant; the software still must not provide decoy features). Official emoji sequences are party + candidate + uniqueness from a **distinctive allow-list**; the ballot creator rejects lookalikes and off-list glyphs. [28-emoji-sequences.md](28-emoji-sequences.md).
 
 ## Architecture defaults
 
 - CQRS is language-independent. **REST + compact JSON** is the required public binding. gRPC is an optional second binding of the same names, not a replacement. No XML on the backbone. On disk, pretty **flow-style** YAML (`{}` `[]`, 2-space indent, wrap at 100 columns) with aliases as relationships. See [04-cqrs.md](04-cqrs.md) and [20-yaml.md](20-yaml.md). Any implementation of a CQRS API is indistinguishable from any other behind the same contract.
-- Primary keys are **UUIDv7**. The unique pointer is **class + UUID**. See [22-identity.md](22-identity.md).
+- Primary keys are **[UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7)**. The unique pointer is **class + UUID**. See [22-identity.md](22-identity.md).
 - Async bus: Redis Streams. Not NATS. Not the ledger.
 - Local non-ledger store: **DuckDB** (embedded file). Not Postgres. Rebuild from ledger if the file dies. See [24-local-store.md](24-local-store.md).
 - Permissioned ledger **principle** is append-only dual-control ink (double-entry). Hyperledger Fabric is the first implementation because it exists. The port is `LedgerDriver`; Jepsen tests the port, not the brand.
-- Content hashes are SHA-256 of the stored file bytes, lowercase hex.
+- Content hashes are [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of the stored file bytes, lowercase hex.
 - Roll mutations default to 3-of-5 endorsement. Government is a seat we cannot drop. Withholding a signature is an attack channel (public, timed). See [15-endorsement.md](15-endorsement.md).
 - Canaries: walk-up at the precinct; staff meter with a **physical hourly envelope** of slips. Page-id after image commit only. Speech-vs-paper mismatch is a spoiled canary; paper wins. See [23-canary-oracle.md](23-canary-oracle.md).
 - Mobile clients are fully native (Swift iOS, **Kotlin** Android). No React Native. No Flutter. No DRE as ground truth.
 - Personal view for ordinary voters is a **you voted, we got it** ACK only. Richer personal view is for **canaries** (rate-limited, linkable by design).
 - Every external dependency sits behind a narrow driver. Tests may swap a fake. Do not invent a product "synthetic generator" or a per-service red-team catalog as table stake.
 - Public aggregates plus **last-name and first-name frequencies** are continuously visible on the public bulletin board (OpenSearch) and in client apps. Last name is a loose ethnicity proxy; first name is a loose sex proxy. Counts only, not a census. That store is not the permissioned ledger.
-- Official actions are signed by a **FIPS 201 PIV** credential. Prefer NSA-evaluated / DoD-approved hardware. A YubiKey (or CAC-class card) only **unlocks** that key (PIN/biometric). Fabric MSP is the same idea on the ledger adapter, not a special pairing. See [25-auth-piv.md](25-auth-piv.md).
-- Time is UTC everywhere; ISO-8601 on the wire.
+- Official actions are signed by a **[FIPS 201-3](https://doi.org/10.6028/NIST.FIPS.201-3) PIV** credential. Prefer NSA-evaluated / DoD-approved hardware. A YubiKey (or CAC-class card) only **unlocks** that key (PIN/biometric). Fabric MSP is the same idea on the ledger adapter, not a special pairing. See [25-auth-piv.md](25-auth-piv.md).
+- Time is UTC everywhere; [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) / [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339.html) on the wire.
 - A ledger driver is not accepted until a Jepsen-style suite passes (concurrent soft-deletes, partitions, crashes, clock skew). See [13-jepsen-ledger.md](13-jepsen-ledger.md).
+
+## Sources
+
+Catalog of NIST SPs, VVSG, VRA/HAVA, FIPS, RFCs: [REFERENCES.md](../sources/REFERENCES.md).

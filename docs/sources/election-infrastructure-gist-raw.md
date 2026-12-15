@@ -6,7 +6,7 @@ Gist page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
 
 Filename on GitHub: `Elections.md`. Baseline: `DESIGN BASELINE (version 2026-12-15 #15)`.
 
-**Not the spec.** Provenance and deltas: [election-infrastructure-gist.md](election-infrastructure-gist.md).
+**Not the spec.** Provenance and deltas: [election-infrastructure-gist.md](election-infrastructure-gist.md). External citations (NIST, VVSG, HAVA, VRA, FIPS): [REFERENCES.md](REFERENCES.md). The fetched gist body starts after the rule.
 
 ---
 

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Source footnotes (active)
+
+**What:** Every NIST, VVSG, statute, FIPS, RFC, and scanner spec we name is linked.
+
+**Why:** Footnotes are how a public election design stays checkable.
+
+**How:** [docs/sources/REFERENCES.md](sources/REFERENCES.md).
+
+**Hash:** pending
+
 ## Registration slice 1 (active)
 
 **What:** Implement registration CQRS: FastAPI, DuckDB LedgerDriver fake, Python HTTP tests. No scanners.

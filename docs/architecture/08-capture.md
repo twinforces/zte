@@ -8,7 +8,7 @@ A scanner that tallies is an unauditable computer. ZTE scanners are cameras with
 
 1. **Physical** shuffler mixes ordinary, canary, and test paper (not implemented in software). [26-shufflers.md](26-shufflers.md).
 2. Two image-only scanners emit `ZTE.ImageCapture` (PNG, device id, UTC timestamp).
-3. Each PNG is identified by **SHA-256 of its file bytes**. Dual-scan agreement is **not** those hashes and **not** pixels.
+3. Each PNG is identified by **[SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of its file bytes**. Dual-scan agreement is **not** those hashes and **not** pixels.
 4. Each scan is reduced to `ZTE.WireBallot` (ballot id + Mark/No-Mark per vote box). Agreement service compares the two wire ballots. Mismatch -> EEL event, no commit.
 5. Commitment publisher writes `ZTE.ImageCommitment` (`png_sha256`) to ledger and public bulletin board **before** any image publication.
 6. Stray marks: if ink exists outside ballot-definition selection regions, **none are allowed**. That is detection (EEL, possible mulligan), not a crop.
@@ -19,7 +19,7 @@ Scanners never receive "this sheet is a test" in band.
 
 ## Network ingest (later; not registration)
 
-When we implement capture, prefer **eSCL** (Mopria; Apple **AirScan**) as the first live `ImagingDriver`: HTTP to a sheet-fed scanner, pull PNG (or lossless, then store PNG), stamp `device_id` + UTC. Also acceptable: TWAIN Direct (HTTPS JSON) or IPP Scan (PWG 5100.17). Classic TWAIN/ISIS/WIA stay USB/local adapters behind the same port.
+When we implement capture, prefer **[eSCL](https://mopria.org/mopria-escl-specification)** (Mopria; Apple **AirScan**) as the first live `ImagingDriver`: HTTP to a sheet-fed scanner, pull PNG (or lossless, then store PNG), stamp `device_id` + UTC. Also acceptable: [TWAIN Direct](https://twaindirect.org/) (HTTPS JSON) or IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)). Classic TWAIN/ISIS/WIA stay USB/local adapters behind the same port.
 
 None of these protocols return contest totals. If a vendor box adds a tally endpoint, do not call it. See [ImagingDriver.md](../contracts/drivers/ImagingDriver.md).
 
@@ -32,3 +32,11 @@ The three-way audit is **physical vs electronic reality**, not contest totals fr
 3. Count of **sheets processed** (committed image sets / agreed wire ballots).
 
 Example failure from last election: "1000 people came through the door, the machine reported 1005 votes." That mismatch is the signal. Scanners must not emit contest totals that could be compared instead of sheet counts.
+
+## Sources
+
+- Mopria eSCL: <https://mopria.org/mopria-escl-specification>
+- PWG 5100.17-2014 IPP Scan: [PDF](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf), [index](https://www.pwg.org/standards.html)
+- TWAIN Direct: <https://twaindirect.org/>
+- SHA-256: [FIPS 180-4](https://doi.org/10.6028/NIST.FIPS.180-4)
+- Catalog: [REFERENCES.md](../sources/REFERENCES.md)
