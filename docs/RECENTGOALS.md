@@ -8,7 +8,7 @@
 
 **How:** `POST /commands/{name}`, `GET /queries/{name}`; 3-of-5 pending; frequencies public; ACK only.
 
-**Hash:** pending
+**Hash:** `c13c951bd43bdeb4e7c391ce7a9bfcc6f3bcd984`
 
 ## AirScan / eSCL (later capture)
 

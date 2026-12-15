@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [08-capture.md](architecture/08-capture.md), [ImagingDriver.md](contracts/drivers/ImagingDriver.md); `services/registration`.
 
-**Hash:** pending
+**Hash:** `c13c951bd43bdeb4e7c391ce7a9bfcc6f3bcd984`
 
 ## 2026-12-15 — Tie epsilon half threshold; distinctive emoji allow-list
 
