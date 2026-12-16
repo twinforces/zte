@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## VirtualShuffle bulletin ids per counter (active)
+
+**What:** Public shuffle docs key by image set and counter.
+
+**Why:** `virtual-shuffle:set-1` hid the other stack.
+
+**How:** `bulletin_doc_id`; `pytest tests/harness/test_bulletin_board.py tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## C++ LCD copy-rect (active)
 
 **What:** LCD copies a packed grayscale rectangle. Occupancy classifiers stay in each counter.

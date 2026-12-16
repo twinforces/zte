@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — VirtualShuffle bulletin ids per counter
+
+**What:** Bulletin `_id` for `ZTE.VirtualShuffle` includes `counter_id`. Two stacks on one set do not overwrite.
+
+**Why:** Image-set-only keys hid C++ when Go attested.
+
+**How:** `bulletin_doc_id`; `pytest tests/harness/test_bulletin_board.py tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — C++ LCD copy-rect
 
 **What:** Shared C++ LCD copies a packed grayscale rectangle to P5 PGM. No oval classification.

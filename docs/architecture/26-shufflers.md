@@ -54,6 +54,6 @@ When we implement counters, **then** we shuffle in software: a **virtual shuffle
 
 Why: scan order is a side channel (time of day, batch, "first after lunch," inject cadence). A counter that special-cases position is cheating. A public permutation (beacon seed, or a seed per counter attested on the bulletin board) makes position uninformative. Each independent counter should get a permutation; they must still agree on **totals**, not on input order.
 
-**Slice:** `services/counting/virtual_shuffle.py`. Fisher–Yates with `SHA-256(zte-count:{seed}:{i})` so a lab-hopper seed cannot collide. Record `ZTE.VirtualShuffle` (seed + order + `order_sha256`). Same seed, same order. Three counters, three seeds. NIST hashes still agree because CVR rows sort by sheet `U`. HTTP: `POST /commands/RecordVirtualShuffle`. `pytest tests/harness/test_virtual_shuffle.py tests/harness/test_counting_http.py`.
+**Slice:** `services/counting/virtual_shuffle.py`. Fisher–Yates with `SHA-256(zte-count:{seed}:{i})` so a lab-hopper seed cannot collide. Record `ZTE.VirtualShuffle` (seed + order + `order_sha256`). Same seed, same order. Three counters, three seeds. NIST hashes still agree because CVR rows sort by sheet `U`. HTTP: `POST /commands/RecordVirtualShuffle`. Bulletin `_id` is `virtual-shuffle:{image_set_id}:{counter_id}`. `pytest tests/harness/test_virtual_shuffle.py tests/harness/test_counting_http.py tests/harness/test_bulletin_board.py`.
 
 Virtual shuffle does **not** replace the physical hopper. Paper order in the box remains whatever hands did.

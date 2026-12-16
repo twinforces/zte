@@ -55,6 +55,25 @@ def test_two_image_sets_do_not_clobber() -> None:
     )
 
 
+def test_two_virtual_shuffles_do_not_clobber() -> None:
+    bb = MemoryBulletinBoard()
+    for cid in ("cpp", "go"):
+        bb.publish(
+            {
+                "@type": "ZTE.VirtualShuffle",
+                "image_set_id": "set-1",
+                "counter_id": cid,
+                "seed": cid,
+                "order": [cid],
+                "order_sha256": "a" * 64,
+            }
+        )
+    assert bb.latest("ZTE.VirtualShuffle")["counter_id"] == "go"
+    cpp = {"@type": "ZTE.VirtualShuffle", "image_set_id": "set-1", "counter_id": "cpp"}
+    assert bulletin_doc_id(cpp) == "virtual-shuffle:set-1:cpp"
+    assert bb.get(bulletin_doc_id(cpp))["counter_id"] == "cpp"
+
+
 def test_register_publishes_name_frequencies() -> None:
     bb = MemoryBulletinBoard()
     client = TestClient(create_app(":memory:", bulletin=bb))

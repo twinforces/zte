@@ -11,7 +11,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from board import MemoryBulletinBoard
+from board import MemoryBulletinBoard, bulletin_doc_id
 from nist_out import canonical_sha256
 from occupancy import MemoryOccupancy, occupancy_wires_doc
 from observability import MemoryObservabilityDriver
@@ -298,6 +298,18 @@ def test_virtual_shuffle_http_is_attested_and_idempotent() -> None:
     )
     assert other.status_code == 200
     assert other.json()["body"]["order"] != rec["order"]
+    cpp_row = bb.get(
+        bulletin_doc_id(
+            {"@type": "ZTE.VirtualShuffle", "image_set_id": "set-1", "counter_id": "cpp"}
+        )
+    )
+    go_row = bb.get(
+        bulletin_doc_id(
+            {"@type": "ZTE.VirtualShuffle", "image_set_id": "set-1", "counter_id": "go"}
+        )
+    )
+    assert cpp_row is not None and cpp_row["order_sha256"] == rec["order_sha256"]
+    assert go_row is not None and go_row["order_sha256"] == other.json()["body"]["order_sha256"]
     clash = _cmd(
         client,
         "RecordVirtualShuffle",
