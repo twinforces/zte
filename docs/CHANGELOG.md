@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** optional `obs`; `pytest tests/harness/test_jepsen_ledger.py`.
 
-**Hash:** pending
+**Hash:** `85b59b994820becb0bda742165f32e9aba144795`
 
 ## 2026-12-16 — Capture GET no-store
 
