@@ -8,7 +8,7 @@
 
 **How:** `command.RecordCounterReport`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `c3349d18fb24af07c25bfd21c188879a842fa9a7`
 
 ## CanaryEnvelopeStatus query meter omits precinct (active)
 
