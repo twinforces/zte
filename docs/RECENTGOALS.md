@@ -8,7 +8,7 @@
 
 **How:** `ZTE.WriteInDisagreement`; `pytest tests/harness/test_writein_http.py`.
 
-**Hash:** pending
+**Hash:** `ace0db5a028bf03b975269f5567babd8cfa21c63`
 
 ## OccupancyWires as_of (active)
 

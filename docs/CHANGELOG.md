@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** counting `RecordWriteInMarks`; `pytest tests/harness/test_writein_http.py`.
 
-**Hash:** pending
+**Hash:** `ace0db5a028bf03b975269f5567babd8cfa21c63`
 
 ## 2026-12-16 — OccupancyWires as_of
 
