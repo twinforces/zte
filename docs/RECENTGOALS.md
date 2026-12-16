@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RLASampleBias query meter omits set id (active)
+
+**What:** RLASampleBias query timers omit the set id.
+
+**Why:** A series per biased list hides the office-wide rate.
+
+**How:** `query.RLASampleBias`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## Grafana timer dashboard charts OTLP p95 (active)
 
 **What:** Grafana has a timer dashboard beside the bulletin.

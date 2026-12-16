@@ -119,6 +119,33 @@ def test_draw_sample_is_public_and_deterministic() -> None:
     assert q.json()["body"]["id"] == rec["id"]
 
 
+def test_rla_sample_bias_query_meter_omits_set_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    cherry = list(reversed(IDS))[:29]
+    r = _cmd(
+        client,
+        "DrawRLASample",
+        {
+            "seed": "beacon-2",
+            "alpha": ALPHA,
+            "diluted_margin": MARGIN,
+            "image_set_id": "set-bias",
+            "ids": IDS,
+            "order": cherry,
+        },
+    )
+    assert r.status_code == 409
+    q = client.get("/queries/RLASampleBias", params={"id": "set-bias"})
+    assert q.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "query.RLASampleBias" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-bias" not in blob
+    assert "beacon-2" not in blob
+    assert "U-1" not in blob
+
+
 def test_claimed_order_mismatch_is_detected() -> None:
     bb = MemoryBulletinBoard()
     client = TestClient(_create_app()(bulletin=bb))

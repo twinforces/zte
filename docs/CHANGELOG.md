@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RLASampleBias query meter omits set id
+
+**What:** `GET /queries/RLASampleBias?id=` records `query.RLASampleBias`. The set id is not a tag.
+
+**Why:** Bias detections must not fan out per sample.
+
+**How:** `observe_http`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Grafana timer dashboard charts OTLP p95
 
 **What:** `zte-timers.json` charts `zte_timer_p95` / `m1_rate` on `zte-otlp`. It is not the OpenSearch bulletin.
