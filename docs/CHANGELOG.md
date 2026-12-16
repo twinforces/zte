@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ObservedImagingDriver`; `pytest tests/harness/test_lab_hopper.py`.
 
-**Hash:** pending
+**Hash:** `1168c7ef755dd544f0a09564a53f352e3a3cc935`
 
 ## 2026-12-16 — BulletinBoardDriver publish error omits doc id
 
