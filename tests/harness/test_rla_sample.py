@@ -10,7 +10,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from board import MemoryBulletinBoard
-from occupancy import HttpOccupancyDriver, MemoryOccupancy, from_env as occupancy_from_env
+from occupancy import (
+    HttpOccupancyDriver,
+    MemoryOccupancy,
+    ObservedOccupancyDriver,
+    from_env as occupancy_from_env,
+)
 from observability import MemoryObservabilityDriver
 from rla import comparison_n, permute_ids
 from virtual_shuffle import permute_committed
@@ -547,3 +552,15 @@ def test_occupancy_from_env_stays_memory_without_url(monkeypatch: pytest.MonkeyP
     monkeypatch.delenv("ZTE_COUNTING_URL", raising=False)
     occ = occupancy_from_env()
     assert type(occ).__name__ == "MemoryOccupancy"
+
+
+def test_occupancy_from_env_wraps_when_obs(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ZTE_COUNTING_URL", raising=False)
+    obs = MemoryObservabilityDriver()
+    occ = occupancy_from_env(obs)
+    assert isinstance(occ, ObservedOccupancyDriver)
+    occ.put_agreed("set-env", [{"ballot_id": "U-env", "marks": []}])
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "put_agreed.OccupancyDriver" in [c["name"] for c in obs.counts]
+    assert "U-env" not in blob
+    assert "set-env" not in blob

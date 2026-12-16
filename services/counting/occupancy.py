@@ -171,8 +171,13 @@ class HttpOccupancyDriver:
         return None
 
 
-def from_env() -> OccupancyDriver:
+def from_env(obs: Any | None = None) -> OccupancyDriver:
     url = os.environ.get("ZTE_COUNTING_URL", "").strip()
+    inner: OccupancyDriver
     if url:
-        return HttpOccupancyDriver.from_url(url)
-    return MemoryOccupancy()
+        inner = HttpOccupancyDriver.from_url(url)
+    else:
+        inner = MemoryOccupancy()
+    if obs is None:
+        return inner
+    return observe_occupancy(inner, obs)

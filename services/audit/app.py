@@ -60,7 +60,7 @@ def create_app(
     obs = observability if observability is not None else obs_from_env()
     board = bulletin if bulletin is not None else MemoryBulletinBoard()
     board = observe_board(board, obs)
-    occ = occupancy if occupancy is not None else occupancy_from_env()
+    occ = occupancy if occupancy is not None else occupancy_from_env(obs)
     occ = observe_occupancy(occ, obs)
     app = FastAPI(title="ZTE audit")
     app.state.observability = obs

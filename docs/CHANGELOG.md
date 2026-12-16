@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Occupancy from_env wraps when obs is set
+
+**What:** `occupancy.from_env(obs)` returns `ObservedOccupancyDriver`. Unset obs still returns naked Memory.
+
+**Why:** Audit live `ZTE_COUNTING_URL` must meter without a second constructor.
+
+**How:** `from_env(obs)`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Registration stamps Fabric observability
 
 **What:** `create_app` sets `FabricLedgerDriver.obs` so invoke meters fire on RegisterVoter. Names stay off the series.
