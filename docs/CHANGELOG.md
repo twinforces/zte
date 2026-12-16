@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `uuidv4`; `NextPrintedCode`; `printed_u_error` in `layout.py`.
 
-**Hash:** pending
+**Hash:** `ba238b93bf0bd831e034606cda5be466a5d997e5`
 
 ## 2026-12-15 — Publish ballot definition; cache style then overlay U
 

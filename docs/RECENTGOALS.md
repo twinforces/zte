@@ -8,7 +8,7 @@
 
 **How:** `uuidv4`; `NextPrintedCode`; `printed_u_error`.
 
-**Hash:** pending
+**Hash:** `ba238b93bf0bd831e034606cda5be466a5d997e5`
 
 ## Publish ballot definition and overlay print (active)
 
