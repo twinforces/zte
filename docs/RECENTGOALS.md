@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/RLADiscrepancy`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `7e8eef451d93d3da28ea16f2819eb595d5d18356`
 
 ## CounterDisagreement query (active)
 
