@@ -8,7 +8,7 @@
 
 **How:** `agree.compare_occupancy`; `pytest tests/harness/test_count_triple.py`.
 
-**Hash:** pending
+**Hash:** `e5fd270bf3821d37d6a2f2ba046672e8c36b8574`
 
 ## Rust occupancy counter (active)
 

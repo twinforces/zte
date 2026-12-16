@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/counting/agree.py`; `pytest tests/harness/test_count_triple.py`. CVR/ERR hashes wait.
 
-**Hash:** pending
+**Hash:** `e5fd270bf3821d37d6a2f2ba046672e8c36b8574`
 
 ## 2026-12-16 — Rust occupancy counter
 
