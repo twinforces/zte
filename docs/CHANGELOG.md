@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Fabric list_facts is invoke order
+
+**What:** Fabric mock `list_facts` follows invoke sequence when `issued_at` clocks lie.
+
+**Why:** Duck already did; Fabric still needed the Jepsen clock-skew check.
+
+**How:** `_FabricGateway.order`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — CQRS meters are method.op
 
 **What:** One `observe_http` middleware names meters `command.{Op}` / `query.{Op}`. Handlers do not count. Path and ids are not series.

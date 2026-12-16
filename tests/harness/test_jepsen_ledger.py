@@ -168,6 +168,28 @@ def test_order_is_ledger_sequence_not_issued_at() -> None:
     assert [f["id"] for f in by_claim] == [second, first]
 
 
+def test_fabric_order_is_ledger_sequence_not_issued_at() -> None:
+    drv = _fabric_driver()
+    first = drv.append(
+        {
+            "@type": "ZTE.RegisterVoter",
+            "voter_id": "fab-late-clock",
+            "issued_at": "2099-01-01T00:00:00Z",
+        }
+    )
+    second = drv.append(
+        {
+            "@type": "ZTE.RegisterVoter",
+            "voter_id": "fab-early-clock",
+            "issued_at": "1999-01-01T00:00:00Z",
+        }
+    )
+    ids = [f["id"] for f in drv.list_facts()]
+    assert ids == [first, second]
+    by_claim = sorted(drv.list_facts(), key=lambda f: f["issued_at"])
+    assert [f["id"] for f in by_claim] == [second, first]
+
+
 def test_partition_refuses_soft_delete() -> None:
     inner = DuckLedgerDriver()
     drv = PartitionedLedgerDriver(inner)

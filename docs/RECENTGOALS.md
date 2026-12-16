@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Fabric list_facts is invoke order (active)
+
+**What:** Fabric facts order by ink, not wall clocks.
+
+**Why:** `issued_at` is a claim.
+
+**How:** `_FabricGateway.order`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## CQRS meters are method.op (active)
 
 **What:** CQRS HTTP meters are `command.RegisterVoter`, not `zte.http`.

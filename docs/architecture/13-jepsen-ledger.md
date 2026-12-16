@@ -24,4 +24,4 @@ Laptop suite: `pytest tests/harness/test_jepsen_ledger.py`. DuckDB fake plus a `
 
 **What extra folders are not.** Two DuckDB files in two directories test a cache, not ink. Two Fabric crypto trees on one kernel without a partition nemesis are the same dual-control theater as one peer. One clock, one disk, one `iptables` story.
 
-**What still waits on more machines (or honest VMs with independent clocks).** Real WAN partitions, quorum loss across sites, clock skew that is not `libfaketime`. Do not block the port suite on that fleet.
+**What still waits on more machines (or honest VMs with independent clocks).** Real WAN partitions, quorum loss across sites, clock skew that is not `libfaketime`. Do not block the port suite on that fleet. The Fabric gateway mock already orders `list_facts` by invoke sequence, not `issued_at`.
