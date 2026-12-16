@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ObservedObjectStore`; `pytest tests/harness/test_observed_object_store.py`.
 
-**Hash:** pending
+**Hash:** `69000ba37f52c4918369c8372ba628e00fc97942`
 
 ## 2026-12-16 — Occupancy from_env wraps when obs is set
 
