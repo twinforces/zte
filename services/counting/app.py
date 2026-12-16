@@ -392,7 +392,24 @@ def create_app(
             wires = occ.agreed_wires(set_id)
             if wires is None:
                 return _err("no_agreed_occupancy", "need three matching occupancy reports", 409)
-            return {"body": occupancy_wires_doc(set_id, wires)}
+            doc = occupancy_wires_doc(set_id, wires)
+            agr = app.state.agreements.get(set_id) or {}
+            claimed = agr.get("occupancy_sha256")
+            if claimed and claimed != doc["wires_sha256"]:
+                tamper = {
+                    "@type": "ZTE.OccupancyTamper",
+                    "image_set_id": set_id,
+                    "summary": "CounterAgreement.occupancy_sha256 does not match wires",
+                    "detected_at": utc_now(),
+                }
+                board.publish(tamper)
+                return _err(
+                    "occupancy_tamper",
+                    tamper["summary"],
+                    409,
+                    extra={"body": tamper},
+                )
+            return {"body": doc}
         if name == "VirtualShuffle":
             key = (id or "").strip()
             if not key:

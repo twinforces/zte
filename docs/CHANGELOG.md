@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OccupancyWires vs agreement digest
+
+**What:** `GET OccupancyWires` 409 `occupancy_tamper` when live wires no longer match `CounterAgreement.occupancy_sha256`. Publishes `ZTE.OccupancyTamper`.
+
+**Why:** Agreement can be true while someone swaps the occupancy map.
+
+**How:** counting `app.py`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — C++ LCD file SHA-256
 
 **What:** Shared C++ LCD prints SHA-256 of stored file bytes. No oval classification.

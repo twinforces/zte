@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OccupancyWires vs agreement digest (active)
+
+**What:** Occupancy query checks the agreement digest. Mismatch is DETECTED.
+
+**Why:** A swapped MemoryOccupancy after agreement is a cheat.
+
+**How:** 409 `occupancy_tamper`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## C++ LCD file SHA-256 (active)
 
 **What:** LCD hashes stored bytes. Occupancy classifiers stay in each counter.

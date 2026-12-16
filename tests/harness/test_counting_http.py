@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 from board import MemoryBulletinBoard
 from nist_out import canonical_sha256
-from occupancy import occupancy_wires_doc
+from occupancy import MemoryOccupancy, occupancy_wires_doc
 from observability import MemoryObservabilityDriver
 
 _APP = Path(__file__).resolve().parents[2] / "services" / "counting" / "app.py"
@@ -126,6 +126,27 @@ def test_agreement_publishes_occupancy_on_bulletin() -> None:
     assert agr["occupancy_sha256"] == occ["wires_sha256"]
     assert occ["as_of"].endswith("Z")
     assert bb.latest("ZTE.CounterDisagreement") is None
+
+
+def test_swapped_occupancy_after_agreement_is_tamper() -> None:
+    occ = MemoryOccupancy()
+    bb = MemoryBulletinBoard()
+    client = TestClient(_create_app()(occupancy=occ, bulletin=bb))
+    _cmd(client, "RecordCounterReport", _report("cpp"))
+    _cmd(client, "RecordCounterReport", _report("go"))
+    assert _cmd(client, "RecordCounterReport", _report("rust")).status_code == 200
+    flipped = {
+        "ballot_id": "U-FIX-1",
+        "marks": [
+            {"option_id": "ada", "state": "mark"},
+            {"option_id": "dan", "state": "no_mark"},
+        ],
+    }
+    occ.put_agreed("set-1", [flipped])
+    r = client.get("/queries/OccupancyWires", params={"id": "set-1"})
+    assert r.status_code == 409
+    assert r.json()["code"] == "occupancy_tamper"
+    assert bb.latest("ZTE.OccupancyTamper")["image_set_id"] == "set-1"
 
 
 def test_occupancy_wires_sha256_is_order_independent() -> None:
