@@ -8,7 +8,7 @@
 
 **How:** `command.ScanNext`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `1c151fe333477d70bca5136e12d0eef445d5517a`
 
 ## OccupancyDriver get error omits set id (active)
 

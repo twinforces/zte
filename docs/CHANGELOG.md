@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `1c151fe333477d70bca5136e12d0eef445d5517a`
 
 ## 2026-12-16 — OccupancyDriver get error omits set id
 
