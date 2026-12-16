@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Rebuild DuckDB from Fabric facts
+
+**What:** Empty DuckDB working tables are projected from a Fabric JSON export at boot. Published definitions and issued sheets carry YAML/book and payloads on the fact so they can rebuild.
+
+**Why:** Losing the cache file must not lose the roll. Fabric is the ink. DuckDB `read_json` is the fast ingest.
+
+**How:** `export_facts` → temp JSON array → `read_json` → SQL project in `materialize.py`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Registration writes Fabric facts
 
 **What:** Uvicorn `append_fact` hits the native Fabric gateway first; DuckDB is the working set. Pytest still uses the DuckDB fake. Chaincode `ListFacts`; pending proposals carry body; endorsements are facts.

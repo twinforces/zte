@@ -6,7 +6,7 @@
 
 Official console: `http://127.0.0.1:5173/official` (same Vite app). Query `ListPendingProposals` needs `X-ZTE-Actor-Key-Id`. GET queries and `/preview` send `Cache-Control: no-store` so the clerk console cannot keep an empty pending list after a propose. API docs: `/docs` on the service, generated HTML in `docs/api/`.
 
-Fabric pin: **2.5.16** LTS ([infra/fabric/VERSION](../../infra/fabric/VERSION)). Thin driver: `fabric_ledger.py` (JSON invoke to a gateway; tests mock it). Native lab (no Docker): [infra/fabric/native](../../infra/fabric/native/). Live registration HTTP dual-writes facts to that gateway; DuckDB remains the query cache. MSP/TLS is Crypto Fairy (who/what/where), not the public jobs/paper story. Start the lab before uvicorn.
+Fabric pin: **2.5.16** LTS ([infra/fabric/VERSION](../../infra/fabric/VERSION)). Thin driver: `fabric_ledger.py` (JSON invoke to a gateway; tests mock it). Native lab (no Docker): [infra/fabric/native](../../infra/fabric/native/). Live registration HTTP dual-writes facts to that gateway, then DuckDB `read_json`s a Fabric fact export at boot. MSP/TLS is Crypto Fairy (who/what/where), not the public jobs/paper story. Start the lab before uvicorn.
 
 Passkey PLACEHOLDER: `BeginPasskeyChallenge`, `FinishPasskeyRegister`, `FinishPasskeyUnlock`. Binds `credential_id` to an enrolled seat. **Signatures are not verified.** Not PIV. Not voter login. `/official` shows the disclaimer list.
 

@@ -101,11 +101,16 @@ def create_app(
     db_path: str = ":memory:",
     *,
     fabric_gateway: str | None = None,
+    fabric_driver: FabricLedgerDriver | None = None,
 ) -> FastAPI:
     """Harness passes db_path only (DuckDB fake). Uvicorn uses runtime_app()."""
     ledger = Ledger(db_path)
-    if fabric_gateway:
-        ledger.attach_fabric(FabricLedgerDriver(fabric_gateway))
+    driver = fabric_driver
+    if driver is None and fabric_gateway:
+        driver = FabricLedgerDriver(fabric_gateway)
+    if driver is not None:
+        ledger.attach_fabric(driver)
+        ledger.rebuild_from_fabric()
     ledger.ballot_issue_key = new_issue_key()
     app = FastAPI(title="ZTE registration")
     app.state.ledger = ledger
@@ -710,16 +715,6 @@ def _propose(
         [pid, seat, actor],
     )
     ledger.append_fact(
-        "ZTE.ProposalEndorsement",
-        {
-            "@type": "ZTE.ProposalEndorsement",
-            "proposal_id": pid,
-            "seat_id": seat,
-            "key_id": actor,
-            "signatures": 1,
-        },
-    )
-    ledger.append_fact(
         "ZTE.PendingProposal",
         {
             "@type": "ZTE.PendingProposal",
@@ -729,6 +724,16 @@ def _propose(
             "signed_seat_ids": [seat],
             "shrink": shrink,
             "body": body,
+        },
+    )
+    ledger.append_fact(
+        "ZTE.ProposalEndorsement",
+        {
+            "@type": "ZTE.ProposalEndorsement",
+            "proposal_id": pid,
+            "seat_id": seat,
+            "key_id": actor,
+            "signatures": 1,
         },
     )
     if idem:
@@ -1052,6 +1057,8 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 "yaml_sha256": yaml_sha,
                 "style_page_sha256": png_hashes,
                 "style_geometry_sha256": style_hashes,
+                "yaml_text": yaml_text,
+                "book": book,
             },
         )
         return tx, {
@@ -1106,6 +1113,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 "precinct_id": precinct_id,
                 "ballot_style_id": stamped["ballot_style_id"],
                 "page_count": stamped["page_count"],
+                "payloads": payloads,
             },
         )
         return tx, {

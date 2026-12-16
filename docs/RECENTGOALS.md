@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Rebuild DuckDB from Fabric (active)
+
+**What:** Boot projects a Fabric JSON export into voters, contests, proposals, published books, issued sheets.
+
+**Why:** DuckDB is a cache. Wipe the file, keep the election. JSON import is the fast path.
+
+**How:** `export_facts` + `read_json` in `services/registration/materialize.py`.
+
+**Hash:** pending
+
 ## Registration on Fabric (active)
 
 **What:** Live registration HTTP dual-writes facts to the laptop peer. DuckDB remains the query cache.

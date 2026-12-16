@@ -163,6 +163,17 @@ class Ledger:
         """Permissioned ink. DuckDB stays the query working set."""
         self.fabric = driver
 
+    def rebuild_from_fabric(self) -> int:
+        if self.fabric is None:
+            return 0
+        from materialize import rebuild_from_facts
+
+        try:
+            facts = self.fabric.list_facts()
+        except Exception:
+            return 0
+        return rebuild_from_facts(self, facts)
+
     def append_fact(self, fact_type: str, body: dict) -> str:
         fid = body.get("id") or uuidv7()
         body = {**body, "id": fid}
@@ -204,7 +215,7 @@ class Ledger:
         row = self.con.execute("SELECT cutoff_at FROM cutoff WHERE id = 1").fetchone()
         return row[0] if row else None
 
-    def set_cutoff(self, cutoff_at: str) -> str:
+    def freeze_mirror(self, cutoff_at: str) -> None:
         # Freeze the pollbook as it is *now*. Later ledger facts still append;
         # they must not rewrite this cache (gist freeze cutoff).
         self.con.execute("DELETE FROM cutoff WHERE id = 1")
@@ -219,4 +230,7 @@ class Ledger:
             FROM voters
             """
         )
+
+    def set_cutoff(self, cutoff_at: str) -> str:
+        self.freeze_mirror(cutoff_at)
         return self.append_fact("ZTE.RollCutoff", {"cutoff_at": cutoff_at})

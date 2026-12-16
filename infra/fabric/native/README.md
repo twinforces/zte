@@ -12,4 +12,4 @@ This is so `FabricLedgerDriver` can talk to a real `peer`. Cryptogen MSP is a te
 
 Gateway contract is the existing driver: `POST /invoke` and `POST /query` with `fabric_version: "2.5.16"`. Chaincode `AppendFact` / `GetFact` / `ListFacts`. Names like `HardDelete` return `hard_delete_forbidden`. Re-run `./up.sh` after chaincode changes.
 
-Registration uvicorn defaults to this gateway (`ZTE_LEDGER=fabric`). DuckDB is the working set. Jepsen and production `LedgerDriver` acceptance still wait.
+Registration uvicorn defaults to this gateway (`ZTE_LEDGER=fabric`). DuckDB is rebuilt from `ListFacts` at boot. Jepsen and production `LedgerDriver` acceptance still wait.

@@ -6,8 +6,13 @@ import json
 
 import httpx
 
+from fastapi.testclient import TestClient
+
+from app import create_app
 from fabric_ledger import FABRIC_VERSION, FabricLedgerDriver
+from http_helpers import commit_cmd, commit_register
 from ledger import Ledger
+from materialize import export_facts
 
 
 class _Transport(httpx.BaseTransport):
@@ -58,6 +63,38 @@ def test_list_facts_from_gateway() -> None:
     drv.append({"@type": "ZTE.RegisterVoter", "id": "fact-2", "voter_id": "v2"})
     listed = drv.list_facts()
     assert listed[0]["id"] == "fact-2"
+
+
+def test_fabric_export_is_uniform_json_array() -> None:
+    blob = export_facts(
+        [{"id": "f1", "@type": "ZTE.RegisterVoter", "voter_id": "v1"}]
+    )
+    rows = json.loads(blob)
+    assert rows[0]["id"] == "f1"
+    assert rows[0]["fact_type"] == "ZTE.RegisterVoter"
+    body = json.loads(rows[0]["body_json"])
+    assert body["voter_id"] == "v1"
+
+
+def test_empty_duckdb_rebuilds_roll_and_contests_from_fabric() -> None:
+    t = _Transport()
+    http = httpx.Client(transport=t, base_url="http://fabric.test")
+    drv = FabricLedgerDriver("http://fabric.test", client=http)
+    first = TestClient(create_app(":memory:", fabric_driver=drv))
+    commit_register(first, "Ada", "Lovelace", "p1")
+    commit_cmd(
+        first,
+        "DefineContest",
+        {"kind": "candidate_office", "name": "Mayor"},
+    )
+    second = TestClient(create_app(":memory:", fabric_driver=drv))
+    last = second.get("/queries/LastNameFrequencies").json()["body"]["rows"]
+    assert any(row.get("lastname") == "Lovelace" and row.get("count") == 1 for row in last)
+    contests = second.get(
+        "/queries/ListContests",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    ).json()["body"]["contests"]
+    assert any(c.get("name") == "Mayor" for c in contests)
 
 
 def test_append_fact_writes_fabric_then_duckdb() -> None:
