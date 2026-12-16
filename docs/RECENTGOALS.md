@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## PublishImages command meter omits set id (active)
+
+**What:** PublishImages command timers omit the set id.
+
+**Why:** A series per published set hides the office-wide rate.
+
+**How:** `command.PublishImages`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## ScanNext command meter omits digest (active)
 
 **What:** ScanNext command timers omit digests and source names.

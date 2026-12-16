@@ -27,6 +27,20 @@ def test_capture_get_is_no_store() -> None:
     assert r.headers.get("Cache-Control") == "no-store"
 
 
+def test_publish_images_command_meter_omits_set_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_capture_create_app()(observability=obs))
+    sid = "set-should-not-appear"
+    client.post("/commands/PublishImages", json={"body": {"image_set_id": sid}})
+    names = [c["name"] for c in obs.counts]
+    assert "command.PublishImages" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert sid not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+
+
 def test_scan_next_command_meter_omits_digest() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(_capture_create_app()(observability=obs))

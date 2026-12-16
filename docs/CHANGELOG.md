@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — PublishImages command meter omits set id
+
+**What:** `POST /commands/PublishImages` records `command.PublishImages`. The set id is not a tag.
+
+**Why:** Public copies must not fan out per image set.
+
+**How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ScanNext command meter omits digest
 
 **What:** `POST /commands/ScanNext` records `command.ScanNext`. Digests and source names are not tags.
