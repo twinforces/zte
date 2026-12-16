@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Live Fabric peer harness (skip if down)
+
+**What:** `test_fabric_live.py` appends and queries through `http://127.0.0.1:7474` when the native lab is up. Connection refused skips.
+
+**Why:** Mocked HTTP is not a peer. A laptop `up.sh` is the first live LedgerDriver.
+
+**How:** `FabricLedgerDriver`; `pytest tests/harness/test_fabric_live.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — HTTP 5xx logs GELF without path
 
 **What:** `observe_http` logs `{meter} {status}` at GELF level 3 on 5xx. 4xx is still only `{name}.error`. Path and ids stay off the line.

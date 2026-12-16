@@ -12,4 +12,4 @@ This is so `FabricLedgerDriver` can talk to a real `peer`. Cryptogen MSP is a te
 
 Gateway contract is the existing driver: `POST /invoke` and `POST /query` with `fabric_version: "2.5.16"`. Chaincode `AppendFact` / `GetFact` / `ListFacts`. Names like `HardDelete` return `hard_delete_forbidden`. Re-run `./up.sh` after chaincode changes.
 
-Registration uvicorn defaults to this gateway (`ZTE_LEDGER=fabric`). DuckDB is rebuilt from `ListFacts` at boot. Laptop Jepsen: `pytest tests/harness/test_jepsen_ledger.py` (DuckDB fake + partition nemesis). Live Fabric on this gateway is the same port when you want it.
+Registration uvicorn defaults to this gateway (`ZTE_LEDGER=fabric`). DuckDB is rebuilt from `ListFacts` at boot. Laptop Jepsen: `pytest tests/harness/test_jepsen_ledger.py` (DuckDB fake + partition nemesis). Live gateway: `pytest tests/harness/test_fabric_live.py` (skips when `:7474` is down).

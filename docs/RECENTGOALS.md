@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Live Fabric peer harness (skip if down) (active)
+
+**What:** Pytest talks to the native gateway when it is listening.
+
+**Why:** Mock transport is not a live peer.
+
+**How:** `tests/harness/test_fabric_live.py`.
+
+**Hash:** pending
+
 ## HTTP 5xx logs GELF without path (active)
 
 **What:** Server faults GELF as the CQRS meter name plus status.
