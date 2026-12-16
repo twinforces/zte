@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ObservedOccupancyDriver`; `pytest tests/harness/test_observed_occupancy.py`.
 
-**Hash:** pending
+**Hash:** `7f99e354f5126e2e5ae7e9c8cc92d0ba395e2fb5`
 
 ## 2026-12-16 — PrecinctMirror query meter omits precinct
 
