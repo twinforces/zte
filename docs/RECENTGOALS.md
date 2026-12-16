@@ -8,7 +8,7 @@
 
 **How:** `command.SubmitObserverReport`; `pytest tests/harness/test_observer_report.py`.
 
-**Hash:** pending
+**Hash:** `6b12d6f83e2e982a9988eed636c7a0fea8c0ce02`
 
 ## PublishImages command meter omits set id (active)
 
