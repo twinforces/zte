@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ObservedPrintDriver`; `pytest tests/harness/test_print_ipp.py`.
 
-**Hash:** pending
+**Hash:** `7bf57a1008a9bd5f33bc08148ea8282e03fbf73d`
 
 ## 2026-12-16 — RLASample query meter omits ids
 
