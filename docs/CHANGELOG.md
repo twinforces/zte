@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [23](architecture/23-canary-oracle.md), [22](architecture/22-identity.md); `C` is `E`. Ballot QR unchanged. Scanners stay blind.
 
-**Hash:** pending
+**Hash:** `8da4f8a4d2b2587018b736d559d7a129bf39b980`
 
 ## 2026-12-16 — Oval-stroke register; stray ignores platen residual
 

@@ -8,7 +8,7 @@
 
 **How:** Architecture lock in 23/22/CHOICES. Not coded yet.
 
-**Hash:** pending
+**Hash:** `8da4f8a4d2b2587018b736d559d7a129bf39b980`
 
 ## Oval strokes and platen stray (active)
 
