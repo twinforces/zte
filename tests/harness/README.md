@@ -20,3 +20,5 @@ Rust occupancy counter: `test_rust_counter.py` builds `zte-counter-rust` (`cargo
 Count-triple occupancy: `test_count_triple.py` — three matching reports agree; a flipped third is DETECTED; live C++/Go/Rust on the mayor suite.
 
 NIST CVR/ERR hashes: `test_nist_cvr.py` — occupancy bits to CastVoteRecordReport + ERR-shaped totals; flipped hashes DETECTED.
+
+Vote-for-1: `test_vote_for_one.py` — equal full ovals stay overvote bits; a 25% stray loses to a full oval. Each binary applies the knob on its own fill.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Vote-for-1 per counter (active)
+
+**What:** Each occupancy binary applies most-filled when `vote_for` is on the geometry. Ties overvote. Occupancy suite unchanged.
+
+**Why:** Capture already had the knob. Counters must not share Python `interpret_contest`.
+
+**How:** `pytest tests/harness/test_vote_for_one.py`.
+
+**Hash:** pending
+
 ## Occupancy NIST CVR/ERR hashes (active)
 
 **What:** Occupancy `WireBallot` bits become a CVR report and ERR-shaped contest totals. SHA-256 of canonical JSON. Flipped bits DETECTED on hashes.

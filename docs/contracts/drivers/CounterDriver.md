@@ -14,4 +14,6 @@ Three independent interpretations of the same public images. One vendor binary i
 
 **Occupancy slice:** PNG + geometry JSON in; `ZTE.WireBallot` marks out. C++, Go, and Rust binaries. Classification stays inside each binary, not a shared LCD.
 
-**NIST slice:** occupancy bits → `CVR.CastVoteRecordReport` + ERR-shaped contest totals → SHA-256 in `ZTE.CounterReport`. Frozen timestamp. No voter ids. Vote-for-1 argmax waits.
+**NIST slice:** occupancy bits → `CVR.CastVoteRecordReport` + ERR-shaped contest totals → SHA-256 in `ZTE.CounterReport`. Frozen timestamp. No voter ids.
+
+**Vote-for-1:** each binary applies most-filled when geometry has `vote_for`. Tie epsilon is half the fill threshold. Occupancy suite omits `vote_for`.

@@ -8,6 +8,7 @@
 #include <cctype>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -17,10 +18,17 @@ namespace {
 
 struct Region {
   std::string option_id;
+  std::string contest_id;
   int x = 0;
   int y = 0;
   int width = 0;
   int height = 0;
+};
+
+struct Fill {
+  std::string option_id;
+  std::string contest_id;
+  double frac = 0;
 };
 
 std::string json_escape(const std::string& s) {
@@ -33,6 +41,21 @@ std::string json_escape(const std::string& s) {
     o.push_back(c);
   }
   return o;
+}
+
+std::string extract_string_opt(const std::string& obj, const char* key) {
+  const std::string needle = std::string("\"") + key + "\"";
+  auto k = obj.find(needle);
+  if (k == std::string::npos) {
+    return "";
+  }
+  auto colon = obj.find(':', k + needle.size());
+  auto q1 = obj.find('"', colon);
+  auto q2 = obj.find('"', q1 + 1);
+  if (q1 == std::string::npos || q2 == std::string::npos) {
+    return "";
+  }
+  return obj.substr(q1 + 1, q2 - q1 - 1);
 }
 
 std::string extract_string(const std::string& obj, const char* key) {
@@ -90,6 +113,7 @@ std::vector<Region> load_regions(const std::string& path) {
     }
     Region r;
     r.option_id = extract_string(obj, "option_id");
+    r.contest_id = extract_string_opt(obj, "contest_id");
     r.x = extract_int(obj, "x");
     r.y = extract_int(obj, "y");
     r.width = extract_int(obj, "width");
@@ -100,6 +124,103 @@ std::vector<Region> load_regions(const std::string& path) {
     throw std::runtime_error("no selection regions");
   }
   return out;
+}
+
+std::map<std::string, int> load_vote_for(const std::string& path) {
+  std::ifstream in(path);
+  std::ostringstream ss;
+  ss << in.rdbuf();
+  const std::string text = ss.str();
+  std::map<std::string, int> out;
+  auto k = text.find("\"vote_for\"");
+  if (k == std::string::npos) {
+    return out;
+  }
+  auto brace = text.find('{', k);
+  auto end = text.find('}', brace);
+  if (brace == std::string::npos || end == std::string::npos) {
+    return out;
+  }
+  const std::string body = text.substr(brace, end - brace + 1);
+  std::size_t pos = 0;
+  while (true) {
+    auto q1 = body.find('"', pos);
+    if (q1 == std::string::npos) {
+      break;
+    }
+    auto q2 = body.find('"', q1 + 1);
+    if (q2 == std::string::npos) {
+      break;
+    }
+    const std::string key = body.substr(q1 + 1, q2 - q1 - 1);
+    if (key == "vote_for") {
+      pos = q2 + 1;
+      continue;
+    }
+    auto colon = body.find(':', q2);
+    if (colon == std::string::npos || colon > end - brace) {
+      break;
+    }
+    out[key] = std::stoi(body.substr(colon + 1));
+    pos = colon + 1;
+  }
+  return out;
+}
+
+// Vote-for-1: most filled above threshold; tie epsilon is half the knob.
+// Vote-for-N and missing vote_for: occupancy bits. Not Python interpret_contest.
+std::map<std::string, std::string> contest_states(
+    const std::vector<Fill>& fills,
+    const std::map<std::string, int>& vote_for,
+    double threshold
+) {
+  std::map<std::string, std::string> states;
+  std::map<std::string, std::vector<const Fill*>> groups;
+  for (const auto& f : fills) {
+    states[f.option_id] = "no_mark";
+    groups[f.contest_id].push_back(&f);
+  }
+  const double eps = 0.5 * threshold;
+  for (auto& [cid, rows] : groups) {
+    auto it = vote_for.find(cid);
+    const bool occupancy = it == vote_for.end();
+    const int vf = occupancy ? 0 : it->second;
+    std::vector<const Fill*> above;
+    for (const Fill* f : rows) {
+      if (f->frac >= threshold) {
+        above.push_back(f);
+      }
+    }
+    if (occupancy || vf != 1) {
+      for (const Fill* f : above) {
+        states[f->option_id] = "mark";
+      }
+      continue;
+    }
+    if (above.empty()) {
+      continue;
+    }
+    double top = above[0]->frac;
+    for (const Fill* f : above) {
+      if (f->frac > top) {
+        top = f->frac;
+      }
+    }
+    std::vector<const Fill*> tied;
+    for (const Fill* f : above) {
+      if ((top - f->frac) < eps) {
+        tied.push_back(f);
+      }
+    }
+    if (tied.size() > 1) {
+      for (const Fill* f : tied) {
+        states[f->option_id] = "mark";
+      }
+    } else {
+      states[tied[0]->option_id] = "mark";
+    }
+  }
+  return states;
 }
 
 // Independent of capture/wire_read.py: inner-half ellipse, luma < 128,
@@ -182,15 +303,22 @@ int main(int argc, char** argv) {
   try {
     const LumaImage im = load_luma_png(png_path);
     auto regions = load_regions(geo_path);
+    const auto vote_for = load_vote_for(geo_path);
+    std::vector<Fill> fills;
+    fills.reserve(regions.size());
+    for (const auto& r : regions) {
+      fills.push_back({r.option_id, r.contest_id, inner_fill(im, r)});
+    }
+    const auto states = contest_states(fills, vote_for, threshold);
     struct Mark {
       std::string option_id;
       std::string state;
     };
     std::vector<Mark> marks;
-    marks.reserve(regions.size());
-    for (const auto& r : regions) {
-      const double frac = inner_fill(im, r);
-      marks.push_back({r.option_id, frac >= threshold ? "mark" : "no_mark"});
+    marks.reserve(fills.size());
+    for (const auto& f : fills) {
+      auto it = states.find(f.option_id);
+      marks.push_back({f.option_id, it == states.end() ? "no_mark" : it->second});
     }
     std::sort(marks.begin(), marks.end(),
               [](const Mark& a, const Mark& b) { return a.option_id < b.option_id; });

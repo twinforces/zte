@@ -13,15 +13,73 @@ import (
 )
 
 type region struct {
-	OptionID string `json:"option_id"`
-	X        int    `json:"x"`
-	Y        int    `json:"y"`
-	Width    int    `json:"width"`
-	Height   int    `json:"height"`
+	OptionID  string `json:"option_id"`
+	ContestID string `json:"contest_id"`
+	X         int    `json:"x"`
+	Y         int    `json:"y"`
+	Width     int    `json:"width"`
+	Height    int    `json:"height"`
 }
 
 type geometry struct {
-	Regions []region `json:"regions"`
+	VoteFor map[string]int `json:"vote_for"`
+	Regions []region       `json:"regions"`
+}
+
+type fill struct {
+	optionID  string
+	contestID string
+	frac      float64
+}
+
+// Vote-for-1: highest mean-darkness above threshold; tie epsilon is half the knob.
+// Missing vote_for or vote-for-N: occupancy bits. Not the C++ inner-half count.
+func contestStates(fills []fill, voteFor map[string]int, threshold float64) map[string]string {
+	states := map[string]string{}
+	groups := map[string][]fill{}
+	for _, f := range fills {
+		states[f.optionID] = "no_mark"
+		groups[f.contestID] = append(groups[f.contestID], f)
+	}
+	eps := 0.5 * threshold
+	for cid, rows := range groups {
+		vf, ok := voteFor[cid]
+		above := []fill{}
+		for _, f := range rows {
+			if f.frac >= threshold {
+				above = append(above, f)
+			}
+		}
+		if !ok || vf != 1 {
+			for _, f := range above {
+				states[f.optionID] = "mark"
+			}
+			continue
+		}
+		if len(above) == 0 {
+			continue
+		}
+		top := above[0].frac
+		for _, f := range above {
+			if f.frac > top {
+				top = f.frac
+			}
+		}
+		tied := []fill{}
+		for _, f := range above {
+			if (top - f.frac) < eps {
+				tied = append(tied, f)
+			}
+		}
+		if len(tied) > 1 {
+			for _, f := range tied {
+				states[f.optionID] = "mark"
+			}
+		} else {
+			states[tied[0].optionID] = "mark"
+		}
+	}
+	return states
 }
 
 type mark struct {
@@ -115,13 +173,14 @@ func main() {
 		fmt.Fprintln(os.Stderr, "no selection regions")
 		os.Exit(1)
 	}
-	out := wireBallot{Type: "ZTE.WireBallot", BallotID: *ballotID}
+	fills := make([]fill, 0, len(geo.Regions))
 	for _, r := range geo.Regions {
-		state := "no_mark"
-		if meanDarkness(img, r) >= *threshold {
-			state = "mark"
-		}
-		out.Marks = append(out.Marks, mark{OptionID: r.OptionID, State: state})
+		fills = append(fills, fill{r.OptionID, r.ContestID, meanDarkness(img, r)})
+	}
+	states := contestStates(fills, geo.VoteFor, *threshold)
+	out := wireBallot{Type: "ZTE.WireBallot", BallotID: *ballotID}
+	for _, f := range fills {
+		out.Marks = append(out.Marks, mark{OptionID: f.optionID, State: states[f.optionID]})
 	}
 	sort.Slice(out.Marks, func(i, j int) bool {
 		return out.Marks[i].OptionID < out.Marks[j].OptionID

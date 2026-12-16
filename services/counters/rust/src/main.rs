@@ -4,6 +4,7 @@
 
 use png::ColorType;
 use serde::Deserialize;
+use std::collections::HashMap;
 use std::env;
 use std::fs::File;
 use std::io::BufReader;
@@ -11,16 +12,68 @@ use std::process;
 
 #[derive(Deserialize)]
 struct Geometry {
+    #[serde(default)]
+    vote_for: HashMap<String, i32>,
     regions: Vec<Region>,
 }
 
 #[derive(Deserialize)]
 struct Region {
     option_id: String,
+    #[serde(default)]
+    contest_id: String,
     x: i32,
     y: i32,
     width: i32,
     height: i32,
+}
+
+struct Fill {
+    option_id: String,
+    contest_id: String,
+    frac: f64,
+}
+
+/// Vote-for-1: highest median-darkness above threshold; tie epsilon is half the knob.
+/// Missing vote_for or vote-for-N: occupancy bits. Not Go mean, not C++ count.
+fn contest_states(
+    fills: &[Fill],
+    vote_for: &HashMap<String, i32>,
+    threshold: f64,
+) -> HashMap<String, String> {
+    let mut states = HashMap::new();
+    let mut groups: HashMap<String, Vec<&Fill>> = HashMap::new();
+    for f in fills {
+        states.insert(f.option_id.clone(), "no_mark".into());
+        groups.entry(f.contest_id.clone()).or_default().push(f);
+    }
+    let eps = 0.5 * threshold;
+    for (cid, rows) in groups {
+        let vf = vote_for.get(&cid).copied();
+        let above: Vec<&&Fill> = rows.iter().filter(|f| f.frac >= threshold).collect();
+        if vf != Some(1) {
+            for f in above {
+                states.insert(f.option_id.clone(), "mark".into());
+            }
+            continue;
+        }
+        if above.is_empty() {
+            continue;
+        }
+        let top = above
+            .iter()
+            .map(|f| f.frac)
+            .fold(f64::NEG_INFINITY, f64::max);
+        let tied: Vec<&&Fill> = above.into_iter().filter(|f| (top - f.frac) < eps).collect();
+        if tied.len() > 1 {
+            for f in tied {
+                states.insert(f.option_id.clone(), "mark".into());
+            }
+        } else {
+            states.insert(tied[0].option_id.clone(), "mark".into());
+        }
+    }
+    states
 }
 
 struct Luma {
@@ -127,16 +180,24 @@ fn main() {
         eprintln!("no selection regions");
         process::exit(1);
     }
-    let mut marks: Vec<(String, String)> = geo
+    let fills: Vec<Fill> = geo
         .regions
         .iter()
-        .map(|r| {
-            let state = if median_darkness(&im, r) >= threshold {
-                "mark"
-            } else {
-                "no_mark"
-            };
-            (r.option_id.clone(), state.to_string())
+        .map(|r| Fill {
+            option_id: r.option_id.clone(),
+            contest_id: r.contest_id.clone(),
+            frac: median_darkness(&im, r),
+        })
+        .collect();
+    let states = contest_states(&fills, &geo.vote_for, threshold);
+    let mut marks: Vec<(String, String)> = fills
+        .iter()
+        .map(|f| {
+            let state = states
+                .get(&f.option_id)
+                .cloned()
+                .unwrap_or_else(|| "no_mark".into());
+            (f.option_id.clone(), state)
         })
         .collect();
     marks.sort_by(|a, b| a.0.cmp(&b.0));

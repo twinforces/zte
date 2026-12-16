@@ -4,7 +4,7 @@
 
 Copies: **C++**, **Go**, **Rust**. Shared C++ LCD (file SHA-256 and rectangle copy) is not this slice. Each binary has its own mark classifier.
 
-Occupancy `ZTE.WireBallot` bits versus the public `mark_fill_threshold` knob (start 0.10). C++ counts luma &lt; 128 in the inner half. Go averages darkness in a 0.6-radius ellipse. Rust takes the median darkness after shrinking the oval 7 px. Overvotes stay as bits. Counting maps those bits to NIST CVR/ERR hashes. Vote-for-1 most-filled waits. Write-in ovals are occupancy only; no handwriting read.
+Occupancy `ZTE.WireBallot` bits versus the public `mark_fill_threshold` knob (start 0.10). C++ counts luma &lt; 128 in the inner half. Go averages darkness in a 0.6-radius ellipse. Rust takes the median darkness after shrinking the oval 7 px. Overvotes stay as bits unless geometry carries `vote_for`: then each binary applies most-filled (tie epsilon half the knob) on its own fill metric. Write-in ovals are occupancy only; no handwriting read.
 
 Build: `./services/counters/cpp/build.sh`; `./services/counters/go/build.sh`; `./services/counters/rust/build.sh`.
 

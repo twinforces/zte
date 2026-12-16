@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Vote-for-1 inside each counter
+
+**What:** C++ / Go / Rust apply most-filled when geometry has `vote_for`. Tie epsilon is half the fill threshold. Equal full ovals stay overvote bits. A dotted stray oval loses to a full oval. Occupancy suite omits `vote_for`.
+
+**Why:** A 12% slash must not overvote a 90% bubble. The knob cannot live only in Python `wire_read`.
+
+**How:** Independent contest rules in each binary. `pytest tests/harness/test_vote_for_one.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Occupancy NIST CVR/ERR hashes
 
 **What:** Map occupancy bits to `CVR.CastVoteRecordReport` and ERR-shaped `ElectionResults.ElectionReport`. SHA-256 of canonical JSON into `ZTE.CounterReport`. Frozen `GeneratedDate`. Sheet `U`, not voter ids. Hash disagreement is DETECTED.
