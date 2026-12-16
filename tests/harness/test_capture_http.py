@@ -69,6 +69,20 @@ def test_published_image_set_query_meter_omits_set_id() -> None:
         assert "id" not in c["tags"]
 
 
+def test_image_substitution_query_meter_omits_sha() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_capture_create_app()(observability=obs))
+    sha = "orig-sha-should-not-appear"
+    client.get("/queries/ImageSubstitution", params={"id": sha})
+    names = [c["name"] for c in obs.counts]
+    assert "query.ImageSubstitution" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert sha not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+
+
 def test_bad_sheet_signature_query_meter_omits_ids() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(_capture_create_app()(observability=obs))

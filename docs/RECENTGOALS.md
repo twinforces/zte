@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ImageSubstitution query meter omits sha (active)
+
+**What:** ImageSubstitution query timers omit the original PNG sha.
+
+**Why:** A series per cleaned file hides the office-wide rate.
+
+**How:** `query.ImageSubstitution`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## BadSheetSignature query meter omits ids (active)
 
 **What:** BadSheetSignature query timers omit sheet ids.
