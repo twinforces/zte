@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** counting `app.py`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `fe29c0a66135cbecb3d280d0a86cd562870d082e`
 
 ## 2026-12-16 — Occupancy wires_sha256
 

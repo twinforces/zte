@@ -8,7 +8,7 @@
 
 **How:** counting `app.py`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `fe29c0a66135cbecb3d280d0a86cd562870d082e`
 
 ## Occupancy wires_sha256 (active)
 
