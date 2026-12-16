@@ -8,7 +8,7 @@
 
 **How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
 
-**Hash:** pending
+**Hash:** `12bcc9f56981005f8507c06babb2ff6d6baf38cb`
 
 ## Publish occupancy tamper (active)
 

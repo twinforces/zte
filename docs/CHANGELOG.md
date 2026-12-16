@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `infra/compose/grafana/provisioning/dashboards/json/zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
 
-**Hash:** pending
+**Hash:** `12bcc9f56981005f8507c06babb2ff6d6baf38cb`
 
 ## 2026-12-16 — Publish occupancy tamper
 
