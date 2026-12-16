@@ -8,7 +8,7 @@
 
 **How:** `idempotency_key` on invoke; `pytest tests/harness/test_fabric_ledger.py`.
 
-**Hash:** pending
+**Hash:** `86f6fc8d591e59c992ed2f8f9ed9625421210aeb`
 
 ## Grafana ScanDisagreement panel (active)
 
