@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OccupancyWires query meter omits set id (active)
+
+**What:** OccupancyWires queries meter the op, not the set.
+
+**Why:** Ids are cardinality and a leak.
+
+**How:** `query.OccupancyWires`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## Capture wraps ObjectStoreDriver (active)
 
 **What:** Live capture object store calls are metered without SHA-256 tags.

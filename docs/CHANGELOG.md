@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OccupancyWires query meter omits set id
+
+**What:** `GET /queries/OccupancyWires?id=` records `query.OccupancyWires`. The image set id is not a tag.
+
+**Why:** RLA lookup volume must not fan out per set.
+
+**How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Capture wraps ObjectStoreDriver
 
 **What:** Capture `create_app` installs `observe_store`. PUT/GET `/objects` count `put.ObjectStoreDriver` / `get.ObjectStoreDriver` without the digest.
