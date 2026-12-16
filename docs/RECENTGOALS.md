@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Partition nemesis meter (active)
+
+**What:** Split-brain refusal is `partition.LedgerDriver`.
+
+**Why:** Jepsen failure must be countable without voter ids.
+
+**How:** `PartitionedLedgerDriver`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## Capture GET no-store (active)
 
 **What:** Capture queries are not browser-cached.

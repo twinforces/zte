@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Partition nemesis meter
+
+**What:** `PartitionedLedgerDriver` counts `partition.LedgerDriver` when it refuses. Record ids are not tags.
+
+**Why:** A silent 409 without a meter is an office shouting in a closet.
+
+**How:** optional `obs`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Capture GET no-store
 
 **What:** Capture GET responses send `Cache-Control: no-store`, same as registration, counting, and audit.

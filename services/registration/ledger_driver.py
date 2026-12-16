@@ -136,9 +136,15 @@ class DuckLedgerDriver:
 class PartitionedLedgerDriver:
     """Laptop nemesis: refuse append while partitioned. History is not rewritten."""
 
-    def __init__(self, inner: LedgerDriver) -> None:
+    def __init__(self, inner: LedgerDriver, obs: Any | None = None) -> None:
         self.inner = inner
+        self.obs = obs
         self.partitioned = False
+
+    def _refuse(self) -> None:
+        if self.obs is not None:
+            self.obs.count("partition.LedgerDriver", 1)
+        raise PartitionError("partition: no silent split-brain")
 
     def partition(self) -> None:
         self.partitioned = True
@@ -148,7 +154,7 @@ class PartitionedLedgerDriver:
 
     def append(self, fact: dict[str, Any], idempotency_key: str | None = None) -> str:
         if self.partitioned:
-            raise PartitionError("partition: no silent split-brain")
+            self._refuse()
         return self.inner.append(fact, idempotency_key=idempotency_key)
 
     def query(self, fact_id: str) -> dict[str, Any]:
@@ -159,5 +165,5 @@ class PartitionedLedgerDriver:
 
     def soft_delete(self, attribution: dict[str, Any]) -> str:
         if self.partitioned:
-            raise PartitionError("partition: no silent split-brain")
+            self._refuse()
         return self.inner.soft_delete(attribution)

@@ -294,6 +294,31 @@ def test_partition_is_explicit_failure_on_fabric_gateway_mock() -> None:
     assert drv.query(kept)["voter_id"] == "fab-before"
 
 
+def test_partition_counts_without_record_ids() -> None:
+    obs = MemoryObservabilityDriver()
+    drv = PartitionedLedgerDriver(DuckLedgerDriver(), obs=obs)
+    drv.append({"@type": "ZTE.RegisterVoter", "voter_id": "v-part-obs", "valid": True})
+    drv.partition()
+    with pytest.raises(PartitionError):
+        drv.append({"@type": "ZTE.RegisterVoter", "voter_id": "v-split"})
+    with pytest.raises(PartitionError):
+        drv.soft_delete(
+            {
+                "record_id": "v-part-obs",
+                "valid": False,
+                "reason": "during-partition",
+                "actor_key_id": "gov",
+            }
+        )
+    names = [c["name"] for c in obs.counts]
+    assert names == ["partition.LedgerDriver", "partition.LedgerDriver"]
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "v-part-obs" not in blob
+    assert "v-split" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+
+
 def test_observed_ledger_meters_method_dot_op_without_ids() -> None:
     obs = MemoryObservabilityDriver()
     drv = ObservedLedgerDriver(DuckLedgerDriver(), obs)
