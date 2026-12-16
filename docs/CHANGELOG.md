@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [07-ballot-production.md](architecture/07-ballot-production.md).
 
-**Hash:** pending
+**Hash:** `7dd6f3d61b8bacff64e22e119abffa30e3d39f59`
 
 ## 2026-12-15 — Sloppy one-emoji-per-Unicode-group
 
