@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## CanaryPage query meter omits bind id (active)
+
+**What:** CanaryPage query timers omit the bind hash.
+
+**Why:** A series per coupon hides the office-wide rate.
+
+**How:** `query.CanaryPage`; `pytest tests/harness/test_canary_claim.py`.
+
+**Hash:** pending
+
 ## PrecinctClose query meter omits path (active)
 
 **What:** PrecinctClose query timers omit the path.

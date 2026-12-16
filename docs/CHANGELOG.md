@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — CanaryPage query meter omits bind id
+
+**What:** `GET /queries/CanaryPage?id=` records `query.CanaryPage`. The bind hash is not a tag.
+
+**Why:** Canary pages must not fan out per coupon bind.
+
+**How:** `observe_http`; `pytest tests/harness/test_canary_claim.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — PrecinctClose query meter omits path
 
 **What:** `GET /queries/PrecinctClose` records `query.PrecinctClose`. The path is not a tag.

@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from app import create_app
 from canary import checksum_id
 from http_helpers import cmd
+from observability import MemoryObservabilityDriver
 from uuidv7 import uuidv7
 
 HOUR = "2026-12-16T14:00:00Z"
@@ -32,6 +33,20 @@ def _stuff(client: TestClient, n: int = 2) -> list[str]:
     )
     assert r.status_code == 200, r.text
     return slips
+
+
+def test_canary_page_query_meter_omits_bind_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(create_app(":memory:", observability=obs))
+    bind = "bind-should-not-appear"
+    client.get("/queries/CanaryPage", params={"id": bind})
+    names = [c["name"] for c in obs.counts]
+    assert "query.CanaryPage" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert bind not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
 
 
 def test_claim_stores_bind_not_u() -> None:
