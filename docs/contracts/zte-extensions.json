@@ -253,6 +253,43 @@
         "shuffled_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
       }
     },
+    "ZTE.ObserverReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "id", "precinct_id", "party_id", "text", "submitted_at"],
+      "properties": {
+        "@type": { "const": "ZTE.ObserverReport" },
+        "id": { "$ref": "#/definitions/ZTE.UuidV7" },
+        "precinct_id": { "type": "string" },
+        "party_id": { "type": "string" },
+        "text": { "type": "string", "minLength": 1, "description": "Permissioned narrative. Not on the public bulletin." },
+        "category": { "type": "string" },
+        "submitted_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
+      }
+    },
+    "ZTE.ObserverReportIndex": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "as_of", "rows", "report_count"],
+      "properties": {
+        "@type": { "const": "ZTE.ObserverReportIndex" },
+        "as_of": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "report_count": { "type": "integer", "minimum": 0 },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["precinct_id", "party_id", "count"],
+            "properties": {
+              "precinct_id": { "type": "string" },
+              "party_id": { "type": "string" },
+              "count": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
     "ZTE.CounterDisagreement": {
       "type": "object",
       "additionalProperties": false,

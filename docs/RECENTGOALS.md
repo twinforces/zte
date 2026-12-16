@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Observer report intake (active)
+
+**What:** Audit CQRS `SubmitObserverReport`. Public grain is precinct/party counts. Narrative is not on the bulletin.
+
+**Why:** Observer intake was named and empty. Extra observer-body types are refused.
+
+**How:** `services/audit/`; `pytest tests/harness/test_observer_report.py`.
+
+**Hash:** pending
+
 ## Publish canonical images (active)
 
 **What:** Capture `PublishImages` publishes cleaned hashes. `/public/objects` serves those bytes. Originals stay permissioned.

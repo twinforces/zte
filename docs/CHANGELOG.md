@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Observer report intake
+
+**What:** `SubmitObserverReport` on the audit service. Dual-party captains file separately. Bulletin `ZTE.ObserverReportIndex` is counts. Full text stays permissioned. Not a veto. Not a mulligan.
+
+**Why:** OpenAPI already named the command. Captains need an honest path that does not hide the filing and does not let one story void a contest.
+
+**How:** `services/audit/app.py`; `pytest tests/harness/test_observer_report.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Publish canonical images
 
 **What:** `PublishImages` writes `ZTE.PublishedImageSet` to the bulletin. Public fetch is cleaned PNG only. Camera originals stay on lab `/objects`. `RecordImageSubstitution` is idempotent.

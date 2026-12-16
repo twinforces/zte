@@ -40,6 +40,7 @@ PUBLIC_TYPES = frozenset(
         "ZTE.FirstNameFrequencyReport",
         "ZTE.PublicAggregates",
         "ZTE.PublishedImageSet",
+        "ZTE.ObserverReportIndex",
     }
 )
 
@@ -48,6 +49,7 @@ DOC_IDS = {
     "ZTE.FirstNameFrequencyReport": "firstname-freq",
     "ZTE.PublicAggregates": "public-aggregates",
     "ZTE.PublishedImageSet": "published-images",
+    "ZTE.ObserverReportIndex": "observer-index",
 }
 
 
