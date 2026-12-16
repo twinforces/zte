@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RecordCanaryClaim command meter omits bind
+
+**What:** `POST /commands/RecordCanaryClaim` records `command.RecordCanaryClaim`. Coupon, `U`, and precinct are not tags.
+
+**Why:** Canary claims must not fan out per slip.
+
+**How:** `observe_http`; `pytest tests/harness/test_canary_claim.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ExpandRLASample command meter omits ids
 
 **What:** `POST /commands/ExpandRLASample` records `command.ExpandRLASample`. Sample and set ids are not tags.

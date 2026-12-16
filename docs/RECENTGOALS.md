@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RecordCanaryClaim command meter omits bind (active)
+
+**What:** RecordCanaryClaim command timers omit coupon, `U`, and precinct.
+
+**Why:** A series per slip hides the office-wide rate.
+
+**How:** `command.RecordCanaryClaim`; `pytest tests/harness/test_canary_claim.py`.
+
+**Hash:** pending
+
 ## ExpandRLASample command meter omits ids (active)
 
 **What:** ExpandRLASample command timers omit sample and set ids.

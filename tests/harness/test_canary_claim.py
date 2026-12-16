@@ -35,6 +35,35 @@ def _stuff(client: TestClient, n: int = 2) -> list[str]:
     return slips
 
 
+def test_record_canary_claim_command_meter_omits_bind() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(create_app(":memory:", observability=obs))
+    coupon = "coupon-should-not-appear"
+    printed = "U-should-not-appear"
+    cmd(
+        client,
+        "RecordCanaryClaim",
+        "gov",
+        {
+            "precinct_id": "p-secret",
+            "hour_window_start": HOUR,
+            "slip_id": "slip-secret",
+            "coupon_c": coupon,
+            "printed_code": printed,
+        },
+    )
+    names = [c["name"] for c in obs.counts]
+    assert "command.RecordCanaryClaim" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert coupon not in blob
+    assert printed not in blob
+    assert "p-secret" not in blob
+    assert "slip-secret" not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+
+
 def test_canary_envelope_status_query_meter_omits_precinct() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(create_app(":memory:", observability=obs))
