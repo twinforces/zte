@@ -8,7 +8,7 @@
 
 **How:** `poison.poison_pack`; `PrintPoisonBatch`; `qr_auth`; `tests/harness/test_poison_pack.py`.
 
-**Hash:** pending
+**Hash:** `790999400d4025c9ca3903208e6a7f5c49730bb0`
 
 ## Stray marks (active)
 

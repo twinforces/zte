@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/ballot-production/poison.py`; `qr_auth.py`; `ten_ballot.py poison`.
 
-**Hash:** pending
+**Hash:** `790999400d4025c9ca3903208e6a7f5c49730bb0`
 
 ## 2026-12-15 — Stray ink is an event, not a crop
 
