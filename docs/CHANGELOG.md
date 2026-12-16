@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `occupancy_wires_doc`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `7c8c404afc4efca087ac7d8651f50821101586ad`
 
 ## 2026-12-16 — Publish RLA paper and CVR detections
 
