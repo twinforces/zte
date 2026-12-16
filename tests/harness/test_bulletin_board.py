@@ -96,6 +96,27 @@ def test_two_rla_discrepancies_do_not_clobber() -> None:
     assert bb.get(bulletin_doc_id(first))["ballot_id"] == "U-1"
 
 
+def test_two_mulligans_do_not_clobber() -> None:
+    bb = MemoryBulletinBoard()
+    first = {
+        "@type": "ZTE.Mulligan",
+        "image_set_id": "set-1",
+        "reason": "first",
+        "recorded_at": "2026-12-16T00:00:00Z",
+    }
+    second = {
+        "@type": "ZTE.Mulligan",
+        "image_set_id": "set-1",
+        "reason": "second",
+        "recorded_at": "2026-12-16T00:01:00Z",
+    }
+    bb.publish(first)
+    bb.publish(second)
+    assert bb.latest("ZTE.Mulligan")["reason"] == "second"
+    assert bulletin_doc_id(first) == "mulligan:set-1:2026-12-16T00:00:00Z"
+    assert bb.get(bulletin_doc_id(first))["reason"] == "first"
+
+
 def test_register_publishes_name_frequencies() -> None:
     bb = MemoryBulletinBoard()
     client = TestClient(create_app(":memory:", bulletin=bb))

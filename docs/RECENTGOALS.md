@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Mulligan bulletin ids per stamp (active)
+
+**What:** Public mulligan docs key by image set and recorded time.
+
+**Why:** `mulligan:set-1` hid the previous decision.
+
+**How:** `bulletin_doc_id`; `pytest tests/harness/test_bulletin_board.py`.
+
+**Hash:** pending
+
 ## Grafana VirtualShuffle panel (active)
 
 **What:** Grafana queries attested virtual shuffles on the bulletin.

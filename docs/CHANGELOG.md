@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Mulligan bulletin ids per stamp
+
+**What:** Bulletin `_id` for `ZTE.Mulligan` includes `recorded_at`. Two decisions on one set do not overwrite.
+
+**Why:** Image-set-only keys hid the first government decision.
+
+**How:** `bulletin_doc_id`; `pytest tests/harness/test_bulletin_board.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Grafana VirtualShuffle panel
 
 **What:** Public bulletin dashboard counts `ZTE.VirtualShuffle` from OpenSearch.

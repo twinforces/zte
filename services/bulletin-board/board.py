@@ -31,6 +31,8 @@ def bulletin_doc_id(doc: dict) -> str:
         extra = f"{extra}:{doc['counter_id']}" if extra else str(doc["counter_id"])
     if t in ("ZTE.RLADiscrepancy", "ZTE.RLAPaperDisagreement") and doc.get("ballot_id"):
         extra = f"{extra}:{doc['ballot_id']}" if extra else str(doc["ballot_id"])
+    if t == "ZTE.Mulligan" and doc.get("recorded_at"):
+        extra = f"{extra}:{doc['recorded_at']}" if extra else str(doc["recorded_at"])
     if extra:
         return f"{base}:{extra}"
     return base
