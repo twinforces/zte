@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/counters/rust/`; `cargo build --release`; `pytest tests/harness/test_rust_counter.py`. Vote-for-1 argmax and CVR/ERR wait.
 
-**Hash:** pending
+**Hash:** `d20349fc17d52249091f870fe6d2764bdf3c3a2b`
 
 ## 2026-12-16 — Go occupancy counter
 

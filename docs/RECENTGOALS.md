@@ -8,7 +8,7 @@
 
 **How:** Median darkness after a 7 px oval shrink. `pytest tests/harness/test_rust_counter.py`.
 
-**Hash:** pending
+**Hash:** `d20349fc17d52249091f870fe6d2764bdf3c3a2b`
 
 ## Go occupancy counter (active)
 
