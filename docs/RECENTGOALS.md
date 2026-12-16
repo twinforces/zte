@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## registration wraps Fabric with ObservedLedgerDriver (active)
+
+**What:** Live registration Fabric appends time `append.LedgerDriver`.
+
+**Why:** A wrapper only Jepsen constructed is theater.
+
+**How:** `observe_ledger`; `pytest tests/harness/test_fabric_ledger.py`.
+
+**Hash:** pending
+
 ## OTLP time() posts p95 and m1_rate (active)
 
 **What:** Live OTLP timer export includes p95.

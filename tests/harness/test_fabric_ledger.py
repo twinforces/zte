@@ -121,9 +121,24 @@ def test_registration_stamps_fabric_observability() -> None:
     commit_register(client, "Ada", "Lovelace", "p1")
     names = [c["name"] for c in obs.counts]
     assert "invoke.FabricLedgerDriver" in names
+    assert "append.LedgerDriver" in names
     blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
     assert "Ada" not in blob
     assert "Lovelace" not in blob
+    health = client.get("/health").json()
+    assert health["ledger"] == "fabric"
+
+
+def test_registration_ledger_wrap_is_idempotent() -> None:
+    from ledger_driver import ObservedLedgerDriver, observe_ledger
+
+    t = _Transport()
+    obs = MemoryObservabilityDriver()
+    http = httpx.Client(transport=t, base_url="http://fabric.test")
+    drv = FabricLedgerDriver("http://fabric.test", client=http, observability=obs)
+    wrapped = observe_ledger(drv, obs)
+    assert observe_ledger(wrapped, obs) is wrapped
+    assert isinstance(wrapped, ObservedLedgerDriver)
 
 
 def test_empty_duckdb_rebuilds_roll_and_contests_from_fabric() -> None:

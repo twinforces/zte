@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — registration wraps Fabric with ObservedLedgerDriver
+
+**What:** `create_app` wraps the Fabric port as `append.LedgerDriver`. Fact ids are not tags.
+
+**Why:** Gateway invoke meters are not a substitute for the LedgerDriver port.
+
+**How:** `observe_ledger`; `pytest tests/harness/test_fabric_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OTLP time() posts p95 and m1_rate
 
 **What:** `OtlpObservabilityDriver.time` keeps a Timer and POSTs `p95`, `m1_rate`, `duration_ns`. Tags still have no ids.

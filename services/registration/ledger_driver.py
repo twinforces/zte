@@ -46,6 +46,9 @@ class ObservedLedgerDriver:
         self.inner = inner
         self.obs = obs
 
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.inner, name)
+
     def _call(self, method: str, fn: Any) -> Any:
         name = f"{method}.LedgerDriver"
         with self.obs.time(name):
@@ -65,6 +68,12 @@ class ObservedLedgerDriver:
 
     def soft_delete(self, attribution: dict[str, Any]) -> str:
         return self._call("soft_delete", lambda: self.inner.soft_delete(attribution))
+
+
+def observe_ledger(inner: LedgerDriver, obs: Any) -> LedgerDriver:
+    if isinstance(inner, ObservedLedgerDriver):
+        return inner
+    return ObservedLedgerDriver(inner, obs)
 
 
 class DuckLedgerDriver:

@@ -20,6 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
 from fabric_ledger import FABRIC_VERSION, FabricLedgerDriver
+from ledger_driver import observe_ledger
 from ledger import Ledger, utc_now
 from passkey_placeholder import (
     bind_credential,
@@ -128,6 +129,7 @@ def create_app(
     elif driver is not None and getattr(driver, "obs", None) is None:
         driver.obs = obs
     if driver is not None:
+        driver = observe_ledger(driver, obs)
         ledger.attach_fabric(driver)
         ledger.rebuild_from_fabric()
     ledger.ballot_issue_key = new_issue_key()
