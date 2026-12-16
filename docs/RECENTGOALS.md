@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## BadSheetSignature query meter omits ids (active)
+
+**What:** BadSheetSignature query timers omit sheet ids.
+
+**Why:** A series per forged QR hides the office-wide rate.
+
+**How:** `query.BadSheetSignature`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## DuplicateSheetEvent query meter omits U (active)
 
 **What:** DuplicateSheetEvent query timers omit sheet `U`.

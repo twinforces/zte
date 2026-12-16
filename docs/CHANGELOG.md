@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — BadSheetSignature query meter omits ids
+
+**What:** `GET /queries/BadSheetSignature?id=` records `query.BadSheetSignature`. Sheet ids are not tags.
+
+**Why:** Forged QR detections must not fan out per printed code.
+
+**How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — DuplicateSheetEvent query meter omits U
 
 **What:** `GET /queries/DuplicateSheetEvent?id=` records `query.DuplicateSheetEvent`. Sheet `U` is not a tag.
