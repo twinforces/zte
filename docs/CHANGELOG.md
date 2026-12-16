@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ImageSubstitution query
+
+**What:** `GET /queries/ImageSubstitution?id=` returns the cleaned-hash record. Id is original or cleaned PNG SHA-256. Camera bytes stay off this query.
+
+**Why:** Substitutions lived only on ImageSet.
+
+**How:** capture `app.py`; `pytest tests/harness/test_stray_marks.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — BadSheetSignature query
 
 **What:** `GET /queries/BadSheetSignature?id=` returns a forged issue QR. Id is PNG SHA-256 or printed `U`.

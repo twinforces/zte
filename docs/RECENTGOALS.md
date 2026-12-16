@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ImageSubstitution query (active)
+
+**What:** CQRS read for the cleaned public PNG hash.
+
+**Why:** The command stored the substitution; the query was missing.
+
+**How:** `GET /queries/ImageSubstitution`; `pytest tests/harness/test_stray_marks.py`.
+
+**Hash:** pending
+
 ## BadSheetSignature query (active)
 
 **What:** CQRS read for a QR that does not verify.

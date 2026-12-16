@@ -182,6 +182,9 @@ def test_commit_pair_records_stray_and_still_commits() -> None:
     assert sub["@type"] == "ZTE.ImageSubstitution"
     assert sub["original_png_sha256"] == b
     assert sub["cleaned_png_sha256"] != b
+    listed_sub = client.get("/queries/ImageSubstitution", params={"id": b})
+    assert listed_sub.status_code == 200
+    assert listed_sub.json()["body"]["cleaned_png_sha256"] == sub["cleaned_png_sha256"]
     cleaned = client.get(f"/objects/{sub['cleaned_png_sha256']}")
     assert cleaned.status_code == 200
     assert detect_stray(cleaned.content, book, book["printed_code"]) is None
