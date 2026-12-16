@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Passkey placeholder stub
+
+**What:** Implement WebAuthn passkey PLACEHOLDER: bind `credential_id` to an enrolled seat. Signatures are not verified. JSON and `/official` repeat disclaimers. Not voter login. Not PIV.
+
+**Why:** Demo ceremony for phone/platform keys without pretending they replace FIPS 201 writers.
+
+**How:** `passkey_placeholder.py`; commands `BeginPasskeyChallenge`, `FinishPasskeyRegister`, `FinishPasskeyUnlock`; disclaimer banner in `Official.jsx`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Platform passkeys placeholder
 
 **What:** Document how sites access phone/platform keys (WebAuthn passkeys). Not implemented. Not voter login. Not a PIV replacement.

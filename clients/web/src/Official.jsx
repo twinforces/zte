@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
+import {
+  PASSKEY_DISCLAIMERS,
+  b64urlToBuf,
+  bufToB64url,
+  decodeClientDataJson,
+  webauthnAvailable,
+} from "./passkeyPlaceholder.js";
 
 const SEATS = ["gov", "party-a", "party-b", "civic", "auditor"];
 
@@ -51,6 +58,7 @@ export default function Official() {
   const [record, setRecord] = useState(null);
   const [mirrorPrecinct, setMirrorPrecinct] = useState("p1");
   const [mirror, setMirror] = useState(null);
+  const [passkeyDisclaimers, setPasskeyDisclaimers] = useState(PASSKEY_DISCLAIMERS);
 
   const note = (msg) => setLog(String(msg));
 
@@ -137,6 +145,77 @@ export default function Official() {
     }
   }
 
+  async function onBindPasskey() {
+    if (!webauthnAvailable()) {
+      note("WebAuthn unavailable. PLACEHOLDER still refuses to pretend this is PIV.");
+      return;
+    }
+    try {
+      const begin = await postCommand("BeginPasskeyChallenge", actor, {
+        placeholder: true,
+      });
+      if (begin.disclaimers) setPasskeyDisclaimers(begin.disclaimers);
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge: b64urlToBuf(begin.challenge),
+          rp: begin.rp,
+          user: {
+            id: new TextEncoder().encode(`zte-placeholder:${actor}`),
+            name: actor,
+            displayName: `ZTE PLACEHOLDER seat ${actor} — not PIV`,
+          },
+          pubKeyCredParams: begin.pub_key_cred_params,
+          timeout: begin.timeout_ms,
+          authenticatorSelection: {
+            residentKey: "preferred",
+            userVerification: "preferred",
+          },
+          attestation: "none",
+        },
+      });
+      const finished = await postCommand("FinishPasskeyRegister", actor, {
+        credential_id: bufToB64url(cred.rawId),
+        client_data_json: decodeClientDataJson(cred),
+      });
+      note(
+        `PLACEHOLDER bound credential to ${finished.key_id}; signature_verified=${finished.signature_verified}`,
+      );
+    } catch (e) {
+      note(e.message);
+    }
+  }
+
+  async function onUnlockPasskey() {
+    if (!webauthnAvailable()) {
+      note("WebAuthn unavailable. PLACEHOLDER still refuses to pretend this is PIV.");
+      return;
+    }
+    try {
+      const begin = await postCommand("BeginPasskeyChallenge", actor, {
+        placeholder: true,
+      });
+      if (begin.disclaimers) setPasskeyDisclaimers(begin.disclaimers);
+      const cred = await navigator.credentials.get({
+        publicKey: {
+          challenge: b64urlToBuf(begin.challenge),
+          timeout: begin.timeout_ms,
+          userVerification: "preferred",
+          rpId: begin.rp.id,
+        },
+      });
+      const finished = await postCommand("FinishPasskeyUnlock", actor, {
+        credential_id: bufToB64url(cred.rawId),
+        client_data_json: decodeClientDataJson(cred),
+      });
+      if (finished.actor_key_id) setActor(finished.actor_key_id);
+      note(
+        `PLACEHOLDER unlocked seat ${finished.actor_key_id}; signature_verified=${finished.signature_verified}`,
+      );
+    } catch (e) {
+      note(e.message);
+    }
+  }
+
   return (
     <main className="mx-auto max-w-4xl space-y-8 p-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -144,8 +223,8 @@ export default function Official() {
           <p className="text-xs uppercase tracking-widest text-amber-400">Official console</p>
           <h1 className="text-3xl font-semibold">Registration</h1>
           <p className="mt-2 text-slate-300">
-            3-of-5 co-signature. Soft-delete only. Seat id stands in for PIV. Phone passkeys are a
-            documented placeholder, not this screen.
+            3-of-5 co-signature. Soft-delete only. Seat id still stands in for PIV. Phone passkeys
+            on this page are a PLACEHOLDER: signatures are not verified.
           </p>
         </div>
         <label className="text-sm">
@@ -165,6 +244,37 @@ export default function Official() {
       </header>
 
       <p className="text-sm text-emerald-400">{log}</p>
+
+      <section className="rounded-xl border border-amber-700 bg-amber-950/40 p-5 space-y-3">
+        <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
+          Passkey PLACEHOLDER — not PIV, not voter login
+        </p>
+        <ul className="list-disc space-y-1 pl-5 text-sm text-amber-100">
+          {passkeyDisclaimers.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p className="text-sm text-amber-200">
+          Server field <code>signature_verified</code> is always false. This does not replace FIPS
+          201. Ordinary voters never see this ceremony.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="rounded-md bg-amber-600 px-4 py-2 text-sm text-white"
+            onClick={onBindPasskey}
+          >
+            Bind passkey to {actor} (demo)
+          </button>
+          <button
+            type="button"
+            className="rounded-md bg-slate-800 px-4 py-2 text-sm text-amber-100 ring-1 ring-amber-700"
+            onClick={onUnlockPasskey}
+          >
+            Unlock with passkey (demo)
+          </button>
+        </div>
+      </section>
 
       <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
         <div className="flex items-center justify-between">

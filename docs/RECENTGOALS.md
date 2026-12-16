@@ -1,14 +1,14 @@
 # RECENTGOALS
 
-## Passkeys placeholder (active)
+## Passkey placeholder stub (active)
 
-**What:** Phone/platform passkeys researched and parked. Officials still use a seat-id stub.
+**What:** Bind a platform passkey `credential_id` to an enrolled seat. Signatures not verified. Disclaimers on every response and on `/official`.
 
-**Why:** Do not invent a writer protocol; do not confuse passkeys with mDL Digital Credentials.
+**Why:** Do not invent a writer protocol; do not confuse passkeys with PIV or mDL Digital Credentials.
 
-**How:** [25-auth-piv.md](architecture/25-auth-piv.md).
+**How:** `passkey_placeholder.py`; `/official` banner; [25-auth-piv.md](architecture/25-auth-piv.md).
 
-**Hash:** `4fe1b7048cda8c3f0dd0a794ce69413ae77156ae`
+**Hash:** pending
 
 ## Official console + OpenAPI docs (active)
 

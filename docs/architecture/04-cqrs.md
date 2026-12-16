@@ -31,7 +31,7 @@ Worth doing **later**, not instead:
 
 ## Command vs query ownership (sketch)
 
-Commands (examples): `EnrollHardwareKey`, `RegisterVoter`, `SoftDeleteVoter`, `RecordCanaryClaim`, `RevealCanary`, `CommitTestBallot`, `CommitImagePair`, `RecordImageSubstitution`, `PublishImages`, `RecordCounterReport`, `TriggerMulligan`, `SubmitObserverReport`.
+Commands (examples): `EnrollHardwareKey`, `RegisterVoter`, `SoftDeleteVoter`, `BeginPasskeyChallenge` / `FinishPasskeyRegister` / `FinishPasskeyUnlock` (PLACEHOLDER; signatures not verified), `RecordCanaryClaim`, `RevealCanary`, `CommitTestBallot`, `CommitImagePair`, `RecordImageSubstitution`, `PublishImages`, `RecordCounterReport`, `TriggerMulligan`, `SubmitObserverReport`.
 
 Queries (examples): `PersonalStatus`, `PublicAggregates`, `LastNameFrequencies`, `FirstNameFrequencies`, `ImageSet`, `CounterAgreement`, `CanaryPage`, `CanaryEnvelopeStatus`, `RLASample`.
 

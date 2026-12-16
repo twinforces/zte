@@ -18,7 +18,7 @@ Use **[FIPS 201-3](https://doi.org/10.6028/NIST.FIPS.201-3)** Personal Identity 
 
 ## Placeholder: platform passkeys (phone keys sites push)
 
-**Not implemented.** Officials still pick a seat id in `/official`. Do not ship this as voter login.
+**Stub implemented with disclaimers. Signatures are NOT verified.** Officials still pick a seat id in `/official`. Do not ship this as voter login. Do not treat a successful bind as PIV enrollment.
 
 What sites are pushing in 2026 is **passkeys**: discoverable WebAuthn credentials held by the platform credential manager (iCloud Keychain, Google Password Manager / Android Credential Manager, Windows Hello). The private key stays on the device (or synced vault). The site stores a public key. Unlock is the phone/laptop screen lock (Face ID, fingerprint, PIN).
 
@@ -31,9 +31,9 @@ What sites are pushing in 2026 is **passkeys**: discoverable WebAuthn credential
 
 **Not this:** the W3C [Digital Credentials API](https://www.w3.org/TR/digital-credentials/) (mDL / presentations). That is a different chooser. Do not mix it with WebAuthn passkeys.
 
-**ZTE mapping when we wire it:** ceremony proves possession of a platform key; enrollment is still 3-of-5; ledger still stores `actor_key_id`. Same idea as FIDO2 already named for “PIV impractical in a browser.” It does **not** replace NSA-evaluated PIV for high-assurance writers. Synced cloud vaults are a different threat model than a FIPS token.
+**ZTE mapping in this stub:** `BeginPasskeyChallenge` / `FinishPasskeyRegister` / `FinishPasskeyUnlock` bind a WebAuthn `credential_id` to an already enrolled seat. The server matches `clientDataJSON.challenge` only. It does **not** verify `authenticatorData` or the assertion signature (`signature_verified: false` on every response). Enrollment of a real writer remains 3-of-5 PIV. Ledger still stores `actor_key_id`. Synced cloud vaults are a different threat model than a FIPS token.
 
-Until then: `/official` actor dropdown is the stub.
+Every JSON body and the `/official` banner repeat PLACEHOLDER disclaimers. Ordinary personal view is unchanged (ACK only).
 
 ## What this is not
 

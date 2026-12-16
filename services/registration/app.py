@@ -17,6 +17,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from ledger import Ledger, utc_now
+from passkey_placeholder import (
+    bind_credential,
+    consume_challenge,
+    disclaimers,
+    issue_challenge,
+    unlock_credential,
+    _client_data,
+)
 from uuidv7 import uuidv7
 
 # Contract file is the public spec. FastAPI /docs and /redoc must not invent
@@ -92,9 +100,85 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
             "EndorsePending",
             "PublishRollCutoff",
             "EnrollHardwareKey",
+            "FinishPasskeyRegister",
         ):
             if not seat:
                 return _err("unknown_actor", "actor_key_id is not an enrolled seat", 401)
+
+        if name == "BeginPasskeyChallenge":
+            out = issue_challenge(ledger)
+            if idem:
+                ledger.remember_idempotency(idem, out["challenge"])
+            return _ok_cmd(out["challenge"], out)
+
+        if name == "FinishPasskeyRegister":
+            cred = body.get("credential_id")
+            if not cred:
+                return _err("missing_credential", "body.credential_id required", 400)
+            try:
+                client_data = _client_data(body)
+                consume_challenge(ledger, client_data)
+            except (ValueError, json.JSONDecodeError) as e:
+                return _err("bad_client_data", str(e), 400)
+            if client_data.get("type") not in ("webauthn.create", None):
+                # Placeholder: browsers send webauthn.create; tests may omit type.
+                if client_data.get("type") == "webauthn.get":
+                    return _err("wrong_ceremony", "register needs webauthn.create", 400)
+            try:
+                tx = bind_credential(ledger, cred, actor)
+            except Exception:
+                return _err("duplicate_credential", "credential_id already bound", 409)
+            if idem:
+                ledger.remember_idempotency(idem, tx)
+            return _ok_cmd(
+                tx,
+                {
+                    "placeholder": True,
+                    "disclaimers": disclaimers(),
+                    "key_id": actor,
+                    "credential_id": cred,
+                    "signature_verified": False,
+                },
+            )
+
+        if name == "FinishPasskeyUnlock":
+            cred = body.get("credential_id")
+            if not cred:
+                return _err("missing_credential", "body.credential_id required", 400)
+            try:
+                client_data = _client_data(body)
+                consume_challenge(ledger, client_data)
+            except (ValueError, json.JSONDecodeError) as e:
+                return _err("bad_client_data", str(e), 400)
+            if client_data.get("type") == "webauthn.create":
+                return _err("wrong_ceremony", "unlock needs webauthn.get", 400)
+            try:
+                key_id = unlock_credential(ledger, cred)
+            except KeyError:
+                return _err("unknown_passkey", "credential_id is not bound", 401)
+            tx = ledger.append_fact(
+                "ZTE.PasskeyPlaceholderUnlock",
+                {
+                    "@type": "ZTE.PasskeyPlaceholderUnlock",
+                    "placeholder": True,
+                    "disclaimers": disclaimers(),
+                    "credential_id": cred,
+                    "key_id": key_id,
+                    "signature_verified": False,
+                },
+            )
+            if idem:
+                ledger.remember_idempotency(idem, tx)
+            return _ok_cmd(
+                tx,
+                {
+                    "placeholder": True,
+                    "disclaimers": disclaimers(),
+                    "actor_key_id": key_id,
+                    "credential_id": cred,
+                    "signature_verified": False,
+                },
+            )
 
         if name == "EnrollHardwareKey":
             # Slice 1: seats already exist; this records the PIV-shaped fact.

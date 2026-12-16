@@ -8,5 +8,7 @@ Official console: `http://127.0.0.1:5173/official` (same Vite app). Query `ListP
 
 Fabric pin: **2.5.16** LTS ([infra/fabric/VERSION](../../infra/fabric/VERSION)). Thin driver: `fabric_ledger.py` (JSON invoke to a gateway; tests mock it). Live HTTP still uses the DuckDB fake until a network is stood up.
 
-Not this slice: AirScan, canaries, scanners, live Fabric peers.
+Passkey PLACEHOLDER: `BeginPasskeyChallenge`, `FinishPasskeyRegister`, `FinishPasskeyUnlock`. Binds `credential_id` to an enrolled seat. **Signatures are not verified.** Not PIV. Not voter login. `/official` shows the disclaimer list.
+
+Not this slice: AirScan, canaries, scanners, live Fabric peers, real WebAuthn signature verify.
 

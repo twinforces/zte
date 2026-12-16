@@ -16,6 +16,9 @@ IMPLEMENTED_COMMANDS = {
     "SoftDeleteVoter",
     "EndorsePending",
     "PublishRollCutoff",
+    "BeginPasskeyChallenge",
+    "FinishPasskeyRegister",
+    "FinishPasskeyUnlock",
 }
 IMPLEMENTED_QUERIES = {
     "PersonalStatus",

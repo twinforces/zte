@@ -83,6 +83,15 @@ class Ledger:
               valid BOOLEAN NOT NULL,
               created_at VARCHAR NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS passkey_challenges (
+              challenge VARCHAR PRIMARY KEY,
+              created_at VARCHAR NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS passkey_placeholder (
+              credential_id VARCHAR PRIMARY KEY,
+              key_id VARCHAR NOT NULL,
+              created_at VARCHAR NOT NULL
+            );
             """
         )
         for seat_id, label in BOOTSTRAP_SEATS:

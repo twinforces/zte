@@ -7,6 +7,8 @@ info:
     Bodies use ZTE extensions and NIST Voting CDF JSON types (see third_party/nist-cdf).
     Any implementation of this API is indistinguishable from any other.
     Hard-delete is not a command. Soft-delete only.
+    BeginPasskeyChallenge / FinishPasskeyRegister / FinishPasskeyUnlock are
+    PLACEHOLDERS: not PIV, signatures not verified, not voter login.
     Generated docs: docs/api/index.html (from this file, in CI).
   contact:
     name: twinforces/zte
@@ -36,6 +38,9 @@ paths:
               - SoftDeleteVoter
               - EndorsePending
               - PublishRollCutoff
+              - BeginPasskeyChallenge
+              - FinishPasskeyRegister
+              - FinishPasskeyUnlock
               - RecordCanaryClaim
               - RevealCanary
               - CommitTestBallot
@@ -190,6 +195,24 @@ components:
         voter_id:
           type: string
         record_id:
+          type: string
+        placeholder:
+          type: boolean
+          description: True on passkey PLACEHOLDER responses. Not PIV.
+        signature_verified:
+          type: boolean
+          description: Always false in the passkey PLACEHOLDER. Assertions are not verified.
+        disclaimers:
+          type: array
+          items:
+            type: string
+        challenge:
+          type: string
+        credential_id:
+          type: string
+        key_id:
+          type: string
+        actor_key_id:
           type: string
     QueryResult:
       type: object
