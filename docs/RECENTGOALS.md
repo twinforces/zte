@@ -8,7 +8,7 @@
 
 **How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
 
-**Hash:** pending
+**Hash:** `4f0cf1b4ff1fcce330f574576099add8f31d5c20`
 
 ## Grafana WriteInDisagreement panel (active)
 
