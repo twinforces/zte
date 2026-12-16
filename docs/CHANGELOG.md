@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** DuckDB `contests` / `contest_options`; `ListContests`; `BallotFacePreview`.
 
-**Hash:** pending
+**Hash:** `f1ce275198bcd17f5669f2ff7b51ce1039cf09f5`
 
 ## 2026-12-15 — List-to-grid layout + 300 dpi PNG
 

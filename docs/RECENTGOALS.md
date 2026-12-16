@@ -8,7 +8,7 @@
 
 **How:** `DefineContest` / `DefineOption`; `/official` Ballot definition.
 
-**Hash:** pending
+**Hash:** `f1ce275198bcd17f5669f2ff7b51ce1039cf09f5`
 
 ## List-to-grid layout slice (active)
 
