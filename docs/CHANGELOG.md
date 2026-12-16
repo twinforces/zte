@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — TriggerMulligan command meter omits set id
+
+**What:** `POST /commands/TriggerMulligan` records `command.TriggerMulligan`. The image set id is not a tag.
+
+**Why:** Mulligan commands must not fan out per set.
+
+**How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — eSCL capabilities.ImagingDriver omits device id
 
 **What:** `capabilities.ImagingDriver` times the eSCL capabilities GET. Device id is not a tag.

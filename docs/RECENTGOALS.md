@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## TriggerMulligan command meter omits set id (active)
+
+**What:** TriggerMulligan command timers omit the set id.
+
+**Why:** Same rule as the query meter.
+
+**How:** `command.TriggerMulligan`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## eSCL capabilities.ImagingDriver omits device id (active)
 
 **What:** eSCL capabilities is a timer without device ids.
