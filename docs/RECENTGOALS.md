@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## VirtualShuffle query meter omits ids (active)
+
+**What:** VirtualShuffle query timers omit set and counter ids.
+
+**Why:** A series per shuffler is not an operational heads-up.
+
+**How:** `query.VirtualShuffle`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## Mulligan query meter omits set id (active)
 
 **What:** Mulligan query timers omit the set id.

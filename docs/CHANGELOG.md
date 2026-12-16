@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — VirtualShuffle query meter omits ids
+
+**What:** `GET /queries/VirtualShuffle?id=` records `query.VirtualShuffle`. Set and counter ids are not tags.
+
+**Why:** Shuffle attestations must not fan out per counter.
+
+**How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Mulligan query meter omits set id
 
 **What:** `GET /queries/Mulligan?id=` records `query.Mulligan`. The image set id is not a tag.
