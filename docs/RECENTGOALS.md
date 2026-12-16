@@ -8,7 +8,7 @@
 
 **How:** `ObservedOccupancyDriver`; `pytest tests/harness/test_observed_occupancy.py`.
 
-**Hash:** pending
+**Hash:** `8f02e826cbfa829a719650ca795717ab4e3a0baa`
 
 ## ObservedLedgerDriver method.op meters (active)
 

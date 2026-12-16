@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ObservedOccupancyDriver`; `pytest tests/harness/test_observed_occupancy.py`.
 
-**Hash:** pending
+**Hash:** `8f02e826cbfa829a719650ca795717ab4e3a0baa`
 
 ## 2026-12-16 — ObservedLedgerDriver method.op meters
 
