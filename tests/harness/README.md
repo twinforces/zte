@@ -14,3 +14,5 @@ Kitchen platen scans: `tests/harness/kitchen/` (`ten_ballot.py ingest`). Replay 
 C++ occupancy counter: `test_cpp_counter.py` builds `zte-counter-cpp` (clang++ + zlib, cmake optional) and checks mayor `fixture_suite` bits.
 
 Go occupancy counter: `test_go_counter.py` builds `zte-counter-go` (`go build`, stdlib `image/png`) against the same suite.
+
+Rust occupancy counter: `test_rust_counter.py` builds `zte-counter-rust` (`cargo build --release`) against the same suite.

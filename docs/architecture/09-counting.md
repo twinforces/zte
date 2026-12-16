@@ -16,7 +16,7 @@ Each implementation consumes published images (canonical ordinary, full canary/t
 
 Independent stacks: **C++**, **Go**, **Rust**. Shared C++ LCD is allowed for [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of files and selection-region geometry only. Mark classification must not live in a shared library. The public validation suite is the ballot-subsystem image set keyed by wire ballot. Public ordinary input is the **canonical** image; auditors may rerun against originals when checking a substitution.
 
-**Occupancy copies:** C++ `zte-counter-cpp` counts luma &lt; 128 in the inner-half oval. Go `zte-counter-go` averages darkness in a 0.6-radius ellipse (`image/png`). Neither is `wire_read.region_fill`. Overvotes stay as bits. Rust, vote-for-1 argmax, and NIST CVR/ERR wait. `pytest tests/harness/test_cpp_counter.py tests/harness/test_go_counter.py`.
+**Occupancy copies:** C++ counts luma &lt; 128 in the inner-half oval. Go averages darkness in a 0.6-radius ellipse. Rust takes median darkness after a 7 px shrink. None of those is `wire_read.region_fill`. Overvotes stay as bits. Vote-for-1 argmax and NIST CVR/ERR wait. `pytest tests/harness/test_{cpp,go,rust}_counter.py`.
 
 Before each counter runs, a **virtual shuffler** permutes the committed set so scan order is not a side channel. Physical hoppers stay in the precinct. [26-shufflers.md](26-shufflers.md).
 

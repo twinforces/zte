@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Rust occupancy counter
+
+**What:** Independent Rust classifier on the mayor `fixture_suite` PNGs. Median darkness inside an oval shrunk 7 px versus the public fill threshold. Occupancy bits including overvotes.
+
+**Why:** C++ and Go still leave a missing third stack. Classification must not be copied from either of them or from `wire_read`.
+
+**How:** `services/counters/rust/`; `cargo build --release`; `pytest tests/harness/test_rust_counter.py`. Vote-for-1 argmax and CVR/ERR wait.
+
+**Hash:** pending
+
 ## 2026-12-16 — Go occupancy counter
 
 **What:** Independent Go classifier on the mayor `fixture_suite` PNGs. Mean darkness inside a 0.6-radius ellipse versus the public fill threshold. Occupancy bits including overvotes.

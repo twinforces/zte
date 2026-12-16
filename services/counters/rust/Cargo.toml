@@ -1,0 +1,15 @@
+[package]
+name = "zte-counter-rust"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "ZTE occupancy CounterDriver copy. Classification is local."
+
+[[bin]]
+name = "zte-counter-rust"
+path = "src/main.rs"
+
+[dependencies]
+png = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

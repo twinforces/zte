@@ -34,7 +34,7 @@ Someone may **tweak** a generated ballot (spacing, type). A tweak is a new publi
 
 ## Exhaustive counter fixtures
 
-The same subsystem enumerates wire ballots (mark/no-mark per box) and **renders a test PNG for every variant**, including illegal over/under-votes as expected-fail cases. Slice: `wire_fixtures.py` (`fixture_suite`). One shard per contest; other races unmarked. Full `2^n` only while a contest has at most eight ovals; larger races emit empty, each singleton, each pair, and all-marked so every region still appears. Public ordinary images are filled or empty bubbles. Write-in occupancy is an oval; handwriting stays off the fixture. That suite is what the three counters must pass. Copies: C++ `zte-counter-cpp`, Go `zte-counter-go`. [19-wire-ballot.md](19-wire-ballot.md)
+The same subsystem enumerates wire ballots (mark/no-mark per box) and **renders a test PNG for every variant**, including illegal over/under-votes as expected-fail cases. Slice: `wire_fixtures.py` (`fixture_suite`). One shard per contest; other races unmarked. Full `2^n` only while a contest has at most eight ovals; larger races emit empty, each singleton, each pair, and all-marked so every region still appears. Public ordinary images are filled or empty bubbles. Write-in occupancy is an oval; handwriting stays off the fixture. That suite is what the three counters must pass. Copies: C++ `zte-counter-cpp`, Go `zte-counter-go`, Rust `zte-counter-rust`. [19-wire-ballot.md](19-wire-ballot.md)
 
 **Interim milestone:** generating that paper is enough for a **hand count**. Scanners and the triple software counters wait; they do not block a canvass on marked sheets. [09-counting.md](09-counting.md).
 

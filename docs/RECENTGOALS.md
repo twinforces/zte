@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Rust occupancy counter (active)
+
+**What:** Rust `zte-counter-rust` reads the same fixture PNGs and emits occupancy `ZTE.WireBallot` bits.
+
+**Why:** The triple is C++, Go, Rust. A copied fill function would collapse it to one vendor.
+
+**How:** Median darkness after a 7 px oval shrink. `pytest tests/harness/test_rust_counter.py`.
+
+**Hash:** pending
+
 ## Go occupancy counter (active)
 
 **What:** Go `zte-counter-go` reads the same fixture PNGs and emits occupancy `ZTE.WireBallot` bits.
