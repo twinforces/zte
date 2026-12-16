@@ -8,7 +8,7 @@
 
 **How:** `LedgerDriver` Protocol; `pytest tests/harness/test_jepsen_ledger.py`.
 
-**Hash:** pending
+**Hash:** `8664b04261bf6d11ebcea412e3317fcb96477c57`
 
 ## Jepsen concurrent Fabric soft-delete (active)
 

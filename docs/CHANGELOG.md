@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `LedgerDriver` Protocol; `pytest tests/harness/test_jepsen_ledger.py`.
 
-**Hash:** pending
+**Hash:** `8664b04261bf6d11ebcea412e3317fcb96477c57`
 
 ## 2026-12-16 — Jepsen concurrent Fabric soft-delete
 
