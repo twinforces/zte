@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** audit `RecordRLAComparison` / `OccupancyWires`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `4f379e13682f884e3b1b5b87cf344ce4077b68b0`
 
 ## 2026-12-16 — Publish biased RLA sample
 

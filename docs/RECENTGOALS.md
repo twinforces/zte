@@ -8,7 +8,7 @@
 
 **How:** `ZTE.OccupancyTamper`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `4f379e13682f884e3b1b5b87cf344ce4077b68b0`
 
 ## Publish biased RLA sample (active)
 
