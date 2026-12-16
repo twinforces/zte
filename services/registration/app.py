@@ -36,6 +36,11 @@ from measure_lines import MEASURE_LINES, next_measure_line
 _BALLOT_PROD = Path(__file__).resolve().parents[1] / "ballot-production"
 if str(_BALLOT_PROD) not in sys.path:
     sys.path.insert(0, str(_BALLOT_PROD))
+_BB = Path(__file__).resolve().parents[1] / "bulletin-board"
+if str(_BB) not in sys.path:
+    sys.path.insert(0, str(_BB))
+from board import MemoryBulletinBoard, roll_documents
+from opensearch_board import OpenSearchBulletinBoard
 from layout import (
     layout_ballot,
     layout_style,
@@ -106,6 +111,7 @@ def create_app(
     fabric_gateway: str | None = None,
     fabric_driver: FabricLedgerDriver | None = None,
     print_driver: MemoryPrintDriver | None = None,
+    bulletin: MemoryBulletinBoard | OpenSearchBulletinBoard | None = None,
 ) -> FastAPI:
     """Harness passes db_path only (DuckDB fake). Uvicorn uses runtime_app()."""
     ledger = Ledger(db_path)
@@ -117,9 +123,11 @@ def create_app(
         ledger.rebuild_from_fabric()
     ledger.ballot_issue_key = new_issue_key()
     printer = print_driver or MemoryPrintDriver()
+    board = bulletin or MemoryBulletinBoard()
     app = FastAPI(title="ZTE registration")
     app.state.ledger = ledger
     app.state.print_driver = printer
+    app.state.bulletin = board
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -148,6 +156,7 @@ def create_app(
             "ledger": "fabric" if ledger.fabric is not None else "duckdb",
             "fabric_version": FABRIC_VERSION if ledger.fabric is not None else None,
             "print": type(printer).__name__,
+            "bulletin": type(board).__name__,
         }
 
     @app.get("/preview/ballot.png")
@@ -342,13 +351,16 @@ def create_app(
             tx = ledger.set_cutoff(cutoff_at)
             if idem:
                 ledger.remember_idempotency(idem, tx)
+            _publish_bulletin(ledger, board, {"status": "accepted"})
             return _ok_cmd(tx)
 
         if name == "EndorsePending":
             pid = body.get("proposal_id")
             if not pid:
                 return _err("missing_proposal", "body.proposal_id required", 400)
-            return _endorse(ledger, pid, seat, actor, idem)
+            result = _endorse(ledger, pid, seat, actor, idem)
+            _publish_bulletin(ledger, board, result)
+            return result
 
         if name == "RegisterVoter":
             return _propose(
@@ -940,6 +952,48 @@ def _propose(
         "signatures": 1,
         "m": M,
     }
+
+
+def _publish_bulletin(ledger: Ledger, board: Any, result: Any) -> None:
+    if not isinstance(result, dict) or result.get("status") != "accepted":
+        return
+    as_of = utc_now()
+    last = ledger.con.execute(
+        """
+        SELECT family_name AS lastname, COUNT(*)::INTEGER AS count
+        FROM voters WHERE valid = TRUE
+        GROUP BY family_name ORDER BY lastname
+        """
+    ).fetchall()
+    first = ledger.con.execute(
+        """
+        SELECT given_name AS firstname, COUNT(*)::INTEGER AS count
+        FROM voters WHERE valid = TRUE
+        GROUP BY given_name ORDER BY firstname
+        """
+    ).fetchall()
+    active = ledger.con.execute(
+        "SELECT COUNT(*)::INTEGER FROM voters WHERE valid = TRUE"
+    ).fetchone()[0]
+    removed = ledger.con.execute(
+        "SELECT COUNT(*)::INTEGER FROM voters WHERE valid = FALSE"
+    ).fetchone()[0]
+    docs = roll_documents(
+        as_of,
+        [{"lastname": r[0], "count": r[1]} for r in last],
+        [{"firstname": r[0], "count": r[1]} for r in first],
+        {
+            "active_count": active,
+            "removed_count": removed,
+            "cutoff_at": ledger.cutoff_at(),
+        },
+    )
+    try:
+        for doc in docs:
+            board.publish(doc)
+    except Exception:
+        # Ledger already committed. Missing public copy is DETECTED later, not a rollback.
+        return
 
 
 def _endorse(
@@ -1610,12 +1664,19 @@ def runtime_app() -> FastAPI:
     """Uvicorn entry: Fabric ink, DuckDB working set. Tests call create_app."""
     db_path = os.environ.get("ZTE_DUCKDB", ":memory:")
     backend = os.environ.get("ZTE_LEDGER", "fabric")
+    os_url = os.environ.get("ZTE_OPENSEARCH_URL", "").strip()
+    bulletin = OpenSearchBulletinBoard(os_url) if os_url else MemoryBulletinBoard()
     if backend == "fabric":
         gw = os.environ.get("ZTE_FABRIC_GATEWAY", "http://127.0.0.1:7474")
         return create_app(
-            db_path, fabric_gateway=gw, print_driver=default_print_driver()
+            db_path,
+            fabric_gateway=gw,
+            print_driver=default_print_driver(),
+            bulletin=bulletin,
         )
-    return create_app(db_path, print_driver=default_print_driver())
+    return create_app(
+        db_path, print_driver=default_print_driver(), bulletin=bulletin
+    )
 
 
 app = runtime_app()

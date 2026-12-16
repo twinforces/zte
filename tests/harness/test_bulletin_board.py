@@ -1,0 +1,92 @@
+"""Public bulletin board is a copy of counts, not the ledger."""
+
+from __future__ import annotations
+
+import json
+from email.message import Message
+from io import BytesIO
+from urllib.error import HTTPError
+from urllib.request import Request
+
+from fastapi.testclient import TestClient
+
+from app import create_app
+from board import MemoryBulletinBoard
+from http_helpers import commit_register
+from opensearch_board import OpenSearchBulletinBoard
+
+
+def test_memory_board_refuses_pii_types() -> None:
+    bb = MemoryBulletinBoard()
+    try:
+        bb.publish({"@type": "ZTE.PersonalViewAck", "as_of": "x"})
+        raise AssertionError("pii type")
+    except ValueError:
+        pass
+
+
+def test_register_publishes_name_frequencies() -> None:
+    bb = MemoryBulletinBoard()
+    client = TestClient(create_app(":memory:", bulletin=bb))
+    commit_register(client, "Ada", "Lovelace")
+    last = bb.latest("ZTE.LastNameFrequencyReport")
+    first = bb.latest("ZTE.FirstNameFrequencyReport")
+    agg = bb.latest("ZTE.PublicAggregates")
+    assert last is not None
+    assert last["rows"] == [{"lastname": "Lovelace", "count": 1}]
+    assert first is not None
+    assert first["rows"] == [{"firstname": "Ada", "count": 1}]
+    assert agg is not None
+    assert agg["active_count"] == 1
+    assert agg["removed_count"] == 0
+    assert "Lovelace" not in str(agg.get("note", ""))
+
+
+class _Resp:
+    def __init__(self, body: bytes, status: int = 200):
+        self._body = body
+        self.status = status
+
+    def read(self) -> bytes:
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+def test_opensearch_board_puts_json_docs() -> None:
+    store: dict[str, bytes] = {}
+
+    def opener(req: Request, timeout: float = 0):
+        url = req.full_url
+        method = req.get_method()
+        if url.endswith("/zte-bulletin") and method == "GET":
+            raise HTTPError(url, 404, "missing", Message(), BytesIO())
+        if url.endswith("/zte-bulletin") and method == "PUT":
+            return _Resp(b"{}")
+        if "/_doc/" in url and method == "PUT":
+            store[url] = req.data or b""
+            return _Resp(b"{}")
+        if "/_doc/" in url and method == "GET":
+            raw = store.get(url)
+            if not raw:
+                raise HTTPError(url, 404, "missing", Message(), BytesIO())
+            src = json.loads(raw.decode())
+            return _Resp(json.dumps({"found": True, "_source": src}).encode())
+        raise AssertionError((method, url))
+
+    bb = OpenSearchBulletinBoard("http://opensearch.test", opener=opener)
+    bb.publish(
+        {
+            "@type": "ZTE.LastNameFrequencyReport",
+            "as_of": "2026-12-16T00:00:00Z",
+            "rows": [{"lastname": "Lovelace", "count": 1}],
+        }
+    )
+    got = bb.latest("ZTE.LastNameFrequencyReport")
+    assert got is not None
+    assert got["rows"][0]["lastname"] == "Lovelace"
+    assert b"Lovelace" in next(iter(store.values()))

@@ -1,5 +1,5 @@
 # Named infrastructure only. No ZTE application services yet.
-# Images are upstream; adjust versions when Implementers wire healthchecks.
+# Default: Redis, OpenSearch, Grafana, Tempo. Graylog is profile `logs`.
 
 # Ledger: Hyperledger Fabric 2.5.16 LTS (infra/fabric/VERSION). Native lab
 # (no Docker): infra/fabric/native/. Thin driver: fabric_ledger.py.
@@ -8,25 +8,87 @@ services:
   # Local non-ledger store is DuckDB in-process (a file). No Compose service.
 
   redis:
-    image: redis:7
+    image: redis:7.4
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     # Async bus: Redis Streams. Not the ledger. Prefix keys zte:.
 
   opensearch:
-    image: opensearchproject/opensearch:2
+    image: opensearchproject/opensearch:2.18.0
     environment:
       discovery.type: single-node
       DISABLE_INSTALL_DEMO_CONFIG: "true"
       DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile: 65536
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://127.0.0.1:9200 >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
     # Public bulletin board, aggregates, image-set index. Not the ledger.
 
-  graylog:
-    image: graylog/graylog:6
-    # GELF ingest. Pair with Mongo/OpenSearch as required by the chosen Graylog image later.
-
   grafana:
-    image: grafana/grafana:11
-    # Dashboards for Micrometer metrics and Tempo traces.
+    image: grafana/grafana:11.4.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./infra/compose/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      opensearch:
+        condition: service_healthy
+      tempo:
+        condition: service_started
+    # Dashboards for public bulletin (OpenSearch) and Tempo traces.
 
   tempo:
-    image: grafana/tempo:2
+    image: grafana/tempo:2.6.1
+    command: ["-config.file=/etc/tempo.yaml"]
+    ports:
+      - "3200:3200"
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - ./infra/compose/tempo.yaml:/etc/tempo.yaml:ro
     # OTLP traces.
+
+  mongo:
+    profiles: ["logs"]
+    image: mongo:7
+    # Graylog catalog only.
+
+  graylog:
+    profiles: ["logs"]
+    image: graylog/graylog:6.1
+    depends_on:
+      - mongo
+      - opensearch
+    environment:
+      GRAYLOG_PASSWORD_SECRET: zte-lab-not-production
+      GRAYLOG_ROOT_PASSWORD_SHA2: "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918"
+      GRAYLOG_HTTP_BIND_ADDRESS: "0.0.0.0:9000"
+      GRAYLOG_HTTP_EXTERNAL_URI: "http://127.0.0.1:9000/"
+      GRAYLOG_ELASTICSEARCH_HOSTS: "http://opensearch:9200"
+      GRAYLOG_MONGODB_URI: "mongodb://mongo:27017/graylog"
+    ports:
+      - "9000:9000"
+      - "12201:12201/udp"
+    # GELF ingest. `docker compose --profile logs up`. Shares lab OpenSearch.

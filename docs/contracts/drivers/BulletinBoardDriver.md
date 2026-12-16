@@ -10,4 +10,6 @@ The public must see aggregates and commitments without querying the permissioned
 - Every document has `as_of` (UTC).
 - Read is public. Write is from CQRS handlers, not from scanners.
 
+**Live:** OpenSearch index `zte-bulletin` (`services/bulletin-board/opensearch_board.py`). Harness: `MemoryBulletinBoard`. Grafana folder **ZTE** reads the same index. Image-set index is a later publish from capture.
+
 **Forbidden:** storing ordinary voter-ballot links; treating this store as the ledger.

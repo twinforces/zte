@@ -1,0 +1,65 @@
+"""Public bulletin board port.
+
+OpenSearch is the live store. Tests inject MemoryBulletinBoard. The roll
+stays on the ledger / DuckDB; this is a public copy of counts only.
+"""
+
+from __future__ import annotations
+
+from typing import Protocol
+
+
+class BulletinBoardDriver(Protocol):
+    def publish(self, doc: dict) -> None: ...
+
+    def latest(self, type_name: str) -> dict | None: ...
+
+
+class MemoryBulletinBoard:
+    """Harness fake. Same JSON as OpenSearch, no HTTP."""
+
+    def __init__(self) -> None:
+        self._latest: dict[str, dict] = {}
+
+    def publish(self, doc: dict) -> None:
+        t = doc.get("@type")
+        if not t:
+            raise ValueError("bulletin document needs @type")
+        if t not in (
+            "ZTE.LastNameFrequencyReport",
+            "ZTE.FirstNameFrequencyReport",
+            "ZTE.PublicAggregates",
+        ):
+            raise ValueError(f"not a public bulletin type: {t}")
+        self._latest[t] = dict(doc)
+
+    def latest(self, type_name: str) -> dict | None:
+        row = self._latest.get(type_name)
+        return dict(row) if row else None
+
+
+DOC_IDS = {
+    "ZTE.LastNameFrequencyReport": "lastname-freq",
+    "ZTE.FirstNameFrequencyReport": "firstname-freq",
+    "ZTE.PublicAggregates": "public-aggregates",
+}
+
+
+def roll_documents(as_of: str, last_rows: list, first_rows: list, aggregates: dict) -> list[dict]:
+    return [
+        {
+            "@type": "ZTE.LastNameFrequencyReport",
+            "as_of": as_of,
+            "rows": last_rows,
+        },
+        {
+            "@type": "ZTE.FirstNameFrequencyReport",
+            "as_of": as_of,
+            "rows": first_rows,
+        },
+        {
+            "@type": "ZTE.PublicAggregates",
+            "as_of": as_of,
+            **aggregates,
+        },
+    ]

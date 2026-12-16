@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OpenSearch bulletin and Grafana (active)
+
+**What:** Public frequencies land in OpenSearch. Grafana is provisioned against that index. Compose default stack listens.
+
+**Why:** Observers should not have to trust the clerk UI. Graylog waits on profile `logs`.
+
+**How:** `BulletinBoardDriver`; `docker compose up -d`; registration `ZTE_OPENSEARCH_URL`.
+
+**Hash:** pending
+
 ## Kitchen platen dual-scan ingest (active)
 
 **What:** Live eSCL against the ET-2750: close stuck jobs, platen JPEG, QR upsample. Camera PNGs in `tests/harness/kitchen/`.

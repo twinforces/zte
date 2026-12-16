@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OpenSearch bulletin + Grafana compose
+
+**What:** Compose actually boots OpenSearch, Grafana, Redis, Tempo. Registration publishes name-frequency reports through `BulletinBoardDriver`. Grafana dashboard reads `zte-bulletin`.
+
+**Why:** The public copy of counts was DuckDB queries only. Named Compose images did not listen or provision.
+
+**How:** `OpenSearchBulletinBoard` / `MemoryBulletinBoard`; `ZTE_OPENSEARCH_URL`; `infra/compose/grafana`. Graylog is profile `logs`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Kitchen platen eSCL dual-scan set
 
 **What:** Follow the Epson box: DELETE leftover jobs, retry NextDocument 503, prefer platen, JPEG→PNG. QR decode upsamples 2×/3×. Ingested kitchen PNGs plus ten-ballot issue/poison receipts.

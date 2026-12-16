@@ -1,0 +1,61 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": { "type": "elasticsearch", "uid": "zte-opensearch" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/active_count/" }, "orientation": "auto", "textMode": "auto", "colorMode": "value", "graphMode": "none", "justifyMode": "auto" },
+      "title": "Active roll (public copy)",
+      "type": "stat",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "@type:ZTE.PublicAggregates",
+          "metrics": [{ "type": "raw_document", "id": "1", "settings": { "size": "1" } }],
+          "bucketAggs": [],
+          "timeField": "as_of"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "zte-opensearch" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 0 },
+      "id": 2,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/removed_count/" }, "orientation": "auto", "textMode": "auto", "colorMode": "value", "graphMode": "none", "justifyMode": "auto" },
+      "title": "Removed (soft-delete, public copy)",
+      "type": "stat",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "@type:ZTE.PublicAggregates",
+          "metrics": [{ "type": "raw_document", "id": "1", "settings": { "size": "1" } }],
+          "bucketAggs": [],
+          "timeField": "as_of"
+        }
+      ]
+    },
+    {
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 6 },
+      "id": 3,
+      "options": { "content": "OpenSearch index `zte-bulletin` is the public bulletin board: last-name and first-name frequencies plus aggregates. Not the permissioned ledger. CQRS queries remain `/queries/LastNameFrequencies` and `/queries/FirstNameFrequencies`.\n\nGraylog is `docker compose --profile logs up` (needs Mongo).", "mode": "markdown" },
+      "title": "Why this dashboard",
+      "type": "text"
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["zte", "bulletin-board"],
+  "templating": { "list": [] },
+  "time": { "from": "now-7d", "to": "now" },
+  "title": "ZTE public bulletin",
+  "uid": "zte-bulletin",
+  "version": 1
+}

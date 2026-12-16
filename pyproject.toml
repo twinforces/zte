@@ -14,6 +14,7 @@ pythonpath = [
     "services/personal-view",
     "services/ballot-production",
     "services/capture",
+    "services/bulletin-board",
     "tests/harness",
 ]
 testpaths = ["tests/harness"]
