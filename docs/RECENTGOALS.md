@@ -8,7 +8,7 @@
 
 **How:** `nist_out.counter_report`; `pytest tests/harness/test_nist_cvr.py`.
 
-**Hash:** pending
+**Hash:** `a79dc90a663eb264bce2035a520c777f81708350`
 
 ## Count-triple occupancy DETECTED (active)
 

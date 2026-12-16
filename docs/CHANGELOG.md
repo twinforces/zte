@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/counting/nist_out.py`; `pytest tests/harness/test_nist_cvr.py`. Vote-for-1 argmax waits.
 
-**Hash:** pending
+**Hash:** `a79dc90a663eb264bce2035a520c777f81708350`
 
 ## 2026-12-16 — Count-triple occupancy DETECTED
 
