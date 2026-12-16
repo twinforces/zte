@@ -8,7 +8,7 @@
 
 **How:** `command.DrawRLASample`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `234253204ccfbe30cf574fc0c1ea4bb328a6bfda`
 
 ## RecordCounterReport command meter omits ids (active)
 
