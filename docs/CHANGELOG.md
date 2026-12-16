@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `794048f9c64f35251c3e93074d3c5e5b6d1e1899`
 
 ## 2026-12-16 — ScanNext command meter omits digest
 

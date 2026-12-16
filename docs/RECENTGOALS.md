@@ -8,7 +8,7 @@
 
 **How:** `command.PublishImages`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `794048f9c64f35251c3e93074d3c5e5b6d1e1899`
 
 ## ScanNext command meter omits digest (active)
 
