@@ -8,7 +8,7 @@
 
 **How:** `query.ImageSubstitution`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `df9dc78db4831e99ded59de1b8f8db90848f326a`
 
 ## BadSheetSignature query meter omits ids (active)
 

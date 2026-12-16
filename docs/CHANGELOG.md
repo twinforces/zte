@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `df9dc78db4831e99ded59de1b8f8db90848f326a`
 
 ## 2026-12-16 — BadSheetSignature query meter omits ids
 
