@@ -8,7 +8,7 @@
 
 **How:** `query.ObserverReportIndex`; `pytest tests/harness/test_observer_report.py`.
 
-**Hash:** pending
+**Hash:** `a0b6787d06ba28141447791c5dedd54b813eafe8`
 
 ## CanaryPage query meter omits bind id (active)
 

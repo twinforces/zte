@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_observer_report.py`.
 
-**Hash:** pending
+**Hash:** `a0b6787d06ba28141447791c5dedd54b813eafe8`
 
 ## 2026-12-16 — CanaryPage query meter omits bind id
 
