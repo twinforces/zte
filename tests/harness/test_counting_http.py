@@ -95,6 +95,9 @@ def test_three_matching_occupancy_reports_agree() -> None:
     assert q.json()["body"]["@type"] == "ZTE.CounterAgreement"
     assert q.json()["body"]["status"] == "agreed"
     assert q.json()["body"]["counter_ids"] == ["cpp", "go", "rust"]
+    assert q.json()["body"]["occupancy_sha256"] == occupancy_wires_doc(
+        "set-1", [WIRE]
+    )["wires_sha256"]
     assert "disagreement" not in q.json()
     wires = client.get("/queries/OccupancyWires", params={"id": "set-1"})
     assert wires.status_code == 200
@@ -120,6 +123,7 @@ def test_agreement_publishes_occupancy_on_bulletin() -> None:
     assert occ["image_set_id"] == "set-1"
     assert occ["wires"][0]["ballot_id"] == "U-FIX-1"
     assert occ["wires_sha256"] == occupancy_wires_doc("set-1", occ["wires"])["wires_sha256"]
+    assert agr["occupancy_sha256"] == occ["wires_sha256"]
     assert bb.latest("ZTE.CounterDisagreement") is None
 
 

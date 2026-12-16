@@ -208,10 +208,10 @@ def create_app(
                 bucket.pop()
                 return _err("missing_payload", str(e), 400)
             app.state.agreements[set_id] = out["agreement"]
-            board.publish(out["agreement"])
             if out["disagreement"] is not None:
                 app.state.disagreements[set_id] = out["disagreement"]
                 occ.put_disagreed(set_id)
+                board.publish(out["agreement"])
                 board.publish(out["disagreement"])
                 return _err(
                     "counter_disagreement",
@@ -222,7 +222,11 @@ def create_app(
             wires_agreed = bucket[0].get("wires")
             if wires_agreed:
                 occ.put_agreed(set_id, wires_agreed)
-                board.publish(occupancy_wires_doc(set_id, wires_agreed))
+                occ_doc = occupancy_wires_doc(set_id, wires_agreed)
+                out["agreement"]["occupancy_sha256"] = occ_doc["wires_sha256"]
+                app.state.agreements[set_id] = out["agreement"]
+                board.publish(occ_doc)
+            board.publish(out["agreement"])
             return {
                 "accepted": True,
                 "status": "accepted",

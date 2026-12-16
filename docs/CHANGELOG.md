@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — CounterAgreement occupancy_sha256
+
+**What:** Agreed `ZTE.CounterAgreement` carries `occupancy_sha256`, the same digest as `OccupancyWires.wires_sha256`.
+
+**Why:** Agreement without a pointer to the occupancy copy lets a clerk swap the bulletin wires.
+
+**How:** counting `app.py`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Occupancy wires_sha256
 
 **What:** `ZTE.OccupancyWires` includes `wires_sha256`. Hash is canonical JSON of wires sorted by `ballot_id`. Query and bulletin emit the same field.

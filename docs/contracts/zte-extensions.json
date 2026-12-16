@@ -232,7 +232,11 @@
           "minItems": 3,
           "maxItems": 3
         },
-        "decided_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
+        "decided_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "occupancy_sha256": {
+          "$ref": "#/definitions/ZTE.Sha256Hex",
+          "description": "Same digest as OccupancyWires.wires_sha256 when occupancy bits agreed."
+        }
       }
     },
     "ZTE.OccupancyWires": {

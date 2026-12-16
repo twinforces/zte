@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## CounterAgreement occupancy_sha256 (active)
+
+**What:** CounterAgreement points at OccupancyWires via `occupancy_sha256`.
+
+**Why:** Two public facts must name the same occupancy digest.
+
+**How:** counting `app.py`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## Occupancy wires_sha256 (active)
 
 **What:** Agreed occupancy documents carry `wires_sha256`.
