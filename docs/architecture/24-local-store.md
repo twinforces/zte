@@ -14,6 +14,8 @@ OpenSearch remains the **public** bulletin board and dashboard search. Redis Str
 
 Rebuild from ledger + object store if the file is deleted. Losing a DuckDB file must not lose an election.
 
+Registration HTTP: `ZTE_LEDGER=fabric` (uvicorn default) dual-writes every `append_fact` to the native gateway, then DuckDB. Queries still read DuckDB. Pytest `create_app(":memory:")` stays the fake. Replaying working tables from `ListFacts` is not this slice — deleting the DuckDB file still drops the clerk view until that rebuild exists.
+
 ## What it is not
 
 - Not the ledger. No soft-delete history lives only here.

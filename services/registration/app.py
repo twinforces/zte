@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,7 @@ from fastapi import FastAPI, Header, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
+from fabric_ledger import FABRIC_VERSION, FabricLedgerDriver
 from ledger import Ledger, utc_now
 from passkey_placeholder import (
     bind_credential,
@@ -95,8 +97,15 @@ def _ok_cmd(tx_id: str, extra: dict | None = None) -> dict:
     return body
 
 
-def create_app(db_path: str = ":memory:") -> FastAPI:
+def create_app(
+    db_path: str = ":memory:",
+    *,
+    fabric_gateway: str | None = None,
+) -> FastAPI:
+    """Harness passes db_path only (DuckDB fake). Uvicorn uses runtime_app()."""
     ledger = Ledger(db_path)
+    if fabric_gateway:
+        ledger.attach_fabric(FabricLedgerDriver(fabric_gateway))
     ledger.ballot_issue_key = new_issue_key()
     app = FastAPI(title="ZTE registration")
     app.state.ledger = ledger
@@ -122,7 +131,12 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
 
     @app.get("/health")
     def health() -> dict:
-        return {"ok": True, "service": "registration"}
+        return {
+            "ok": True,
+            "service": "registration",
+            "ledger": "fabric" if ledger.fabric is not None else "duckdb",
+            "fabric_version": FABRIC_VERSION if ledger.fabric is not None else None,
+        }
 
     @app.get("/preview/ballot.png")
     def preview_ballot_png(
@@ -696,6 +710,16 @@ def _propose(
         [pid, seat, actor],
     )
     ledger.append_fact(
+        "ZTE.ProposalEndorsement",
+        {
+            "@type": "ZTE.ProposalEndorsement",
+            "proposal_id": pid,
+            "seat_id": seat,
+            "key_id": actor,
+            "signatures": 1,
+        },
+    )
+    ledger.append_fact(
         "ZTE.PendingProposal",
         {
             "@type": "ZTE.PendingProposal",
@@ -704,6 +728,7 @@ def _propose(
             "status": "pending",
             "signed_seat_ids": [seat],
             "shrink": shrink,
+            "body": body,
         },
     )
     if idem:
@@ -741,6 +766,16 @@ def _endorse(
         "SELECT COUNT(*)::INTEGER FROM proposal_sigs WHERE proposal_id = ?",
         [pid],
     ).fetchone()[0]
+    ledger.append_fact(
+        "ZTE.ProposalEndorsement",
+        {
+            "@type": "ZTE.ProposalEndorsement",
+            "proposal_id": pid,
+            "seat_id": seat,
+            "key_id": actor,
+            "signatures": n,
+        },
+    )
     if n < M:
         if idem:
             ledger.remember_idempotency(idem, pid)
@@ -1324,4 +1359,14 @@ def _ballot_spec(
     }
 
 
-app = create_app()
+def runtime_app() -> FastAPI:
+    """Uvicorn entry: Fabric ink, DuckDB working set. Tests call create_app."""
+    db_path = os.environ.get("ZTE_DUCKDB", ":memory:")
+    backend = os.environ.get("ZTE_LEDGER", "fabric")
+    if backend == "fabric":
+        gw = os.environ.get("ZTE_FABRIC_GATEWAY", "http://127.0.0.1:7474")
+        return create_app(db_path, fabric_gateway=gw)
+    return create_app(db_path)
+
+
+app = runtime_app()

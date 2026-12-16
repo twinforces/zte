@@ -23,6 +23,8 @@ class _Transport(httpx.BaseTransport):
             fact = json.loads(payload["args"][0])
             self.facts[fact["id"]] = fact
             return httpx.Response(200, json={"tx_id": fact["id"]})
+        if payload.get("function") == "ListFacts":
+            return httpx.Response(200, json={"result": list(self.facts.values())})
         fid = payload["args"][0]
         return httpx.Response(200, json={"result": self.facts[fid]})
 
@@ -47,6 +49,26 @@ def test_append_and_query_round_trip() -> None:
     got = drv.query("fact-1")
     assert got["@type"] == "ZTE.RegisterVoter"
     assert got["voter_id"] == "v1"
+
+
+def test_list_facts_from_gateway() -> None:
+    t = _Transport()
+    client = httpx.Client(transport=t, base_url="http://fabric.test")
+    drv = FabricLedgerDriver("http://fabric.test", client=client)
+    drv.append({"@type": "ZTE.RegisterVoter", "id": "fact-2", "voter_id": "v2"})
+    listed = drv.list_facts()
+    assert listed[0]["id"] == "fact-2"
+
+
+def test_append_fact_writes_fabric_then_duckdb() -> None:
+    t = _Transport()
+    client = httpx.Client(transport=t, base_url="http://fabric.test")
+    led = Ledger(":memory:")
+    led.attach_fabric(FabricLedgerDriver("http://fabric.test", client=client))
+    fid = led.append_fact("ZTE.RegisterVoter", {"@type": "ZTE.RegisterVoter", "voter_id": "v1"})
+    assert t.facts[fid]["voter_id"] == "v1"
+    row = led.con.execute("SELECT fact_type FROM facts WHERE id = ?", [fid]).fetchone()
+    assert row[0] == "ZTE.RegisterVoter"
 
 
 def test_soft_delete_requires_valid_false() -> None:

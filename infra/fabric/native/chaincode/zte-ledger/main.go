@@ -41,6 +41,16 @@ func (c *ledgerCC) Invoke(stub shim.ChaincodeStubInterface) pb.Response {
 		if id == "" {
 			return shim.Error("fact id required")
 		}
+		prev, err := stub.GetState(id)
+		if err != nil {
+			return shim.Error(err.Error())
+		}
+		if prev != nil {
+			if string(prev) != args[0] {
+				return shim.Error("fact_exists")
+			}
+			return shim.Success([]byte(id))
+		}
 		if err := stub.PutState(id, []byte(args[0])); err != nil {
 			return shim.Error(err.Error())
 		}
@@ -55,6 +65,25 @@ func (c *ledgerCC) Invoke(stub shim.ChaincodeStubInterface) pb.Response {
 		}
 		if raw == nil {
 			return shim.Error("not_found")
+		}
+		return shim.Success(raw)
+	case "ListFacts":
+		iter, err := stub.GetStateByRange("", "")
+		if err != nil {
+			return shim.Error(err.Error())
+		}
+		defer iter.Close()
+		out := make([]json.RawMessage, 0)
+		for iter.HasNext() {
+			kv, err := iter.Next()
+			if err != nil {
+				return shim.Error(err.Error())
+			}
+			out = append(out, json.RawMessage(kv.Value))
+		}
+		raw, err := json.Marshal(out)
+		if err != nil {
+			return shim.Error(err.Error())
 		}
 		return shim.Success(raw)
 	default:

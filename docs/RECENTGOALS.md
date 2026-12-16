@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Registration on Fabric (active)
+
+**What:** Live registration HTTP dual-writes facts to the laptop peer. DuckDB remains the query cache.
+
+**Why:** Point the clerk/public demo at Crypto Fairy ink without making DuckDB the ledger.
+
+**How:** `ZTE_LEDGER=fabric` (uvicorn default) → `http://127.0.0.1:7474`. Tests: `create_app(":memory:")`.
+
+**Hash:** pending
+
 ## Native Fabric lab (active)
 
 **What:** 2.5.16 binaries on the laptop, JSON gateway, no Docker.

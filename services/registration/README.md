@@ -2,10 +2,11 @@
 
 **Why:** VRI-shaped roll commands, soft-delete only, multi-party endorsement via LedgerDriver.
 
-Slice 1: FastAPI + DuckDB fake. See [docs/services/registration.md](../../docs/services/registration.md).
+DuckDB working set; Fabric ink on uvicorn. See [docs/services/registration.md](../../docs/services/registration.md).
 
 ```
+./infra/fabric/native/up.sh
 pip install -r requirements.txt
 pytest
-uvicorn app:app --app-dir services/registration
+ZTE_LEDGER=fabric uvicorn app:app --app-dir services/registration
 ```

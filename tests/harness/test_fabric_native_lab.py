@@ -30,6 +30,15 @@ def test_gateway_forbids_hard_delete_names() -> None:
         assert name in gw.FORBIDDEN
 
 
+def test_chaincode_lists_facts_and_refuses_overwrite() -> None:
+    text = (
+        ROOT / "infra" / "fabric" / "native" / "chaincode" / "zte-ledger" / "main.go"
+    ).read_text()
+    assert "ListFacts" in text
+    assert "GetStateByRange" in text
+    assert "fact_exists" in text
+
+
 def test_fetch_script_does_not_pull_docker() -> None:
     text = (ROOT / "infra" / "fabric" / "native" / "fetch.sh").read_text()
     assert "docker hub" not in text.lower()

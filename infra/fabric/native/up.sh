@@ -52,6 +52,19 @@ wait_port() {
   done
 }
 
+# New session so a parent shell exiting (CI, agent) does not SIGHUP the lab.
+spawn() {
+  local log="$1"
+  shift
+  python3 - "$log" "$@" <<'PY'
+import os, subprocess, sys
+log, cmd = sys.argv[1], sys.argv[2:]
+with open(log, "ab", buffering=0) as fh:
+    p = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
+print(p.pid)
+PY
+}
+
 # --- orderer ---
 export FABRIC_CFG_PATH="$ROOT/config"
 export ORDERER_GENERAL_LISTENADDRESS=127.0.0.1
@@ -77,9 +90,7 @@ export ORDERER_FILELEDGER_LOCATION="$RUN/orderer"
 export ORDERER_CONSENSUS_WALDIR="$RUN/orderer/etcdraft/wal"
 export ORDERER_CONSENSUS_SNAPDIR="$RUN/orderer/etcdraft/snapshot"
 mkdir -p "$RUN/orderer/etcdraft/wal" "$RUN/orderer/etcdraft/snapshot"
-nohup orderer >"$RUN/orderer.log" 2>&1 &
-echo $! >"$RUN/orderer.pid"
-disown $! || true
+spawn "$RUN/orderer.log" orderer >"$RUN/orderer.pid"
 wait_port 7050
 wait_port 9443
 
@@ -116,9 +127,7 @@ export CORE_CHAINCODE_EXTERNALBUILDERS="[{name: ccaas_builder, path: $ROOT/build
 export CORE_OPERATIONS_LISTENADDRESS=127.0.0.1:9444
 export CORE_LEDGER_SNAPSHOTS_ROOTDIR="$RUN/peer/snapshots"
 mkdir -p "$RUN/peer/snapshots"
-nohup peer node start >"$RUN/peer.log" 2>&1 &
-echo $! >"$RUN/peer.pid"
-disown $! || true
+spawn "$RUN/peer.log" peer node start >"$RUN/peer.pid"
 wait_port 7051
 
 # CLI identity is the org admin
@@ -154,9 +163,7 @@ echo "$PKG" >"$RUN/package.id"
 )
 export CHAINCODE_ID="$PKG"
 export CHAINCODE_SERVER_ADDRESS=127.0.0.1:9999
-nohup "$RUN/zte-ledger" >"$RUN/chaincode.log" 2>&1 &
-echo $! >"$RUN/chaincode.pid"
-disown $! || true
+spawn "$RUN/chaincode.log" "$RUN/zte-ledger" >"$RUN/chaincode.pid"
 wait_port 9999
 
 peer lifecycle chaincode approveformyorg \
@@ -182,9 +189,7 @@ export CORE_PEER_ADDRESS=127.0.0.1:7051
 export CORE_PEER_TLS_ROOTCERT_FILE="$PEER_CA"
 export CORE_PEER_TLS_CERT_FILE="$PEER_TLS/server.crt"
 export CORE_PEER_TLS_KEY_FILE="$PEER_TLS/server.key"
-nohup python3 "$ROOT/gateway.py" >"$RUN/gateway.log" 2>&1 &
-echo $! >"$RUN/gateway.pid"
-disown $! || true
+spawn "$RUN/gateway.log" python3 "$ROOT/gateway.py" >"$RUN/gateway.pid"
 wait_port 7474
 
 echo "native Fabric 2.5.16 lab is up"

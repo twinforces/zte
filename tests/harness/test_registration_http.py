@@ -9,7 +9,23 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
+from app import create_app
 from http_helpers import cmd, commit_register
+
+
+def test_health_names_duckdb_fake() -> None:
+    r = TestClient(create_app(":memory:")).get("/health")
+    assert r.json()["ledger"] == "duckdb"
+    assert r.json()["fabric_version"] is None
+
+
+def test_health_names_fabric_when_pointed_at_gateway() -> None:
+    r = TestClient(create_app(":memory:", fabric_gateway="http://127.0.0.1:7474")).get(
+        "/health"
+    )
+    body = r.json()
+    assert body["ledger"] == "fabric"
+    assert body["fabric_version"] == "2.5.16"
 
 
 def test_get_queries_are_not_cached(client: TestClient) -> None:

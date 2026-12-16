@@ -2,11 +2,11 @@
 
 **Why:** The roll is the highest-value target. Mutations must be pending until 3-of-5 co-signs. Public sees counts and name frequencies, not PII. Ordinary personal view is ACK-shaped status, not a ballot.
 
-**How:** FastAPI `POST /commands/{name}` and `GET /queries/{name}`. DuckDB `LedgerDriver` fake (append-only facts; no hard-delete method). Bootstrap five seats for tests. Freeze cutoff is published data: post-cutoff facts still append, precinct mirror ignores them.
+**How:** FastAPI `POST /commands/{name}` and `GET /queries/{name}`. DuckDB is the local working set (append-only facts; no hard-delete method). Uvicorn points `append_fact` at Fabric (`ZTE_LEDGER=fabric`, gateway `http://127.0.0.1:7474`). Harness tests keep the DuckDB fake. Bootstrap five seats for tests. Freeze cutoff is published data: post-cutoff facts still append, precinct mirror ignores them.
 
 Official console: `http://127.0.0.1:5173/official` (same Vite app). Query `ListPendingProposals` needs `X-ZTE-Actor-Key-Id`. GET queries and `/preview` send `Cache-Control: no-store` so the clerk console cannot keep an empty pending list after a propose. API docs: `/docs` on the service, generated HTML in `docs/api/`.
 
-Fabric pin: **2.5.16** LTS ([infra/fabric/VERSION](../../infra/fabric/VERSION)). Thin driver: `fabric_ledger.py` (JSON invoke to a gateway; tests mock it). Native lab (no Docker): [infra/fabric/native](../../infra/fabric/native/). Live registration HTTP still uses the DuckDB fake by default. MSP/TLS is Crypto Fairy (who/what/where), not the public jobs/paper story.
+Fabric pin: **2.5.16** LTS ([infra/fabric/VERSION](../../infra/fabric/VERSION)). Thin driver: `fabric_ledger.py` (JSON invoke to a gateway; tests mock it). Native lab (no Docker): [infra/fabric/native](../../infra/fabric/native/). Live registration HTTP dual-writes facts to that gateway; DuckDB remains the query cache. MSP/TLS is Crypto Fairy (who/what/where), not the public jobs/paper story. Start the lab before uvicorn.
 
 Passkey PLACEHOLDER: `BeginPasskeyChallenge`, `FinishPasskeyRegister`, `FinishPasskeyUnlock`. Binds `credential_id` to an enrolled seat. **Signatures are not verified.** Not PIV. Not voter login. `/official` shows the disclaimer list.
 

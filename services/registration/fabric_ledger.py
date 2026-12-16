@@ -47,6 +47,17 @@ class FabricLedgerDriver:
             return raw
         return json.loads(raw)
 
+    def list_facts(self) -> list[dict[str, Any]]:
+        raw = self._query("ListFacts", [])
+        if raw is None:
+            return []
+        if isinstance(raw, list):
+            return list(raw)
+        if isinstance(raw, str):
+            parsed = json.loads(raw)
+            return list(parsed) if isinstance(parsed, list) else []
+        return []
+
     def soft_delete(self, attribution: dict[str, Any]) -> str:
         if attribution.get("valid") is not False:
             raise ValueError("soft_delete requires valid=false")

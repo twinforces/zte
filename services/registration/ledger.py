@@ -1,8 +1,9 @@
-"""DuckDB LedgerDriver fake.
+"""DuckDB working set plus optional Fabric ink.
 
-Why a fake: tests must run without Fabric. Why DuckDB: local non-ledger store
-is already DuckDB; the *port* is append-only JSON facts. There is no
-hard_delete on purpose — that method would be a bug.
+Why a fake: tests must run without a peer. Why DuckDB: local non-ledger
+store is already DuckDB; the *port* is append-only JSON facts. When a
+FabricLedgerDriver is attached, append_fact writes the peer first — DuckDB
+is the cache. There is no hard_delete on purpose — that method would be a bug.
 """
 
 from __future__ import annotations
@@ -147,6 +148,7 @@ class Ledger:
             """
         )
         self.ballot_issue_key = None
+        self.fabric = None
         for seat_id, label in BOOTSTRAP_SEATS:
             self.con.execute(
                 """
@@ -157,9 +159,18 @@ class Ledger:
                 [seat_id, label, seat_id, seat_id],
             )
 
+    def attach_fabric(self, driver: object) -> None:
+        """Permissioned ink. DuckDB stays the query working set."""
+        self.fabric = driver
+
     def append_fact(self, fact_type: str, body: dict) -> str:
         fid = body.get("id") or uuidv7()
         body = {**body, "id": fid}
+        if "@type" not in body:
+            body["@type"] = fact_type
+        ink = {**body, "fact_type": fact_type}
+        if self.fabric is not None:
+            self.fabric.append(ink)
         self.con.execute(
             "INSERT INTO facts (id, fact_type, body_json, ts) VALUES (?, ?, ?, ?)",
             [fid, fact_type, json.dumps(body), utc_now()],

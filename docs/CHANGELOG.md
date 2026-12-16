@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Registration writes Fabric facts
+
+**What:** Uvicorn `append_fact` hits the native Fabric gateway first; DuckDB is the working set. Pytest still uses the DuckDB fake. Chaincode `ListFacts`; pending proposals carry body; endorsements are facts.
+
+**Why:** DuckDB is a cache of ledger ink, not a second Fabric. Paper, 3-of-5, and PIV stay the public offer.
+
+**How:** `runtime_app()`; `Ledger.attach_fabric`; `ZTE_LEDGER=fabric` default for uvicorn.
+
+**Hash:** pending
+
 ## 2026-12-15 — Native Fabric lab (Crypto Fairy)
 
 **What:** Laptop Fabric 2.5.16 as native `peer`/`orderer` plus CCAAS and the existing JSON gateway. Docker is not required. MSP/TLS is the Crypto Fairy: enrolled who/what/where.
