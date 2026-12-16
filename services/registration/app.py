@@ -42,6 +42,10 @@ if str(_BB) not in sys.path:
     sys.path.insert(0, str(_BB))
 from board import MemoryBulletinBoard, roll_documents
 from opensearch_board import OpenSearchBulletinBoard
+_OBS = Path(__file__).resolve().parents[1] / "observability"
+if str(_OBS) not in sys.path:
+    sys.path.insert(0, str(_OBS))
+from observability import from_env as obs_from_env
 from layout import (
     layout_ballot,
     layout_style,
@@ -113,6 +117,7 @@ def create_app(
     fabric_driver: FabricLedgerDriver | None = None,
     print_driver: MemoryPrintDriver | None = None,
     bulletin: MemoryBulletinBoard | OpenSearchBulletinBoard | None = None,
+    observability: Any | None = None,
 ) -> FastAPI:
     """Harness passes db_path only (DuckDB fake). Uvicorn uses runtime_app()."""
     ledger = Ledger(db_path)
@@ -125,10 +130,12 @@ def create_app(
     ledger.ballot_issue_key = new_issue_key()
     printer = print_driver or MemoryPrintDriver()
     board = bulletin or MemoryBulletinBoard()
+    obs = observability if observability is not None else obs_from_env()
     app = FastAPI(title="ZTE registration")
     app.state.ledger = ledger
     app.state.print_driver = printer
     app.state.bulletin = board
+    app.state.observability = obs
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -139,7 +146,10 @@ def create_app(
     @app.middleware("http")
     async def no_store_gets(request, call_next):
         # Browser GET cache of ListPending/ListContests would hide new 3-of-5 rows.
-        response = await call_next(request)
+        path = request.url.path
+        obs.count("zte.http", 1, method=request.method, path=path)
+        with obs.span("zte.http", method=request.method, path=path):
+            response = await call_next(request)
         if request.method == "GET":
             response.headers["Cache-Control"] = "no-store"
         return response
@@ -158,6 +168,7 @@ def create_app(
             "fabric_version": FABRIC_VERSION if ledger.fabric is not None else None,
             "print": type(printer).__name__,
             "bulletin": type(board).__name__,
+            "observability": type(obs).__name__,
         }
 
     @app.get("/preview/ballot.png")

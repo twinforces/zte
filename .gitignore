@@ -57,3 +57,6 @@ infra/fabric/native/channel-artifacts/
 infra/fabric/native/run/
 infra/fabric/native/*.tar.gz
 infra/fabric/native/chaincode/zte-ledger/zte-ledger
+
+# Native Grafana (generated provisioning copy + pid)
+infra/grafana/native/run/

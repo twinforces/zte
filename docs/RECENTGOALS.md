@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ObservabilityDriver Null sink (active)
+
+**What:** Metrics/traces behind a driver. Default goes nowhere. Grafana may be native.
+
+**Why:** Driver principle. Compose Grafana is optional. Pytest must not need Tempo.
+
+**How:** `pytest tests/harness/test_observability.py`; `./infra/grafana/native/up.sh` if grafana is on PATH.
+
+**Hash:** pending
+
 ## Capture notes canary image commitment (active)
 
 **What:** Live dual-scan commit tells registration that `U` exists. Reveal after that hop, not a lab `NoteImageCommitment` only.

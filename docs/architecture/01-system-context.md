@@ -29,6 +29,7 @@ flowchart TB
     BulletinBoardDriver
     NotificationDriver
     ObjectStoreDriver
+    ObservabilityDriver
   end
   subgraph stores [Stores]
     Fabric[Permissioned ledger Fabric first]

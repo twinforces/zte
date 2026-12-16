@@ -93,7 +93,7 @@ If this list and a later commit disagree, the later architecture note plus git h
 | **MIT** | Public review of an election system should not trip on a copyleft maze. | Proprietary; delayed license | README |
 | Docker Compose + plain Dockerfiles | Precinct laptop and developer harness. | Kubernetes in v1 | compose |
 | GitHub Actions | Public CI on the public repo. | Private-only contract checks | `.github/workflows` |
-| GELF → Graylog; Micrometer/Dropwizard-style metrics; OTel → Grafana Tempo | Every CQRS and driver boundary is observable. | Logs as the only audit | [12](12-observability.md) |
+| GELF → Graylog; Micrometer/Dropwizard-style metrics; OTel → Grafana Tempo | Every CQRS and driver boundary is observable. Port is `ObservabilityDriver`. Default sink is **Null** (nowhere). Grafana may be **native** or Compose. | Logs as the only audit; importing Grafana/OTLP from handlers; Docker required for a dashboard | [12](12-observability.md), [ObservabilityDriver](../contracts/drivers/ObservabilityDriver.md) |
 | Official auth: **[FIPS 201-3](https://doi.org/10.6028/NIST.FIPS.201-3) PIV** (YubiKey/CAC unlocks the key) | Whatever DoD does: NSA-evaluated hardware, PIN/biometric unlock. Same *idea* as Fabric MSP, not a Fabric product. Platform **passkeys** are a disclaimer-heavy placeholder (signatures not verified), not voter login. | Shared clerk passwords; treating YubiKey as a ledger brand; inventing a writer protocol; replacing PIV with iCloud sync | [25](25-auth-piv.md) |
 | Assisted marking | Already [VRA §208](https://www.law.cornell.edu/uscode/text/52/10508) + gist. Software logs. | Invent a booth protocol | [10](10-audit-ops.md) |
 

@@ -12,9 +12,13 @@ GELF to Graylog for ops. Election-meaningful events also as NIST [EEL](https://d
 
 Micrometer or Dropwizard/Yammer-style meters at every CQRS handler and every driver call: count, error, latency. Grafana dashboards.
 
+The port is `ObservabilityDriver`. Default implementation is **`NullObservabilityDriver`**: a stub that does not go anywhere. Pytest never boots Grafana. `MemoryObservabilityDriver` records the same names for tests. Live export is OpenTelemetry Protocol (OTLP, not OLTP) when `ZTE_OTLP_URL` is set.
+
 ## Tracing
 
 OpenTelemetry instrumentation. OTLP to Grafana Tempo. Query in Grafana.
+
+Grafana itself may be the **Compose image** or a **native** `grafana server` on the laptop ([infra/grafana/native](../../infra/grafana/native/)), same dashboard JSON, localhost datasources. Docker is not required to look at the bulletin. Handlers still do not import Grafana.
 
 ## Search / public read models
 

@@ -16,7 +16,8 @@ Details: [docs/contracts/drivers/](../contracts/drivers/).
 - **BulletinBoardDriver:** public ERR aggregates, last-name and first-name frequencies, image-set index, substitution metadata (not original marked images). Backed by OpenSearch. Not the ledger.
 - **ObjectStoreDriver:** blobs by [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of bytes. Originals immutable. Canonical images are new objects.
 - **NotificationDriver:** thin wrap around **mobile OS** (and web) notification APIs. Out-of-band ACKs (participation, provisional). Never includes ordinary ballot content. There is no extra notification product.
+- **ObservabilityDriver:** `count` / `span` at CQRS HTTP. Default **Null** sink (goes nowhere). Live later is OpenTelemetry Protocol (OTLP) to Tempo. Grafana is native or Compose, not imported by handlers. [12](12-observability.md).
 
 ## Indistinguishability
 
-CQRS handlers talk only to ports. Tests swap implementations without changing handlers. If a handler imports Fabric or OpenSearch clients directly, that is an architecture defect.
+CQRS handlers talk only to ports. Tests swap implementations without changing handlers. If a handler imports Fabric, OpenSearch, Grafana, or an OTLP SDK directly, that is an architecture defect.

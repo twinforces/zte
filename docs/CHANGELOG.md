@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ObservabilityDriver Null sink; native Grafana
+
+**What:** `ObservabilityDriver` with default Null (nowhere). Memory fake for tests. CQRS HTTP counts/spans through the port. Native Grafana twin of Compose.
+
+**Why:** Grafana/OTLP must not be imported by handlers. Docker is not required to look at a dashboard. OpenTelemetry Protocol (OTLP), not OLTP.
+
+**How:** `services/observability/`; `infra/grafana/native/up.sh`; inject `MemoryObservabilityDriver`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Capture notes image commitment for canaries
 
 **What:** Successful `CommitImagePair` / `PairScanPasses` posts `NoteImageCommitment` for that `U`. Reveal stays 409 until the pair exists. Mismatch does not note.

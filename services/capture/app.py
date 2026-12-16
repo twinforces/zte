@@ -18,6 +18,10 @@ for p in (_HERE, _BALLOT):
         sys.path.insert(0, str(p))
 
 from commitment_note import NoteFn, apply_note, from_env
+_OBS = Path(__file__).resolve().parents[1] / "observability"
+if str(_OBS) not in sys.path:
+    sys.path.insert(0, str(_OBS))
+from observability import from_env as obs_from_env
 from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, utc_now
 from object_store import MemoryObjectStore, sha256_hex
@@ -155,6 +159,7 @@ def create_app(
     escl: EsclImagingDriver | None = None,
     store: MemoryObjectStore | None = None,
     note_commitment: NoteFn | None = None,
+    observability: Any | None = None,
 ) -> FastAPI:
     store = store or MemoryObjectStore()
     hopper = hopper or LabHopperImagingDriver(store=store)
@@ -162,11 +167,13 @@ def create_app(
         escl.store = store
     if note_commitment is None:
         note_commitment = from_env()
+    obs = observability if observability is not None else obs_from_env()
     app = FastAPI(title="ZTE capture")
     app.state.store = store
     app.state.hopper = hopper
     app.state.escl = escl
     app.state.note_commitment = note_commitment
+    app.state.observability = obs
     app.state.captures: list[dict] = []
     app.state.commitments: list[dict] = []
     app.state.disagreements: list[dict] = []
@@ -189,7 +196,15 @@ def create_app(
             "hopper_remaining": hopper.remaining(),
             "captures": len(app.state.captures),
             "commitments": len(app.state.commitments),
+            "observability": type(obs).__name__,
         }
+
+    @app.middleware("http")
+    async def observe_http(request, call_next):
+        path = request.url.path
+        obs.count("zte.http", 1, method=request.method, path=path)
+        with obs.span("zte.http", method=request.method, path=path):
+            return await call_next(request)
 
     @app.put("/objects")
     async def put_object(request: Request) -> dict:

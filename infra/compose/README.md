@@ -14,3 +14,5 @@ docker compose up -d
 Registration publishes frequency reports when `ZTE_OPENSEARCH_URL` is set. Tests stay on `MemoryBulletinBoard`.
 
 Why Compose not Kubernetes: the locked default is a jurisdiction-sized stack that a county IT shop can run from files in git.
+
+Grafana **without Docker:** [native Grafana](../grafana/native/) (`./up.sh` if `grafana-server` is on `PATH`). Datasources are localhost, not Compose DNS. CQRS still talks `ObservabilityDriver`, default Null.
