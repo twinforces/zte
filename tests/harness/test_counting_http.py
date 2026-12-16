@@ -189,6 +189,32 @@ def test_occupancy_tamper_query_error_omits_set_id() -> None:
     assert "set-tamper" not in blob
 
 
+def test_occupancy_tamper_query_ok_omits_set_id() -> None:
+    occ = MemoryOccupancy()
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(occupancy=occ, observability=obs))
+    _cmd(client, "RecordCounterReport", _report("cpp"))
+    _cmd(client, "RecordCounterReport", _report("go"))
+    assert _cmd(client, "RecordCounterReport", _report("rust")).status_code == 200
+    flipped = {
+        "ballot_id": "U-FIX-1",
+        "marks": [
+            {"option_id": "ada", "state": "mark"},
+            {"option_id": "dan", "state": "no_mark"},
+        ],
+    }
+    occ.put_agreed("set-1", [flipped])
+    wires = client.get("/queries/OccupancyWires", params={"id": "set-1"})
+    assert wires.status_code == 409
+    listed = client.get("/queries/OccupancyTamper", params={"id": "set-1"})
+    assert listed.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "query.OccupancyTamper" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-1" not in blob
+    assert "U-FIX-1" not in blob
+
+
 def test_swapped_occupancy_after_agreement_is_tamper() -> None:
     occ = MemoryOccupancy()
     bb = MemoryBulletinBoard()

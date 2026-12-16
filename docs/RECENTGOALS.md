@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OccupancyTamper query 200 omits set id (active)
+
+**What:** OccupancyTamper 200 timers omit the set id.
+
+**Why:** Hits and misses share one series.
+
+**How:** `query.OccupancyTamper`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## OTLP timer POST includes m5_rate and m15_rate (active)
 
 **What:** Live OTLP timer export includes the 5- and 15-minute EWMA.

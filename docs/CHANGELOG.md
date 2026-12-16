@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OccupancyTamper query 200 omits set id
+
+**What:** A found tamper still records `query.OccupancyTamper` without the set id.
+
+**Why:** Success path cardinality is the same bug as 404.
+
+**How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OTLP timer POST includes m5_rate and m15_rate
 
 **What:** `OtlpObservabilityDriver.time` POSTs `m5_rate` and `m15_rate` with `p95` and `m1_rate`.
