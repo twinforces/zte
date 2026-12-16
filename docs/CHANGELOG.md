@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/observability/`; `infra/grafana/native/up.sh`; inject `MemoryObservabilityDriver`.
 
-**Hash:** pending
+**Hash:** `73959845d544d455b920e17b51d91730a6d61307`
 
 ## 2026-12-16 — Capture notes image commitment for canaries
 

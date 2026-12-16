@@ -8,7 +8,7 @@
 
 **How:** `pytest tests/harness/test_observability.py`; `./infra/grafana/native/up.sh` if grafana is on PATH.
 
-**Hash:** pending
+**Hash:** `73959845d544d455b920e17b51d91730a6d61307`
 
 ## Capture notes canary image commitment (active)
 
