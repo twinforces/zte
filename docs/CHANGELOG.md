@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
 
-**Hash:** pending
+**Hash:** `07c6f4a9ed00e863a0551e9b96bc457ac7bbb24c`
 
 ## 2026-12-16 — PublishedImageSet query
 
