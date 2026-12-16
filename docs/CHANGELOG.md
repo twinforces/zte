@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — audit OccupancyTamper query error omits set id
+
+**What:** Audit `GET /queries/OccupancyTamper` 404 counts `query.OccupancyTamper.error` without the set id.
+
+**Why:** Counting already omits it. Audit must not grow a second series.
+
+**How:** `observe_http`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — LCD does not decode JPEG
 
 **What:** Shared C++ LCD stays hash + rectangle copy. JPEG from a platen is capture, not a common rasterizer.

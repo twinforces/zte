@@ -548,6 +548,20 @@ def test_http_occupancy_driver_detects_rewritten_wires() -> None:
     assert retry.json()["body"]["detected_at"] == q.json()["body"]["detected_at"]
 
 
+def test_audit_occupancy_tamper_query_error_omits_set_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    missing = client.get("/queries/OccupancyTamper", params={"id": "set-tamper"})
+    assert missing.status_code == 404
+    names = [c["name"] for c in obs.counts]
+    assert "query.OccupancyTamper" in names
+    assert "query.OccupancyTamper.error" in names
+    err = next(c for c in obs.counts if c["name"] == "query.OccupancyTamper.error")
+    assert err["tags"]["status"] == "404"
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-tamper" not in blob
+
+
 def test_occupancy_from_env_stays_memory_without_url(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ZTE_COUNTING_URL", raising=False)
     occ = occupancy_from_env()

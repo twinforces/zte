@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## audit OccupancyTamper query error omits set id (active)
+
+**What:** Audit tamper-query errors omit the set id.
+
+**Why:** Same meter identity as counting.
+
+**How:** `query.OccupancyTamper.error`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## LCD does not decode JPEG (active)
 
 **What:** LCD has no image codec.
