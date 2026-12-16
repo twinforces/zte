@@ -29,7 +29,7 @@ from agree import compare_occupancy, utc_now
 from board import MemoryBulletinBoard
 from nist_out import compare_counter_reports
 from observability import from_env as obs_from_env
-from occupancy import MemoryOccupancy
+from occupancy import MemoryOccupancy, occupancy_wires_doc
 from virtual_shuffle import virtual_shuffle
 from writein import crop_occupied_writeins, resolve_writein_humans
 
@@ -222,13 +222,7 @@ def create_app(
             wires_agreed = bucket[0].get("wires")
             if wires_agreed:
                 occ.put_agreed(set_id, wires_agreed)
-                board.publish(
-                    {
-                        "@type": "ZTE.OccupancyWires",
-                        "image_set_id": set_id,
-                        "wires": wires_agreed,
-                    }
-                )
+                board.publish(occupancy_wires_doc(set_id, wires_agreed))
             return {
                 "accepted": True,
                 "status": "accepted",
@@ -389,13 +383,7 @@ def create_app(
             wires = occ.agreed_wires(set_id)
             if wires is None:
                 return _err("no_agreed_occupancy", "need three matching occupancy reports", 409)
-            return {
-                "body": {
-                    "@type": "ZTE.OccupancyWires",
-                    "image_set_id": set_id,
-                    "wires": wires,
-                }
-            }
+            return {"body": occupancy_wires_doc(set_id, wires)}
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app

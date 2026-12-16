@@ -5,6 +5,21 @@ from __future__ import annotations
 import os
 from typing import Any, Protocol
 
+from nist_out import canonical_sha256
+
+
+def occupancy_wires_doc(image_set_id: str, wires: list[dict]) -> dict:
+    """Public occupancy copy. Hash is order-independent so a restack is not DETECTED."""
+    canonical = sorted(
+        wires, key=lambda w: (w.get("ballot_id") or "", w.get("id") or "")
+    )
+    return {
+        "@type": "ZTE.OccupancyWires",
+        "image_set_id": image_set_id,
+        "wires": list(wires),
+        "wires_sha256": canonical_sha256(canonical),
+    }
+
 
 class OccupancyDriver(Protocol):
     def agreement_status(self, image_set_id: str) -> str | None: ...

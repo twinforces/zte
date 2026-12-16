@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Occupancy wires_sha256 (active)
+
+**What:** Agreed occupancy documents carry `wires_sha256`.
+
+**Why:** Observers need a digest of the public occupancy copy.
+
+**How:** `occupancy_wires_doc`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## Publish RLA paper and CVR detections (active)
 
 **What:** Paper split and paper≠CVR land on the bulletin, not only in the 409 body.

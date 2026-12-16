@@ -14,4 +14,6 @@ RLA judges paper against occupancy the three counters already agreed. A clerk bo
 
 **Live:** `HttpOccupancyDriver` `GET /queries/OccupancyWires` on counting (`ZTE_COUNTING_URL`). Unset stays memory. 409 `counter_disagreement` is disagreed. 409 `no_agreed_occupancy` is missing.
 
+`ZTE.OccupancyWires` carries `wires_sha256`: SHA-256 of canonical JSON of the wires sorted by `ballot_id`. A restack is not DETECTED. A mark rewrite is.
+
 **Forbidden:** accepting occupancy bits on the RLA command body; treating the bulletin as the only occupancy source; OCR of handwriting.

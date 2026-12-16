@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from board import MemoryBulletinBoard
 from nist_out import canonical_sha256
+from occupancy import occupancy_wires_doc
 from observability import MemoryObservabilityDriver
 
 _APP = Path(__file__).resolve().parents[2] / "services" / "counting" / "app.py"
@@ -99,6 +100,9 @@ def test_three_matching_occupancy_reports_agree() -> None:
     assert wires.status_code == 200
     assert wires.json()["body"]["@type"] == "ZTE.OccupancyWires"
     assert wires.json()["body"]["wires"][0]["ballot_id"] == "U-FIX-1"
+    assert wires.json()["body"]["wires_sha256"] == occupancy_wires_doc(
+        "set-1", [WIRE]
+    )["wires_sha256"]
 
 
 def test_agreement_publishes_occupancy_on_bulletin() -> None:
@@ -115,7 +119,27 @@ def test_agreement_publishes_occupancy_on_bulletin() -> None:
     assert occ is not None
     assert occ["image_set_id"] == "set-1"
     assert occ["wires"][0]["ballot_id"] == "U-FIX-1"
+    assert occ["wires_sha256"] == occupancy_wires_doc("set-1", occ["wires"])["wires_sha256"]
     assert bb.latest("ZTE.CounterDisagreement") is None
+
+
+def test_occupancy_wires_sha256_is_order_independent() -> None:
+    a = occupancy_wires_doc("set-1", [WIRE, {**WIRE, "ballot_id": "U-FIX-2"}])
+    b = occupancy_wires_doc("set-1", [{**WIRE, "ballot_id": "U-FIX-2"}, WIRE])
+    assert a["wires_sha256"] == b["wires_sha256"]
+    flipped = occupancy_wires_doc(
+        "set-1",
+        [
+            {
+                "ballot_id": "U-FIX-1",
+                "marks": [
+                    {"option_id": "ada", "state": "mark"},
+                    {"option_id": "dan", "state": "no_mark"},
+                ],
+            }
+        ],
+    )
+    assert flipped["wires_sha256"] != occupancy_wires_doc("set-1", [WIRE])["wires_sha256"]
 
 
 def test_flipped_occupancy_is_detected_no_average() -> None:

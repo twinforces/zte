@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Occupancy wires_sha256
+
+**What:** `ZTE.OccupancyWires` includes `wires_sha256`. Hash is canonical JSON of wires sorted by `ballot_id`. Query and bulletin emit the same field.
+
+**Why:** A bulletin rewrite of occupancy bits must be visible without replaying every mark. Restacking the list is not a cheat.
+
+**How:** `occupancy_wires_doc`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Publish RLA paper and CVR detections
 
 **What:** `RecordRLAComparison` publishes `ZTE.RLADiscrepancy` and `ZTE.RLAPaperDisagreement` on the bulletin. Paper split is no longer an HTTP-only shout.

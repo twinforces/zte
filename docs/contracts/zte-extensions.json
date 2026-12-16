@@ -238,7 +238,7 @@
     "ZTE.OccupancyWires": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["@type", "image_set_id", "wires"],
+      "required": ["@type", "image_set_id", "wires", "wires_sha256"],
       "properties": {
         "@type": { "const": "ZTE.OccupancyWires" },
         "image_set_id": { "type": "string" },
@@ -246,6 +246,10 @@
           "type": "array",
           "items": { "type": "object" },
           "description": "Agreed occupancy WireBallot list. RLA reads this, not a clerk CVR body."
+        },
+        "wires_sha256": {
+          "$ref": "#/definitions/ZTE.Sha256Hex",
+          "description": "SHA-256 of canonical JSON of wires sorted by ballot_id. A bulletin rewrite is visible."
         }
       }
     },
