@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Variable-count riffle on 6–12 bin collators
+
+**What:** Use every tray on a 6–12 bin machine. Draw \(k\) uniformly from \(2..n\), then \(k\) random riffles into \(n\) bins. Final order is printed `U`s.
+
+**Why:** Fixed 2–3 bin / 6-pass ignored the hardware Pierce can actually buy. Random \(k\) also hides pass count.
+
+**How:** [26](architecture/26-shufflers.md) table from IRL simulation; `python3 scripts/collator_shuffle.py --bins 10`.
+
+**Hash:** pending
+
 ## 2026-12-16 — 2–3 bin random riffle (replaces prime-step)
 
 **What:** Physical hopper is a 2- or 3-bin random riffle, default 6 passes. Final order is printed `U`s. Prime-step / large-prime collator recipe withdrawn.

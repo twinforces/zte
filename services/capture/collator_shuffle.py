@@ -1,9 +1,9 @@
-"""2- or 3-bin random riffle for a physical ballot stack.
+"""Variable-count random riffle on a 6–12 bin collator.
 
-Commercial collators are 6–12 bins; we only need two or three. Each sheet
-is assigned to a random bin (equal probability). Restack the piles, optional
-hand cut. Software does not spin the precinct hopper. Final order is the
-printed `U`s. Not a cryptographic shuffle.
+Commercial machines have 6–12 bins. Draw k uniformly from 2..bins, then do
+exactly k passes. Each sheet is assigned to a random bin. Restack, optional
+cut. Software does not spin the precinct hopper. Final order is the printed
+`U`s. Not a cryptographic shuffle. No bin/cut log.
 """
 
 from __future__ import annotations
@@ -11,9 +11,10 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-DEFAULT_N = 100
-DEFAULT_PASSES = 6
-DEFAULT_BINS = 2
+DEFAULT_SHEETS = 100
+DEFAULT_BINS = 10
+MIN_BINS = 6
+MAX_BINS = 12
 
 
 def rising_sequences(order: list[int]) -> int:
@@ -52,8 +53,8 @@ def deal_random_bins(
     choices: list[int],
 ) -> list[list[int]]:
     """Index 0 is top. Assign each sheet to a pile; preserve order inside a pile."""
-    if bins not in (2, 3):
-        raise ValueError("collators in this recipe use 2 or 3 bins")
+    if not MIN_BINS <= bins <= MAX_BINS:
+        raise ValueError(f"collators in this recipe have {MIN_BINS}–{MAX_BINS} bins")
     if len(choices) != len(stack):
         raise ValueError("one bin choice per sheet")
     piles: list[list[int]] = [[] for _ in range(bins)]
@@ -73,7 +74,7 @@ def restack(piles: list[list[int]], pile_order: list[int]) -> list[int]:
 
 
 def cut(stack: list[int], k: int) -> list[int]:
-    """Move the top k sheets to the bottom. k in 1..n-1."""
+    """Move the top k sheets to the bottom. k in 1..len-1."""
     n = len(stack)
     if n <= 1:
         return list(stack)
@@ -84,12 +85,16 @@ def cut(stack: list[int], k: int) -> list[int]:
 
 @dataclass(frozen=True)
 class ShuffleResult:
-    n: int
-    passes: int
+    sheets: int
     bins: int
+    passes: int
     seed: int | None
     order: tuple[int, ...]
     rising_after_pass: tuple[int, ...]
+
+    @property
+    def n(self) -> int:
+        return self.sheets
 
     @property
     def rising_sequences(self) -> int:
@@ -101,36 +106,37 @@ class ShuffleResult:
 
 
 def shuffle_stack(
-    n: int = DEFAULT_N,
-    passes: int = DEFAULT_PASSES,
+    sheets: int = DEFAULT_SHEETS,
     *,
     bins: int = DEFAULT_BINS,
     seed: int | None = None,
     rng: random.Random | None = None,
     cut_each_pass: bool = True,
+    passes: int | None = None,
 ) -> ShuffleResult:
-    if n < 2:
+    if sheets < 2:
         raise ValueError("need at least two sheets")
-    if passes < 1:
-        raise ValueError("need at least one pass")
-    if bins not in (2, 3):
-        raise ValueError("use 2 or 3 bins")
+    if not MIN_BINS <= bins <= MAX_BINS:
+        raise ValueError(f"bin count must be {MIN_BINS}–{MAX_BINS}")
     rnd = rng or random.Random(seed)
-    stack = list(range(n))
+    k = passes if passes is not None else rnd.randint(2, bins)
+    if not 2 <= k <= bins:
+        raise ValueError("k must be in 2..bins")
+    stack = list(range(sheets))
     rising: list[int] = []
-    for _ in range(passes):
+    for _ in range(k):
         choices = [rnd.randrange(bins) for _ in stack]
         piles = deal_random_bins(stack, bins, choices)
         pile_order = list(range(bins))
         rnd.shuffle(pile_order)
         stack = restack(piles, pile_order)
         if cut_each_pass and len(stack) > 1:
-            stack = cut(stack, rnd.randrange(1, n))
+            stack = cut(stack, rnd.randrange(1, sheets))
         rising.append(rising_sequences(stack))
     return ShuffleResult(
-        n=n,
-        passes=passes,
+        sheets=sheets,
         bins=bins,
+        passes=k,
         seed=seed,
         order=tuple(stack),
         rising_after_pass=tuple(rising),
@@ -144,13 +150,14 @@ def apply_to_ids(ids: list[str], order: tuple[int, ...]) -> list[str]:
 
 
 def format_result(result: ShuffleResult, ids: list[str] | None = None) -> str:
-    expect = (result.n + 1) / 2
+    expect = (result.sheets + 1) / 2
     lines = [
-        f"2–3 bin random riffle  N={result.n}  bins={result.bins}  passes={result.passes}"
+        f"Variable-count riffle  sheets={result.sheets}  bins={result.bins}  "
+        f"k={result.passes}"
         + (f"  seed={result.seed}" if result.seed is not None else ""),
-        "Final order is the printed sheet IDs. No bin/cut log.",
+        "k was drawn from 2..bins. Final order is the printed sheet IDs. No bin/cut log.",
         f"Rising sequences: {result.rising_sequences} (random ~{expect:.1f}).",
-        f"Original adjacent pairs still touching: {result.adjacent_preserved} / {result.n - 1}.",
+        f"Original adjacent pairs still touching: {result.adjacent_preserved} / {result.sheets - 1}.",
         "",
         "Final order (top first):",
     ]

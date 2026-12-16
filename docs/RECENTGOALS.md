@@ -1,14 +1,14 @@
 # RECENTGOALS
 
-## 2–3 bin random riffle (active)
+## Variable-count 6–12 bin riffle (active)
 
-**What:** 6-pass random assignment into 2 or 3 collator bins. No bin/cut log. IDs on the paper are the permutation.
+**What:** \(n\) bins on the collator (6–12, default 10). \(k \sim U\{2..n\}\) riffles. No process log.
 
-**Why:** IRL collators are 6–12 bins. Prime-step needed primes we do not have.
+**Why:** That is the hardware that exists. Random \(k\) keeps pass count unpredictable.
 
-**How:** [26](architecture/26-shufflers.md); `python3 scripts/collator_shuffle.py --n 100 --passes 6 --bins 2`.
+**How:** [26](architecture/26-shufflers.md); `python3 scripts/collator_shuffle.py --bins 10 --sheets 100`.
 
-**Hash:** `f5cd425f1469b2a1ed9b7ba701e51f3947b288d5`
+**Hash:** pending
 
 ## Canary claim/reveal HTTP (active)
 

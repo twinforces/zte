@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Simulate a 2- or 3-bin random riffle. Final order is the verification.
+"""Simulate a 6–12 bin collator riffle with random pass count k in 2..bins.
 
   python3 scripts/collator_shuffle.py
-  python3 scripts/collator_shuffle.py --n 100 --passes 6 --bins 2 --seed 1
+  python3 scripts/collator_shuffle.py --bins 10 --sheets 100 --seed 1
 """
 
 from __future__ import annotations
@@ -17,25 +17,36 @@ sys.path.insert(0, str(ROOT / "services" / "capture"))
 
 from collator_shuffle import (  # noqa: E402
     DEFAULT_BINS,
-    DEFAULT_N,
-    DEFAULT_PASSES,
+    DEFAULT_SHEETS,
+    MAX_BINS,
+    MIN_BINS,
     format_result,
     shuffle_stack,
 )
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="Simulate a 2- or 3-bin random riffle")
-    p.add_argument("--n", type=int, default=DEFAULT_N, help="sheet count (default 100)")
-    p.add_argument("--passes", type=int, default=DEFAULT_PASSES, help="passes (default 6)")
-    p.add_argument("--bins", type=int, default=DEFAULT_BINS, choices=(2, 3))
+    p = argparse.ArgumentParser(
+        description="Simulate a 6–12 bin random riffle (k drawn from 2..bins)"
+    )
+    p.add_argument(
+        "--bins",
+        type=int,
+        default=DEFAULT_BINS,
+        help=f"machine bin count (default {DEFAULT_BINS}; {MIN_BINS}–{MAX_BINS})",
+    )
+    p.add_argument(
+        "--sheets",
+        type=int,
+        default=DEFAULT_SHEETS,
+        help="ballot count (default 100)",
+    )
     p.add_argument("--seed", type=int, default=None, help="reproducible RNG seed")
     p.add_argument("--no-cut", action="store_true", help="skip the optional hand cut")
     p.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
     result = shuffle_stack(
-        args.n,
-        args.passes,
+        args.sheets,
         bins=args.bins,
         seed=args.seed,
         cut_each_pass=not args.no_cut,
@@ -44,9 +55,9 @@ def main(argv: list[str] | None = None) -> int:
         print(
             json.dumps(
                 {
-                    "n": result.n,
-                    "passes": result.passes,
+                    "sheets": result.sheets,
                     "bins": result.bins,
+                    "k": result.passes,
                     "seed": result.seed,
                     "rising_sequences": result.rising_sequences,
                     "adjacent_preserved": result.adjacent_preserved,

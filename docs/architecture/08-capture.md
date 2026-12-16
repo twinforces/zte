@@ -6,7 +6,7 @@ A scanner that tallies is an unauditable computer. ZTE scanners are cameras with
 
 ## Flow
 
-1. **Physical** shuffler mixes ordinary, canary, and test paper (hands, or a **2–3 bin collator random riffle**: 6 passes, then the ADF or platen). Lab tests use a PNG hopper that permutes feed order. Neither is the counting-slice virtual shuffler. [26-shufflers.md](26-shufflers.md).
+1. **Physical** shuffler mixes ordinary, canary, and test paper (hands, or a **6–12 bin collator**: random \(k \in 2..n\) riffles, then the ADF or platen). Lab tests use a PNG hopper that permutes feed order. Neither is the counting-slice virtual shuffler. [26-shufflers.md](26-shufflers.md).
 2. Two image-only scanners emit `ZTE.ImageCapture` (PNG, device id, UTC timestamp). Kitchen-table dual-scan may be **one camera, two passes** (mark, scan, shuffle, scan the other way). Pair by QR `U`, not by hopper order.
 3. Each PNG is identified by **[SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of its file bytes**. Dual-scan agreement is **not** those hashes and **not** pixels.
 4. Each scan is reduced to `ZTE.WireBallot` (ballot id + Mark/No-Mark per vote box). Agreement service compares the two wire ballots. Mismatch -> EEL event, no commit.

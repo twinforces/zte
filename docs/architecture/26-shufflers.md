@@ -12,26 +12,33 @@ Record that a shuffle happened (observer report, EEL, two keys on a `RecordShuff
 - Mixes ordinary, canary, and injected test paper.
 - Outside the software trust boundary. [01-system-context.md](01-system-context.md)
 - A person can riffle the stack and load the AirScan ADF. That is still a valid production path.
-- Preferred mixer when a **2- or 3-bin collator** (commercial units are 6–12 bins; we only use two or three) is available: **random riffle**, default **6 passes**. Each sheet goes to a randomly chosen bin. Software does not drive the collator. Final order is the printed sheet `U`s. No log of bin choices or cuts.
+- Preferred mixer: a **6–12 bin commercial collator**. Draw \(k\) uniformly from \(2..n\) (\(n\) = bin count), then \(k\) random riffles into those \(n\) bins. Software does not drive the collator. Final order is the printed sheet `U`s. No log of bin choices, cuts, or \(k\).
 
-### Mechanical collator + random 2–3 bin riffle (default 6 passes)
+### Mechanical collator + variable-count random riffle
 
-Purpose: mix ~100 letter sheets so scan order is not time-of-day. Not a cryptographic shuffle. Randomness is per-sheet bin assignment (equal probability) plus optional human cuts. Replaces the earlier prime-step recipe: IRL collators do not have 37 bins.
+Purpose: mix ~100 letter sheets so scan order is not time-of-day. Not a cryptographic shuffle. IRL machines are 6–12 bins. Replaces prime-step (no 37-bin collator) and the 2–3 bin fixed-pass recipe (we use every tray the box has; pass count is itself random).
 
-One pass:
+Let \(n\) be the bin count (\(6 \le n \le 12\)).
 
 1. Jog the stack so the edges line up.
-2. Deal into **2 or 3** piles, assigning each successive sheet to a **random** pile (or the machine's random routing if it has that).
-3. Restack the piles. Pile order may be randomized or whatever is convenient.
-4. Cut once or twice by hand if you want.
+2. Draw \(k\) uniformly from \(2\) to \(n\).
+3. Do exactly \(k\) passes. Each pass: assign every sheet to a random bin (equal probability among \(n\)), restack (bin order fixed or shuffled), optional hand cut.
+4. Read the IDs already on the paper. That is the permutation. No process log.
 
-Repeat. Default **6 passes** (5–7 is the operating range). Three bins mix at least as fast as two. A random 2-pile riffle is the classic card-shuffle model; 7–8 perfect riffles mix a 52-card deck; extra bin randomness plus cuts make 6 enough for N≈100.
+Simulation (N = 100, random restack, one cut per pass, 150 trials; random rising sequences ≈ 50):
 
-Do **not** keep an operator log of bins or cut points. After the last pass, read the IDs already on the paper. That is the permutation.
+| Bins \(n\) | \(k\) | Mean RS | Std | Range |
+|---|---|---|---|---|
+| 6 | 2–6 | 47.3 | 7.1 | 28–56 |
+| 8 | 2–8 | 49.1 | 4.9 | 34–57 |
+| 10 | 2–10 | 49.4 | 4.0 | 39–58 |
+| 12 | 2–12 | 49.9 | 3.5 | 38–58 |
 
-Caveats: feed reliability is stock-dependent; pre-jog and test a few sheets. Observers can watch the dealing. Lab PNG hopper stays Fisher–Yates; this procedure is paper. Prime-step round-robin is withdrawn.
+Takeaway: even 6 bins with \(k\) only up to 6 lands near random; more bins tighten variance. Occasional small \(k\) is offset by random routing and cuts. Exact pass count stays unpredictable inside the hardware you can buy.
 
-Simulator (mixing check only): `python3 scripts/collator_shuffle.py --n 100 --passes 6 --bins 2`. Implementation: `services/capture/collator_shuffle.py`.
+Caveats: feed reliability is stock-dependent; pre-jog and test a few sheets. Observers can watch the dealing. Lab PNG hopper stays Fisher–Yates. Default simulator \(n=10\).
+
+Simulator (mixing check only): `python3 scripts/collator_shuffle.py --bins 10 --sheets 100`. Implementation: `services/capture/collator_shuffle.py`.
 
 ## Lab feeder (tests and laptop demos)
 
