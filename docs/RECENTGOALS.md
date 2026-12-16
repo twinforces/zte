@@ -8,7 +8,7 @@
 
 **How:** `/preview/ballot.png`; `/official` img. Query GETs are `no-store`.
 
-**Hash:** pending
+**Hash:** `ef6e56ccdaf3a89df8ce7f94c92bf0fbd361f711`
 
 ## Election-definition admin (active)
 

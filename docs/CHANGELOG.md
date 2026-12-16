@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `paint_png` on the live contest list; Vite proxies `/preview`. GET queries and the PNG send `Cache-Control: no-store` so a cached empty pending list cannot hide a new 3-of-5 row.
 
-**Hash:** pending
+**Hash:** `ef6e56ccdaf3a89df8ce7f94c92bf0fbd361f711`
 
 ## 2026-12-15 — Contest / candidate / measure admin
 
