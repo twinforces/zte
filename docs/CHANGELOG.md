@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `_FabricGateway.order`; `pytest tests/harness/test_jepsen_ledger.py`.
 
-**Hash:** pending
+**Hash:** `cf8278113af5ea851e9a6a781f3814903a766a75`
 
 ## 2026-12-16 — CQRS meters are method.op
 
