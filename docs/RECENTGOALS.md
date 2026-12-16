@@ -8,7 +8,7 @@
 
 **How:** `try_commit_pair` → `layout.scrub_from_wire`; `test_stray_marks` asserts cleaned has no stray.
 
-**Hash:** pending
+**Hash:** `78c5ded1c44163ed84cb97ff903a72d777165ed7`
 
 ## Ballot reconciliation note (active)
 
@@ -18,7 +18,7 @@
 
 **How:** [29-ballot-reconciliation.md](architecture/29-ballot-reconciliation.md); EAC canvass + VVSG 1.1.9 in REFERENCES.
 
-**Hash:** pending
+**Hash:** `78c5ded1c44163ed84cb97ff903a72d777165ed7`
 
 ## Kitchen poison pack (active)
 

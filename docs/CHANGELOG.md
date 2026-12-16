@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `layout.scrub_from_wire` from `try_commit_pair`; `ImageSet.substitutions`.
 
-**Hash:** pending
+**Hash:** `78c5ded1c44163ed84cb97ff903a72d777165ed7`
 
 ## 2026-12-15 — Ballot reconciliation vs vendor close tapes
 
@@ -20,7 +20,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [29-ballot-reconciliation.md](architecture/29-ballot-reconciliation.md); REFERENCES.
 
-**Hash:** pending
+**Hash:** `78c5ded1c44163ed84cb97ff903a72d777165ed7`
 
 ## 2026-12-15 — Poison pack: duplicate U and bad QR signature
 
