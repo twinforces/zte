@@ -8,7 +8,7 @@
 
 **How:** `tests/harness/test_fabric_live.py`.
 
-**Hash:** pending
+**Hash:** `4a891c9593b0077531491280e29ed7f933a6aa6c`
 
 ## HTTP 5xx logs GELF without path (active)
 

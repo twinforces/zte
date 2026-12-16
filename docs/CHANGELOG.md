@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `FabricLedgerDriver`; `pytest tests/harness/test_fabric_live.py`.
 
-**Hash:** pending
+**Hash:** `4a891c9593b0077531491280e29ed7f933a6aa6c`
 
 ## 2026-12-16 — HTTP 5xx logs GELF without path
 
