@@ -44,7 +44,9 @@ Ordinary ballots print from the Ballot Definition. Test-oracle services commit a
 
 The same cached style is the **scrub base**. A marked camera PNG is never cropped into the public image. Public ordinary publication is `scrub_from_wire`: style page + overlay `U` + occupancy from the agreed `ZTE.WireBallot`. Handwriting stays off. Record `ZTE.ImageSubstitution`. [08-capture.md](08-capture.md), [19-wire-ballot.md](19-wire-ballot.md).
 
-**Minted `U` is random.** [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7) embeds a timestamp; a booth photo of the QR would leak when the sheet was printed. Query `NextPrintedCode` returns [UUIDv4](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-4). Layout rejects a UUID-shaped printed code whose version is 7. Ledger rows stay v7. [22-identity.md](22-identity.md).
+**Minted `U` is random.** [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7) embeds a timestamp; a booth photo of the QR would leak when the sheet was printed. Query `NextPrintedCode` returns [UUIDv4](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-4). Layout rejects a UUID-shaped printed code whose version is 7. Ledger **issue facts** stay v7. [22-identity.md](22-identity.md).
+
+**Issued QR is a signature over that U**, not the raw UUID and not a UUIDv7. Payload `{U}/p{page}.{sig}` signs `U`, page, style id, and style-page geometry hash with the jurisdiction issue key. Demo is Ed25519 (`IssueBallotSheet`, query `BallotIssuePublicKey`) and is **not** FIPS 201 PIV. Signature proves the issue key minted that sheet on that style. It does not name a voter. Stuffing still needs door ≈ paper. The issue private key is later a PIV; unlimited clerk minting is still an inventory/custody problem.
 
 **Publish** (`PublishBallotDefinition`) snapshots `ZTE.BallotBook` as a **template**: barcode payload is `style_id/p{page}`, not a souvenir voter `U`. Query `PublishedBallotDefinition`. On-disk export is a pretty flow YAML forest (`GET /export/ballot-definition.yaml`, wrap 100, `!ZTE.*` tags). CQRS stays compact JSON.
 

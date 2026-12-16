@@ -13,6 +13,7 @@ YubiKey 5 FIPS is one **token that speaks PIV**. It is not a Fabric feature. Hyp
 Use **[FIPS 201-3](https://doi.org/10.6028/NIST.FIPS.201-3)** Personal Identity Verification (PIV), the HSPD-12 / [NIST SP 800-73-5](https://doi.org/10.6028/NIST.SP.800-73pt1-5) card interface family. That is the DoD Common Access Card (CAC) class of credential, without requiring an actual CAC. Prefer tokens and cards that have been through NSA hardware evaluation (or the current DoD-approved PIV product list). We do not invent a custom writer protocol.
 
 - Protocol on the token: **PIV**. Phone/browser **passkeys** are a later adapter (placeholder below), same enrolled `key_id`.
+- Ballot **issue** signatures (QR authenticity) are the same class of key later. The harness currently uses in-process Ed25519 (`IssueBallotSheet`) labeled PLACEHOLDER, not PIV.
 - Unlock: PIN or biometric on the token. Software never sees the raw private key.
 - Roles: official, auditor, observer as ledger facts (`ZTE.HardwareKeyEnrollment`). Enrollment is 3-of-5, not a clerk with a USB pile.
 

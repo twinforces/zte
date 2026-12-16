@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Signed sheet QR (active)
+
+**What:** Issued QR is Ed25519 over random U + page + style + geometry. Not a UUIDv7.
+
+**Why:** Raw U is not authenticity. UUIDv7 in the QR still timestamps the paper.
+
+**How:** `sheet_sign.py`; `IssueBallotSheet`; `BallotIssuePublicKey`. Demo key, not PIV.
+
+**Hash:** pending
+
 ## Scrub from cached style (active)
 
 **What:** Public ordinary image is the style page plus overlay `U` plus WireBallot occupancy. Not a camera crop.

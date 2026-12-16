@@ -30,7 +30,7 @@ Stack and format picks (DuckDB, Redis, YAML, languages, Fabric, …) with **why*
 ## Architecture defaults
 
 - CQRS is language-independent. **REST + compact JSON** is the required public binding. gRPC is an optional second binding of the same names, not a replacement. No XML on the backbone. On disk, pretty **flow-style** YAML (`{}` `[]`, 2-space indent, wrap at 100 columns) with aliases as relationships. See [04-cqrs.md](04-cqrs.md) and [20-yaml.md](20-yaml.md). Any implementation of a CQRS API is indistinguishable from any other behind the same contract.
-- Ledger primary keys are **[UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7)**. The unique pointer is **class + UUID**. **Ballot sheet `U` is random [UUIDv4](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-4)** — v7 would timestamp the paper. See [22-identity.md](22-identity.md).
+- Ledger primary keys are **[UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7)**. The unique pointer is **class + UUID**. **Ballot sheet `U` is random [UUIDv4](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-4)** — v7 would timestamp the paper. Issued QR is a **signature over that U** (plus page and style), not a UUIDv7. See [22-identity.md](22-identity.md).
 - Async bus: Redis Streams. Not NATS. Not the ledger.
 - Local non-ledger store: **DuckDB** (embedded file). Not Postgres. Rebuild from ledger if the file dies. See [24-local-store.md](24-local-store.md).
 - Permissioned ledger **principle** is append-only dual-control ink (double-entry). Hyperledger Fabric is the first implementation because it exists. The port is `LedgerDriver`; Jepsen tests the port, not the brand.

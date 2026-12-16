@@ -37,7 +37,7 @@ Without `U`, a stolen or leftover slip `E` is an unusable half. Staff void unuse
 
 **Ordinary public images** must not make `U` a self-serve index into a marks table. Canonical ordinary publication is filled bubbles plus substitution metadata, not "search by printed code, here is that voter's contest." Canary pages after reveal are keyed by `checksum_id`.
 
-Internal sheet identity **is** `U` (random). Do not mint a second UUIDv7 “behind” the printed code. `envelope_secret` is `E` and is permissioned until reveal. The checksum is a derived id, class `ZTE.ChecksumId`.
+Internal sheet identity **is** `U` (random). Do not mint a second UUIDv7 “behind” the printed code. Do not put UUIDv7 in the QR: signing a v7 still prints the timestamp. The QR on an **issued** sheet is `{U}/p{page}.{sig}` (Ed25519 over `U`, page, style, geometry). The ledger row `ZTE.IssuedSheet` has a UUIDv7 fact id. `envelope_secret` is `E` and is permissioned until reveal. The checksum is a derived id, class `ZTE.ChecksumId`.
 
 ## Sources
 

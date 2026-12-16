@@ -26,6 +26,7 @@ IMPLEMENTED_COMMANDS = {
     "AssignStyleContest",
     "SoftDeleteStyleContest",
     "PublishBallotDefinition",
+    "IssueBallotSheet",
 }
 IMPLEMENTED_QUERIES = {
     "PersonalStatus",
@@ -40,6 +41,7 @@ IMPLEMENTED_QUERIES = {
     "NextCloneName",
     "NextMeasureLine",
     "NextPrintedCode",
+    "BallotIssuePublicKey",
     "BallotFacePreview",
     "PublishedBallotDefinition",
 }

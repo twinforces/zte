@@ -4,7 +4,7 @@
 
 Emoji designer (sloppy): `emoji_designer.py` — at most one fully-qualified glyph per Unicode emoji group. Vendored `third_party/unicode/emoji-test.txt` (Emoji 16.0). `SLOPPY_EXAMPLE_ALLOW_LIST` is an example, not the jurisdiction catalog.
 
-Layout slice: `layout.py` — contest list → `ZTE.BallotBook` (letter faces). Pack races onto each sheet, then paginate. Style page is cached; QR of `U/p{page}` and the U note overlay at print. `layout_style` / `stamp_book`. Minted `U` is random UUIDv4 (`NextPrintedCode`); UUIDv7 is refused (timestamp). Fiducials square UL / circle LR. Candidates are election definition, not VRI. YAML export: `yaml_flow.py` (pretty flow, wrap 100).
+Layout slice: `layout.py` — contest list → `ZTE.BallotBook` (letter faces). Pack races onto each sheet, then paginate. Style page is cached; issued QR is `{U}/p{page}.{sig}` (`sheet_sign.py`, Ed25519 PLACEHOLDER). Minted `U` is random UUIDv4; UUIDv7 is refused (timestamp). Fiducials square UL / circle LR. Candidates are election definition, not VRI. YAML export: `yaml_flow.py` (pretty flow, wrap 100).
 
 Arbitrary test ballots: `test_ballots.py` — clone-name candidates plus public-domain poem/Shakespeare initiative titles.
 

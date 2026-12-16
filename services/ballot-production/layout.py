@@ -441,8 +441,17 @@ def printed_u_error(printed: str) -> dict | None:
     return None
 
 
-def stamp_book(book: dict, printed: str) -> dict:
-    """Layer a sheet U onto a style book. Geometry stays; QR and U label change."""
+def stamp_book(
+    book: dict,
+    printed: str,
+    *,
+    issue_key=None,
+    payloads: dict[int, str] | None = None,
+) -> dict:
+    """Layer a sheet U onto a style book. Geometry stays; QR and U label change.
+
+    Issued sheets put a jurisdiction signature in the QR (U stays random v4).
+    """
     if not printed:
         raise ValueError("printed_code (U) required to stamp a sheet")
     timed = printed_u_error(printed)
@@ -451,14 +460,27 @@ def stamp_book(book: dict, printed: str) -> dict:
     out = deepcopy(book)
     out["printed_code"] = printed
     out["template"] = False
+    style_id = out.get("ballot_style_id") or "style-1"
     for face in out.get("faces") or []:
         face["printed_code"] = printed
         face["template"] = False
+        page = int(face.get("page") or 1)
+        if payloads and page in payloads:
+            payload = payloads[page]
+        elif issue_key is not None:
+            from sheet_sign import sign_sheet_payload
+
+            payload = sign_sheet_payload(
+                issue_key,
+                printed,
+                page,
+                style_id,
+                style_page_hash(face),
+            )
+        else:
+            payload = f"{printed}/p{page}"
         if face.get("barcode"):
-            face["barcode"] = {
-                **face["barcode"],
-                "payload": f"{printed}/p{face.get('page') or 1}",
-            }
+            face["barcode"] = {**face["barcode"], "payload": payload}
         for lab in face.get("labels") or []:
             if lab.get("kind") == "u_note":
                 lab["text"] = f"U {printed}"

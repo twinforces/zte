@@ -135,8 +135,18 @@ class Ledger:
               page_count INTEGER NOT NULL,
               published_at VARCHAR NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS issued_sheets (
+              id VARCHAR PRIMARY KEY,
+              precinct_id VARCHAR NOT NULL,
+              printed_code VARCHAR NOT NULL,
+              ballot_style_id VARCHAR NOT NULL,
+              payloads_json VARCHAR NOT NULL,
+              page_count INTEGER NOT NULL,
+              issued_at VARCHAR NOT NULL
+            );
             """
         )
+        self.ballot_issue_key = None
         for seat_id, label in BOOTSTRAP_SEATS:
             self.con.execute(
                 """

@@ -127,6 +127,7 @@ paths:
               - AssignStyleContest
               - SoftDeleteStyleContest
               - PublishBallotDefinition
+              - IssueBallotSheet
               - RecordCanaryClaim
               - RevealCanary
               - CommitTestBallot
@@ -180,6 +181,7 @@ paths:
               - NextCloneName
               - NextMeasureLine
               - NextPrintedCode
+              - BallotIssuePublicKey
               - BallotFacePreview
               - PublishedBallotDefinition
               - ImageSet

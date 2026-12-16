@@ -27,14 +27,27 @@ from passkey_placeholder import (
     unlock_credential,
     _client_data,
 )
-from uuidv7 import uuidv4, uuidv7
+from uuidv7 import uuid_version, uuidv4, uuidv7
 from clone_names import CLONE_NAMES, next_clone_name
 from measure_lines import MEASURE_LINES, next_measure_line
 
 _BALLOT_PROD = Path(__file__).resolve().parents[1] / "ballot-production"
 if str(_BALLOT_PROD) not in sys.path:
     sys.path.insert(0, str(_BALLOT_PROD))
-from layout import layout_ballot, layout_style, paint_book_png, style_page_hash, style_page_png
+from layout import (
+    layout_ballot,
+    layout_style,
+    paint_book_png,
+    stamp_book,
+    style_page_hash,
+    style_page_png,
+)
+from sheet_sign import (
+    ISSUE_KEY_ALG,
+    ISSUE_KEY_PLACEHOLDER,
+    new_issue_key,
+    public_key_raw_hex,
+)
 from yaml_flow import dump_forest
 
 CONTEST_KINDS = frozenset({"candidate_office", "initiative", "proposition"})
@@ -57,6 +70,7 @@ ELECTION_DEF_COMMANDS = frozenset(
         "AssignStyleContest",
         "SoftDeleteStyleContest",
         "PublishBallotDefinition",
+        "IssueBallotSheet",
     }
 )
 HARD_DELETE_NAMES = {
@@ -83,6 +97,7 @@ def _ok_cmd(tx_id: str, extra: dict | None = None) -> dict:
 
 def create_app(db_path: str = ":memory:") -> FastAPI:
     ledger = Ledger(db_path)
+    ledger.ballot_issue_key = new_issue_key()
     app = FastAPI(title="ZTE registration")
     app.state.ledger = ledger
     app.add_middleware(
@@ -126,6 +141,7 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
                 "; ".join(e.get("code", "error") for e in errors),
                 400,
             )
+        book = _maybe_sign_book(ledger, book, printed_code or "U-PREVIEW")
         return Response(content=paint_book_png(book), media_type="image/png")
 
     @app.get("/export/ballot-definition.yaml")
@@ -173,6 +189,7 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
             "AssignStyleContest",
             "SoftDeleteStyleContest",
             "PublishBallotDefinition",
+            "IssueBallotSheet",
         ):
             if not seat:
                 return _err("unknown_actor", "actor_key_id is not an enrolled seat", 401)
@@ -502,6 +519,18 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
                     "used": len(used),
                 },
             }
+        if name == "BallotIssuePublicKey":
+            key = ledger.ballot_issue_key
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.BallotIssueKey",
+                    "alg": ISSUE_KEY_ALG,
+                    "public_key_hex": public_key_raw_hex(key) if key else "",
+                    "placeholder": True,
+                    "disclaimers": [ISSUE_KEY_PLACEHOLDER],
+                },
+            }
         if name == "NextPrintedCode":
             if not ledger.seat_for_key(x_zte_actor_key_id):
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
@@ -548,6 +577,7 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
                     "; ".join(e.get("code", "error") for e in errors),
                     400,
                 )
+            book = _maybe_sign_book(ledger, book, printed_code or "U-PREVIEW")
             return {
                 "as_of": as_of,
                 "body": book,
@@ -995,6 +1025,63 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             "page_count": book["page_count"],
             "yaml_sha256": yaml_sha,
         }
+    if command_name == "IssueBallotSheet":
+        key = ledger.ballot_issue_key
+        if key is None:
+            raise RuntimeError("no ballot issue key")
+        precinct_id = (body.get("precinct_id") or "").strip() or "official-preview"
+        spec_pid = precinct_id if precinct_id != "official-preview" else None
+        spec = _ballot_spec(ledger, precinct_id, spec_pid)
+        book, errors = layout_style(spec)
+        if errors:
+            raise RuntimeError("; ".join(e.get("code", "error") for e in errors))
+        assert book is not None
+        printed = uuidv4()
+        stamped = stamp_book(book, printed, issue_key=key)
+        payloads = [
+            face["barcode"]["payload"]
+            for face in stamped["faces"]
+        ]
+        iid = uuidv7()
+        now = utc_now()
+        ledger.con.execute(
+            """
+            INSERT INTO issued_sheets (
+              id, precinct_id, printed_code, ballot_style_id, payloads_json,
+              page_count, issued_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            [
+                iid,
+                precinct_id,
+                printed,
+                stamped["ballot_style_id"],
+                json.dumps(payloads),
+                stamped["page_count"],
+                now,
+            ],
+        )
+        tx = ledger.append_fact(
+            "ZTE.IssuedSheet",
+            {
+                "@type": "ZTE.IssuedSheet",
+                "id": iid,
+                "printed_code": printed,
+                "precinct_id": precinct_id,
+                "ballot_style_id": stamped["ballot_style_id"],
+                "page_count": stamped["page_count"],
+            },
+        )
+        return tx, {
+            "issue_id": iid,
+            "printed_code": printed,
+            "uuid_version": 4,
+            "payloads": payloads,
+            "page_count": stamped["page_count"],
+            "signature_alg": ISSUE_KEY_ALG,
+            "placeholder": True,
+        }
     raise RuntimeError(f"cannot apply {command_name}")
 
 
@@ -1058,6 +1145,13 @@ def _used_measure_lines(ledger: Ledger) -> set[str]:
         """
     ).fetchall()
     return {r[0] for r in rows if r[0]}
+
+
+def _maybe_sign_book(ledger: Ledger, book: dict, printed: str) -> dict:
+    """UUID-shaped U gets a jurisdiction QR signature. Preview labels stay raw."""
+    if uuid_version(printed) == 4 and ledger.ballot_issue_key is not None:
+        return stamp_book(book, printed, issue_key=ledger.ballot_issue_key)
+    return book
 
 
 def _optional_bool(body: dict, key: str) -> bool | None:

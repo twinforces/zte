@@ -230,6 +230,20 @@ export default function Official() {
     }
   }
 
+  async function onIssueSheet() {
+    try {
+      const r = await postCommand("IssueBallotSheet", actor, {
+        precinct_id: ballotPrecinct,
+      });
+      setPrintCode(r.printed_code);
+      note(
+        `issued ${r.printed_code} · ${r.page_count} sheet(s) · ${r.signature_alg} placeholder`,
+      );
+    } catch (e) {
+      note(e.message);
+    }
+  }
+
   async function onPublishDefinition() {
     try {
       const r = await postCommand("PublishBallotDefinition", actor, {
@@ -541,6 +555,13 @@ export default function Official() {
             }}
           >
             Random U
+          </button>
+          <button
+            type="button"
+            className="rounded-md bg-emerald-700 px-3 py-1 text-xs text-white"
+            onClick={onIssueSheet}
+          >
+            Issue signed U
           </button>
           <button
             type="button"

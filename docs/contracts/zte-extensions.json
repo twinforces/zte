@@ -484,7 +484,7 @@
         "width": { "type": "integer" },
         "height": { "type": "integer" },
         "unit": { "enum": ["px"] },
-        "printed_code": { "type": "string", "description": "Booklet U. QR payload is U/p{page}. Minted U is random UUIDv4, never UUIDv7. Templates use style_id until stamp." },
+        "printed_code": { "type": "string", "description": "Booklet U. Random UUIDv4 when minted. Issued QR is U/p{page}.{sig}, never UUIDv7." },
         "template": { "type": "boolean" },
         "fiducials": { "type": "array" },
         "barcode": { "type": "object" },

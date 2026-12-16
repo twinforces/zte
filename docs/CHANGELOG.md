@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Issued QR is a signature over random U
+
+**What:** `IssueBallotSheet` mints UUIDv4 and puts `{U}/p{page}.{sig}` in the QR. Verifiers use `BallotIssuePublicKey`. UUIDv7 remains the ledger issue-fact id, not the paper id.
+
+**Why:** A photographable UUIDv7 leaks mint time even when signed. A signature over random U proves the jurisdiction issue key, not a voter.
+
+**How:** `sheet_sign.py` Ed25519 PLACEHOLDER (not FIPS 201). `/official` Issue signed U.
+
+**Hash:** pending
+
 ## 2026-12-15 — Scrub marked ballots from the cached style
 
 **What:** `scrub_from_wire` paints the public PNG from the published style page, overlays `U`, fills ovals from the agreed `ZTE.WireBallot`. Records `ZTE.ImageSubstitution` with style-page hashes. Fixture suite uses that path. Camera PNG is not cropped.
