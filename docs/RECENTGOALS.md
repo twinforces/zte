@@ -8,7 +8,7 @@
 
 **How:** `query.ImageSet`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `4448a71480cd9279a68f665ebd4f40560f08e63e`
 
 ## CounterDisagreement query meter omits set id (active)
 

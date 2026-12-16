@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `4448a71480cd9279a68f665ebd4f40560f08e63e`
 
 ## 2026-12-16 — CounterDisagreement query meter omits set id
 
