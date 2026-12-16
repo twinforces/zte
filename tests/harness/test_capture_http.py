@@ -69,6 +69,20 @@ def test_published_image_set_query_meter_omits_set_id() -> None:
         assert "id" not in c["tags"]
 
 
+def test_precinct_close_query_meter_omits_path() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_capture_create_app()(observability=obs))
+    r = client.get("/queries/PrecinctClose")
+    assert r.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "query.PrecinctClose" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "/queries/PrecinctClose" not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+
+
 def test_image_substitution_query_meter_omits_sha() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(_capture_create_app()(observability=obs))

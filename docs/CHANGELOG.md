@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — PrecinctClose query meter omits path
+
+**What:** `GET /queries/PrecinctClose` records `query.PrecinctClose`. The path is not a tag.
+
+**Why:** Close is one series for the precinct, not a path tag.
+
+**How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ImageSubstitution query meter omits sha
 
 **What:** `GET /queries/ImageSubstitution?id=` records `query.ImageSubstitution`. The original PNG sha is not a tag.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## PrecinctClose query meter omits path (active)
+
+**What:** PrecinctClose query timers omit the path.
+
+**Why:** One close query, one series.
+
+**How:** `query.PrecinctClose`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## ImageSubstitution query meter omits sha (active)
 
 **What:** ImageSubstitution query timers omit the original PNG sha.
