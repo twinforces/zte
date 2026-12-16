@@ -48,7 +48,7 @@ Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-gover
 
 **Later slice (capture, not registration):** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan `ImagingDriver`. [TWAIN Direct](https://twaindirect.org/) and IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) are optional twins. [08](08-capture.md).
 
-**Later slice (counting):** occupied write-in crops + pre-registered list + parallel human marking. Layout already emits the oval and `ZTE.WriteInBox`. Do not read handwriting in software. [09](09-counting.md).
+**Later slice (counting):** occupied write-in crops + pre-registered list + parallel human marking. Layout already emits the oval and `ZTE.WriteInBox`. Do not read handwriting in software. [09](09-counting.md). The occupancy PNG suite (`wire_fixtures.fixture_suite`) is the public box test; C++/Go/Rust copies consume it later.
 
 ## Not product work (answered)
 

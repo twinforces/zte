@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Wire-ballot fixture suite (active)
+
+**What:** Occupancy PNGs for every shard of one style. Overvote expected-fail. No handwriting.
+
+**Why:** Counters must pass the same boxes. Capture can wait.
+
+**How:** `wire_fixtures.fixture_suite`; filled ovals in `layout.py`.
+
+**Hash:** pending
+
 ## Layout hints per precinct (active)
 
 **What:** Ballot style keyed by precinct. Catalog contests plus per-style membership and hint overrides.

@@ -398,7 +398,7 @@ def layout_ballot(spec: dict) -> tuple[dict | None, list[dict]]:
     return book, []
 
 
-def _render_face(face: dict) -> Image.Image:
+def _render_face(face: dict, marked_option_ids: set[str] | None = None) -> Image.Image:
     im = Image.new("L", (face["width"], face["height"]), 255)
     d = ImageDraw.Draw(im)
     title_font = _font(48)
@@ -435,9 +435,13 @@ def _render_face(face: dict) -> Image.Image:
             width=3,
         )
 
+    marked = marked_option_ids or set()
     for r in face["selection_regions"]:
         box = [r["x"], r["y"], r["x"] + r["width"], r["y"] + r["height"]]
-        d.ellipse(box, outline=0, width=4)
+        if r.get("option_id") in marked:
+            d.ellipse(box, fill=0)
+        else:
+            d.ellipse(box, outline=0, width=4)
 
     for box in face.get("write_in_boxes") or []:
         d.rectangle(
@@ -453,14 +457,16 @@ def _render_face(face: dict) -> Image.Image:
     return im
 
 
-def paint_png(face: dict) -> bytes:
+def paint_png(face: dict, marked_option_ids: set[str] | None = None) -> bytes:
     """Rasterize one BallotFace. Geometry comes from layout_ballot, not CSS."""
     buf = BytesIO()
-    _render_face(face).save(buf, format="PNG", dpi=(DPI, DPI))
+    _render_face(face, marked_option_ids).save(buf, format="PNG", dpi=(DPI, DPI))
     return buf.getvalue()
 
 
-def paint_book_png(book: dict) -> bytes:
+def paint_book_png(
+    book: dict, marked_option_ids: set[str] | None = None
+) -> bytes:
     """Stack every face in reading order for the clerk preview."""
     faces = book.get("faces") or []
     if not faces:
@@ -481,7 +487,7 @@ def paint_book_png(book: dict) -> bytes:
                 "selection_regions": [],
             }
         )
-    rasters = [_render_face(f) for f in faces]
+    rasters = [_render_face(f, marked_option_ids) for f in faces]
     out = Image.new("L", (WIDTH, HEIGHT * len(rasters)), 255)
     y = 0
     for im in rasters:

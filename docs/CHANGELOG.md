@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Wire-ballot occupancy fixture suite
+
+**What:** Enumerate mark/no-mark per contest, paint filled-bubble PNGs, hash the bytes. Overvotes are expected-fail. Write-in ovals are occupancy only.
+
+**Why:** The later C++/Go/Rust counters need a public suite. Naive `2^n` of a whole style explodes.
+
+**How:** `fixture_suite` in `wire_fixtures.py`; shard cap eight ovals; larger contests empty/singles/pairs/all.
+
+**Hash:** pending
+
 ## 2026-12-15 — Layout hints per precinct style
 
 **What:** `AssignStyleContest` puts a catalog race on a precinct. Local measures need not appear everywhere. Hint overrides live on that assignment.

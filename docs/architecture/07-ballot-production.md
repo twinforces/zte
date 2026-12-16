@@ -34,7 +34,7 @@ Someone may **tweak** a generated ballot (spacing, type). A tweak is a new publi
 
 ## Exhaustive counter fixtures
 
-The same subsystem enumerates wire ballots (mark/no-mark per box) and **renders a test PNG for every variant**, including illegal over/under-votes as expected-fail cases. That suite is what the three counters must pass. [19-wire-ballot.md](19-wire-ballot.md)
+The same subsystem enumerates wire ballots (mark/no-mark per box) and **renders a test PNG for every variant**, including illegal over/under-votes as expected-fail cases. Slice: `wire_fixtures.py` (`fixture_suite`). One shard per contest; other races unmarked. Full `2^n` only while a contest has at most eight ovals; larger races emit empty, each singleton, each pair, and all-marked so every region still appears. Public ordinary images are filled or empty bubbles. Write-in occupancy is an oval; handwriting stays off the fixture. That suite is what the three counters must pass. [19-wire-ballot.md](19-wire-ballot.md)
 
 ## Printer and injector
 
