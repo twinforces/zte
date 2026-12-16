@@ -112,10 +112,10 @@ def test_candidate_and_proposition_layout(client: TestClient) -> None:
         headers={"X-ZTE-Actor-Key-Id": "gov"},
     )
     assert preview.status_code == 200, preview.text
-    face = preview.json()["body"]
-    assert face["@type"] == "ZTE.BallotFace"
-    assert face["printed_code"] == "U-ADMIN-1"
-    names = {r["option_id"] for r in face["selection_regions"]}
+    book = preview.json()["body"]
+    assert book["@type"] == "ZTE.BallotBook"
+    assert book["printed_code"] == "U-ADMIN-1"
+    names = {r["option_id"] for f in book["faces"] for r in f["selection_regions"]}
     assert len(names) == 4
     # Voter roll is a different ledger table.
     commit_register(client, "Ada", "Lovelace")
@@ -178,4 +178,9 @@ def test_soft_delete_contest_drops_preview(client: TestClient) -> None:
         "/queries/BallotFacePreview",
         headers={"X-ZTE-Actor-Key-Id": "gov"},
     )
-    assert preview.json()["body"]["selection_regions"] == []
+    regions = [
+        r
+        for f in preview.json()["body"]["faces"]
+        for r in f["selection_regions"]
+    ]
+    assert regions == []

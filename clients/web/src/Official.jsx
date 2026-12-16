@@ -413,8 +413,8 @@ export default function Official() {
           </button>
         </div>
         <p className="text-sm text-slate-400">
-          Not the voter roll. Government seat only — add a contest or option and the ovals appear
-          on the right. Other seats get 403.
+          Not the voter roll. Government seat only. Layout packs as many races as will fit on
+          each letter sheet, then paginates. Other seats get 403.
         </p>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-3">
@@ -444,7 +444,12 @@ export default function Official() {
         </ul>
         {preview && (
           <p className="text-sm text-slate-300">
-            {preview.selection_regions?.length || 0} ovals, U {preview.printed_code}
+            {(preview.faces || []).reduce(
+              (n, f) => n + (f.selection_regions || []).length,
+              0,
+            )}{" "}
+            ovals, {preview.page_count || 1} sheet{preview.page_count === 1 ? "" : "s"}, U{" "}
+            {preview.printed_code}
           </p>
         )}
         <div className="grid gap-4 md:grid-cols-2">

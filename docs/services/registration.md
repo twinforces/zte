@@ -10,7 +10,7 @@ Fabric pin: **2.5.16** LTS ([infra/fabric/VERSION](../../infra/fabric/VERSION)).
 
 Passkey PLACEHOLDER: `BeginPasskeyChallenge`, `FinishPasskeyRegister`, `FinishPasskeyUnlock`. Binds `credential_id` to an enrolled seat. **Signatures are not verified.** Not PIV. Not voter login. `/official` shows the disclaimer list.
 
-Election definition (**not** VRI): `DefineContest` / `DefineOption` / soft-delete; kinds `candidate_office`, `initiative`, `proposition`. **Government clerk** — one `gov` key, immediately live; other seats `gov_required`. Queries `ListContests`, `BallotFacePreview`. Clerk raster `GET /preview/ballot.png` (actor header) sits beside the contest list on `/official`. PNG is a human artifact, not a CQRS command. Candidates are not voters. Roll mutations stay 3-of-5.
+Election definition (**not** VRI): `DefineContest` / `DefineOption` / soft-delete; kinds `candidate_office`, `initiative`, `proposition`. **Government clerk** — one `gov` key, immediately live; other seats `gov_required`. Queries `ListContests`, `BallotFacePreview` (`ZTE.BallotBook`: pack races, then paginate). Clerk raster `GET /preview/ballot.png` (actor header) stacks those letter faces beside the contest list on `/official`. PNG is a human artifact, not a CQRS command. Candidates are not voters. Roll mutations stay 3-of-5.
 
 Not this slice: AirScan, canaries, scanners, live Fabric peers, real WebAuthn signature verify.
 

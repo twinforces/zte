@@ -31,7 +31,7 @@ from uuidv7 import uuidv7
 _BALLOT_PROD = Path(__file__).resolve().parents[1] / "ballot-production"
 if str(_BALLOT_PROD) not in sys.path:
     sys.path.insert(0, str(_BALLOT_PROD))
-from layout import layout_ballot, paint_png
+from layout import layout_ballot, paint_book_png
 
 CONTEST_KINDS = frozenset({"candidate_office", "initiative", "proposition"})
 
@@ -105,14 +105,14 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
         if not ledger.seat_for_key(x_zte_actor_key_id):
             return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
         spec = _ballot_spec(ledger, printed_code or "U-PREVIEW")
-        face, errors = layout_ballot(spec)
+        book, errors = layout_ballot(spec)
         if errors:
             return _err(
                 "layout_rejected",
                 "; ".join(e.get("code", "error") for e in errors),
                 400,
             )
-        return Response(content=paint_png(face), media_type="image/png")
+        return Response(content=paint_book_png(book), media_type="image/png")
 
     @app.post("/commands/{name}")
     def post_command(name: str, payload: dict[str, Any]) -> Any:
@@ -463,7 +463,7 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
             if not ledger.seat_for_key(x_zte_actor_key_id):
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
             spec = _ballot_spec(ledger, printed_code or "U-PREVIEW")
-            face, errors = layout_ballot(spec)
+            book, errors = layout_ballot(spec)
             if errors:
                 return _err(
                     "layout_rejected",
@@ -472,7 +472,7 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
                 )
             return {
                 "as_of": as_of,
-                "body": face,
+                "body": book,
             }
         return _err("unknown_query", f"no handler for {name}", 404)
 

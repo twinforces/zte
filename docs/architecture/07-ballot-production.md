@@ -16,7 +16,9 @@ The designer **writes** a YAML forest: 2-space indent, aliases where a contest o
 
 The face is a **function of the contest list**, not a page-design app. Input: contests, candidates, party emoji, `U` barcode payload, stock size. Output: [Ballot Definition](https://doi.org/10.6028/NIST.SP.1500-20) geometry plus `ZTE.SelectionRegion`s. Paint (300 dpi PNG, optional print PDF) reads those numbers. HTML is a **preview View** of the same numbers if we want one. Chromium is not the layout engine.
 
-Slice: `services/ballot-production/layout.py` (`layout_ballot`, `paint_png`). Letter 300 dpi. QR of `U`. Square UL / circle LR fiducials. Candidates come from the spec list, **not** from registration.
+Slice: `services/ballot-production/layout.py` (`layout_ballot`, `paint_png`, `paint_book_png`). Letter 300 dpi. QR of `U/p{page}`. Square UL / circle LR fiducials. Candidates come from the spec list, **not** from registration.
+
+**Pagination is the layout.** Ballots pack as many races as will fit on a sheet (paper is expensive), then emit the next face. It is not an overflow error and not a rare extra. A contest that does not fit the remaining space starts a new page; a contest taller than one content area continues with “(cont.)”. Empty definition is still page 1 of 1 (fiducials + QR). Clerk preview stacks faces. `ZTE.BallotBook` is the query body.
 
 Admin (same `/official` console): `DefineContest`, `DefineOption`, `SoftDeleteContest`, `SoftDeleteOption` are **government clerk** commands — one gov key, immediately live. Not 3-of-5 (that stays on the roll). Queries `ListContests`, `BallotFacePreview` still need an enrolled official. Clerk raster `GET /preview/ballot.png` (actor header) paints that definition beside the contest list. PNG preview is a human artifact, not a second CQRS dialect. Options are candidates **or** Yes/No on an initiative/proposition.
 
@@ -24,7 +26,7 @@ Default placement is a **standard grid**, same physical layout for every precinc
 
 **Legible and decent-looking** is human factors: high contrast, large type, generous oval vs text, emoji as identifiers not decoration. Pretty is a constraint on the layout function, not an excuse for a second geometry.
 
-Someone may **tweak** a generated ballot (spacing, type, a contest that overflowed). A tweak is a new published definition: boxes move only when `SelectionRegion` and fiducials move with them. Unexported CSS or a hand-moved oval is a designer bug.
+Someone may **tweak** a generated ballot (spacing, type). A tweak is a new published definition: boxes move only when `SelectionRegion`s (including `page`) and fiducials move with them. Unexported CSS or a hand-moved oval is a designer bug. Do not “solve” a long list by dropping pagination.
 
 ## Exhaustive counter fixtures
 

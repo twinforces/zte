@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Always paginate the ballot face
+
+**What:** Layout packs as many races as fit on a letter sheet, then emits the next face. `ZTE.BallotBook`. Clerk PNG stacks pages. QR is `U/p{page}`.
+
+**Why:** Ballots save paper. Pagination is the layout, not an overflow exception.
+
+**How:** `_pack_pages` in `layout.py`; `paint_book_png`; `/preview/ballot.png`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Election definition is a gov clerk task
 
 **What:** `DefineContest` / `DefineOption` / soft-delete apply immediately for the government seat. Other seats get `gov_required`. Roll mutations stay 3-of-5.

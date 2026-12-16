@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Always paginate ballot faces (active)
+
+**What:** Pack races onto each letter sheet, then continue. Book of faces, not one-page-or-reject.
+
+**Why:** Paper is expensive. Overflow is the next page.
+
+**How:** `_pack_pages`; `ZTE.BallotBook`; stacked clerk PNG.
+
+**Hash:** pending
+
 ## Election definition is gov clerk (active)
 
 **What:** Ballot setup uses the government seat only. Immediately live. Not 3-of-5.
