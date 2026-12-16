@@ -248,6 +248,7 @@ paths:
               - ImageSet
               - PrecinctClose
               - CounterAgreement
+              - CounterDisagreement
               - OccupancyWires
               - VirtualShuffle
               - Mulligan

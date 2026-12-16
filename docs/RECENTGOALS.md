@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## CounterDisagreement query (active)
+
+**What:** CQRS read for a three-counter split.
+
+**Why:** The named detection lived only as a nested field.
+
+**How:** `GET /queries/CounterDisagreement`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## WriteInMarks query (active)
 
 **What:** CQRS read for the human write-in choice.

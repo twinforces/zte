@@ -189,6 +189,11 @@ def test_flipped_occupancy_is_detected_no_average() -> None:
     assert q.status_code == 200
     assert q.json()["body"]["status"] == "disagreed"
     assert q.json()["disagreement"]["@type"] == "ZTE.CounterDisagreement"
+    listed = client.get("/queries/CounterDisagreement", params={"id": "set-1"})
+    assert listed.status_code == 200
+    assert listed.json()["body"]["@type"] == "ZTE.CounterDisagreement"
+    missing = client.get("/queries/CounterDisagreement", params={"id": "set-none"})
+    assert missing.status_code == 404
     occ = client.get("/queries/OccupancyWires", params={"id": "set-1"})
     assert occ.status_code == 409
     assert occ.json()["code"] == "counter_disagreement"

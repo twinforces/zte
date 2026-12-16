@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — CounterDisagreement query
+
+**What:** `GET /queries/CounterDisagreement?id=` returns the stored triple split.
+
+**Why:** Nesting the detection under CounterAgreement hid the named query.
+
+**How:** counting `app.py`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — WriteInMarks query
 
 **What:** `GET /queries/WriteInMarks?id=` returns the human resolution for a crop. Split crops have `choice` null.

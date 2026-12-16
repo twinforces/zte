@@ -381,6 +381,14 @@ def create_app(
             if dis is not None:
                 payload["disagreement"] = dis
             return payload
+        if name == "CounterDisagreement":
+            set_id = (id or "").strip()
+            if not set_id:
+                return _err("missing_id", "query id is the image_set_id", 400)
+            rec = app.state.disagreements.get(set_id)
+            if rec is None:
+                return _err("unknown_disagreement", set_id, 404)
+            return {"body": rec}
         if name == "OccupancyWires":
             set_id = (id or "").strip()
             if not set_id:
