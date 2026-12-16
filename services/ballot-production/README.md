@@ -8,6 +8,8 @@ Layout slice: `layout.py` — contest list → `ZTE.BallotBook` (letter faces). 
 
 Arbitrary test ballots: `test_ballots.py` — clone-name candidates plus public-domain poem/Shakespeare initiative titles.
 
+Poison pack: `poison.py` — lab stock with a cloned issued `U` and a QR signed by the wrong key. Print via `PrintPoisonBatch`. Not issued inventory.
+
 Counter fixtures: `wire_fixtures.py` — one shard per contest, filled-bubble PNG + `ZTE.WireBallot` + SHA-256 via `scrub_from_wire` (cached style + overlay `U` + occupancy). Each fixture also wears an Elasticsearch-era comic-book `clone_name`. Write-in occupancy, no handwriting. That same scrub is how a marked camera PNG is replaced for public publication.
 
 Print: `paint_book_pdf` (one page per face) plus `print_ipp.py` (`MemoryPrintDriver` in tests, CUPS `lp` when `ZTE_PRINT=cups`). JIT test-ballot injector still later.

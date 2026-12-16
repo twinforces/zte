@@ -20,6 +20,7 @@ for p in (_HERE, _BALLOT):
 from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, utc_now
 from object_store import MemoryObjectStore, sha256_hex
+from qr_auth import bad_sheet_signature, duplicate_sheet_event
 from qr_read import read_printed_code
 from stray import detect_stray
 from wire_read import DEFAULT_FILL, png_to_wire, wires_agree
@@ -40,6 +41,8 @@ def try_commit_pair(
     commitments: list,
     disagreements: list,
     strays: list | None = None,
+    duplicates: list | None = None,
+    bad_sigs: list | None = None,
     *,
     sha_a: str,
     sha_b: str,
@@ -47,6 +50,7 @@ def try_commit_pair(
     vote_for: dict | None = None,
     threshold: float = DEFAULT_FILL,
     pair_id: str | None = None,
+    issue_public_key_hex: str | None = None,
 ) -> dict:
     """Match two PNGs by QR U, then by vote boxes. Order of the stack does not matter."""
     png_a = store.get(sha_a)
@@ -82,6 +86,21 @@ def try_commit_pair(
         }
         disagreements.append(rec)
         return {"ok": False, "code": "dual_scan_mismatch", "body": rec}
+    dup = duplicate_sheet_event(commitments, ua, png_sha256=sha_a)
+    found_dup = []
+    if dup:
+        found_dup.append(dup)
+        if duplicates is not None:
+            duplicates.append(dup)
+    found_sig = []
+    for sha, png in ((sha_a, png_a), (sha_b, png_b)):
+        ev = bad_sheet_signature(
+            png, book, issue_public_key_hex, png_sha256=sha
+        )
+        if ev:
+            found_sig.append(ev)
+            if bad_sigs is not None:
+                bad_sigs.append(ev)
     commit = {
         "@type": "ZTE.ImageCommitment",
         "png_sha256": sha_a,
@@ -98,7 +117,13 @@ def try_commit_pair(
             found.append(ev)
             if strays is not None:
                 strays.append(ev)
-    return {"ok": True, "body": commit, "stray_marks": found}
+    return {
+        "ok": True,
+        "body": commit,
+        "stray_marks": found,
+        "duplicate_sheets": found_dup,
+        "bad_signatures": found_sig,
+    }
 
 
 def _err(code: str, message: str, status: int) -> JSONResponse:
@@ -124,6 +149,8 @@ def create_app(
     app.state.commitments: list[dict] = []
     app.state.disagreements: list[dict] = []
     app.state.strays: list[dict] = []
+    app.state.duplicates: list[dict] = []
+    app.state.bad_sigs: list[dict] = []
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -246,18 +273,22 @@ def create_app(
                 return _err("missing_book", "body.book (ZTE.BallotBook) required", 400)
             knobs = body.get("knobs") or {}
             threshold = float(knobs.get("mark_fill_threshold") or DEFAULT_FILL)
+            pub = body.get("issue_public_key_hex")
             try:
                 out = try_commit_pair(
                     store,
                     app.state.commitments,
                     app.state.disagreements,
                     app.state.strays,
+                    app.state.duplicates,
+                    app.state.bad_sigs,
                     sha_a=sha_a,
                     sha_b=sha_b,
                     book=book,
                     vote_for=body.get("vote_for") or {},
                     threshold=threshold,
                     pair_id=body.get("pair_id"),
+                    issue_public_key_hex=pub,
                 )
             except KeyError as e:
                 return _err("missing_object", str(e), 404)
@@ -278,6 +309,8 @@ def create_app(
                 "status": "accepted",
                 "body": out["body"],
                 "stray_marks": out.get("stray_marks") or [],
+                "duplicate_sheets": out.get("duplicate_sheets") or [],
+                "bad_signatures": out.get("bad_signatures") or [],
             }
         if name == "PairScanPasses":
             book = body.get("book")
@@ -290,20 +323,37 @@ def create_app(
             knobs = body.get("knobs") or {}
             threshold = float(knobs.get("mark_fill_threshold") or DEFAULT_FILL)
             vote_for = body.get("vote_for") or {}
+            pub = body.get("issue_public_key_hex")
             by_u: dict[str, str] = {}
             try:
                 for sha in b_list:
                     u = read_printed_code(store.get(sha), book)
+                    if u in by_u:
+                        ev = duplicate_sheet_event(
+                            [{"pair_id": u}], u, png_sha256=sha
+                        )
+                        if ev:
+                            app.state.duplicates.append(ev)
                     by_u[u] = sha
             except (KeyError, ValueError) as e:
                 return _err("pass_b_unreadable", str(e), 400)
             committed = []
             unmatched_a = []
+            seen_a: set[str] = set()
             for sha in a_list:
                 try:
                     u = read_printed_code(store.get(sha), book)
                 except (KeyError, ValueError) as e:
                     return _err("pass_a_unreadable", str(e), 400)
+                if u in seen_a:
+                    ev = duplicate_sheet_event(
+                        [{"pair_id": u}], u, png_sha256=sha
+                    )
+                    if ev:
+                        app.state.duplicates.append(ev)
+                    unmatched_a.append(u)
+                    continue
+                seen_a.add(u)
                 sha_b = by_u.pop(u, None)
                 if not sha_b:
                     unmatched_a.append(u)
@@ -313,12 +363,15 @@ def create_app(
                     app.state.commitments,
                     app.state.disagreements,
                     app.state.strays,
+                    app.state.duplicates,
+                    app.state.bad_sigs,
                     sha_a=sha,
                     sha_b=sha_b,
                     book=book,
                     vote_for=vote_for,
                     threshold=threshold,
                     pair_id=u,
+                    issue_public_key_hex=pub,
                 )
                 committed.append(out)
             return {
@@ -364,6 +417,8 @@ def create_app(
                     "commitments": list(app.state.commitments),
                     "disagreements": list(app.state.disagreements),
                     "stray_marks": list(app.state.strays),
+                    "duplicate_sheets": list(app.state.duplicates),
+                    "bad_signatures": list(app.state.bad_sigs),
                 }
             }
         return _err("unknown_query", f"no handler for {name}", 404)

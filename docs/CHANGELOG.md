@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Poison pack: duplicate U and bad QR signature
+
+**What:** `PrintPoisonBatch` AirPrints a cloned issued `U` and a sheet signed with the wrong key. Capture emits `ZTE.DuplicateSheetEvent` and `ZTE.BadSheetSignature`. Boxes still commit. Not issued inventory.
+
+**Why:** The kitchen test should mix stuffed IDs and forged QRs without assembling each defect as its own atom.
+
+**How:** `services/ballot-production/poison.py`; `qr_auth.py`; `ten_ballot.py poison`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Stray ink is an event, not a crop
 
 **What:** Extra ink outside selection regions records `ZTE.StrayMarkEvent`. Boxes still commit. Sub-millimeter dust is ignored.

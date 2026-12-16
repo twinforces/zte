@@ -50,6 +50,8 @@ The same cached style is the **scrub base**. A marked camera PNG is never croppe
 
 **Issued QR is a signature over that U**, not the raw UUID and not a UUIDv7. Payload `{U}/p{page}.{sig}` signs `U`, page, style id, and style-page geometry hash with the jurisdiction issue key. Demo is Ed25519 (`IssueBallotSheet`, query `BallotIssuePublicKey`) and is **not** FIPS 201 PIV. Signature proves the issue key minted that sheet on that style. It does not name a voter. Stuffing still needs door ≈ paper. The issue private key is later a PIV; unlimited clerk minting is still an inventory/custody problem.
 
+**Kitchen poison pack** (`poison.poison_pack`, command `PrintPoisonBatch`): extra letter PDFs that clone an issued `U` or wear a signature from a throwaway key. One pile, not a catalog of one-off atoms. Ledger fact `ZTE.PoisonSheet` (`lab: true`). These rows are **not** `issued_sheets`. Capture must shout (`ZTE.DuplicateSheetEvent`, `ZTE.BadSheetSignature`).
+
 **Publish** (`PublishBallotDefinition`) snapshots `ZTE.BallotBook` as a **template**: barcode payload is `style_id/p{page}`, not a souvenir voter `U`. Query `PublishedBallotDefinition`. On-disk export is a pretty flow YAML forest (`GET /export/ballot-definition.yaml`, wrap 100, `!ZTE.*` tags). CQRS stays compact JSON.
 
 Multiple independent test-oracle services. Collusion of a single oracle with the office is not enough to hide a missed inject.

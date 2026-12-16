@@ -29,6 +29,7 @@ IMPLEMENTED_COMMANDS = {
     "IssueBallotSheet",
     "PrintIssuedSheet",
     "PrintIssuedBatch",
+    "PrintPoisonBatch",
 }
 IMPLEMENTED_QUERIES = {
     "PersonalStatus",

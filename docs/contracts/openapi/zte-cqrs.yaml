@@ -166,6 +166,7 @@ paths:
               - IssueBallotSheet
               - PrintIssuedSheet
               - PrintIssuedBatch
+              - PrintPoisonBatch
               - ShuffleLabHopper
               - LoadLabHopper
               - ScanNext

@@ -45,6 +45,7 @@ from layout import (
     style_page_hash,
     style_page_png,
 )
+from poison import DEFAULT_KINDS, poison_pack
 from print_ipp import MemoryPrintDriver, default_print_driver, pdf_sha256
 from sheet_sign import (
     ISSUE_KEY_ALG,
@@ -237,6 +238,7 @@ def create_app(
             "IssueBallotSheet",
             "PrintIssuedSheet",
             "PrintIssuedBatch",
+            "PrintPoisonBatch",
         ):
             if not seat:
                 return _err("unknown_actor", "actor_key_id is not an enrolled seat", 401)
@@ -435,6 +437,96 @@ def create_app(
             return _ok_cmd(
                 last_tx,
                 {"status": "accepted", "count": count, "sheets": sheets},
+            )
+
+        if name == "PrintPoisonBatch":
+            if seat != GOV_SEAT:
+                return _err(
+                    "gov_required",
+                    "election definition needs the government seat",
+                    403,
+                )
+            printer_id = (body.get("printer_id") or "").strip() or "memory"
+            precinct_id = (body.get("precinct_id") or "").strip() or "p1"
+            kinds = body.get("kinds") or list(DEFAULT_KINDS)
+            clone = (body.get("clone_printed_code") or "").strip()
+            if not clone:
+                row = ledger.con.execute(
+                    "SELECT printed_code FROM issued_sheets ORDER BY issued_at LIMIT 1"
+                ).fetchone()
+                clone = row[0] if row else ""
+            if "duplicate_u" in kinds and not clone:
+                return _err("missing_sheet", "IssueBallotSheet first to clone a U", 404)
+            spec_pid = precinct_id if precinct_id != "official-preview" else None
+            spec = _ballot_spec(ledger, precinct_id, spec_pid)
+            book, errors = layout_style(spec)
+            if errors:
+                return _err(
+                    "layout_failed",
+                    "; ".join(e.get("code", "error") for e in errors),
+                    400,
+                )
+            assert book is not None
+            key = ledger.ballot_issue_key
+            if key is None:
+                return _err("no_issue_key", "ballot issue key missing", 409)
+            try:
+                pack = poison_pack(
+                    book, clone_printed=clone, issue_key=key, kinds=kinds
+                )
+            except ValueError as e:
+                return _err("bad_poison", str(e), 400)
+            sheets = []
+            last_tx = ""
+            for item in pack:
+                pdf = paint_book_pdf(item["book"])
+                try:
+                    rec = printer.submit_pdf(
+                        printer_id,
+                        pdf,
+                        job_name=f"zte-poison-{item['kind']}-{item['printed_code'][:8]}",
+                    )
+                except ValueError as e:
+                    return _err("print_rejected", str(e), 400)
+                except RuntimeError as e:
+                    return _err("print_failed", str(e), 409)
+                pid = uuidv7()
+                tx = ledger.append_fact(
+                    "ZTE.PoisonSheet",
+                    {
+                        "@type": "ZTE.PoisonSheet",
+                        "id": pid,
+                        "kind": item["kind"],
+                        "printed_code": item["printed_code"],
+                        "clone_printed_code": clone or None,
+                        "printer_id": rec["printer_id"],
+                        "pdf_sha256": rec["pdf_sha256"],
+                        "pages": rec["pages"],
+                        "lab": True,
+                    },
+                )
+                last_tx = tx
+                sheets.append(
+                    {
+                        "kind": item["kind"],
+                        "printed_code": item["printed_code"],
+                        "payloads": item["payloads"],
+                        "pdf_sha256": rec["pdf_sha256"],
+                        "pages": rec["pages"],
+                        "printer_id": rec["printer_id"],
+                    }
+                )
+            if idem:
+                ledger.remember_idempotency(idem, last_tx)
+            return _ok_cmd(
+                last_tx,
+                {
+                    "status": "accepted",
+                    "count": len(sheets),
+                    "clone_printed_code": clone or None,
+                    "sheets": sheets,
+                    "note": "lab poison; not issued inventory",
+                },
             )
 
         return _err("unknown_command", f"no handler for {name}", 404)

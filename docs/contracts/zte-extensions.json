@@ -571,6 +571,43 @@
         "note": { "type": "string", "description": "Ink outside selection regions; none allowed" }
       }
     },
+    "ZTE.BadSheetSignature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "png_sha256", "detected_at", "code"],
+      "properties": {
+        "@type": { "const": "ZTE.BadSheetSignature" },
+        "png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "printed_code": { "type": "string" },
+        "code": { "type": "string", "description": "unsigned_or_malformed or bad_sheet_signature" },
+        "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
+      }
+    },
+    "ZTE.DuplicateSheetEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "printed_code", "detected_at"],
+      "properties": {
+        "@type": { "const": "ZTE.DuplicateSheetEvent" },
+        "printed_code": { "type": "string" },
+        "png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "note": { "type": "string" }
+      }
+    },
+    "ZTE.PoisonSheet": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["@type", "id", "kind", "printed_code"],
+      "properties": {
+        "@type": { "const": "ZTE.PoisonSheet" },
+        "id": { "$ref": "#/definitions/ZTE.UuidV7" },
+        "kind": { "enum": ["duplicate_u", "bad_signature"] },
+        "printed_code": { "type": "string" },
+        "clone_printed_code": { "type": "string" },
+        "lab": { "type": "boolean" }
+      }
+    },
     "ZTE.ScanDisagreement": {
       "type": "object",
       "additionalProperties": false,

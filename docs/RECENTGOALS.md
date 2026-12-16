@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Kitchen poison pack (active)
+
+**What:** Print duplicate-`U` and bad-signature sheets as one pack. Capture records events and still commits boxes.
+
+**Why:** Kitchen pile needs stuffed IDs and forged QRs without minting inventory. One-off atoms are tedious.
+
+**How:** `poison.poison_pack`; `PrintPoisonBatch`; `qr_auth`; `tests/harness/test_poison_pack.py`.
+
+**Hash:** pending
+
 ## Stray marks (active)
 
 **What:** Ink outside ovals, write-in crops, and the QR strip is `ZTE.StrayMarkEvent`. Dual-scan still commits boxes.

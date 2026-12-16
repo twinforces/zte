@@ -2,9 +2,11 @@
 """Issue and AirPrint ten ballots for the kitchen-table test.
 
 Marking, shuffling, and the two platen passes are human. Pairing is
-PairScanPasses after both scan lists exist.
+PairScanPasses after both scan lists exist. Poison stock is extra paper
+(duplicate U, bad QR signature), not issued inventory.
 
   python3 scripts/ten_ballot.py print
+  python3 scripts/ten_ballot.py poison
 """
 
 from __future__ import annotations
@@ -33,7 +35,7 @@ def _meta() -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("step", choices=["print"])
+    parser.add_argument("step", choices=["print", "poison"])
     parser.add_argument("--count", type=int, default=10)
     parser.add_argument("--precinct", default="p1")
     args = parser.parse_args()
@@ -58,6 +60,27 @@ def main() -> int:
         print("wrote", out)
         print("Mark with a sharpie. Scan right-way, shuffle, scan wrong-way.")
         print("Then PairScanPasses by U.")
+        print("Optional: python3 scripts/ten_ballot.py poison")
+        return 0
+    if args.step == "poison":
+        r = httpx.post(
+            f"{REG}/commands/PrintPoisonBatch",
+            json={
+                "meta": _meta(),
+                "body": {
+                    "precinct_id": args.precinct,
+                    "printer_id": PRINTER,
+                },
+            },
+            timeout=120.0,
+        )
+        print(r.status_code, r.text[:2000])
+        if r.status_code != 200:
+            return 1
+        out = ROOT / "docs" / "demo" / "ten_ballot_poison.json"
+        out.write_text(json.dumps(r.json(), indent=2) + "\n")
+        print("wrote", out)
+        print("Poison is extra paper. Mix into the pile. Not issued inventory.")
         return 0
     return 2
 
