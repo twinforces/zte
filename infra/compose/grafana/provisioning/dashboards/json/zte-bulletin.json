@@ -239,6 +239,24 @@
           "timeField": "recorded_at"
         }
       ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "zte-opensearch" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 33 },
+      "id": 15,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "orientation": "auto", "textMode": "auto", "colorMode": "value", "graphMode": "none", "justifyMode": "auto" },
+      "title": "Published image sets (public copy)",
+      "type": "stat",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "@type:ZTE.PublishedImageSet",
+          "metrics": [{ "type": "count", "id": "1" }],
+          "bucketAggs": [],
+          "timeField": "as_of"
+        }
+      ]
     }
   ],
   "schemaVersion": 39,

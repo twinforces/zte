@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Grafana PublishedImageSet panel
+
+**What:** Public bulletin dashboard counts `ZTE.PublishedImageSet` from OpenSearch.
+
+**Why:** Naming published hashes in markdown is not a query.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — PublishedImageSet query
 
 **What:** `GET /queries/PublishedImageSet?id=` returns the public cleaned-hash index. Omit id for the latest set.

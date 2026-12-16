@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Grafana PublishedImageSet panel (active)
+
+**What:** Grafana queries published cleaned-hash indexes on the bulletin.
+
+**Why:** A public image list nobody can count is theater.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## PublishedImageSet query (active)
 
 **What:** CQRS read for the public cleaned image-set index.

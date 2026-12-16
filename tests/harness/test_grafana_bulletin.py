@@ -29,6 +29,7 @@ REQUIRED = (
     "ZTE.RLASampleBias",
     "ZTE.WriteInDisagreement",
     "ZTE.Mulligan",
+    "ZTE.PublishedImageSet",
 )
 
 
@@ -52,3 +53,4 @@ def test_bulletin_dashboard_names_occupancy_and_rla_types() -> None:
     assert "@type:ZTE.RLAPaperDisagreement" in queries
     assert "@type:ZTE.CounterDisagreement" in queries
     assert "@type:ZTE.Mulligan" in queries
+    assert "@type:ZTE.PublishedImageSet" in queries
