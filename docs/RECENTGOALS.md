@@ -8,7 +8,7 @@
 
 **How:** `query.PersonalStatus`; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `915124033aafda917ab254cd440ba984a734ab66`
 
 ## PublicAggregates query meter omits path (active)
 

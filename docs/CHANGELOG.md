@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `915124033aafda917ab254cd440ba984a734ab66`
 
 ## 2026-12-16 — PublicAggregates query meter omits path
 
