@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Go occupancy counter
+
+**What:** Independent Go classifier on the mayor `fixture_suite` PNGs. Mean darkness inside a 0.6-radius ellipse versus the public fill threshold. Occupancy bits including overvotes.
+
+**Why:** C++ alone is still one vendor. Classification must not be copied from `wire_read` or the C++ inner-half count.
+
+**How:** `services/counters/go/`; stdlib `image/png`; `pytest tests/harness/test_go_counter.py`. Rust and CVR/ERR wait.
+
+**Hash:** pending
+
 ## 2026-12-16 — First C++ occupancy counter
 
 **What:** Independent C++ classifier on the mayor `fixture_suite` PNGs. Inner-half oval, luma < 128, public fill threshold. Occupancy bits including overvotes. No handwriting. No shared mark library.

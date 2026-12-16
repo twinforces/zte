@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Go occupancy counter (active)
+
+**What:** Go `zte-counter-go` reads the same fixture PNGs and emits occupancy `ZTE.WireBallot` bits.
+
+**Why:** A second independent stack is the point of the triple. Sharing C++ fill would be one vendor.
+
+**How:** Mean darkness in a 0.6-radius ellipse. `pytest tests/harness/test_go_counter.py`.
+
+**Hash:** pending
+
 ## First C++ occupancy counter (active)
 
 **What:** C++ `zte-counter-cpp` reads fixture PNGs plus published ovals and emits occupancy `ZTE.WireBallot` bits.

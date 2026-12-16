@@ -63,3 +63,6 @@ infra/grafana/native/run/
 
 # C++ counter build tree
 services/counters/cpp/build/
+
+# Go counter build tree
+services/counters/go/build/
