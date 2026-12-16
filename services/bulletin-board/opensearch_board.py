@@ -7,7 +7,7 @@ from typing import Callable
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from board import DOC_IDS
+from board import DOC_IDS, bulletin_doc_id
 
 
 class OpenSearchBulletinBoard:
@@ -76,11 +76,14 @@ class OpenSearchBulletinBoard:
 
     def publish(self, doc: dict) -> None:
         t = doc.get("@type")
-        doc_id = DOC_IDS.get(t or "")
-        if not doc_id:
+        keyed = bulletin_doc_id(doc)
+        base = DOC_IDS.get(t or "")
+        if not base:
             raise ValueError(f"not a public bulletin type: {t}")
         self.ensure_index()
-        self._request("PUT", f"/{self.index}/_doc/{doc_id}", doc)
+        self._request("PUT", f"/{self.index}/_doc/{keyed}", doc)
+        if keyed != base:
+            self._request("PUT", f"/{self.index}/_doc/{base}", doc)
 
     def latest(self, type_name: str) -> dict | None:
         doc_id = DOC_IDS.get(type_name)

@@ -15,11 +15,29 @@ class BulletinBoardDriver(Protocol):
     def latest(self, type_name: str) -> dict | None: ...
 
 
+def bulletin_doc_id(doc: dict) -> str:
+    """OpenSearch _id. Image sets must not clobber each other."""
+    t = doc.get("@type") or ""
+    base = DOC_IDS.get(t)
+    if not base:
+        raise ValueError(f"not a public bulletin type: {t}")
+    extra = (
+        doc.get("image_set_id")
+        or doc.get("id")
+        or doc.get("sample_id")
+        or doc.get("crop_id")
+    )
+    if extra:
+        return f"{base}:{extra}"
+    return base
+
+
 class MemoryBulletinBoard:
     """Harness fake. Same JSON as OpenSearch, no HTTP."""
 
     def __init__(self) -> None:
         self._latest: dict[str, dict] = {}
+        self._by_id: dict[str, dict] = {}
 
     def publish(self, doc: dict) -> None:
         t = doc.get("@type")
@@ -27,10 +45,16 @@ class MemoryBulletinBoard:
             raise ValueError("bulletin document needs @type")
         if t not in PUBLIC_TYPES:
             raise ValueError(f"not a public bulletin type: {t}")
-        self._latest[t] = dict(doc)
+        rec = dict(doc)
+        self._latest[t] = rec
+        self._by_id[bulletin_doc_id(doc)] = rec
 
     def latest(self, type_name: str) -> dict | None:
         row = self._latest.get(type_name)
+        return dict(row) if row else None
+
+    def get(self, doc_id: str) -> dict | None:
+        row = self._by_id.get(doc_id)
         return dict(row) if row else None
 
 

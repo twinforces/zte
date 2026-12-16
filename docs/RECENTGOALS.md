@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Bulletin ids per image set (active)
+
+**What:** Public occupancy and RLA docs key by image set so they do not clobber.
+
+**Why:** `latest(type)` as the only store hid the previous precinct.
+
+**How:** `bulletin_doc_id`; `pytest tests/harness/test_bulletin_board.py`.
+
+**Hash:** pending
+
 ## Mulligan query (active)
 
 **What:** CQRS read for a recorded mulligan.

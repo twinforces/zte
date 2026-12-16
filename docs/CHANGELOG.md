@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Bulletin ids per image set
+
+**What:** Bulletin `_id` includes `image_set_id` (or sample/crop id). Two occupancy sets no longer overwrite. `latest(type)` remains the last write.
+
+**Why:** One OccupancyWires document for the county hid every other set.
+
+**How:** `bulletin_doc_id`; `pytest tests/harness/test_bulletin_board.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Mulligan query
 
 **What:** `GET /queries/Mulligan?id=` returns the recorded government decision for an image set.

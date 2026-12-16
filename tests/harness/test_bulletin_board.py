@@ -11,7 +11,7 @@ from urllib.request import Request
 from fastapi.testclient import TestClient
 
 from app import create_app
-from board import MemoryBulletinBoard
+from board import MemoryBulletinBoard, bulletin_doc_id
 from http_helpers import commit_register
 from opensearch_board import OpenSearchBulletinBoard
 
@@ -32,6 +32,27 @@ def test_memory_board_refuses_pii_types() -> None:
         }
     )
     assert bb.latest("ZTE.PublishedImageSet")["image_set_id"] == "set-1"
+
+
+def test_two_image_sets_do_not_clobber() -> None:
+    bb = MemoryBulletinBoard()
+    for sid in ("set-a", "set-b"):
+        bb.publish(
+            {
+                "@type": "ZTE.OccupancyWires",
+                "image_set_id": sid,
+                "wires": [],
+                "wires_sha256": "a" * 64,
+                "as_of": "2026-12-16T00:00:00Z",
+            }
+        )
+    assert bb.latest("ZTE.OccupancyWires")["image_set_id"] == "set-b"
+    assert bb.get(bulletin_doc_id({"@type": "ZTE.OccupancyWires", "image_set_id": "set-a"}))[
+        "image_set_id"
+    ] == "set-a"
+    assert bulletin_doc_id({"@type": "ZTE.OccupancyWires", "image_set_id": "set-a"}) == (
+        "occupancy-wires:set-a"
+    )
 
 
 def test_register_publishes_name_frequencies() -> None:
