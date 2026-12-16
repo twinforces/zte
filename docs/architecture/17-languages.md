@@ -10,7 +10,7 @@ Practical Mac-runnable first implementations: Python, Go, Rust, C++ (Apple clang
 
 ## Preference order (when we write the first copy)
 
-1. **C++** as LCD for imaging, SHA-256 of files, selection-region geometry, anything that must be bit-identical across counters and scanners.
+1. **C++** as LCD for SHA-256 of **stored file bytes** and selection-region geometry. Not JPEG decode, not PNG decode, not mark classification. Scanner JPEG becomes PNG in capture. Bit-identical hashing is of the stored object, not a shared rasterizer.
 2. **Go**
 3. **Rust**
 4. **Python** (harness, Playwright, synthetic data, Jepsen-style driver tests, and the first registration service if that gets tests green on a laptop).
@@ -22,9 +22,9 @@ A second implementation of the same driver in another language is a feature. It 
 
 ## Triple counters
 
-Independent codebases, in order: **C++**, **Go**, **Rust**. They consume the same published image set and emit NIST CVR + ERR hashes. They may call a **shared C++ LCD** only for hashing files and rectangle math if that LCD contains **no mark classification**. Classification stays inside each counter. Additional counters in other languages are welcome if they pass the public suite.
+Independent codebases, in order: **C++**, **Go**, **Rust**. They consume the same published image set and emit NIST CVR + ERR hashes. They may call a **shared C++ LCD** only for hashing stored files and rectangle math if that LCD contains **no mark classification and no image codec**. Classification stays inside each counter. JPEG from a platen is capture’s problem. Additional counters in other languages are welcome if they pass the public suite.
 
-Occupancy CLIs: C++, Go, and Rust under `services/counters/`. They emit `ZTE.WireBallot` bits, not CVR yet. Shared LCD: `services/counters/lcd/` SHA-256 of stored file bytes. `pytest tests/harness/test_lcd_sha256.py`.
+Occupancy CLIs: C++, Go, and Rust under `services/counters/`. They emit `ZTE.WireBallot` bits, not CVR yet. Shared LCD: `services/counters/lcd/` SHA-256 of stored file bytes and packed-gray rectangle copy. `pytest tests/harness/test_lcd_sha256.py`.
 
 ## Mobile
 

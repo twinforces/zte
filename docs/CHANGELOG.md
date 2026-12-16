@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — LCD does not decode JPEG
+
+**What:** Shared C++ LCD stays hash + rectangle copy. JPEG from a platen is capture, not a common rasterizer.
+
+**Why:** A shared JPEG decode is a common-mode pixel pipeline. Three counters that share libjpeg are one counter.
+
+**How:** `lcd.cpp`; `pytest tests/harness/test_lcd_sha256.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OccupancyTamper query error omits set id
 
 **What:** `GET /queries/OccupancyTamper` 404 counts `query.OccupancyTamper.error`. The set id is not a tag.

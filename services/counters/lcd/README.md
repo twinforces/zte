@@ -1,6 +1,6 @@
 # C++ LCD
 
-**Why:** Counters may share hashing of stored file bytes and a pixel rectangle copy. They must not share mark classification.
+**Why:** Counters may share hashing of stored file bytes and a pixel rectangle copy. They must not share mark classification or an image codec. Scanner JPEG becomes PNG in capture. The LCD does not decode JPEG.
 
 `--sha256` prints SHA-256 of the file as stored.
 

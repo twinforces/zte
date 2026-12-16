@@ -33,6 +33,10 @@ def test_lcd_sha256_matches_hashlib(tmp_path: Path) -> None:
     assert out.strip() == expect
     src = SRC.read_text(encoding="utf-8")
     assert "No mark classification" in src
+    assert "No JPEG decode" in src
+    low = src.lower()
+    assert "libjpeg" not in low
+    assert "#include <jpeglib" not in low
 
 
 def test_lcd_copy_rect_writes_pgm(tmp_path: Path) -> None:

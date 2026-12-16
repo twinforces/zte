@@ -1,6 +1,6 @@
 // Shared C++ LCD: SHA-256 of stored file bytes, and copy of a packed
-// grayscale rectangle. No mark classification. Counters must not call
-// this to decide mark/no-mark.
+// grayscale rectangle. No mark classification. No JPEG decode. Counters
+// must not call this to decide mark/no-mark or to rasterize a camera.
 
 #include <CommonCrypto/CommonDigest.h>
 

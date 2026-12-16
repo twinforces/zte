@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## LCD does not decode JPEG (active)
+
+**What:** LCD has no image codec.
+
+**Why:** Stored PNG bytes are the object. Decode is not geometry.
+
+**How:** `lcd.cpp`; `pytest tests/harness/test_lcd_sha256.py`.
+
+**Hash:** pending
+
 ## OccupancyTamper query error omits set id (active)
 
 **What:** OccupancyTamper query errors omit the set id.
