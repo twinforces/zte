@@ -11,6 +11,6 @@ Compose Grafana is still valid (`docker compose up grafana`). This tree is the b
 ./down.sh
 ```
 
-`up.sh` looks for `grafana` or `grafana-server` on `PATH` (Homebrew `grafana` formula). It does not download a binary. Dashboard JSON is reused from [compose provisioning](../../compose/grafana/provisioning/dashboards/json/).
+`up.sh` looks for `grafana` or `grafana-server` on `PATH` (Homebrew `grafana` formula). It does not download a binary. Dashboard JSON is reused from [compose provisioning](../../compose/grafana/provisioning/dashboards/json/). Bulletin JSON is OpenSearch. Timer p95 / `m1_rate` is the `zte-timers` dashboard (`zte-otlp`), not the bulletin index.
 
 Handlers never talk to Grafana. They talk `ObservabilityDriver` / `BulletinBoardDriver`.

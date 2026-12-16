@@ -18,7 +18,7 @@ The port is `ObservabilityDriver`. Default implementation is **`NullObservabilit
 
 OpenTelemetry instrumentation. OTLP to Grafana Tempo. Query in Grafana.
 
-Grafana itself may be the **Compose image** or a **native** `grafana server` on the laptop ([infra/grafana/native](../../infra/grafana/native/)), same dashboard JSON, localhost datasources. Docker is not required to look at the bulletin. The ZTE folder dashboard reads public occupancy agreement, occupancy digest, RLA `n`, and detection types. Handlers still do not import Grafana. `pytest tests/harness/test_grafana_bulletin.py`.
+Grafana itself may be the **Compose image** or a **native** `grafana server` on the laptop ([infra/grafana/native](../../infra/grafana/native/)), same dashboard JSON, localhost datasources. Docker is not required to look at the bulletin. The ZTE folder has two viewers: bulletin JSON over OpenSearch, and **timers** (`zte-timers.json`) over OTLP `p95` / `m1_rate`. Do not chart a public copy document as latency. Handlers still do not import Grafana. `pytest tests/harness/test_grafana_bulletin.py tests/harness/test_grafana_timers.py`.
 
 ## Search / public read models
 

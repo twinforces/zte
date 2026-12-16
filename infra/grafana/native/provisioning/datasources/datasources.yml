@@ -17,3 +17,8 @@ datasources:
     type: tempo
     access: proxy
     url: http://127.0.0.1:3200
+  - name: OTLP metrics
+    uid: zte-otlp
+    type: prometheus
+    access: proxy
+    url: http://127.0.0.1:4318

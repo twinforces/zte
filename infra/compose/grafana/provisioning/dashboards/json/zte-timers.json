@@ -1,0 +1,58 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "content": "p95 and `m1_rate` live on ObservabilityDriver Timers exported over OTLP. This dashboard is not the OpenSearch bulletin. Do not chart `ZTE.OccupancyWires` or any `@type` document as latency.\n\nMeter names are `method.op`. Ids stay out of names and tags. p95 stays at max until 20 samples (`q*(n+1)`).",
+        "mode": "markdown"
+      },
+      "title": "Why this dashboard",
+      "type": "text"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "zte-otlp" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "id": 2,
+      "title": "Timer p95",
+      "type": "timeseries",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "zte_timer_p95",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "zte-otlp" },
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "id": 3,
+      "title": "Timer m1_rate",
+      "type": "timeseries",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "zte_timer_m1_rate",
+          "legendFormat": "m1"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["zte", "observability", "otlp"],
+  "templating": { "list": [] },
+  "time": { "from": "now-6h", "to": "now" },
+  "title": "ZTE timers",
+  "uid": "zte-timers",
+  "version": 1
+}

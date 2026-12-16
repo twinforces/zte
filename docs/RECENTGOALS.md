@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Grafana timer dashboard charts OTLP p95 (active)
+
+**What:** Grafana has a timer dashboard beside the bulletin.
+
+**Why:** Operators must chart p95 where the Timer lives.
+
+**How:** `zte-timers.json`; `pytest tests/harness/test_grafana_timers.py`.
+
+**Hash:** pending
+
 ## partitioned append times; refuse stays a count (active)
 
 **What:** Successful partitioned appends are Timers. Refuses stay counts.

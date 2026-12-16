@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Grafana timer dashboard charts OTLP p95
+
+**What:** `zte-timers.json` charts `zte_timer_p95` / `m1_rate` on `zte-otlp`. It is not the OpenSearch bulletin.
+
+**Why:** p95 lives on ObservabilityDriver Timers. Occupancy JSON is not latency.
+
+**How:** `zte-timers.json`; `pytest tests/harness/test_grafana_timers.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — partitioned append times; refuse stays a count
 
 **What:** Healed `PartitionedLedgerDriver.append` times `append.PartitionedLedgerDriver`. Partition refuse stays `partition.LedgerDriver` count.
