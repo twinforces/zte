@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Counting official alerts omit set ids (active)
+
+**What:** Counting sends official mulligan and disagreement pushes without set ids on the meter.
+
+**Why:** A cheating stack must shout. The shout is not a CVR.
+
+**How:** `create_app(notification_driver=)`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## Test-ballot commands omit wire meters (active)
 
 **What:** Seat commands commit and reveal a WireBallot intent. Observed meters omit ids and marks.

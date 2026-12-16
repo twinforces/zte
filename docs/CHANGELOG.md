@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Counting official alerts omit set ids
+
+**What:** `TriggerMulligan` and counter disagreement send `ZTE.OfficialAlert` (`mulligan` / `disagreement`). Payload has no set or ballot ids. Meters stay `send.NotificationDriver`. Push failure does not unwind.
+
+**Why:** Officials need an out-of-band shout. A series per image set hides the office-wide rate. APNs is not a counting dependency.
+
+**How:** `_official_alert`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Test-ballot commands omit wire meters
 
 **What:** `CommitTestBallot` / `RevealTestBallot` go through `OracleDriver`. Reveal is 409 until `NoteImageCommitment` for that `U`. Ledger facts carry `commit_id`, not mark bits. Meters omit commit ids and ovals.

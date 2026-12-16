@@ -21,7 +21,8 @@ _HERE = Path(__file__).resolve().parent
 _REG = _HERE.parent / "registration"
 _OBS = _HERE.parent / "observability"
 _BB = _HERE.parent / "bulletin-board"
-for p in (_HERE, _REG, _OBS, _BB):
+_NOTIFY = _HERE.parent / "notification"
+for p in (_HERE, _REG, _OBS, _BB, _NOTIFY):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
@@ -29,6 +30,7 @@ from agree import compare_occupancy, utc_now
 from board import MemoryBulletinBoard, observe_board
 from nist_out import compare_counter_reports
 from gelf import from_env as log_from_env
+from notify import NullNotificationDriver, observe_notify
 from observability import from_env as obs_from_env, observe_http
 from occupancy import MemoryOccupancy, observe_occupancy, occupancy_wires_doc
 from virtual_shuffle import virtual_shuffle
@@ -43,6 +45,17 @@ HARD_DELETE_NAMES = {
     "PurgeVoter",
     "EraseVoter",
 }
+
+
+def _official_alert(notify: Any, kind: str) -> None:
+    """EEL-derived official push. Set ids stay off the payload. Failure must not unwind."""
+    try:
+        notify.send(
+            "official",
+            {"@type": "ZTE.OfficialAlert", "kind": kind, "at": utc_now()},
+        )
+    except Exception:
+        return
 
 
 def _err(code: str, message: str, status: int, extra: dict | None = None) -> JSONResponse:
@@ -98,6 +111,7 @@ def create_app(
     occupancy: Any | None = None,
     bulletin: Any | None = None,
     log: Any | None = None,
+    notification_driver: Any | None = None,
 ) -> FastAPI:
     obs = observability if observability is not None else obs_from_env()
     logsink = log if log is not None else log_from_env()
@@ -105,11 +119,14 @@ def create_app(
     occ = observe_occupancy(occ, obs)
     board = bulletin if bulletin is not None else MemoryBulletinBoard()
     board = observe_board(board, obs)
+    notify = notification_driver or NullNotificationDriver()
+    notify = observe_notify(notify, obs)
     app = FastAPI(title="ZTE counting")
     app.state.observability = obs
     app.state.log = logsink
     app.state.occupancy = occ
     app.state.bulletin = board
+    app.state.notification = notify
     app.state.reports: dict[str, list[dict]] = {}
     app.state.agreements: dict[str, dict] = {}
     app.state.disagreements: dict[str, dict] = {}
@@ -135,6 +152,7 @@ def create_app(
             "agreements": len(app.state.agreements),
             "observability": type(obs).__name__,
             "bulletin": type(board).__name__,
+            "notification": type(getattr(notify, "inner", notify)).__name__,
         }
 
     @app.get("/writein-crops/{crop_id}")
@@ -218,6 +236,7 @@ def create_app(
                 occ.put_disagreed(set_id)
                 board.publish(out["agreement"])
                 board.publish(out["disagreement"])
+                _official_alert(notify, "disagreement")
                 return _err(
                     "counter_disagreement",
                     "counters disagree; no silent average",
@@ -253,6 +272,7 @@ def create_app(
                 rec["image_set_id"] = body.get("image_set_id")
             app.state.mulligans.append(rec)
             board.publish(rec)
+            _official_alert(notify, "mulligan")
             return {"accepted": True, "status": "accepted", "body": rec}
         if name == "RecordVirtualShuffle":
             seed = (body.get("seed") or "").strip()

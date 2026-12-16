@@ -15,6 +15,7 @@ from board import MemoryBulletinBoard, bulletin_doc_id
 from nist_out import canonical_sha256
 from occupancy import MemoryOccupancy, occupancy_wires_doc
 from observability import MemoryObservabilityDriver
+from notify import MemoryNotificationDriver
 
 _APP = Path(__file__).resolve().parents[2] / "services" / "counting" / "app.py"
 
@@ -69,6 +70,7 @@ def test_health_and_hard_delete_and_xml() -> None:
     assert h["ok"] is True
     assert h["service"] == "counting"
     assert h["observability"] == "MemoryObservabilityDriver"
+    assert h["notification"] == "NullNotificationDriver"
     bad = _cmd(client, "HardDeleteVoter", {"id": "x"})
     assert bad.status_code == 400
     assert bad.json()["code"] == "hard_delete_forbidden"
@@ -417,6 +419,62 @@ def test_mulligan_records_decision_does_not_void() -> None:
     assert q.json()["body"]["status"] == "agreed"
     missing = _cmd(client, "TriggerMulligan", {})
     assert missing.status_code == 400
+
+
+def test_mulligan_official_alert_omits_set_id() -> None:
+    obs = MemoryObservabilityDriver()
+    inner = MemoryNotificationDriver()
+    client = TestClient(
+        _create_app()(observability=obs, notification_driver=inner)
+    )
+    _cmd(client, "RecordCounterReport", _report("cpp"))
+    _cmd(client, "RecordCounterReport", _report("go"))
+    _cmd(client, "RecordCounterReport", _report("rust"))
+    race = _cmd(
+        client,
+        "TriggerMulligan",
+        {"reason": "counters disagreed in another set", "image_set_id": "set-1"},
+    )
+    assert race.status_code == 200
+    assert inner.sent[-1]["payload"]["kind"] == "mulligan"
+    assert "set-1" not in str(inner.sent[-1]["payload"])
+    names = [c["name"] for c in obs.counts]
+    assert "send.NotificationDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-1" not in blob
+    assert "U-FIX-1" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+
+
+def test_counter_disagreement_official_alert_omits_set_id() -> None:
+    obs = MemoryObservabilityDriver()
+    inner = MemoryNotificationDriver()
+    client = TestClient(
+        _create_app()(observability=obs, notification_driver=inner)
+    )
+    _cmd(client, "RecordCounterReport", _report("cpp"))
+    _cmd(client, "RecordCounterReport", _report("go"))
+    third = _cmd(client, "RecordCounterReport", _report("rust", flip=True))
+    assert third.status_code == 409
+    assert inner.sent[-1]["payload"]["kind"] == "disagreement"
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-1" not in blob
+    assert "U-FIX-1" not in blob
+
+
+def test_official_alert_failure_does_not_unwind_mulligan() -> None:
+    class _Boom:
+        def send(self, channel: str, payload: dict) -> dict:
+            raise RuntimeError("push down")
+
+    client = TestClient(_create_app()(notification_driver=_Boom()))
+    _cmd(client, "RecordCounterReport", _report("cpp"))
+    _cmd(client, "RecordCounterReport", _report("go"))
+    _cmd(client, "RecordCounterReport", _report("rust"))
+    race = _cmd(client, "TriggerMulligan", {"reason": "observer said so"})
+    assert race.status_code == 200
+    assert race.json()["body"]["@type"] == "ZTE.Mulligan"
 
 
 def test_record_virtual_shuffle_command_meter_omits_ids() -> None:
