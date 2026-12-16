@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## PublishedImageSet query meter omits set id (active)
+
+**What:** PublishedImageSet query timers omit the set id.
+
+**Why:** A series per published set hides the office-wide rate.
+
+**How:** `query.PublishedImageSet`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## ImageSet query meter omits path (active)
 
 **What:** ImageSet query timers omit the path.

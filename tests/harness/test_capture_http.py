@@ -55,6 +55,20 @@ def test_image_set_query_meter_omits_path() -> None:
         assert "id" not in c["tags"]
 
 
+def test_published_image_set_query_meter_omits_set_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_capture_create_app()(observability=obs))
+    sid = "set-should-not-appear"
+    client.get("/queries/PublishedImageSet", params={"id": sid})
+    names = [c["name"] for c in obs.counts]
+    assert "query.PublishedImageSet" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert sid not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+
+
 def test_capture_object_store_meter_omits_digest() -> None:
     png = (
         b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
