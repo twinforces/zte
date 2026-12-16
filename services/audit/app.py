@@ -238,6 +238,12 @@ def create_app(
                     "counters disagree; no occupancy to audit",
                     409,
                 )
+            if st == "tampered":
+                return _err(
+                    "occupancy_tamper",
+                    "OccupancyWires.wires_sha256 does not match wires",
+                    409,
+                )
             cvr = occ.agreed_wire(set_id, ballot_id)
             if cvr is None:
                 if st == "agreed":

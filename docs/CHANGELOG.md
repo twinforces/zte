@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Occupancy wires_sha256 tamper
+
+**What:** `HttpOccupancyDriver` treats a `wires_sha256` that does not match the wires as `tampered`. RLA comparison is 409 `occupancy_tamper`.
+
+**Why:** Publishing a digest is useless if the reader ignores a rewrite.
+
+**How:** `occupancy.py`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — CounterAgreement occupancy_sha256
 
 **What:** Agreed `ZTE.CounterAgreement` carries `occupancy_sha256`, the same digest as `OccupancyWires.wires_sha256`.

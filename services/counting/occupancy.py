@@ -85,21 +85,29 @@ class HttpOccupancyDriver:
             body = {}
         return r.status_code, body
 
-    def agreement_status(self, image_set_id: str) -> str | None:
-        code, body = self._query(image_set_id)
-        if code == 200:
-            return "agreed"
-        if body.get("code") == "counter_disagreement":
-            return "disagreed"
-        return None
-
-    def agreed_wires(self, image_set_id: str) -> list[dict] | None:
+    def _payload(self, image_set_id: str) -> tuple[str | None, list[dict] | None]:
         code, body = self._query(image_set_id)
         if code != 200:
-            return None
-        wires = (body.get("body") or {}).get("wires")
+            if body.get("code") == "counter_disagreement":
+                return "disagreed", None
+            return None, None
+        doc = body.get("body") or {}
+        wires = doc.get("wires")
         if not isinstance(wires, list):
-            return None
+            return None, None
+        claimed = doc.get("wires_sha256")
+        if claimed:
+            expect = occupancy_wires_doc(image_set_id, wires)["wires_sha256"]
+            if claimed != expect:
+                return "tampered", None
+        return "agreed", wires
+
+    def agreement_status(self, image_set_id: str) -> str | None:
+        st, _ = self._payload(image_set_id)
+        return st
+
+    def agreed_wires(self, image_set_id: str) -> list[dict] | None:
+        _, wires = self._payload(image_set_id)
         return wires
 
     def agreed_wire(self, image_set_id: str, ballot_id: str) -> dict | None:

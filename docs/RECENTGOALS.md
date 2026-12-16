@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Occupancy wires_sha256 tamper (active)
+
+**What:** Rewritten occupancy wires with a stale digest are DETECTED.
+
+**Why:** A bulletin copy that lies must not become the RLA CVR.
+
+**How:** `HttpOccupancyDriver` `tampered`; 409 `occupancy_tamper`.
+
+**Hash:** pending
+
 ## CounterAgreement occupancy_sha256 (active)
 
 **What:** CounterAgreement points at OccupancyWires via `occupancy_sha256`.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -445,6 +446,58 @@ def test_http_occupancy_driver_maps_disagreement() -> None:
     assert third.status_code == 409
     assert drv.agreement_status("set-http-bad") == "disagreed"
     assert drv.agreed_wires("set-http-bad") is None
+
+
+def test_http_occupancy_driver_detects_rewritten_wires() -> None:
+    counting = TestClient(_create_counting_app()())
+    wires = [_wire(u, "dan") for u in IDS]
+    for counter_id in ("cpp", "go", "rust"):
+        assert (
+            _cmd(
+                counting,
+                "RecordCounterReport",
+                {"counter_id": counter_id, "image_set_id": "set-tamper", "wires": wires},
+            ).status_code
+            == 200
+        )
+    honest = counting.get("/queries/OccupancyWires", params={"id": "set-tamper"}).json()
+    forged = deepcopy(honest)
+    forged["body"]["wires"][0]["marks"][0]["state"] = "mark"
+
+    class _Resp:
+        def __init__(self, payload: dict):
+            self.status_code = 200
+            self._payload = payload
+
+        def json(self) -> dict:
+            return self._payload
+
+    drv = HttpOccupancyDriver(lambda path, params: _Resp(forged))
+    assert drv.agreement_status("set-tamper") == "tampered"
+    assert drv.agreed_wires("set-tamper") is None
+    audit = TestClient(_create_app()(occupancy=drv))
+    rec = _cmd(
+        audit,
+        "DrawRLASample",
+        {
+            "seed": "beacon-11",
+            "alpha": ALPHA,
+            "diluted_margin": MARGIN,
+            "image_set_id": "set-tamper",
+            "ids": IDS,
+        },
+    ).json()["body"]
+    r = _cmd(
+        audit,
+        "RecordRLAComparison",
+        {
+            "sample_id": rec["id"],
+            "ballot_id": rec["order"][0],
+            "paper_marks": _paper(rec["order"][0], "dan"),
+        },
+    )
+    assert r.status_code == 409
+    assert r.json()["code"] == "occupancy_tamper"
 
 
 def test_occupancy_from_env_stays_memory_without_url(monkeypatch: pytest.MonkeyPatch) -> None:

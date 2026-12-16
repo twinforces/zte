@@ -12,7 +12,7 @@ RLA judges paper against occupancy the three counters already agreed. A clerk bo
 
 **Harness:** `MemoryOccupancy` (counting writes `put_agreed` / `put_disagreed`). Pytest may share that object.
 
-**Live:** `HttpOccupancyDriver` `GET /queries/OccupancyWires` on counting (`ZTE_COUNTING_URL`). Unset stays memory. 409 `counter_disagreement` is disagreed. 409 `no_agreed_occupancy` is missing.
+**Live:** `HttpOccupancyDriver` `GET /queries/OccupancyWires` on counting (`ZTE_COUNTING_URL`). Unset stays memory. 409 `counter_disagreement` is disagreed. 409 `no_agreed_occupancy` is missing. A `wires_sha256` that does not match the wires is `tampered` (409 `occupancy_tamper`).
 
 `ZTE.OccupancyWires` carries `wires_sha256`: SHA-256 of canonical JSON of the wires sorted by `ballot_id`. A restack is not DETECTED. A mark rewrite is.
 
