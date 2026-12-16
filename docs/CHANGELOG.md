@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `passkey_placeholder.py`; commands `BeginPasskeyChallenge`, `FinishPasskeyRegister`, `FinishPasskeyUnlock`; disclaimer banner in `Official.jsx`.
 
-**Hash:** pending
+**Hash:** `ab490ff008712e1455cea20c96f02cd28fc84ebb`
 
 ## 2026-12-15 — Platform passkeys placeholder
 

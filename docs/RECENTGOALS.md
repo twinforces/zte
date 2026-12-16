@@ -8,7 +8,7 @@
 
 **How:** `passkey_placeholder.py`; `/official` banner; [25-auth-piv.md](architecture/25-auth-piv.md).
 
-**Hash:** pending
+**Hash:** `ab490ff008712e1455cea20c96f02cd28fc84ebb`
 
 ## Official console + OpenAPI docs (active)
 
