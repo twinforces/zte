@@ -8,7 +8,7 @@
 
 **How:** Locked in CHOICES and [09](architecture/09-counting.md). Physical CUPS and PIV issue key still later.
 
-**Hash:** pending
+**Hash:** `f6e23a5bbfceabfc791f04bebd8c46f0ee4e478c`
 
 ## Signed sheet QR (active)
 

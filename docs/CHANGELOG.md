@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** CHOICES row; [09-counting.md](architecture/09-counting.md).
 
-**Hash:** pending
+**Hash:** `f6e23a5bbfceabfc791f04bebd8c46f0ee4e478c`
 
 ## 2026-12-15 — Issued QR is a signature over random U
 
