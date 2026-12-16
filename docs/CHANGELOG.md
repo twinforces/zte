@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** counting `app.py`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `fb840c7553b64674254bfeba976fd0ef31678c15`
 
 ## 2026-12-16 — WriteInMarks query
 

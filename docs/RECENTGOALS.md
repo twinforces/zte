@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/CounterDisagreement`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `fb840c7553b64674254bfeba976fd0ef31678c15`
 
 ## WriteInMarks query (active)
 
