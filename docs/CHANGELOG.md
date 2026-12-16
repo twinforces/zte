@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Audit wraps OccupancyDriver
+
+**What:** Audit `create_app` wraps occupancy. `GET OccupancyWires` records `agreed_wires.OccupancyDriver` without the set id.
+
+**Why:** RLA reads must be countable the same way counting writes are.
+
+**How:** `observe_occupancy`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Counting wraps OccupancyDriver
 
 **What:** Counting `create_app` wraps occupancy in `ObservedOccupancyDriver`. Agreement writes `put_agreed.OccupancyDriver` with no set id.

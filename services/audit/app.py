@@ -25,7 +25,11 @@ for p in (_HERE, _REG, _OBS, _BB, _COUNT):
 
 from board import MemoryBulletinBoard
 from observability import from_env as obs_from_env, observe_http
-from occupancy import from_env as occupancy_from_env, occupancy_wires_doc
+from occupancy import (
+    from_env as occupancy_from_env,
+    observe_occupancy,
+    occupancy_wires_doc,
+)
 from observer import observer_report, public_index, utc_now
 from rla import compare_paper, draw_sample, expand_sample, order_matches
 
@@ -56,6 +60,7 @@ def create_app(
     obs = observability if observability is not None else obs_from_env()
     board = bulletin if bulletin is not None else MemoryBulletinBoard()
     occ = occupancy if occupancy is not None else occupancy_from_env()
+    occ = observe_occupancy(occ, obs)
     app = FastAPI(title="ZTE audit")
     app.state.observability = obs
     app.state.bulletin = board

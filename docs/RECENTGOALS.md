@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Audit wraps OccupancyDriver (active)
+
+**What:** Audit occupancy lookups are metered without `U`.
+
+**Why:** Paper comparison volume is a hot path.
+
+**How:** `observe_occupancy`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## Counting wraps OccupancyDriver (active)
 
 **What:** Live counting occupancy calls are metered.

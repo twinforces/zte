@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from board import MemoryBulletinBoard
 from occupancy import HttpOccupancyDriver, MemoryOccupancy, from_env as occupancy_from_env
+from observability import MemoryObservabilityDriver
 from rla import comparison_n, permute_ids
 from virtual_shuffle import permute_committed
 from uuidv7 import uuid_version
@@ -262,6 +263,20 @@ def test_paper_matches_cvr_and_mismatch_is_detected() -> None:
     assert outside.json()["code"] == "not_in_sample"
     race = _cmd(client, "TriggerMulligan", {"reason": "rla mismatch"})
     assert race.status_code == 404
+
+
+def test_audit_occupancy_meter_omits_ids() -> None:
+    occ = MemoryOccupancy()
+    occ.put_agreed("set-meter", [_wire("U-1", "dan")])
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(occupancy=occ, observability=obs))
+    r = client.get("/queries/OccupancyWires", params={"id": "set-meter"})
+    assert r.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "agreed_wires.OccupancyDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-meter" not in blob
+    assert "U-1" not in blob
 
 
 def test_clerk_cvr_wire_is_forbidden() -> None:
