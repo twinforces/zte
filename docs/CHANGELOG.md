@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `bulletin_doc_id`; `pytest tests/harness/test_bulletin_board.py tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `390eb2e129f3c1ab3f8b9b9ddb534bf3c1dd6161`
 
 ## 2026-12-16 — C++ LCD copy-rect
 
