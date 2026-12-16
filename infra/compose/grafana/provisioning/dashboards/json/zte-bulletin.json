@@ -203,6 +203,24 @@
           "timeField": "detected_at"
         }
       ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "zte-opensearch" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 27 },
+      "id": 13,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "orientation": "auto", "textMode": "auto", "colorMode": "value", "graphMode": "none", "justifyMode": "auto" },
+      "title": "Counter disagreement (public copy)",
+      "type": "stat",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "@type:ZTE.CounterDisagreement",
+          "metrics": [{ "type": "count", "id": "1" }],
+          "bucketAggs": [],
+          "timeField": "detected_at"
+        }
+      ]
     }
   ],
   "schemaVersion": 39,

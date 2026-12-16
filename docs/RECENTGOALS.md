@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Grafana CounterDisagreement panel (active)
+
+**What:** Grafana queries three-counter splits on the bulletin index.
+
+**Why:** A split nobody can count is theater.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## Grafana RLAPaperDisagreement panel (active)
 
 **What:** Grafana queries split RLA paper readers on the bulletin index.

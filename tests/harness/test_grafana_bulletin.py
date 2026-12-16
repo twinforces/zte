@@ -50,3 +50,4 @@ def test_bulletin_dashboard_names_occupancy_and_rla_types() -> None:
     assert "@type:ZTE.RLADiscrepancy" in queries
     assert "@type:ZTE.WriteInDisagreement" in queries
     assert "@type:ZTE.RLAPaperDisagreement" in queries
+    assert "@type:ZTE.CounterDisagreement" in queries
