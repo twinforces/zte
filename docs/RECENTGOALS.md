@@ -8,7 +8,7 @@
 
 **How:** `command.CommitImagePair`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `9fffc23645f987813761d39495a207c2ca8966c7`
 
 ## RecordRLAComparison command meter omits ids (active)
 

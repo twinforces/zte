@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `9fffc23645f987813761d39495a207c2ca8966c7`
 
 ## 2026-12-16 — RecordRLAComparison command meter omits ids
 
