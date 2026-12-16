@@ -8,7 +8,7 @@
 
 **How:** `services/capture/wire_read.py`; `CommitImagePair`; query `ImageSet`.
 
-**Hash:** pending
+**Hash:** `ea47c46f57ef04e1551fba5fd810aea5fd7d070e`
 
 ## AirPrint + AirScan + lab hopper (active)
 

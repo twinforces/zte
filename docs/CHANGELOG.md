@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `wire_read.py` fill vs empty style oval; 10% threshold; vote-for-1 argmax; tie epsilon half threshold.
 
-**Hash:** pending
+**Hash:** `ea47c46f57ef04e1551fba5fd810aea5fd7d070e`
 
 ## 2026-12-15 — AirPrint, AirScan, lab hopper
 
