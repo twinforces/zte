@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Independent contest rules in each binary. `pytest tests/harness/test_vote_for_one.py`.
 
-**Hash:** pending
+**Hash:** `bc977c820f506a9d4ea8492dcf111ec7dd619fbf`
 
 ## 2026-12-16 — Occupancy NIST CVR/ERR hashes
 

@@ -8,7 +8,7 @@
 
 **How:** `pytest tests/harness/test_vote_for_one.py`.
 
-**Hash:** pending
+**Hash:** `bc977c820f506a9d4ea8492dcf111ec7dd619fbf`
 
 ## Occupancy NIST CVR/ERR hashes (active)
 
