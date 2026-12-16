@@ -239,3 +239,43 @@ def test_human_split_is_detected() -> None:
     assert marks.json()["body"]["choice"] is None
     missing = client.get("/queries/WriteInDisagreement", params={"id": "no-such"})
     assert missing.status_code == 404
+
+
+def test_writein_disagreement_query_meter_omits_crop_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    book = _mayor()
+    cropped = _cmd(
+        client,
+        "CropOccupiedWriteIns",
+        {
+            "book": book,
+            "wire": _wire("mayor:write-in"),
+            "png_base64": base64.b64encode(_ink(book)).decode(),
+        },
+    )
+    cid = cropped.json()["crops"][0]["id"]
+    _cmd(
+        client,
+        "RecordWriteInMarks",
+        {
+            "crop_id": cid,
+            "registered": ["write-in-pat", "write-in-lee"],
+            "marks": [
+                {"actor_id": "a", "choice": "write-in-pat"},
+                {"actor_id": "b", "choice": NOT_ON_LIST},
+            ],
+        },
+    )
+    r = client.get("/queries/WriteInDisagreement", params={"id": cid})
+    assert r.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "query.WriteInDisagreement" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert cid not in blob
+    missing = client.get("/queries/WriteInDisagreement", params={"id": "no-such"})
+    assert missing.status_code == 404
+    err_names = [c["name"] for c in obs.counts]
+    assert "query.WriteInDisagreement.error" in err_names
+    blob2 = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "no-such" not in blob2

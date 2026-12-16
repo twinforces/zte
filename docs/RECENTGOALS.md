@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## WriteInDisagreement query meter omits crop id (active)
+
+**What:** WriteInDisagreement query timers omit the crop id.
+
+**Why:** A series per crop hides the split rate.
+
+**How:** `query.WriteInDisagreement`; `pytest tests/harness/test_writein_http.py`.
+
+**Hash:** pending
+
 ## WriteInMarks query meter omits crop id (active)
 
 **What:** WriteInMarks query timers omit the crop id.

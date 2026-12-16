@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — WriteInDisagreement query meter omits crop id
+
+**What:** `GET /queries/WriteInDisagreement?id=` records `query.WriteInDisagreement`. Crop ids are not tags.
+
+**Why:** Split write-ins must not fan out per crop.
+
+**How:** `observe_http`; `pytest tests/harness/test_writein_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — WriteInMarks query meter omits crop id
 
 **What:** `GET /queries/WriteInMarks?id=` records `query.WriteInMarks`. The crop id is not a tag.
