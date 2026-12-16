@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ObservedOccupancyDriver`; `pytest tests/harness/test_observed_occupancy.py`.
 
-**Hash:** pending
+**Hash:** `32dbf664976b7bcf2c31bd8b11f491b7e523acf9`
 
 ## 2026-12-16 — ListCaptures and ScannerCapabilities query meters omit device
 

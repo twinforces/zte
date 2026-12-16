@@ -8,7 +8,7 @@
 
 **How:** `agreed_wires.OccupancyDriver.error`; `pytest tests/harness/test_observed_occupancy.py`.
 
-**Hash:** pending
+**Hash:** `32dbf664976b7bcf2c31bd8b11f491b7e523acf9`
 
 ## ListCaptures and ScannerCapabilities query meters omit device (active)
 
