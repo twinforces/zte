@@ -41,6 +41,10 @@ paths:
               - BeginPasskeyChallenge
               - FinishPasskeyRegister
               - FinishPasskeyUnlock
+              - DefineContest
+              - DefineOption
+              - SoftDeleteContest
+              - SoftDeleteOption
               - RecordCanaryClaim
               - RevealCanary
               - CommitTestBallot
@@ -89,6 +93,8 @@ paths:
               - LastNameFrequencies
               - FirstNameFrequencies
               - ListPendingProposals
+              - ListContests
+              - BallotFacePreview
               - ImageSet
               - CounterAgreement
               - CanaryPage
@@ -108,6 +114,11 @@ paths:
           name: precinct_id
           schema:
             type: string
+        - in: query
+          name: printed_code
+          schema:
+            type: string
+          description: Paper unique U for BallotFacePreview
         - in: header
           name: X-ZTE-Actor-Key-Id
           schema:

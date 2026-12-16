@@ -92,6 +92,23 @@ class Ledger:
               key_id VARCHAR NOT NULL,
               created_at VARCHAR NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS contests (
+              id VARCHAR PRIMARY KEY,
+              name VARCHAR NOT NULL,
+              kind VARCHAR NOT NULL,
+              vote_for INTEGER NOT NULL,
+              valid BOOLEAN NOT NULL,
+              created_at VARCHAR NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS contest_options (
+              id VARCHAR PRIMARY KEY,
+              contest_id VARCHAR NOT NULL,
+              name VARCHAR NOT NULL,
+              party_id VARCHAR,
+              sequence_json VARCHAR NOT NULL,
+              valid BOOLEAN NOT NULL,
+              created_at VARCHAR NOT NULL
+            );
             """
         )
         for seat_id, label in BOOTSTRAP_SEATS:

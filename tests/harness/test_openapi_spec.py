@@ -19,6 +19,10 @@ IMPLEMENTED_COMMANDS = {
     "BeginPasskeyChallenge",
     "FinishPasskeyRegister",
     "FinishPasskeyUnlock",
+    "DefineContest",
+    "DefineOption",
+    "SoftDeleteContest",
+    "SoftDeleteOption",
 }
 IMPLEMENTED_QUERIES = {
     "PersonalStatus",
@@ -28,6 +32,8 @@ IMPLEMENTED_QUERIES = {
     "LastNameFrequencies",
     "FirstNameFrequencies",
     "ListPendingProposals",
+    "ListContests",
+    "BallotFacePreview",
 }
 FORBIDDEN_IN_SPEC = {"HardDelete", "HardDeleteVoter", "PurgeVoter", "EraseVoter"}
 

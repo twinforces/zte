@@ -10,5 +10,7 @@ Fabric pin: **2.5.16** LTS ([infra/fabric/VERSION](../../infra/fabric/VERSION)).
 
 Passkey PLACEHOLDER: `BeginPasskeyChallenge`, `FinishPasskeyRegister`, `FinishPasskeyUnlock`. Binds `credential_id` to an enrolled seat. **Signatures are not verified.** Not PIV. Not voter login. `/official` shows the disclaimer list.
 
+Election definition (same process, **not** VRI): `DefineContest` / `DefineOption` / soft-delete; kinds `candidate_office`, `initiative`, `proposition`. Queries `ListContests`, `BallotFacePreview`. 3-of-5. Candidates are not voters.
+
 Not this slice: AirScan, canaries, scanners, live Fabric peers, real WebAuthn signature verify.
 

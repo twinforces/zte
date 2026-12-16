@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Election-definition admin (active)
+
+**What:** Clerk tools for contests, candidates, initiatives, propositions. 3-of-5. Preview list→grid.
+
+**Why:** Ballot face is not the voter roll.
+
+**How:** `DefineContest` / `DefineOption`; `/official` Ballot definition.
+
+**Hash:** pending
+
 ## List-to-grid layout slice (active)
 
 **What:** Contest list → `ZTE.BallotFace` + 300 dpi PNG. QR of paper `U`. Square/circle fiducials.

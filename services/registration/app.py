@@ -26,6 +26,9 @@ from passkey_placeholder import (
     _client_data,
 )
 from uuidv7 import uuidv7
+from layout import layout_ballot
+
+CONTEST_KINDS = frozenset({"candidate_office", "initiative", "proposition"})
 
 # Contract file is the public spec. FastAPI /docs and /redoc must not invent
 # a second dialect (no hard-delete, named commands only).
@@ -101,6 +104,10 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
             "PublishRollCutoff",
             "EnrollHardwareKey",
             "FinishPasskeyRegister",
+            "DefineContest",
+            "DefineOption",
+            "SoftDeleteContest",
+            "SoftDeleteOption",
         ):
             if not seat:
                 return _err("unknown_actor", "actor_key_id is not an enrolled seat", 401)
@@ -234,6 +241,23 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
                 shrink=True,
             )
 
+        if name == "DefineContest":
+            return _propose(
+                ledger, "DefineContest", body, seat, actor, idem, shrink=False
+            )
+        if name == "DefineOption":
+            return _propose(
+                ledger, "DefineOption", body, seat, actor, idem, shrink=False
+            )
+        if name == "SoftDeleteContest":
+            return _propose(
+                ledger, "SoftDeleteContest", body, seat, actor, idem, shrink=True
+            )
+        if name == "SoftDeleteOption":
+            return _propose(
+                ledger, "SoftDeleteOption", body, seat, actor, idem, shrink=True
+            )
+
         return _err("unknown_command", f"no handler for {name}", 404)
 
     @app.get("/queries/{name}")
@@ -241,6 +265,7 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
         name: str,
         id: str | None = Query(default=None),
         precinct_id: str | None = Query(default=None),
+        printed_code: str | None = Query(default=None),
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
         as_of = utc_now()
@@ -403,6 +428,31 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
                     ],
                 },
             }
+        if name == "ListContests":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.ContestList",
+                    "contests": _list_contests(ledger),
+                },
+            }
+        if name == "BallotFacePreview":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            spec = _ballot_spec(ledger, printed_code or "U-PREVIEW")
+            face, errors = layout_ballot(spec)
+            if errors:
+                return _err(
+                    "layout_rejected",
+                    "; ".join(e.get("code", "error") for e in errors),
+                    400,
+                )
+            return {
+                "as_of": as_of,
+                "body": face,
+            }
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app
@@ -422,6 +472,33 @@ def _propose(
             if not body.get(field):
                 return _err("missing_field", f"body.{field} required", 400)
     if command_name == "SoftDeleteVoter" and not body.get("record_id"):
+        return _err("missing_field", "body.record_id required", 400)
+    if command_name == "DefineContest":
+        if not body.get("name"):
+            return _err("missing_field", "body.name required", 400)
+        if body.get("kind") not in CONTEST_KINDS:
+            return _err(
+                "bad_kind",
+                "kind must be candidate_office, initiative, or proposition",
+                400,
+            )
+    if command_name == "DefineOption":
+        if not body.get("contest_id"):
+            return _err("missing_field", "body.contest_id required", 400)
+        if not body.get("name"):
+            return _err("missing_field", "body.name required", 400)
+        seq = body.get("sequence")
+        if not isinstance(seq, list) or len(seq) < 2:
+            return _err("bad_sequence", "body.sequence needs party and candidate slots", 400)
+        exists = ledger.con.execute(
+            "SELECT id FROM contests WHERE id = ? AND valid = TRUE",
+            [body["contest_id"]],
+        ).fetchone()
+        if not exists:
+            return _err("no_contest", "contest_id is not an accepted contest", 400)
+    if command_name in ("SoftDeleteContest", "SoftDeleteOption") and not body.get(
+        "record_id"
+    ):
         return _err("missing_field", "body.record_id required", 400)
 
     pid = uuidv7()
@@ -494,7 +571,10 @@ def _endorse(
             "m": M,
         }
     body = json.loads(body_json)
-    tx, extra = _apply(ledger, command_name, body)
+    try:
+        tx, extra = _apply(ledger, command_name, body)
+    except RuntimeError as e:
+        return _err("apply_failed", str(e), 409)
     ledger.con.execute(
         "UPDATE proposals SET status = 'accepted' WHERE id = ?", [pid]
     )
@@ -545,7 +625,155 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             },
         )
         return tx, {"record_id": rid}
+    if command_name == "DefineContest":
+        cid = uuidv7()
+        now = utc_now()
+        vote_for = int(body.get("vote_for") or 1)
+        ledger.con.execute(
+            """
+            INSERT INTO contests (id, name, kind, vote_for, valid, created_at)
+            VALUES (?, ?, ?, ?, TRUE, ?)
+            """,
+            [cid, body["name"], body["kind"], vote_for, now],
+        )
+        tx = ledger.append_fact(
+            "ZTE.DefineContest",
+            {"@type": "ZTE.DefineContest", "contest_id": cid, **body},
+        )
+        return tx, {"contest_id": cid}
+    if command_name == "DefineOption":
+        contest_id = body["contest_id"]
+        row = ledger.con.execute(
+            "SELECT id FROM contests WHERE id = ? AND valid = TRUE", [contest_id]
+        ).fetchone()
+        if not row:
+            raise RuntimeError("no such contest")
+        oid = uuidv7()
+        now = utc_now()
+        ledger.con.execute(
+            """
+            INSERT INTO contest_options
+              (id, contest_id, name, party_id, sequence_json, valid, created_at)
+            VALUES (?, ?, ?, ?, ?, TRUE, ?)
+            """,
+            [
+                oid,
+                contest_id,
+                body["name"],
+                body.get("party_id"),
+                json.dumps(body["sequence"]),
+                now,
+            ],
+        )
+        tx = ledger.append_fact(
+            "ZTE.DefineOption",
+            {"@type": "ZTE.DefineOption", "option_id": oid, **body},
+        )
+        return tx, {"option_id": oid}
+    if command_name == "SoftDeleteContest":
+        rid = body["record_id"]
+        ledger.con.execute("UPDATE contests SET valid = FALSE WHERE id = ?", [rid])
+        tx = ledger.append_fact(
+            "ZTE.SoftDeleteAttribution",
+            {
+                "@type": "ZTE.SoftDeleteAttribution",
+                "record_id": rid,
+                "kind": "contest",
+                "valid": False,
+                "at": utc_now(),
+            },
+        )
+        return tx, {"record_id": rid}
+    if command_name == "SoftDeleteOption":
+        rid = body["record_id"]
+        ledger.con.execute(
+            "UPDATE contest_options SET valid = FALSE WHERE id = ?", [rid]
+        )
+        tx = ledger.append_fact(
+            "ZTE.SoftDeleteAttribution",
+            {
+                "@type": "ZTE.SoftDeleteAttribution",
+                "record_id": rid,
+                "kind": "option",
+                "valid": False,
+                "at": utc_now(),
+            },
+        )
+        return tx, {"record_id": rid}
     raise RuntimeError(f"cannot apply {command_name}")
+
+
+def _list_contests(ledger: Ledger) -> list[dict]:
+    contests = []
+    rows = ledger.con.execute(
+        """
+        SELECT id, name, kind, vote_for, valid, created_at
+        FROM contests ORDER BY created_at
+        """
+    ).fetchall()
+    for r in rows:
+        opts = ledger.con.execute(
+            """
+            SELECT id, name, party_id, sequence_json, valid
+            FROM contest_options WHERE contest_id = ? ORDER BY created_at
+            """,
+            [r[0]],
+        ).fetchall()
+        contests.append(
+            {
+                "id": r[0],
+                "name": r[1],
+                "kind": r[2],
+                "vote_for": r[3],
+                "valid": r[4],
+                "created_at": r[5],
+                "options": [
+                    {
+                        "id": o[0],
+                        "name": o[1],
+                        "party_id": o[2],
+                        "sequence": json.loads(o[3]),
+                        "valid": o[4],
+                    }
+                    for o in opts
+                ],
+            }
+        )
+    return contests
+
+
+def _ballot_spec(ledger: Ledger, printed_code: str) -> dict:
+    contests = []
+    party_glyph: dict[str, str] = {}
+    for c in _list_contests(ledger):
+        if not c["valid"]:
+            continue
+        options = []
+        for o in c["options"]:
+            if not o["valid"]:
+                continue
+            options.append(
+                {
+                    "id": o["id"],
+                    "name": o["name"],
+                    "party_id": o["party_id"],
+                    "sequence": o["sequence"],
+                }
+            )
+            seq = o["sequence"]
+            if o["party_id"] and seq:
+                party_glyph.setdefault(o["party_id"], seq[0])
+        if options:
+            contests.append(
+                {"id": c["id"], "name": c["name"], "kind": c["kind"], "options": options}
+            )
+    return {
+        "ballot_style_id": "official-preview",
+        "printed_code": printed_code,
+        "title": "Official preview",
+        "party_glyph": party_glyph,
+        "contests": contests,
+    }
 
 
 app = create_app()

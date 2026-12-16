@@ -59,6 +59,14 @@ export default function Official() {
   const [mirrorPrecinct, setMirrorPrecinct] = useState("p1");
   const [mirror, setMirror] = useState(null);
   const [passkeyDisclaimers, setPasskeyDisclaimers] = useState(PASSKEY_DISCLAIMERS);
+  const [contestName, setContestName] = useState("Mayor");
+  const [contestKind, setContestKind] = useState("candidate_office");
+  const [optionContestId, setOptionContestId] = useState("");
+  const [optionName, setOptionName] = useState("");
+  const [optionParty, setOptionParty] = useState("a");
+  const [optionSeq, setOptionSeq] = useState("🦊,💀");
+  const [contests, setContests] = useState([]);
+  const [preview, setPreview] = useState(null);
 
   const note = (msg) => setLog(String(msg));
 
@@ -71,9 +79,19 @@ export default function Official() {
     }
   }, [actor]);
 
+  const refreshContests = useCallback(async () => {
+    try {
+      const body = await getQuery("ListContests", {}, actor);
+      setContests(body.contests || []);
+    } catch (e) {
+      note(e.message);
+    }
+  }, [actor]);
+
   useEffect(() => {
     refreshPending();
-  }, [refreshPending]);
+    refreshContests();
+  }, [refreshPending, refreshContests]);
 
   async function onRegister(ev) {
     ev.preventDefault();
@@ -110,7 +128,55 @@ export default function Official() {
       const r = await postCommand("EndorsePending", actor, { proposal_id: pid });
       note(`${r.status} ${pid} (${r.signatures}/${r.m})`);
       await refreshPending();
+      await refreshContests();
     } catch (e) {
+      note(e.message);
+    }
+  }
+
+  async function onDefineContest(ev) {
+    ev.preventDefault();
+    try {
+      const r = await postCommand("DefineContest", actor, {
+        name: contestName,
+        kind: contestKind,
+        vote_for: 1,
+      });
+      note(`contest pending ${r.proposal_id} (${r.signatures}/${r.m})`);
+      await refreshPending();
+    } catch (e) {
+      note(e.message);
+    }
+  }
+
+  async function onDefineOption(ev) {
+    ev.preventDefault();
+    try {
+      const sequence = optionSeq
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const r = await postCommand("DefineOption", actor, {
+        contest_id: optionContestId,
+        name: optionName,
+        party_id: optionParty,
+        sequence,
+      });
+      note(`option pending ${r.proposal_id} (${r.signatures}/${r.m})`);
+      await refreshPending();
+    } catch (e) {
+      note(e.message);
+    }
+  }
+
+  async function onPreviewBallot() {
+    try {
+      await refreshContests();
+      const body = await getQuery("BallotFacePreview", { printed_code: "U-PREVIEW" }, actor);
+      setPreview(body);
+      note(`preview ${body.selection_regions?.length || 0} ovals`);
+    } catch (e) {
+      setPreview(null);
       note(e.message);
     }
   }
@@ -223,8 +289,8 @@ export default function Official() {
           <p className="text-xs uppercase tracking-widest text-amber-400">Official console</p>
           <h1 className="text-3xl font-semibold">Registration</h1>
           <p className="mt-2 text-slate-300">
-            3-of-5 co-signature. Soft-delete only. Seat id still stands in for PIV. Phone passkeys
-            on this page are a PLACEHOLDER: signatures are not verified.
+            3-of-5 co-signature. Soft-delete only. Voters are VRI. Candidates, initiatives, and
+            propositions are election definition. Seat id still stands in for PIV.
           </p>
         </div>
         <label className="text-sm">
@@ -304,6 +370,93 @@ export default function Official() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-medium">Ballot definition</h2>
+          <button type="button" className="text-sm text-slate-400" onClick={onPreviewBallot}>
+            Preview layout
+          </button>
+        </div>
+        <p className="text-sm text-slate-400">
+          Not the voter roll. Kind is candidate office, initiative, or proposition. Options need a
+          two-slot emoji sequence. Layout is list → grid.
+        </p>
+        <ul className="space-y-2 text-sm">
+          {contests.length === 0 && <li className="text-slate-500">No accepted contests</li>}
+          {contests.map((c) => (
+            <li key={c.id} className="rounded-md bg-slate-950 p-3">
+              <span className={c.valid ? "" : "text-slate-500 line-through"}>
+                {c.kind} · {c.name}
+              </span>
+              <span className="block font-mono text-xs text-slate-500">{c.id}</span>
+              <ul className="mt-1 text-slate-300">
+                {(c.options || []).map((o) => (
+                  <li key={o.id}>
+                    {o.name} {(o.sequence || []).join(" ")}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+        {preview && (
+          <p className="text-sm text-slate-300">
+            {preview.selection_regions?.length || 0} ovals, U {preview.printed_code}
+          </p>
+        )}
+        <div className="grid gap-4 md:grid-cols-2">
+          <form onSubmit={onDefineContest} className="space-y-3">
+            <input
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              placeholder="contest name"
+              value={contestName}
+              onChange={(e) => setContestName(e.target.value)}
+            />
+            <select
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              value={contestKind}
+              onChange={(e) => setContestKind(e.target.value)}
+            >
+              <option value="candidate_office">candidate office</option>
+              <option value="initiative">initiative</option>
+              <option value="proposition">proposition</option>
+            </select>
+            <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
+              Propose contest
+            </button>
+          </form>
+          <form onSubmit={onDefineOption} className="space-y-3">
+            <input
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              placeholder="contest id"
+              value={optionContestId}
+              onChange={(e) => setOptionContestId(e.target.value)}
+            />
+            <input
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              placeholder="option name (candidate or Yes/No)"
+              value={optionName}
+              onChange={(e) => setOptionName(e.target.value)}
+            />
+            <input
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              placeholder="party id"
+              value={optionParty}
+              onChange={(e) => setOptionParty(e.target.value)}
+            />
+            <input
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              placeholder="emoji sequence party,candidate"
+              value={optionSeq}
+              onChange={(e) => setOptionSeq(e.target.value)}
+            />
+            <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
+              Propose option
+            </button>
+          </form>
+        </div>
       </section>
 
       <section className="grid gap-6 md:grid-cols-2">

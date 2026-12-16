@@ -18,6 +18,8 @@ The face is a **function of the contest list**, not a page-design app. Input: co
 
 Slice: `services/ballot-production/layout.py` (`layout_ballot`, `paint_png`). Letter 300 dpi. QR of `U`. Square UL / circle LR fiducials. Candidates come from the spec list, **not** from registration.
 
+Admin (same `/official` console, same 3-of-5 pending path): `DefineContest`, `DefineOption`, `SoftDeleteContest`, `SoftDeleteOption`. Queries `ListContests`, `BallotFacePreview`. Options are candidates **or** Yes/No on an initiative/proposition.
+
 Default placement is a **standard grid**, same physical layout for every precinct (only text and emoji sequences change). No butterfly, no stagger. Face, in order: fiducials (square upper-left, circle lower-right), 2D barcode of `U` in a reserved strip (not a souvenir billboard), contest headers, each option as oval + name + official emoji sequence.
 
 **Legible and decent-looking** is human factors: high contrast, large type, generous oval vs text, emoji as identifiers not decoration. Pretty is a constraint on the layout function, not an excuse for a second geometry.

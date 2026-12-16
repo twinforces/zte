@@ -46,3 +46,14 @@ def commit_register(
     assert r3.status_code == 200, r3.text
     assert r3.json()["status"] == "accepted"
     return r3.json()["voter_id"]
+
+
+def commit_cmd(client: TestClient, name: str, body: dict) -> dict:
+    r = cmd(client, name, "gov", body)
+    assert r.status_code == 200, r.text
+    pid = r.json()["proposal_id"]
+    cmd(client, "EndorsePending", "party-a", {"proposal_id": pid})
+    r3 = cmd(client, "EndorsePending", "party-b", {"proposal_id": pid})
+    assert r3.status_code == 200, r3.text
+    assert r3.json()["status"] == "accepted"
+    return r3.json()

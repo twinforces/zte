@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Contest / candidate / measure admin
+
+**What:** 3-of-5 admin for `DefineContest` and `DefineOption` (candidate office, initiative, proposition). Soft-delete. `/official` lists contests and previews layout. Not VRI.
+
+**Why:** The roll does not own the ballot face. Toxic office still cannot write contests with one key.
+
+**How:** DuckDB `contests` / `contest_options`; `ListContests`; `BallotFacePreview`.
+
+**Hash:** pending
+
 ## 2026-12-15 — List-to-grid layout + 300 dpi PNG
 
 **What:** `layout_ballot` places fiducials, QR of `U`, names, emoji, ovals. `paint_png` rasters letter at 300 dpi. Registration still has no candidates.

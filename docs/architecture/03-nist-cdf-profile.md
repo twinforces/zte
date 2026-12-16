@@ -20,7 +20,7 @@ Use `VRI.VoterRecordsRequest` / `VRI.VoterRecordsResponse` (and related lookup t
 
 ### ERR v2 ([SP 1500-100r2](https://doi.org/10.6028/NIST.SP.1500-100r2)) — election definition and public aggregates
 
-Use `ElectionResults.ElectionReport` for pre-election definition (contests, candidates, ballot styles, geopolitics) and for **public aggregates**. Last-name and first-name frequencies are `ZTE.LastNameFrequencyReport` and `ZTE.FirstNameFrequencyReport` published beside ERR contest totals, not inside a forked ERR schema. Last name is a loose ethnicity proxy; first name is a loose sex proxy. Counts only.
+Use `ElectionResults.ElectionReport` for pre-election definition (contests, candidates, ballot styles, geopolitics) and for **public aggregates**. Clerk admin: `DefineContest` / `DefineOption` (kinds `candidate_office`, `initiative`, `proposition`) via 3-of-5. That is **not** VRI and not `RegisterVoter`. Last-name and first-name frequencies are `ZTE.LastNameFrequencyReport` and `ZTE.FirstNameFrequencyReport` published beside ERR contest totals, not inside a forked ERR schema. Last name is a loose ethnicity proxy; first name is a loose sex proxy. Counts only.
 
 **Forbidden on scanners:** `ElectionResults.ContestResult` or any counts.
 
