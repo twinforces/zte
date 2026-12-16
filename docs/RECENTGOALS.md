@@ -1,5 +1,25 @@
 # RECENTGOALS
 
+## Canonical scrub on commit (active)
+
+**What:** Every successful dual-scan commit stores a `scrub_from_wire` PNG and `ZTE.ImageSubstitution`. Stray ink stays on the original.
+
+**Why:** Detection without a canonical replacement would publish margin sharpie or skip the public image.
+
+**How:** `try_commit_pair` → `layout.scrub_from_wire`; `test_stray_marks` asserts cleaned has no stray.
+
+**Hash:** pending
+
+## Ballot reconciliation note (active)
+
+**What:** Spec maps EAC/vendor ballot accounting (supplied = cast + spoiled + unused) onto ZTE’s three-way close.
+
+**Why:** Existing systems reconcile against scanner public count. That is the number ZTE refuses.
+
+**How:** [29-ballot-reconciliation.md](architecture/29-ballot-reconciliation.md); EAC canvass + VVSG 1.1.9 in REFERENCES.
+
+**Hash:** pending
+
 ## Kitchen poison pack (active)
 
 **What:** Print duplicate-`U` and bad-signature sheets as one pack. Capture records events and still commits boxes.

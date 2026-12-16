@@ -2,6 +2,26 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Canonical substitution on dual-scan commit
+
+**What:** `CommitImagePair` writes `scrub_from_wire` as a new PNG and `ZTE.ImageSubstitution`. Stray-mark sheets keep the camera original; public occupancy has no margin ink.
+
+**Why:** ORIGIN asked for stray detection plus canonical replacement. Detection alone was not the bulletin-board image.
+
+**How:** `layout.scrub_from_wire` from `try_commit_pair`; `ImageSet.substitutions`.
+
+**Hash:** pending
+
+## 2026-12-15 — Ballot reconciliation vs vendor close tapes
+
+**What:** Architecture note 29 records EAC/Democracy Fund/Brennan/Hart/ES&S inventory identity and maps it onto door ≈ paper ≈ committed unique `U`.
+
+**Why:** “Ballot reconciliation” in the field often means DS200 public count vs poll book. ZTE must keep unused/spoiled/provisional buckets and refuse scanner contest totals.
+
+**How:** [29-ballot-reconciliation.md](architecture/29-ballot-reconciliation.md); REFERENCES.
+
+**Hash:** pending
+
 ## 2026-12-15 — Poison pack: duplicate U and bad QR signature
 
 **What:** `PrintPoisonBatch` AirPrints a cloned issued `U` and a sheet signed with the wrong key. Capture emits `ZTE.DuplicateSheetEvent` and `ZTE.BadSheetSignature`. Boxes still commit. Not issued inventory.

@@ -32,6 +32,7 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md). External citations
 - Mulligan is government; detection still publishes; bad actors pay. [10-audit-ops.md](10-audit-ops.md)
 - Physical shuffler at capture; lab PNG feeder for tests; virtual shuffler at count. [26-shufflers.md](26-shufflers.md)
 - Emoji sequences: party slot, candidate slot, uniqueness slots; **official distinctive allow-list**; designer rejects lookalikes. [28-emoji-sequences.md](28-emoji-sequences.md)
+- Ballot reconciliation: EAC inventory identity; ZTE three-way close does not use scanner public count. [29-ballot-reconciliation.md](29-ballot-reconciliation.md)
 
 ## Still owed (must not be silent service defaults)
 
@@ -46,7 +47,7 @@ Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-gover
 
 **Ballot layout:** list → standard grid is locked ([07](07-ballot-production.md)). **Always paginate:** pack races onto each letter sheet, then continue. Contest membership and layout hints are **per precinct style**. Exact mm and typeface remain public knobs, not a silent Chromium pick. A later slice may let several precincts share one style id.
 
-**Capture slice (this repo):** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan `ImagingDriver`, IPP/AirPrint `PrintDriver`, and `CommitImagePair` dual-scan on vote boxes. [TWAIN Direct](https://twaindirect.org/) and IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) remain optional twins. Fine affine warp of a skewed platen photo and `RecordImageSubstitution` HTTP still wait. Kitchen-table ten-ballot protocol: [TEN_BALLOT.md](../demo/TEN_BALLOT.md). [08](08-capture.md).
+**Capture slice (this repo):** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan `ImagingDriver`, IPP/AirPrint `PrintDriver`, and `CommitImagePair` dual-scan on vote boxes. [TWAIN Direct](https://twaindirect.org/) and IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) remain optional twins. Fine affine warp of a skewed platen photo still waits. `CommitImagePair` already stores `scrub_from_wire` as `ZTE.ImageSubstitution`. Kitchen-table ten-ballot protocol: [TEN_BALLOT.md](../demo/TEN_BALLOT.md). Ballot accounting vs vendor close tapes: [29](29-ballot-reconciliation.md). [08](08-capture.md).
 
 **Later slice (counting):** occupied write-in crops + pre-registered list + parallel human marking. Layout already emits the oval and `ZTE.WriteInBox`. Do not read handwriting in software. [09](09-counting.md). The occupancy PNG suite (`wire_fixtures.fixture_suite`) is the public box test; C++/Go/Rust copies consume it later.
 

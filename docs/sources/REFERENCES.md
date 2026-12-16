@@ -28,7 +28,18 @@ ZTE uses the **JSON** schemas only. NIST also publishes XML/XSD; those are not o
 
 | Short | Instrument | Official |
 | --- | --- | --- |
-| VVSG 2.0 | U.S. Election Assistance Commission, *Voluntary Voting System Guidelines Version 2.0*, requirements (Feb 10, 2021). ZTE cites **1.1.6-G** (published mark-detection thresholds) and **1.1.6-H** (detect a 1 mm centered #2-pencil line across the contest-option position). VVSG 2.0 does **not** name a DPI floor. | [PDF](https://www.eac.gov/sites/default/files/TestingCertification/Voluntary_Voting_System_Guidelines_Version_2_0.pdf), [EAC VVSG page](https://www.eac.gov/voting-equipment/voluntary-voting-system-guidelines) |
+| VVSG 2.0 | U.S. Election Assistance Commission, *Voluntary Voting System Guidelines Version 2.0*, requirements (Feb 10, 2021). ZTE cites **1.1.6-G** (published mark-detection thresholds) and **1.1.6-H** (detect a 1 mm centered #2-pencil line across the contest-option position). **1.1.9** is post-election cast-ballot reporting (read vs counted, by style). VVSG 2.0 does **not** name a DPI floor. | [PDF](https://www.eac.gov/sites/default/files/TestingCertification/Voluntary_Voting_System_Guidelines_Version_2_0.pdf), [EAC VVSG page](https://www.eac.gov/voting-equipment/voluntary-voting-system-guidelines) |
+
+## Ballot accounting (reconciliation)
+
+These are **office procedures**, not scanner contest totals. ZTE maps them in [29-ballot-reconciliation.md](../architecture/29-ballot-reconciliation.md).
+
+| Short | Instrument | Official |
+| --- | --- | --- |
+| EAC Ballot Reconciliation QSG | U.S. Election Assistance Commission, *Ballot Reconciliation: Election Day* Quick Start Guide. Printed/issued vs used vs unused. | [PDF](https://www.eac.gov/sites/default/files/electionofficials/QuickStartGuides/Ballot_Reconciliation_Election%20Day_EAC_Quick_Start_Guide_508.pdf) |
+| EAC Guide to the Canvass | U.S. Election Assistance Commission, *Guide to the Canvass*. Ballot-and-voter reconciliation by precinct and type; chain of custody. | [PDF](https://www.eac.gov/sites/default/files/electionofficials/postelection/Guide_to_the_Canvass_EAC.pdf) |
+| Knowing It’s Right 4 | Democracy Fund, *Knowing It’s Right*, Part 4 (Feb 2021). Ballot accounting as two-record reconciliation. | [PDF](https://democracyfund.org/wp-content/uploads/2021/02/2021_DF_KnowingItsRight_Part4.pdf) |
+| Brennan ballot accounting | Brennan Center for Justice, *Best Practices for Ballot Accounting and Reconciliation* (2008). Poll-place unused/spoiled/provisional vs signatures vs tapes. | [PDF](https://www.brennancenter.org/sites/default/files/legacy/Democracy/9.25.08.BestPracticesChecklist.pdf) |
 
 ## Optical-scan research (300 dpi working quality)
 

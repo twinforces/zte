@@ -20,6 +20,7 @@ for p in (_HERE, _BALLOT):
 from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, utc_now
 from object_store import MemoryObjectStore, sha256_hex
+from layout import scrub_from_wire
 from qr_auth import bad_sheet_signature, duplicate_sheet_event
 from qr_read import read_printed_code
 from stray import detect_stray
@@ -43,6 +44,7 @@ def try_commit_pair(
     strays: list | None = None,
     duplicates: list | None = None,
     bad_sigs: list | None = None,
+    substitutions: list | None = None,
     *,
     sha_a: str,
     sha_b: str,
@@ -117,12 +119,25 @@ def try_commit_pair(
             found.append(ev)
             if strays is not None:
                 strays.append(ev)
+    original_sha = found[0]["png_sha256"] if found else sha_a
+    cleaned, sub = scrub_from_wire(
+        book, wire_a, original_png_sha256=original_sha, substituted_at=utc_now()
+    )
+    store.put(cleaned)
+    if found:
+        sub["note"] = (
+            "Original is never deleted; public sees cleaned only. "
+            "Stray ink stayed on the camera PNG."
+        )
+    if substitutions is not None:
+        substitutions.append(sub)
     return {
         "ok": True,
         "body": commit,
         "stray_marks": found,
         "duplicate_sheets": found_dup,
         "bad_signatures": found_sig,
+        "substitution": sub,
     }
 
 
@@ -151,6 +166,7 @@ def create_app(
     app.state.strays: list[dict] = []
     app.state.duplicates: list[dict] = []
     app.state.bad_sigs: list[dict] = []
+    app.state.substitutions: list[dict] = []
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -282,6 +298,7 @@ def create_app(
                     app.state.strays,
                     app.state.duplicates,
                     app.state.bad_sigs,
+                    app.state.substitutions,
                     sha_a=sha_a,
                     sha_b=sha_b,
                     book=book,
@@ -311,6 +328,7 @@ def create_app(
                 "stray_marks": out.get("stray_marks") or [],
                 "duplicate_sheets": out.get("duplicate_sheets") or [],
                 "bad_signatures": out.get("bad_signatures") or [],
+                "substitution": out.get("substitution"),
             }
         if name == "PairScanPasses":
             book = body.get("book")
@@ -365,6 +383,7 @@ def create_app(
                     app.state.strays,
                     app.state.duplicates,
                     app.state.bad_sigs,
+                    app.state.substitutions,
                     sha_a=sha,
                     sha_b=sha_b,
                     book=book,
@@ -419,6 +438,7 @@ def create_app(
                     "stray_marks": list(app.state.strays),
                     "duplicate_sheets": list(app.state.duplicates),
                     "bad_signatures": list(app.state.bad_sigs),
+                    "substitutions": list(app.state.substitutions),
                 }
             }
         return _err("unknown_query", f"no handler for {name}", 404)

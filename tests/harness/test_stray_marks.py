@@ -142,6 +142,14 @@ def test_commit_pair_records_stray_and_still_commits() -> None:
     )
     assert r.status_code == 200, r.text
     assert r.json()["stray_marks"]
+    sub = r.json()["substitution"]
+    assert sub["@type"] == "ZTE.ImageSubstitution"
+    assert sub["original_png_sha256"] == b
+    assert sub["cleaned_png_sha256"] != b
+    cleaned = client.get(f"/objects/{sub['cleaned_png_sha256']}")
+    assert cleaned.status_code == 200
+    assert detect_stray(cleaned.content, book, book["printed_code"]) is None
     listed = client.get("/queries/ImageSet").json()["body"]
     assert listed["stray_marks"]
     assert listed["commitments"]
+    assert listed["substitutions"]
