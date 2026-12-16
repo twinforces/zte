@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `qr_read.py` + OpenCV; unsigned `{U}/p{page}` and signed `{U}/p{page}.{sig}`.
 
-**Hash:** pending
+**Hash:** `84fff9c8bed4a84ba56159c888dcb1dd66fc6d1e`
 
 ## 2026-12-15 — Dual-scan agrees on vote boxes
 

@@ -8,7 +8,7 @@
 
 **How:** `services/capture/qr_read.py` (OpenCV `QRCodeDetector`); `CommitImagePair` requires both cameras to see the same `U`.
 
-**Hash:** pending
+**Hash:** `84fff9c8bed4a84ba56159c888dcb1dd66fc6d1e`
 
 ## Dual-scan WireBallot (active)
 
