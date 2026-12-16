@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import threading
-from typing import Any
+from typing import Any, Protocol
 
 from ledger import Ledger
 from uuidv7 import uuidv7
@@ -25,6 +25,18 @@ FORBIDDEN_METHODS = (
 
 class PartitionError(Exception):
     """Client-visible failure. Not a silent split-brain heal."""
+
+
+class LedgerDriver(Protocol):
+    """Append-only dual-control ink. Fabric, Duck, or any other backend."""
+
+    def append(self, fact: dict[str, Any], idempotency_key: str | None = None) -> str: ...
+
+    def query(self, fact_id: str) -> dict[str, Any]: ...
+
+    def list_facts(self) -> list[dict[str, Any]]: ...
+
+    def soft_delete(self, attribution: dict[str, Any]) -> str: ...
 
 
 class DuckLedgerDriver:
@@ -94,7 +106,7 @@ class DuckLedgerDriver:
 class PartitionedLedgerDriver:
     """Laptop nemesis: refuse append while partitioned. History is not rewritten."""
 
-    def __init__(self, inner: DuckLedgerDriver) -> None:
+    def __init__(self, inner: LedgerDriver) -> None:
         self.inner = inner
         self.partitioned = False
 

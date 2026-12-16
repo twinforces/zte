@@ -18,7 +18,7 @@ A ledger that loses a soft-delete, dual-writes a voter, or heals a partition by 
 
 Python tests talk only to `LedgerDriver` JSON, so a fake can fail the same tests as Fabric.
 
-Laptop suite: `pytest tests/harness/test_jepsen_ledger.py`. DuckDB fake plus a `PartitionedLedgerDriver` nemesis (refuse append, then heal). Crash is close-and-reopen a DuckDB file. Native Fabric gateway is the same port when it is up; extra folders are not a cluster.
+Laptop suite: `pytest tests/harness/test_jepsen_ledger.py`. DuckDB fake plus a `PartitionedLedgerDriver` nemesis that wraps any `LedgerDriver` (Duck or Fabric mock): refuse append and soft-delete, then heal. Crash is close-and-reopen a DuckDB file. Native Fabric gateway is the same port when it is up; extra folders are not a cluster.
 
 **One laptop is enough for the first slice.** Classic Jepsen is processes plus a nemesis (kill, `SIGSTOP`, refuse a localhost port), not a second physical computer. Do that against the DuckDB fake *and* the native Fabric gateway.
 

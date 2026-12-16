@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## PartitionedLedgerDriver wraps Fabric (active)
+
+**What:** The partition nemesis wraps Fabric the same way it wraps Duck.
+
+**Why:** Split-brain refusal is a port rule, not a Duck rule.
+
+**How:** `LedgerDriver` Protocol; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## Jepsen concurrent Fabric soft-delete (active)
 
 **What:** Concurrent Fabric soft-deletes keep eight unique attributions.

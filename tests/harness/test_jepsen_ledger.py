@@ -203,6 +203,40 @@ def test_partition_refuses_soft_delete() -> None:
     assert reasons == ["after-heal"]
 
 
+def test_partition_refuses_soft_delete_on_fabric_gateway_mock() -> None:
+    drv = PartitionedLedgerDriver(_fabric_driver())
+    kept = drv.append(
+        {"@type": "ZTE.RegisterVoter", "voter_id": "v-fab-part", "valid": True}
+    )
+    drv.partition()
+    with pytest.raises(PartitionError):
+        drv.soft_delete(
+            {
+                "record_id": "v-fab-part",
+                "valid": False,
+                "reason": "during-partition",
+                "actor_key_id": "gov",
+            }
+        )
+    drv.heal()
+    tx = drv.soft_delete(
+        {
+            "record_id": "v-fab-part",
+            "valid": False,
+            "reason": "after-heal",
+            "actor_key_id": "gov",
+        }
+    )
+    assert drv.query(kept)["valid"] is True
+    assert drv.query(tx)["valid"] is False
+    reasons = [
+        f["reason"]
+        for f in drv.list_facts()
+        if f.get("@type") == "ZTE.SoftDeleteAttribution"
+    ]
+    assert reasons == ["after-heal"]
+
+
 def test_partition_is_explicit_failure_history_not_rewritten() -> None:
     inner = DuckLedgerDriver()
     drv = PartitionedLedgerDriver(inner)
@@ -215,3 +249,16 @@ def test_partition_is_explicit_failure_history_not_rewritten() -> None:
     ids = [f["id"] for f in drv.list_facts()]
     assert ids == [kept, after]
     assert drv.query(kept)["voter_id"] == "before"
+
+
+def test_partition_is_explicit_failure_on_fabric_gateway_mock() -> None:
+    drv = PartitionedLedgerDriver(_fabric_driver())
+    kept = drv.append({"@type": "ZTE.RegisterVoter", "voter_id": "fab-before"})
+    drv.partition()
+    with pytest.raises(PartitionError):
+        drv.append({"@type": "ZTE.RegisterVoter", "voter_id": "fab-split"})
+    drv.heal()
+    after = drv.append({"@type": "ZTE.RegisterVoter", "voter_id": "fab-after"})
+    ids = [f["id"] for f in drv.list_facts()]
+    assert ids == [kept, after]
+    assert drv.query(kept)["voter_id"] == "fab-before"

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — PartitionedLedgerDriver wraps Fabric
+
+**What:** `PartitionedLedgerDriver` takes any `LedgerDriver`. Fabric mock refuses append and soft-delete until heal; `list_facts` stays the endorsed sequence.
+
+**Why:** A Duck-only nemesis is a fake partition of a fake ledger.
+
+**How:** `LedgerDriver` Protocol; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Jepsen concurrent Fabric soft-delete
 
 **What:** Eight concurrent `soft_delete` calls against `FabricLedgerDriver` on a thread-safe gateway mock keep every attribution.
