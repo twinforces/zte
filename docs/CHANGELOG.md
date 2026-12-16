@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `create_app(oracle_driver=)`; `pytest tests/harness/test_oracle.py`.
 
-**Hash:** pending
+**Hash:** `690074ac0604fd92b5f50caa6cd41cc95ef1c61b`
 
 ## 2026-12-16 — Registration sends ACKs without voter meters
 

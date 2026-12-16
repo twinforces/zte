@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/Eligibility`; `pytest tests/harness/test_oracle.py`.
 
-**Hash:** pending
+**Hash:** `690074ac0604fd92b5f50caa6cd41cc95ef1c61b`
 
 ## Registration sends ACKs without voter meters (active)
 
