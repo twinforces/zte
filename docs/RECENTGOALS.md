@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Publish occupancy tamper (active)
+
+**What:** Occupancy digest mismatch lands on the bulletin.
+
+**Why:** A rewritten CVR copy must be public DETECTED.
+
+**How:** `ZTE.OccupancyTamper`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## Publish biased RLA sample (active)
 
 **What:** Clerk-picked sample order is a public detection.

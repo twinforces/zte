@@ -482,7 +482,8 @@ def test_http_occupancy_driver_detects_rewritten_wires() -> None:
     drv = HttpOccupancyDriver(lambda path, params: _Resp(forged))
     assert drv.agreement_status("set-tamper") == "tampered"
     assert drv.agreed_wires("set-tamper") is None
-    audit = TestClient(_create_app()(occupancy=drv))
+    bb = MemoryBulletinBoard()
+    audit = TestClient(_create_app()(occupancy=drv, bulletin=bb))
     rec = _cmd(
         audit,
         "DrawRLASample",
@@ -505,6 +506,9 @@ def test_http_occupancy_driver_detects_rewritten_wires() -> None:
     )
     assert r.status_code == 409
     assert r.json()["code"] == "occupancy_tamper"
+    listed = bb.latest("ZTE.OccupancyTamper")
+    assert listed is not None
+    assert listed["image_set_id"] == "set-tamper"
 
 
 def test_occupancy_from_env_stays_memory_without_url(monkeypatch: pytest.MonkeyPatch) -> None:

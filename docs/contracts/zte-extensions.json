@@ -239,6 +239,17 @@
         }
       }
     },
+    "ZTE.OccupancyTamper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "image_set_id", "summary", "detected_at"],
+      "properties": {
+        "@type": { "const": "ZTE.OccupancyTamper" },
+        "image_set_id": { "type": "string" },
+        "summary": { "type": "string" },
+        "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
+      }
+    },
     "ZTE.OccupancyWires": {
       "type": "object",
       "additionalProperties": false,

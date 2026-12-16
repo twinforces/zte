@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Publish occupancy tamper
+
+**What:** Rewritten occupancy with a stale digest publishes `ZTE.OccupancyTamper`.
+
+**Why:** Tamper that only 409s is a private shout.
+
+**How:** audit `RecordRLAComparison` / `OccupancyWires`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Publish biased RLA sample
 
 **What:** A claimed sample order that does not match the seed publishes `ZTE.RLASampleBias`.

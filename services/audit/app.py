@@ -241,10 +241,18 @@ def create_app(
                     409,
                 )
             if st == "tampered":
+                tamper = {
+                    "@type": "ZTE.OccupancyTamper",
+                    "image_set_id": set_id,
+                    "summary": "OccupancyWires.wires_sha256 does not match wires",
+                    "detected_at": utc_now(),
+                }
+                board.publish(tamper)
                 return _err(
                     "occupancy_tamper",
-                    "OccupancyWires.wires_sha256 does not match wires",
+                    tamper["summary"],
                     409,
+                    extra={"body": tamper},
                 )
             cvr = occ.agreed_wire(set_id, ballot_id)
             if cvr is None:
@@ -341,10 +349,18 @@ def create_app(
                     409,
                 )
             if st == "tampered":
+                tamper = {
+                    "@type": "ZTE.OccupancyTamper",
+                    "image_set_id": set_id,
+                    "summary": "OccupancyWires.wires_sha256 does not match wires",
+                    "detected_at": utc_now(),
+                }
+                board.publish(tamper)
                 return _err(
                     "occupancy_tamper",
-                    "OccupancyWires.wires_sha256 does not match wires",
+                    tamper["summary"],
                     409,
+                    extra={"body": tamper},
                 )
             wires = occ.agreed_wires(set_id)
             if wires is None:

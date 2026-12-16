@@ -51,6 +51,7 @@ PUBLIC_TYPES = frozenset(
         "ZTE.VirtualShuffle",
         "ZTE.Mulligan",
         "ZTE.RLASampleBias",
+        "ZTE.OccupancyTamper",
     }
 )
 
@@ -70,6 +71,7 @@ DOC_IDS = {
     "ZTE.VirtualShuffle": "virtual-shuffle",
     "ZTE.Mulligan": "mulligan",
     "ZTE.RLASampleBias": "rla-sample-bias",
+    "ZTE.OccupancyTamper": "occupancy-tamper",
 }
 
 
