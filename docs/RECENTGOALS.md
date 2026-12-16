@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## PrintDriver submit error count omits printer id (active)
+
+**What:** Print submit failures are a count without printer ids.
+
+**Why:** Ghost queues must not become metric cardinality.
+
+**How:** `submit_pdf.PrintDriver.error`; `pytest tests/harness/test_print_ipp.py`.
+
+**Hash:** pending
+
 ## RLASample query meter omits ids (active)
 
 **What:** RLASample query timers omit sample and set ids.

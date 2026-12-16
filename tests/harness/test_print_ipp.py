@@ -48,6 +48,24 @@ def test_observed_print_meters_omit_job_ids() -> None:
         assert "id" not in c["tags"]
 
 
+def test_observed_print_error_count_omits_printer_id() -> None:
+    obs = MemoryObservabilityDriver()
+    drv = observe_print(MemoryPrintDriver(), obs)
+    try:
+        drv.submit_pdf("Ghost", b"%PDF-1.4\n", job_name="secret-job")
+        raise AssertionError("expected unknown printer")
+    except ValueError as e:
+        assert "unknown" in str(e)
+    names = [c["name"] for c in obs.counts]
+    assert "submit_pdf.PrintDriver" in names
+    assert "submit_pdf.PrintDriver.error" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "Ghost" not in blob
+    assert "secret-job" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+
+
 def test_memory_driver_records_pdf() -> None:
     drv = MemoryPrintDriver()
     pdf = _tiny_pdf()

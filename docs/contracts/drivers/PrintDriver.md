@@ -16,4 +16,4 @@ Red-team twin: wrong tray, JPEG labeled as PDF, a queue that is not AirPrint cla
 
 Physical CUPS is opt-in (`ZTE_PRINT=cups`). Harness default is `MemoryPrintDriver` so pytest never spools paper.
 
-Meters wrap the port as `submit_pdf.PrintDriver` / `list_printers.PrintDriver` (`ObservedPrintDriver`). Registration `create_app` installs that wrap. Job ids, printer ids, and PDF hashes are not tags.
+Meters wrap the port as `submit_pdf.PrintDriver` / `list_printers.PrintDriver` (`ObservedPrintDriver`). Submit failures also `count(submit_pdf.PrintDriver.error)`. Registration `create_app` installs that wrap. Job ids, printer ids, and PDF hashes are not tags.

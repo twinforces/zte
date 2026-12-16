@@ -83,8 +83,12 @@ class ObservedPrintDriver:
     def submit_pdf(
         self, printer_id: str, pdf: bytes, *, job_name: str = "zte-ballot"
     ) -> dict:
-        with self.obs.time("submit_pdf.PrintDriver"):
-            return self.inner.submit_pdf(printer_id, pdf, job_name=job_name)
+        try:
+            with self.obs.time("submit_pdf.PrintDriver"):
+                return self.inner.submit_pdf(printer_id, pdf, job_name=job_name)
+        except Exception:
+            self.obs.count("submit_pdf.PrintDriver.error", 1)
+            raise
 
 
 def observe_print(inner: Any, obs: Any) -> Any:

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — PrintDriver submit error count omits printer id
+
+**What:** Unknown printer / `lp` fail counts `submit_pdf.PrintDriver.error`. Printer id is not a tag.
+
+**Why:** Spool failures are a rate, not a per-queue series.
+
+**How:** `ObservedPrintDriver`; `pytest tests/harness/test_print_ipp.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RLASample query meter omits ids
 
 **What:** `GET /queries/RLASample?id=` records `query.RLASample`. Sample and set ids are not tags.
