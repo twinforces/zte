@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `layout.py` cache + overlay; `yaml_flow.dump_forest`; `/official` Publish definition.
 
-**Hash:** pending
+**Hash:** `aa9309ccb745822a576c771dafd4bc7f013ab8e2`
 
 ## 2026-12-15 — Public-domain lines for test initiatives
 

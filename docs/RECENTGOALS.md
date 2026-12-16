@@ -8,7 +8,7 @@
 
 **How:** `layout_style` / `stamp_book` / `cached_style_page`; query `PublishedBallotDefinition`; `GET /export/ballot-definition.yaml`.
 
-**Hash:** pending
+**Hash:** `aa9309ccb745822a576c771dafd4bc7f013ab8e2`
 
 ## Public-domain test initiatives (active)
 
