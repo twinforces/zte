@@ -8,7 +8,7 @@
 
 **How:** `query.WriteInMarks`; `pytest tests/harness/test_writein_http.py`.
 
-**Hash:** pending
+**Hash:** `47991752dc0b35e4e1b27bf783cd5a835c54e28a`
 
 ## audit OccupancyTamper query error omits set id (active)
 
