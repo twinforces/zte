@@ -8,7 +8,7 @@
 
 **How:** `observe_ledger`; `pytest tests/harness/test_fabric_ledger.py`.
 
-**Hash:** pending
+**Hash:** `034645faa3e16514e7dc0a24ae1324e88841b5dc`
 
 ## OTLP time() posts p95 and m1_rate (active)
 
