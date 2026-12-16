@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `_notify_roll_ack`; `pytest tests/harness/test_notification.py`.
 
-**Hash:** pending
+**Hash:** `64510178cc047d8d27fb80e80f0b03af4ba14120`
 
 ## 2026-12-16 — OracleDriver test-ballot stub omits ids
 
