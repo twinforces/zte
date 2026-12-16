@@ -4,6 +4,8 @@
 
 One counter is a vendor. Three counters that disagree are a detection. Agreement is not "the office picked a winner."
 
+**Interim milestone:** once the system can **generate official paper ballots**, hand counting is a complete election path. Paper is already ground truth. Scan, scrub, and the C++/Go/Rust triple are accelerators and detection, not a prerequisite for a canvass. Write-ins at that table are humans reading the crop, not software.
+
 ## Triple `CounterDriver`
 
 Each implementation consumes published images (canonical ordinary, full canary/test) and must also pass the **generated PNG suite** for every `ZTE.WireBallot` variant of each style. Output:

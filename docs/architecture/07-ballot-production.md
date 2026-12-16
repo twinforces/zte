@@ -36,6 +36,8 @@ Someone may **tweak** a generated ballot (spacing, type). A tweak is a new publi
 
 The same subsystem enumerates wire ballots (mark/no-mark per box) and **renders a test PNG for every variant**, including illegal over/under-votes as expected-fail cases. Slice: `wire_fixtures.py` (`fixture_suite`). One shard per contest; other races unmarked. Full `2^n` only while a contest has at most eight ovals; larger races emit empty, each singleton, each pair, and all-marked so every region still appears. Public ordinary images are filled or empty bubbles. Write-in occupancy is an oval; handwriting stays off the fixture. That suite is what the three counters must pass. [19-wire-ballot.md](19-wire-ballot.md)
 
+**Interim milestone:** generating that paper is enough for a **hand count**. Scanners and the triple software counters wait; they do not block a canvass on marked sheets. [09-counting.md](09-counting.md).
+
 ## Printer and injector
 
 Ordinary ballots print from the Ballot Definition. Test-oracle services commit a `ZTE.WireBallot` (intent) **before** print. The injector prints that ballot into the physical stream. Scanners see paper. Reveal is after image commitment.

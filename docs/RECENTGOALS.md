@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Hand-count milestone at paper generation (active)
+
+**What:** Official paper ballots are a complete count path. Digital scan/count is not a gate.
+
+**Why:** Paper is ground truth. Once stock exists, humans can canvass.
+
+**How:** Locked in CHOICES and [09](architecture/09-counting.md). Physical CUPS and PIV issue key still later.
+
+**Hash:** pending
+
 ## Signed sheet QR (active)
 
 **What:** Issued QR is Ed25519 over random U + page + style + geometry. Not a UUIDv7.

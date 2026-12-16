@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Hand count is the milestone at paper generation
+
+**What:** Once official ballots can be generated, a jurisdiction can canvass by hand. Scan and triple software counters are not required for that path.
+
+**Why:** Paper is already ground truth. Do not wait on cameras to have an election.
+
+**How:** CHOICES row; [09-counting.md](architecture/09-counting.md).
+
+**Hash:** pending
+
 ## 2026-12-15 — Issued QR is a signature over random U
 
 **What:** `IssueBallotSheet` mints UUIDv4 and puts `{U}/p{page}.{sig}` in the QR. Verifiers use `BallotIssuePublicKey`. UUIDv7 remains the ledger issue-fact id, not the paper id.
