@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_occupancy`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `7c0d0df0a4339d14ffca023745039e52c5e8fb91`
 
 ## 2026-12-16 — Occupancy put meters
 
