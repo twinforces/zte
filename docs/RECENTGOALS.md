@@ -8,7 +8,7 @@
 
 **How:** 409 `occupancy_tamper`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `03d37e7630cf5c44cc831d1a824fa44d03a1c54d`
 
 ## C++ LCD file SHA-256 (active)
 
