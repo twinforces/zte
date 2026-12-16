@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Punt designer emoji tests (active)
+
+**What:** Do not write emoji reject tests until a jurisdiction (or labeled example) allow-list exists. ZTE ships no blessed set.
+
+**Why:** There is no official instrument to scrape. Silent Unicode picks would become a fake standard.
+
+**How:** [28-emoji-sequences.md](architecture/28-emoji-sequences.md).
+
+**Hash:** pending
+
 ## Demo is web-only (active)
 
 **What:** Demo clients are `/` and `/official`. No native ACK stubs this slice.

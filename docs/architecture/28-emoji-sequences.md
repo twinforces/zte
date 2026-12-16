@@ -28,6 +28,8 @@ This is an **allow-list**, not a banned list with the rest of Unicode open. Anyt
 
 The jurisdiction publishes the list (3-of-5). Changing it is a knob. The designer does not invent new faces. Humans are good at facial expressions at conversation distance; a ballot mark is not a face across a table. Distinctive objects beat similar smiles.
 
+**ZTE does not ship a default catalog.** Unicode, CLDR, Noto, and Twemoji are fonts and charts, not a ballot human-factors list. There is no official instrument to scrape. Designer-reject tests wait until a jurisdiction list (or a clearly labeled *example* fixture that is not the law) exists. Do not silently pick glyphs in a service.
+
 ## Designer reject (software)
 
 The ballot creator **must not emit** a ballot definition if any of these fail:

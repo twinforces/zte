@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Punt designer emoji tests
+
+**What:** No ZTE default emoji allow-list. Designer-reject tests wait. Unicode/Noto are not a ballot catalog.
+
+**Why:** The blessed set is a jurisdiction 3-of-5 publication. Scraping emoji charts would silently pick glyphs.
+
+**How:** [28-emoji-sequences.md](architecture/28-emoji-sequences.md); [14-open-questions.md](architecture/14-open-questions.md).
+
+**Hash:** pending
+
 ## 2026-12-15 — Demo is web-only
 
 **What:** Working demo stays React+Tailwind (`/` ACK, `/official`). Native Swift/Kotlin remain the phone product lock; they are not this demo.
