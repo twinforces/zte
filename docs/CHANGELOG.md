@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [docs/demo/](demo/); `scripts/seed_demo.py`. Public board clears a stale fetch error on success.
 
-**Hash:** pending
+**Hash:** `fb296dc20545e620173f86c054d8c9d5990e61c5`
 
 ## 2026-12-15 — Hand count is the milestone at paper generation
 

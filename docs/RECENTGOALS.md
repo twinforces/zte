@@ -8,7 +8,7 @@
 
 **How:** [docs/demo/index.html](demo/index.html); seed with `python3 scripts/seed_demo.py`.
 
-**Hash:** pending
+**Hash:** `fb296dc20545e620173f86c054d8c9d5990e61c5`
 
 ## Hand-count milestone at paper generation (active)
 
