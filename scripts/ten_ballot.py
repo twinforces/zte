@@ -24,7 +24,7 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 REG = os.environ.get("ZTE_REG", "http://127.0.0.1:8000")
 CAPTURE = os.environ.get("ZTE_CAPTURE", "http://127.0.0.1:8001")
-PRINTER = os.environ.get("ZTE_PRINTER", "EPSON_ET_2750_Series")
+PRINTER = os.environ.get("ZTE_PRINTER", "ET_2750_Series_192_168_7_43__IP_")
 KITCHEN = ROOT / "tests" / "harness" / "kitchen"
 
 for _p in (

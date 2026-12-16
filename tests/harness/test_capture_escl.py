@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
+import importlib.util
+from email.message import Message
 from io import BytesIO
+from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request
+
+from fastapi.testclient import TestClient
 
 from PIL import Image
 
 from escl import (
     EsclImagingDriver,
+    job_uris_from_status,
     parse_capabilities,
     preferred_document_format,
     scan_settings_xml,
@@ -52,6 +59,13 @@ CAPS_XML = b"""<?xml version="1.0"?>
   </scan:Adf>
 </scan:ScannerCapabilities>
 """
+
+STATUS_IDLE = (
+    b'<?xml version="1.0"?>'
+    b'<scan:ScannerStatus xmlns:scan="http://schemas.hp.com/imaging/escl/2011/05/03"'
+    b' xmlns:pwg="http://www.pwg.org/schemas/2010/12/sm">'
+    b"<pwg:State>Idle</pwg:State></scan:ScannerStatus>"
+)
 
 
 def _png() -> bytes:
@@ -99,6 +113,29 @@ def test_scan_settings_are_device_xml_not_cqrs() -> None:
     assert b"image/png" in xml_adf
 
 
+def _base_escl_opener(png: bytes, extra=None):
+    def opener(req: Request, timeout: float = 0):
+        url = req.full_url
+        method = req.get_method()
+        if extra is not None:
+            hit = extra(req)
+            if hit is not None:
+                return hit
+        if url.endswith("/eSCL/ScannerCapabilities"):
+            return _Resp(CAPS_XML, {"Content-Type": "text/xml"})
+        if url.endswith("/eSCL/ScannerStatus"):
+            return _Resp(STATUS_IDLE, {"Content-Type": "text/xml"})
+        if url.endswith("/eSCL/ScanJobs") and method == "POST":
+            return _Resp(b"", {"Location": "http://scanner.test/eSCL/ScanJobs/1"})
+        if "/eSCL/ScanJobs/1" in url and method == "DELETE":
+            return _Resp(b"")
+        if url.endswith("/NextDocument"):
+            return _Resp(png, {"Content-Type": "image/png"})
+        raise AssertionError((method, url))
+
+    return opener
+
+
 def test_jpeg_becomes_png() -> None:
     buf = BytesIO()
     Image.new("RGB", (8, 8), (12, 12, 12)).save(buf, format="JPEG")
@@ -108,19 +145,18 @@ def test_jpeg_becomes_png() -> None:
 
 def test_escl_emit_image_png() -> None:
     png = _png()
+    deleted = {"n": 0}
 
-    def opener(req: Request, timeout: float = 0):
-        url = req.full_url
-        if url.endswith("/eSCL/ScannerCapabilities"):
-            return _Resp(CAPS_XML, {"Content-Type": "text/xml"})
-        if url.endswith("/eSCL/ScanJobs"):
-            return _Resp(b"", {"Location": "http://scanner.test/eSCL/ScanJobs/1"})
-        if url.endswith("/NextDocument"):
-            return _Resp(png, {"Content-Type": "image/png"})
-        raise AssertionError(url)
+    def extra(req: Request):
+        if req.get_method() == "DELETE":
+            deleted["n"] += 1
+            return _Resp(b"")
+        return None
 
     drv = EsclImagingDriver(
-        "http://scanner.test", device_id="airscan-1", opener=opener
+        "http://scanner.test",
+        device_id="airscan-1",
+        opener=_base_escl_opener(png, extra),
     )
     cap = drv.emit_image()
     assert cap["@type"] == "ZTE.ImageCapture"
@@ -128,3 +164,66 @@ def test_escl_emit_image_png() -> None:
     assert cap["device_id"] == "airscan-1"
     assert "total" not in cap
     assert drv.store.get(cap["png_sha256"]).startswith(b"\x89PNG")
+    assert deleted["n"] >= 1
+
+
+def test_job_uris_from_status() -> None:
+    xml = (
+        b'<?xml version="1.0"?><scan:ScannerStatus '
+        b'xmlns:scan="http://schemas.hp.com/imaging/escl/2011/05/03" '
+        b'xmlns:pwg="http://www.pwg.org/schemas/2010/12/sm">'
+        b"<scan:Jobs><scan:JobInfo>"
+        b"<pwg:JobUri>/eSCL/ScanJobs/abc</pwg:JobUri>"
+        b"</scan:JobInfo></scan:Jobs></scan:ScannerStatus>"
+    )
+    assert job_uris_from_status(xml) == ["/eSCL/ScanJobs/abc"]
+
+
+def test_next_document_retries_503_and_rewrites_http_location() -> None:
+    png = _png()
+    hits = {"n": 0}
+
+    def extra(req: Request):
+        url = req.full_url
+        if url.endswith("/NextDocument"):
+            assert url.startswith("https://")
+            hits["n"] += 1
+            if hits["n"] < 3:
+                raise HTTPError(url, 503, "busy", Message(), BytesIO())
+            return _Resp(png, {"Content-Type": "image/png"})
+        return None
+
+    drv = EsclImagingDriver(
+        "https://scanner.test",
+        device_id="airscan-1",
+        opener=_base_escl_opener(png, extra),
+        timeout=30,
+        retry_s=0,
+    )
+    cap = drv.emit_image()
+    assert hits["n"] == 3
+    assert cap["content_type"] == "image/png"
+
+
+def test_escl_scan_png_is_on_the_app_object_store() -> None:
+    png = _png()
+
+    spec = importlib.util.spec_from_file_location(
+        "zte_capture_app_store",
+        Path(__file__).resolve().parents[2] / "services" / "capture" / "app.py",
+    )
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    escl = EsclImagingDriver(
+        "http://scanner.test", opener=_base_escl_opener(png), retry_s=0
+    )
+    client = TestClient(mod.create_app(escl=escl))
+    r = client.post(
+        "/commands/ScanNext", json={"body": {"source": "escl", "scanner_role": "a"}}
+    )
+    assert r.status_code == 200
+    sha = r.json()["body"]["png_sha256"]
+    blob = client.get(f"/objects/{sha}")
+    assert blob.status_code == 200
+    assert blob.content.startswith(b"\x89PNG")

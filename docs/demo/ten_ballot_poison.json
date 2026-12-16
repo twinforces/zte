@@ -1,0 +1,30 @@
+{
+  "accepted": true,
+  "ledger_tx_id": "01a27d88-4c58-70d0-95db-d4ea1a951d6d",
+  "status": "accepted",
+  "count": 2,
+  "clone_printed_code": "2dcff680-db11-4b3a-be46-924e002fd56e",
+  "sheets": [
+    {
+      "kind": "duplicate_u",
+      "printed_code": "2dcff680-db11-4b3a-be46-924e002fd56e",
+      "payloads": [
+        "2dcff680-db11-4b3a-be46-924e002fd56e/p1._3V5_h6YQ6B_zaWkXQrJMU0QwRhum8K9gUjNKHfyiSw4cHI4-brrAT2YlOsEuTydZXIETvWgUdhGaoMqjWg-Ag"
+      ],
+      "pdf_sha256": "a944356745f9342ab00213da730f710311134d36c8ede62c4c5a0746a8e85f6c",
+      "pages": 2,
+      "printer_id": "ET_2750_Series_192_168_7_43__IP_"
+    },
+    {
+      "kind": "bad_signature",
+      "printed_code": "c5cd4d2f-a461-468e-a06e-a5ff5ee8e9c4",
+      "payloads": [
+        "c5cd4d2f-a461-468e-a06e-a5ff5ee8e9c4/p1.2sDJQ09ZPB3hRGC-w2mYtmrm9BujSDrELc7HUAKjLwjj2xpEWCfcCQ3dHm_kTdbDTtrlHVtw-XsOoOHP-lTeAg"
+      ],
+      "pdf_sha256": "bc4c8aad3a535e7777c34fbc79a48d34894859512bfd2289b25117fc252bde9e",
+      "pages": 2,
+      "printer_id": "ET_2750_Series_192_168_7_43__IP_"
+    }
+  ],
+  "note": "lab poison; not issued inventory"
+}

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Kitchen platen eSCL dual-scan set
+
+**What:** Follow the Epson box: DELETE leftover jobs, retry NextDocument 503, prefer platen, JPEG→PNG. QR decode upsamples 2×/3×. Ingested kitchen PNGs plus ten-ballot issue/poison receipts.
+
+**Why:** The device is not the ICD. Dual-scan on one glass is two passes paired by `U`. Shared object store so ScanNext SHA is fetchable.
+
+**How:** `escl.py`, `qr_read.py`, `test_capture_escl.py`, `tests/harness/kitchen/`, `scripts/ten_ballot.py`. ImagingDriver note.
+
+**Hash:** pending
+
 ## 2026-12-16 — Rules gist #16: canary slip QR and bind hash
 
 **What:** Public gist `Elections.md` DESIGN BASELINE **#16**. Canary id is always two-part. Slip is one QR (`C`). Claim stores `SHA-256(C || U)`. Reveal after commit.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Kitchen platen dual-scan ingest (active)
+
+**What:** Live eSCL against the ET-2750: close stuck jobs, platen JPEG, QR upsample. Camera PNGs in `tests/harness/kitchen/`.
+
+**Why:** One glass, two passes, pair by `U`. Spec XML is not the box.
+
+**How:** `EsclImagingDriver`; `ten_ballot.py ingest`; replay `test_kitchen_scans_replay_as_camera_evidence`.
+
+**Hash:** pending
+
 ## Rules gist #16 canary bind (active)
 
 **What:** Gist baseline **#16** matches 23/22: slip QR `C`, bind hash on the claim, reveal after commit.

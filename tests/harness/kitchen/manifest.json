@@ -1,6 +1,1076 @@
 {
   "@type": "ZTE.KitchenScanSet",
-  "note": "Camera PNGs from the kitchen platen. Not the occupancy fixture suite. Fill by: python3 scripts/ten_ballot.py ingest",
-  "captures": [],
-  "count": 0
+  "note": "Camera PNGs from the kitchen platen. Not the occupancy fixture suite.",
+  "captures": [
+    {
+      "png_sha256": "bfefd7dce2f491236fa128072d45665056802e4258044e6146571aad38c5eaa8",
+      "path": "png/bfefd7dce2f491236fa128072d45665056802e4258044e6146571aad38c5eaa8.png",
+      "scanner_role": "a",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "c48bdcf9cf07dff2bc09df4d852ae889e17af3a13c517c16ee23229357f287e9",
+      "path": "png/c48bdcf9cf07dff2bc09df4d852ae889e17af3a13c517c16ee23229357f287e9.png",
+      "scanner_role": "a",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "8e45ced721eb5f7eb2cc410f2981cbc78831f3993baf5fe23620b57111ca4703",
+      "path": "png/8e45ced721eb5f7eb2cc410f2981cbc78831f3993baf5fe23620b57111ca4703.png",
+      "scanner_role": "a",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "dc60f2db6bf9161b4911709c04f60df52c26c81c79231db1df1d860ec0bd2a62",
+      "path": "png/dc60f2db6bf9161b4911709c04f60df52c26c81c79231db1df1d860ec0bd2a62.png",
+      "scanner_role": "a",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "188bc45384484563ac8b96fdb9f48a396cafc966c045c6730a8861baf21acc3b",
+      "path": "png/188bc45384484563ac8b96fdb9f48a396cafc966c045c6730a8861baf21acc3b.png",
+      "scanner_role": "a",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "c5595ee63548d0821071787e56c349ebc6ac0724fff8f9ba906ab3e6e5df2062",
+      "path": "png/c5595ee63548d0821071787e56c349ebc6ac0724fff8f9ba906ab3e6e5df2062.png",
+      "scanner_role": "a",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "3afd0172fe99b490397f2f1a3802a9410fe96a993eee111e3a2a4c86d27ee928",
+      "path": "png/3afd0172fe99b490397f2f1a3802a9410fe96a993eee111e3a2a4c86d27ee928.png",
+      "scanner_role": "a",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "d74b8ff9e2128b1df5e9e30d9ed110fdcf047fa29235ed169270a9fff5c01484",
+      "path": "png/d74b8ff9e2128b1df5e9e30d9ed110fdcf047fa29235ed169270a9fff5c01484.png",
+      "scanner_role": "a",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "e9ccdc9c36931b1ae1f47e1a48e1da4ed05bdfd61b926971f7fcfce9e90281a9",
+      "path": "png/e9ccdc9c36931b1ae1f47e1a48e1da4ed05bdfd61b926971f7fcfce9e90281a9.png",
+      "scanner_role": "a",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "22f2fa92eb083f42ca0f03aef507142da5520ff85ffac617c267105661ba8015",
+      "path": "png/22f2fa92eb083f42ca0f03aef507142da5520ff85ffac617c267105661ba8015.png",
+      "scanner_role": "a",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "24ad7bb4e8685da516e68ee11d664ccfaa136fd9404b008416648561b5172201",
+      "path": "png/24ad7bb4e8685da516e68ee11d664ccfaa136fd9404b008416648561b5172201.png",
+      "scanner_role": "a",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "e7c4ef6523770f28316004e26ff3bf7dcecc6d945a1baa82b2cca60306f74c14",
+      "path": "png/e7c4ef6523770f28316004e26ff3bf7dcecc6d945a1baa82b2cca60306f74c14.png",
+      "scanner_role": "a",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "3a73eecf34f7727cfeaf2581e672450634239c99713f7390197df92e55f46ec3",
+      "path": "png/3a73eecf34f7727cfeaf2581e672450634239c99713f7390197df92e55f46ec3.png",
+      "scanner_role": "b",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "bd2209a485a2e015bdcd87e23c836fa073a80275a512928ca5ca00f42e6b75e4",
+      "path": "png/bd2209a485a2e015bdcd87e23c836fa073a80275a512928ca5ca00f42e6b75e4.png",
+      "scanner_role": "b",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "ccb51770d14a90d6e604fe9508e88e4e006868c340ae320b41abb0fbf1a4dacf",
+      "path": "png/ccb51770d14a90d6e604fe9508e88e4e006868c340ae320b41abb0fbf1a4dacf.png",
+      "scanner_role": "b",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "9a3c58c34911b5cee6244a2d558737bfcd22a1e99dca399a9d0acfec66f8a9d7",
+      "path": "png/9a3c58c34911b5cee6244a2d558737bfcd22a1e99dca399a9d0acfec66f8a9d7.png",
+      "scanner_role": "b",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "3a0c23b56fcaf3a364fc7facaeae39fd761def4f4caedf9969ab9216510b42e0",
+      "path": "png/3a0c23b56fcaf3a364fc7facaeae39fd761def4f4caedf9969ab9216510b42e0.png",
+      "scanner_role": "b",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "cc1f330a280d29d592e937a6cd9aac02cf12280a59c9b961fffa705b178155af",
+      "path": "png/cc1f330a280d29d592e937a6cd9aac02cf12280a59c9b961fffa705b178155af.png",
+      "scanner_role": "b",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "584aac8ae913cfc670a0c5ed97b34b66e78595da99daf827b6eca9fdebf9c76d",
+      "path": "png/584aac8ae913cfc670a0c5ed97b34b66e78595da99daf827b6eca9fdebf9c76d.png",
+      "scanner_role": "b",
+      "captured_at": "2026-12-16T07:31:17Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "2a3f7a0deee07bf7a3da4b9c807837bcc637a16b5013f17b09f990a8f0fd1e23",
+      "path": "png/2a3f7a0deee07bf7a3da4b9c807837bcc637a16b5013f17b09f990a8f0fd1e23.png",
+      "scanner_role": "b",
+      "captured_at": "2026-12-16T07:31:18Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "28dd08a330ee37590b462fde04aa999ced6ab8f4b494a6add0ed41be5fad2c6d",
+      "path": "png/28dd08a330ee37590b462fde04aa999ced6ab8f4b494a6add0ed41be5fad2c6d.png",
+      "scanner_role": "b",
+      "captured_at": "2026-12-16T07:31:18Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "fd3f642054bf1c9ee4f9f4e1098165a99d973dc2cf118a60cab9dd6505fa124d",
+      "path": "png/fd3f642054bf1c9ee4f9f4e1098165a99d973dc2cf118a60cab9dd6505fa124d.png",
+      "scanner_role": "b",
+      "captured_at": "2026-12-16T07:31:18Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "97bf9f09944801928bee8d899507081f34fdc03631b7ddf2eedcbe607fbbeb0a",
+      "path": "png/97bf9f09944801928bee8d899507081f34fdc03631b7ddf2eedcbe607fbbeb0a.png",
+      "scanner_role": "b",
+      "captured_at": "2026-12-16T07:31:18Z",
+      "device_id": "https://192.168.7.43"
+    },
+    {
+      "png_sha256": "9131730dab231f24c0fe65845a8b8436283706b9e5bb4576f72307a313c2a2dd",
+      "path": "png/9131730dab231f24c0fe65845a8b8436283706b9e5bb4576f72307a313c2a2dd.png",
+      "scanner_role": "b",
+      "captured_at": "2026-12-16T07:31:18Z",
+      "device_id": "https://192.168.7.43"
+    }
+  ],
+  "count": 24,
+  "image_set": {
+    "@type": "ZTE.ImageSet",
+    "commitments": [
+      {
+        "@type": "ZTE.ImageCommitment",
+        "png_sha256": "bfefd7dce2f491236fa128072d45665056802e4258044e6146571aad38c5eaa8",
+        "png_sha256_b": "2a3f7a0deee07bf7a3da4b9c807837bcc637a16b5013f17b09f990a8f0fd1e23",
+        "pair_id": "c5cd4d2f-a461-468e-a06e-a5ff5ee8e9c4",
+        "committed_at": "2026-12-16T07:31:39Z",
+        "wire": {
+          "@type": "ZTE.WireBallot",
+          "id": "a082f8a7-4bb9-4806-80c0-4677a668747d",
+          "ballot_id": "c5cd4d2f-a461-468e-a06e-a5ff5ee8e9c4",
+          "marks": [
+            {
+              "option_id": "01a27d7d-f8f3-7fe7-bb44-937fe0f4d3d0:write-in",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f5-7c7c-85d1-a16d3b66ade3",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f7-7172-8564-354a344faeba",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fb-7c48-954d-07d0e119997a",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fd-7399-9f71-811e4e247078",
+              "state": "no_mark"
+            }
+          ]
+        }
+      },
+      {
+        "@type": "ZTE.ImageCommitment",
+        "png_sha256": "c48bdcf9cf07dff2bc09df4d852ae889e17af3a13c517c16ee23229357f287e9",
+        "png_sha256_b": "3a73eecf34f7727cfeaf2581e672450634239c99713f7390197df92e55f46ec3",
+        "pair_id": "2dcff680-db11-4b3a-be46-924e002fd56e",
+        "committed_at": "2026-12-16T07:31:43Z",
+        "wire": {
+          "@type": "ZTE.WireBallot",
+          "id": "722e6471-4bad-492a-ab94-e3de69384740",
+          "ballot_id": "2dcff680-db11-4b3a-be46-924e002fd56e",
+          "marks": [
+            {
+              "option_id": "01a27d7d-f8f3-7fe7-bb44-937fe0f4d3d0:write-in",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f5-7c7c-85d1-a16d3b66ade3",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f7-7172-8564-354a344faeba",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fb-7c48-954d-07d0e119997a",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fd-7399-9f71-811e4e247078",
+              "state": "no_mark"
+            }
+          ]
+        }
+      },
+      {
+        "@type": "ZTE.ImageCommitment",
+        "png_sha256": "8e45ced721eb5f7eb2cc410f2981cbc78831f3993baf5fe23620b57111ca4703",
+        "png_sha256_b": "9a3c58c34911b5cee6244a2d558737bfcd22a1e99dca399a9d0acfec66f8a9d7",
+        "pair_id": "c705e439-afa8-46f9-8b91-ef10de30ca7d",
+        "committed_at": "2026-12-16T07:31:49Z",
+        "wire": {
+          "@type": "ZTE.WireBallot",
+          "id": "4950f296-ed4e-4a77-ab8a-19a1bc7b88d6",
+          "ballot_id": "c705e439-afa8-46f9-8b91-ef10de30ca7d",
+          "marks": [
+            {
+              "option_id": "01a27d7d-f8f3-7fe7-bb44-937fe0f4d3d0:write-in",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f5-7c7c-85d1-a16d3b66ade3",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f7-7172-8564-354a344faeba",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fb-7c48-954d-07d0e119997a",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fd-7399-9f71-811e4e247078",
+              "state": "no_mark"
+            }
+          ]
+        }
+      },
+      {
+        "@type": "ZTE.ImageCommitment",
+        "png_sha256": "dc60f2db6bf9161b4911709c04f60df52c26c81c79231db1df1d860ec0bd2a62",
+        "png_sha256_b": "bd2209a485a2e015bdcd87e23c836fa073a80275a512928ca5ca00f42e6b75e4",
+        "pair_id": "b2b61174-0177-4a72-96a2-fc1a0fcbf07f",
+        "committed_at": "2026-12-16T07:31:55Z",
+        "wire": {
+          "@type": "ZTE.WireBallot",
+          "id": "d215298a-53e1-48ff-82bd-05b22c67f561",
+          "ballot_id": "b2b61174-0177-4a72-96a2-fc1a0fcbf07f",
+          "marks": [
+            {
+              "option_id": "01a27d7d-f8f3-7fe7-bb44-937fe0f4d3d0:write-in",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f5-7c7c-85d1-a16d3b66ade3",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f7-7172-8564-354a344faeba",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fb-7c48-954d-07d0e119997a",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fd-7399-9f71-811e4e247078",
+              "state": "no_mark"
+            }
+          ]
+        }
+      },
+      {
+        "@type": "ZTE.ImageCommitment",
+        "png_sha256": "188bc45384484563ac8b96fdb9f48a396cafc966c045c6730a8861baf21acc3b",
+        "png_sha256_b": "cc1f330a280d29d592e937a6cd9aac02cf12280a59c9b961fffa705b178155af",
+        "pair_id": "d36738f6-e000-4bd5-9041-4680c11eebed",
+        "committed_at": "2026-12-16T07:32:05Z",
+        "wire": {
+          "@type": "ZTE.WireBallot",
+          "id": "43a5b013-3e48-498e-ad7d-3100f9802356",
+          "ballot_id": "d36738f6-e000-4bd5-9041-4680c11eebed",
+          "marks": [
+            {
+              "option_id": "01a27d7d-f8f3-7fe7-bb44-937fe0f4d3d0:write-in",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f5-7c7c-85d1-a16d3b66ade3",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f7-7172-8564-354a344faeba",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fb-7c48-954d-07d0e119997a",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fd-7399-9f71-811e4e247078",
+              "state": "no_mark"
+            }
+          ]
+        }
+      },
+      {
+        "@type": "ZTE.ImageCommitment",
+        "png_sha256": "c5595ee63548d0821071787e56c349ebc6ac0724fff8f9ba906ab3e6e5df2062",
+        "png_sha256_b": "584aac8ae913cfc670a0c5ed97b34b66e78595da99daf827b6eca9fdebf9c76d",
+        "pair_id": "64f21399-0c9f-489e-8726-c16fb6e9f8da",
+        "committed_at": "2026-12-16T07:32:11Z",
+        "wire": {
+          "@type": "ZTE.WireBallot",
+          "id": "d8d280af-0c13-4aae-ae10-b1d83ca74f72",
+          "ballot_id": "64f21399-0c9f-489e-8726-c16fb6e9f8da",
+          "marks": [
+            {
+              "option_id": "01a27d7d-f8f3-7fe7-bb44-937fe0f4d3d0:write-in",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f5-7c7c-85d1-a16d3b66ade3",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f7-7172-8564-354a344faeba",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fb-7c48-954d-07d0e119997a",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fd-7399-9f71-811e4e247078",
+              "state": "no_mark"
+            }
+          ]
+        }
+      },
+      {
+        "@type": "ZTE.ImageCommitment",
+        "png_sha256": "3afd0172fe99b490397f2f1a3802a9410fe96a993eee111e3a2a4c86d27ee928",
+        "png_sha256_b": "ccb51770d14a90d6e604fe9508e88e4e006868c340ae320b41abb0fbf1a4dacf",
+        "pair_id": "d4caf502-739d-4b85-9d76-f940535ab51e",
+        "committed_at": "2026-12-16T07:32:18Z",
+        "wire": {
+          "@type": "ZTE.WireBallot",
+          "id": "53668633-7175-45ad-be31-eee64ebc35b8",
+          "ballot_id": "d4caf502-739d-4b85-9d76-f940535ab51e",
+          "marks": [
+            {
+              "option_id": "01a27d7d-f8f3-7fe7-bb44-937fe0f4d3d0:write-in",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f5-7c7c-85d1-a16d3b66ade3",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f7-7172-8564-354a344faeba",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fb-7c48-954d-07d0e119997a",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fd-7399-9f71-811e4e247078",
+              "state": "no_mark"
+            }
+          ]
+        }
+      },
+      {
+        "@type": "ZTE.ImageCommitment",
+        "png_sha256": "d74b8ff9e2128b1df5e9e30d9ed110fdcf047fa29235ed169270a9fff5c01484",
+        "png_sha256_b": "28dd08a330ee37590b462fde04aa999ced6ab8f4b494a6add0ed41be5fad2c6d",
+        "pair_id": "ad85124d-6ac7-491c-b2d8-c3e03d416400",
+        "committed_at": "2026-12-16T07:32:25Z",
+        "wire": {
+          "@type": "ZTE.WireBallot",
+          "id": "5e6f7f97-7be4-49d4-9597-96df3f90595c",
+          "ballot_id": "ad85124d-6ac7-491c-b2d8-c3e03d416400",
+          "marks": [
+            {
+              "option_id": "01a27d7d-f8f3-7fe7-bb44-937fe0f4d3d0:write-in",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f5-7c7c-85d1-a16d3b66ade3",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f7-7172-8564-354a344faeba",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fb-7c48-954d-07d0e119997a",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fd-7399-9f71-811e4e247078",
+              "state": "no_mark"
+            }
+          ]
+        }
+      },
+      {
+        "@type": "ZTE.ImageCommitment",
+        "png_sha256": "e9ccdc9c36931b1ae1f47e1a48e1da4ed05bdfd61b926971f7fcfce9e90281a9",
+        "png_sha256_b": "97bf9f09944801928bee8d899507081f34fdc03631b7ddf2eedcbe607fbbeb0a",
+        "pair_id": "337dc936-71e0-4bc5-82f6-d4c8631431df",
+        "committed_at": "2026-12-16T07:32:37Z",
+        "wire": {
+          "@type": "ZTE.WireBallot",
+          "id": "f3773159-2abe-4640-9aba-d87ad57e908f",
+          "ballot_id": "337dc936-71e0-4bc5-82f6-d4c8631431df",
+          "marks": [
+            {
+              "option_id": "01a27d7d-f8f3-7fe7-bb44-937fe0f4d3d0:write-in",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f5-7c7c-85d1-a16d3b66ade3",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f7-7172-8564-354a344faeba",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fb-7c48-954d-07d0e119997a",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fd-7399-9f71-811e4e247078",
+              "state": "no_mark"
+            }
+          ]
+        }
+      },
+      {
+        "@type": "ZTE.ImageCommitment",
+        "png_sha256": "22f2fa92eb083f42ca0f03aef507142da5520ff85ffac617c267105661ba8015",
+        "png_sha256_b": "3a0c23b56fcaf3a364fc7facaeae39fd761def4f4caedf9969ab9216510b42e0",
+        "pair_id": "4bd7de66-a432-4607-b24a-868184a635f3",
+        "committed_at": "2026-12-16T07:32:41Z",
+        "wire": {
+          "@type": "ZTE.WireBallot",
+          "id": "bcc714f6-d9a7-4a32-9dec-255e72d12408",
+          "ballot_id": "4bd7de66-a432-4607-b24a-868184a635f3",
+          "marks": [
+            {
+              "option_id": "01a27d7d-f8f3-7fe7-bb44-937fe0f4d3d0:write-in",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f5-7c7c-85d1-a16d3b66ade3",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f7-7172-8564-354a344faeba",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fb-7c48-954d-07d0e119997a",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fd-7399-9f71-811e4e247078",
+              "state": "no_mark"
+            }
+          ]
+        }
+      },
+      {
+        "@type": "ZTE.ImageCommitment",
+        "png_sha256": "e7c4ef6523770f28316004e26ff3bf7dcecc6d945a1baa82b2cca60306f74c14",
+        "png_sha256_b": "9131730dab231f24c0fe65845a8b8436283706b9e5bb4576f72307a313c2a2dd",
+        "pair_id": "b2886ce1-1075-4432-bbaa-929e74afa4f9",
+        "committed_at": "2026-12-16T07:32:50Z",
+        "wire": {
+          "@type": "ZTE.WireBallot",
+          "id": "834c327f-e5a5-48ce-b152-3a48ad7ef791",
+          "ballot_id": "b2886ce1-1075-4432-bbaa-929e74afa4f9",
+          "marks": [
+            {
+              "option_id": "01a27d7d-f8f3-7fe7-bb44-937fe0f4d3d0:write-in",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f5-7c7c-85d1-a16d3b66ade3",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f7-7172-8564-354a344faeba",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fb-7c48-954d-07d0e119997a",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fd-7399-9f71-811e4e247078",
+              "state": "no_mark"
+            }
+          ]
+        }
+      }
+    ],
+    "disagreements": [
+      {
+        "@type": "ZTE.ScanDisagreement",
+        "pair_id": "33607d3c-0405-4aca-a4b3-2849ccb42e54",
+        "png_sha256_a": "24ad7bb4e8685da516e68ee11d664ccfaa136fd9404b008416648561b5172201",
+        "png_sha256_b": "fd3f642054bf1c9ee4f9f4e1098165a99d973dc2cf118a60cab9dd6505fa124d",
+        "wire_a": {
+          "@type": "ZTE.WireBallot",
+          "id": "aea6d0e4-fe1c-4a15-975c-2e3d159e7c9b",
+          "ballot_id": "33607d3c-0405-4aca-a4b3-2849ccb42e54",
+          "marks": [
+            {
+              "option_id": "01a27d7d-f8f3-7fe7-bb44-937fe0f4d3d0:write-in",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f5-7c7c-85d1-a16d3b66ade3",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f7-7172-8564-354a344faeba",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fb-7c48-954d-07d0e119997a",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fd-7399-9f71-811e4e247078",
+              "state": "no_mark"
+            }
+          ]
+        },
+        "wire_b": {
+          "@type": "ZTE.WireBallot",
+          "id": "e95320c9-4e3b-464f-97d8-eb0c12c9a693",
+          "ballot_id": "33607d3c-0405-4aca-a4b3-2849ccb42e54",
+          "marks": [
+            {
+              "option_id": "01a27d7d-f8f3-7fe7-bb44-937fe0f4d3d0:write-in",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f5-7c7c-85d1-a16d3b66ade3",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8f7-7172-8564-354a344faeba",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fb-7c48-954d-07d0e119997a",
+              "state": "no_mark"
+            },
+            {
+              "option_id": "01a27d7d-f8fd-7399-9f71-811e4e247078",
+              "state": "mark"
+            }
+          ]
+        },
+        "detected_at": "2026-12-16T07:32:46Z"
+      }
+    ],
+    "stray_marks": [
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "bfefd7dce2f491236fa128072d45665056802e4258044e6146571aad38c5eaa8",
+        "detected_at": "2026-12-16T07:31:40Z",
+        "extra_pixels": 68888,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "2a3f7a0deee07bf7a3da4b9c807837bcc637a16b5013f17b09f990a8f0fd1e23",
+        "detected_at": "2026-12-16T07:31:40Z",
+        "extra_pixels": 65344,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "c48bdcf9cf07dff2bc09df4d852ae889e17af3a13c517c16ee23229357f287e9",
+        "detected_at": "2026-12-16T07:31:43Z",
+        "extra_pixels": 74299,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "3a73eecf34f7727cfeaf2581e672450634239c99713f7390197df92e55f46ec3",
+        "detected_at": "2026-12-16T07:31:44Z",
+        "extra_pixels": 103047,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "8e45ced721eb5f7eb2cc410f2981cbc78831f3993baf5fe23620b57111ca4703",
+        "detected_at": "2026-12-16T07:31:49Z",
+        "extra_pixels": 70292,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "9a3c58c34911b5cee6244a2d558737bfcd22a1e99dca399a9d0acfec66f8a9d7",
+        "detected_at": "2026-12-16T07:31:50Z",
+        "extra_pixels": 102124,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "dc60f2db6bf9161b4911709c04f60df52c26c81c79231db1df1d860ec0bd2a62",
+        "detected_at": "2026-12-16T07:31:55Z",
+        "extra_pixels": 69516,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "bd2209a485a2e015bdcd87e23c836fa073a80275a512928ca5ca00f42e6b75e4",
+        "detected_at": "2026-12-16T07:31:56Z",
+        "extra_pixels": 101873,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "188bc45384484563ac8b96fdb9f48a396cafc966c045c6730a8861baf21acc3b",
+        "detected_at": "2026-12-16T07:32:05Z",
+        "extra_pixels": 68198,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "cc1f330a280d29d592e937a6cd9aac02cf12280a59c9b961fffa705b178155af",
+        "detected_at": "2026-12-16T07:32:06Z",
+        "extra_pixels": 84686,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "c5595ee63548d0821071787e56c349ebc6ac0724fff8f9ba906ab3e6e5df2062",
+        "detected_at": "2026-12-16T07:32:12Z",
+        "extra_pixels": 72080,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "584aac8ae913cfc670a0c5ed97b34b66e78595da99daf827b6eca9fdebf9c76d",
+        "detected_at": "2026-12-16T07:32:12Z",
+        "extra_pixels": 85346,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "3afd0172fe99b490397f2f1a3802a9410fe96a993eee111e3a2a4c86d27ee928",
+        "detected_at": "2026-12-16T07:32:18Z",
+        "extra_pixels": 70847,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "ccb51770d14a90d6e604fe9508e88e4e006868c340ae320b41abb0fbf1a4dacf",
+        "detected_at": "2026-12-16T07:32:19Z",
+        "extra_pixels": 98157,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "d74b8ff9e2128b1df5e9e30d9ed110fdcf047fa29235ed169270a9fff5c01484",
+        "detected_at": "2026-12-16T07:32:25Z",
+        "extra_pixels": 69741,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "28dd08a330ee37590b462fde04aa999ced6ab8f4b494a6add0ed41be5fad2c6d",
+        "detected_at": "2026-12-16T07:32:26Z",
+        "extra_pixels": 99500,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "e9ccdc9c36931b1ae1f47e1a48e1da4ed05bdfd61b926971f7fcfce9e90281a9",
+        "detected_at": "2026-12-16T07:32:37Z",
+        "extra_pixels": 71171,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "97bf9f09944801928bee8d899507081f34fdc03631b7ddf2eedcbe607fbbeb0a",
+        "detected_at": "2026-12-16T07:32:38Z",
+        "extra_pixels": 99555,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "22f2fa92eb083f42ca0f03aef507142da5520ff85ffac617c267105661ba8015",
+        "detected_at": "2026-12-16T07:32:42Z",
+        "extra_pixels": 72667,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "3a0c23b56fcaf3a364fc7facaeae39fd761def4f4caedf9969ab9216510b42e0",
+        "detected_at": "2026-12-16T07:32:42Z",
+        "extra_pixels": 103840,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "e7c4ef6523770f28316004e26ff3bf7dcecc6d945a1baa82b2cca60306f74c14",
+        "detected_at": "2026-12-16T07:32:51Z",
+        "extra_pixels": 68891,
+        "note": "ink outside selection regions; none allowed"
+      },
+      {
+        "@type": "ZTE.StrayMarkEvent",
+        "png_sha256": "9131730dab231f24c0fe65845a8b8436283706b9e5bb4576f72307a313c2a2dd",
+        "detected_at": "2026-12-16T07:32:51Z",
+        "extra_pixels": 101829,
+        "note": "ink outside selection regions; none allowed"
+      }
+    ],
+    "duplicate_sheets": [],
+    "bad_signatures": [
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "bfefd7dce2f491236fa128072d45665056802e4258044e6146571aad38c5eaa8",
+        "printed_code": "c5cd4d2f-a461-468e-a06e-a5ff5ee8e9c4",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:31:37Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "2a3f7a0deee07bf7a3da4b9c807837bcc637a16b5013f17b09f990a8f0fd1e23",
+        "printed_code": "c5cd4d2f-a461-468e-a06e-a5ff5ee8e9c4",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:31:39Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "c48bdcf9cf07dff2bc09df4d852ae889e17af3a13c517c16ee23229357f287e9",
+        "printed_code": "2dcff680-db11-4b3a-be46-924e002fd56e",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:31:42Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "3a73eecf34f7727cfeaf2581e672450634239c99713f7390197df92e55f46ec3",
+        "printed_code": "2dcff680-db11-4b3a-be46-924e002fd56e",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:31:43Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "8e45ced721eb5f7eb2cc410f2981cbc78831f3993baf5fe23620b57111ca4703",
+        "printed_code": "c705e439-afa8-46f9-8b91-ef10de30ca7d",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:31:48Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "9a3c58c34911b5cee6244a2d558737bfcd22a1e99dca399a9d0acfec66f8a9d7",
+        "printed_code": "c705e439-afa8-46f9-8b91-ef10de30ca7d",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:31:49Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "dc60f2db6bf9161b4911709c04f60df52c26c81c79231db1df1d860ec0bd2a62",
+        "printed_code": "b2b61174-0177-4a72-96a2-fc1a0fcbf07f",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:31:54Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "bd2209a485a2e015bdcd87e23c836fa073a80275a512928ca5ca00f42e6b75e4",
+        "printed_code": "b2b61174-0177-4a72-96a2-fc1a0fcbf07f",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:31:55Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "188bc45384484563ac8b96fdb9f48a396cafc966c045c6730a8861baf21acc3b",
+        "printed_code": "d36738f6-e000-4bd5-9041-4680c11eebed",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:02Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "cc1f330a280d29d592e937a6cd9aac02cf12280a59c9b961fffa705b178155af",
+        "printed_code": "d36738f6-e000-4bd5-9041-4680c11eebed",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:05Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "c5595ee63548d0821071787e56c349ebc6ac0724fff8f9ba906ab3e6e5df2062",
+        "printed_code": "64f21399-0c9f-489e-8726-c16fb6e9f8da",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:10Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "584aac8ae913cfc670a0c5ed97b34b66e78595da99daf827b6eca9fdebf9c76d",
+        "printed_code": "64f21399-0c9f-489e-8726-c16fb6e9f8da",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:11Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "3afd0172fe99b490397f2f1a3802a9410fe96a993eee111e3a2a4c86d27ee928",
+        "printed_code": "d4caf502-739d-4b85-9d76-f940535ab51e",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:16Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "ccb51770d14a90d6e604fe9508e88e4e006868c340ae320b41abb0fbf1a4dacf",
+        "printed_code": "d4caf502-739d-4b85-9d76-f940535ab51e",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:18Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "d74b8ff9e2128b1df5e9e30d9ed110fdcf047fa29235ed169270a9fff5c01484",
+        "printed_code": "ad85124d-6ac7-491c-b2d8-c3e03d416400",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:23Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "28dd08a330ee37590b462fde04aa999ced6ab8f4b494a6add0ed41be5fad2c6d",
+        "printed_code": "ad85124d-6ac7-491c-b2d8-c3e03d416400",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:25Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "e9ccdc9c36931b1ae1f47e1a48e1da4ed05bdfd61b926971f7fcfce9e90281a9",
+        "printed_code": "337dc936-71e0-4bc5-82f6-d4c8631431df",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:35Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "97bf9f09944801928bee8d899507081f34fdc03631b7ddf2eedcbe607fbbeb0a",
+        "printed_code": "337dc936-71e0-4bc5-82f6-d4c8631431df",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:37Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "22f2fa92eb083f42ca0f03aef507142da5520ff85ffac617c267105661ba8015",
+        "printed_code": "4bd7de66-a432-4607-b24a-868184a635f3",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:40Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "3a0c23b56fcaf3a364fc7facaeae39fd761def4f4caedf9969ab9216510b42e0",
+        "printed_code": "4bd7de66-a432-4607-b24a-868184a635f3",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:41Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "e7c4ef6523770f28316004e26ff3bf7dcecc6d945a1baa82b2cca60306f74c14",
+        "printed_code": "b2886ce1-1075-4432-bbaa-929e74afa4f9",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:50Z"
+      },
+      {
+        "@type": "ZTE.BadSheetSignature",
+        "png_sha256": "9131730dab231f24c0fe65845a8b8436283706b9e5bb4576f72307a313c2a2dd",
+        "printed_code": "b2886ce1-1075-4432-bbaa-929e74afa4f9",
+        "code": "bad_sheet_signature",
+        "detected_at": "2026-12-16T07:32:50Z"
+      }
+    ],
+    "substitutions": [
+      {
+        "@type": "ZTE.ImageSubstitution",
+        "original_png_sha256": "bfefd7dce2f491236fa128072d45665056802e4258044e6146571aad38c5eaa8",
+        "cleaned_png_sha256": "80d78a934a75d2e605a2bf1f101cdcd841a2f4904b55726a4d616078b1e731e6",
+        "substituted_at": "2026-12-16T07:31:40Z",
+        "ballot_id": "c5cd4d2f-a461-468e-a06e-a5ff5ee8e9c4",
+        "wire_id": "a082f8a7-4bb9-4806-80c0-4677a668747d",
+        "ballot_style_id": "p1",
+        "style_page_sha256": [
+          "089ef6c74d01205ac9aac3e691a449b4acca52d9b7d0a6e94dfd4f83ed94f866"
+        ],
+        "note": "Original is never deleted; public sees cleaned only. Stray ink stayed on the camera PNG."
+      },
+      {
+        "@type": "ZTE.ImageSubstitution",
+        "original_png_sha256": "c48bdcf9cf07dff2bc09df4d852ae889e17af3a13c517c16ee23229357f287e9",
+        "cleaned_png_sha256": "0d8d54e5a5fb1d51cd4626219f05b409e9e2f37220d168f9f185ff5b24e21d64",
+        "substituted_at": "2026-12-16T07:31:44Z",
+        "ballot_id": "2dcff680-db11-4b3a-be46-924e002fd56e",
+        "wire_id": "722e6471-4bad-492a-ab94-e3de69384740",
+        "ballot_style_id": "p1",
+        "style_page_sha256": [
+          "089ef6c74d01205ac9aac3e691a449b4acca52d9b7d0a6e94dfd4f83ed94f866"
+        ],
+        "note": "Original is never deleted; public sees cleaned only. Stray ink stayed on the camera PNG."
+      },
+      {
+        "@type": "ZTE.ImageSubstitution",
+        "original_png_sha256": "8e45ced721eb5f7eb2cc410f2981cbc78831f3993baf5fe23620b57111ca4703",
+        "cleaned_png_sha256": "cb60c86e11cdffe3ada9a95d31a0d95a5fd6b022a0547c4613c85f82378fa7c4",
+        "substituted_at": "2026-12-16T07:31:50Z",
+        "ballot_id": "c705e439-afa8-46f9-8b91-ef10de30ca7d",
+        "wire_id": "4950f296-ed4e-4a77-ab8a-19a1bc7b88d6",
+        "ballot_style_id": "p1",
+        "style_page_sha256": [
+          "089ef6c74d01205ac9aac3e691a449b4acca52d9b7d0a6e94dfd4f83ed94f866"
+        ],
+        "note": "Original is never deleted; public sees cleaned only. Stray ink stayed on the camera PNG."
+      },
+      {
+        "@type": "ZTE.ImageSubstitution",
+        "original_png_sha256": "dc60f2db6bf9161b4911709c04f60df52c26c81c79231db1df1d860ec0bd2a62",
+        "cleaned_png_sha256": "414570926e3c9ae0f006a777db211f6caff4f13454bb86b6799995393f834d13",
+        "substituted_at": "2026-12-16T07:31:56Z",
+        "ballot_id": "b2b61174-0177-4a72-96a2-fc1a0fcbf07f",
+        "wire_id": "d215298a-53e1-48ff-82bd-05b22c67f561",
+        "ballot_style_id": "p1",
+        "style_page_sha256": [
+          "089ef6c74d01205ac9aac3e691a449b4acca52d9b7d0a6e94dfd4f83ed94f866"
+        ],
+        "note": "Original is never deleted; public sees cleaned only. Stray ink stayed on the camera PNG."
+      },
+      {
+        "@type": "ZTE.ImageSubstitution",
+        "original_png_sha256": "188bc45384484563ac8b96fdb9f48a396cafc966c045c6730a8861baf21acc3b",
+        "cleaned_png_sha256": "dc08d82abd472147ec509b04b09bca4ff0f1e5f7b6b9984f4b689b440c5dde60",
+        "substituted_at": "2026-12-16T07:32:06Z",
+        "ballot_id": "d36738f6-e000-4bd5-9041-4680c11eebed",
+        "wire_id": "43a5b013-3e48-498e-ad7d-3100f9802356",
+        "ballot_style_id": "p1",
+        "style_page_sha256": [
+          "089ef6c74d01205ac9aac3e691a449b4acca52d9b7d0a6e94dfd4f83ed94f866"
+        ],
+        "note": "Original is never deleted; public sees cleaned only. Stray ink stayed on the camera PNG."
+      },
+      {
+        "@type": "ZTE.ImageSubstitution",
+        "original_png_sha256": "c5595ee63548d0821071787e56c349ebc6ac0724fff8f9ba906ab3e6e5df2062",
+        "cleaned_png_sha256": "ef9f95d3981eb63870648a1f2ace0aa49ac65dfacff705a066231a3a1aba835e",
+        "substituted_at": "2026-12-16T07:32:12Z",
+        "ballot_id": "64f21399-0c9f-489e-8726-c16fb6e9f8da",
+        "wire_id": "d8d280af-0c13-4aae-ae10-b1d83ca74f72",
+        "ballot_style_id": "p1",
+        "style_page_sha256": [
+          "089ef6c74d01205ac9aac3e691a449b4acca52d9b7d0a6e94dfd4f83ed94f866"
+        ],
+        "note": "Original is never deleted; public sees cleaned only. Stray ink stayed on the camera PNG."
+      },
+      {
+        "@type": "ZTE.ImageSubstitution",
+        "original_png_sha256": "3afd0172fe99b490397f2f1a3802a9410fe96a993eee111e3a2a4c86d27ee928",
+        "cleaned_png_sha256": "e810ab123d986be269e859ec431805b2c8d4497c3958bbcb88d219ca8cb10132",
+        "substituted_at": "2026-12-16T07:32:19Z",
+        "ballot_id": "d4caf502-739d-4b85-9d76-f940535ab51e",
+        "wire_id": "53668633-7175-45ad-be31-eee64ebc35b8",
+        "ballot_style_id": "p1",
+        "style_page_sha256": [
+          "089ef6c74d01205ac9aac3e691a449b4acca52d9b7d0a6e94dfd4f83ed94f866"
+        ],
+        "note": "Original is never deleted; public sees cleaned only. Stray ink stayed on the camera PNG."
+      },
+      {
+        "@type": "ZTE.ImageSubstitution",
+        "original_png_sha256": "d74b8ff9e2128b1df5e9e30d9ed110fdcf047fa29235ed169270a9fff5c01484",
+        "cleaned_png_sha256": "3f692ef2f329c783b73673f9cd4b9eb685cac06e0fef9c79dfa9cec4fa63f23e",
+        "substituted_at": "2026-12-16T07:32:26Z",
+        "ballot_id": "ad85124d-6ac7-491c-b2d8-c3e03d416400",
+        "wire_id": "5e6f7f97-7be4-49d4-9597-96df3f90595c",
+        "ballot_style_id": "p1",
+        "style_page_sha256": [
+          "089ef6c74d01205ac9aac3e691a449b4acca52d9b7d0a6e94dfd4f83ed94f866"
+        ],
+        "note": "Original is never deleted; public sees cleaned only. Stray ink stayed on the camera PNG."
+      },
+      {
+        "@type": "ZTE.ImageSubstitution",
+        "original_png_sha256": "e9ccdc9c36931b1ae1f47e1a48e1da4ed05bdfd61b926971f7fcfce9e90281a9",
+        "cleaned_png_sha256": "86e5c639f62bc1720331e6497b9e37c2411b5c58dc10f3b0a4f18b70424f5544",
+        "substituted_at": "2026-12-16T07:32:38Z",
+        "ballot_id": "337dc936-71e0-4bc5-82f6-d4c8631431df",
+        "wire_id": "f3773159-2abe-4640-9aba-d87ad57e908f",
+        "ballot_style_id": "p1",
+        "style_page_sha256": [
+          "089ef6c74d01205ac9aac3e691a449b4acca52d9b7d0a6e94dfd4f83ed94f866"
+        ],
+        "note": "Original is never deleted; public sees cleaned only. Stray ink stayed on the camera PNG."
+      },
+      {
+        "@type": "ZTE.ImageSubstitution",
+        "original_png_sha256": "22f2fa92eb083f42ca0f03aef507142da5520ff85ffac617c267105661ba8015",
+        "cleaned_png_sha256": "09136abe6e130e81444d36a9a858b87ae54a2157276062ec1326058f9722248d",
+        "substituted_at": "2026-12-16T07:32:42Z",
+        "ballot_id": "4bd7de66-a432-4607-b24a-868184a635f3",
+        "wire_id": "bcc714f6-d9a7-4a32-9dec-255e72d12408",
+        "ballot_style_id": "p1",
+        "style_page_sha256": [
+          "089ef6c74d01205ac9aac3e691a449b4acca52d9b7d0a6e94dfd4f83ed94f866"
+        ],
+        "note": "Original is never deleted; public sees cleaned only. Stray ink stayed on the camera PNG."
+      },
+      {
+        "@type": "ZTE.ImageSubstitution",
+        "original_png_sha256": "e7c4ef6523770f28316004e26ff3bf7dcecc6d945a1baa82b2cca60306f74c14",
+        "cleaned_png_sha256": "8f5023eb3aa63b1db5a2bc9d979c057db26ee555b4906af129ec4c726e1fc71f",
+        "substituted_at": "2026-12-16T07:32:51Z",
+        "ballot_id": "b2886ce1-1075-4432-bbaa-929e74afa4f9",
+        "wire_id": "834c327f-e5a5-48ce-b152-3a48ad7ef791",
+        "ballot_style_id": "p1",
+        "style_page_sha256": [
+          "089ef6c74d01205ac9aac3e691a449b4acca52d9b7d0a6e94dfd4f83ed94f866"
+        ],
+        "note": "Original is never deleted; public sees cleaned only. Stray ink stayed on the camera PNG."
+      }
+    ]
+  },
+  "book_path": "book.json"
 }

@@ -35,8 +35,18 @@ def payload_printed_code(payload: str) -> str | None:
 
 
 def _decode_array(arr: np.ndarray) -> str:
-    data, _pts, _ = cv2.QRCodeDetector().detectAndDecode(arr)
-    return (data or "").strip()
+    det = cv2.QRCodeDetector()
+    data, _pts, _ = det.detectAndDecode(arr)
+    if (data or "").strip():
+        return data.strip()
+    # Platen JPEGs are sometimes just under the detector's native size.
+    if arr.size and min(arr.shape[:2]) >= 32:
+        for fx in (2, 3):
+            big = cv2.resize(arr, None, fx=fx, fy=fx, interpolation=cv2.INTER_CUBIC)
+            data, _pts, _ = det.detectAndDecode(big)
+            if (data or "").strip():
+                return data.strip()
+    return ""
 
 
 def _crop_barcode(page: Image.Image, face: dict) -> Image.Image | None:

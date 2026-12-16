@@ -5,10 +5,12 @@ from __future__ import annotations
 import io
 import os
 import ssl
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from typing import Callable
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse, urlunparse
 from urllib.request import Request, urlopen
 
 from object_store import MemoryObjectStore, sha256_hex
@@ -66,6 +68,15 @@ def parse_capabilities(xml_bytes: bytes) -> dict:
         "x_resolutions": xres,
         "has_totals": False,
     }
+
+
+def job_uris_from_status(xml_bytes: bytes) -> list[str]:
+    root = ET.fromstring(xml_bytes)
+    uris: list[str] = []
+    for el in root.iter():
+        if _local(el.tag) in ("JobUri", "JobURI") and (el.text or "").strip():
+            uris.append(el.text.strip())
+    return uris
 
 
 def preferred_document_format(formats: list[str]) -> str:
@@ -127,7 +138,8 @@ class EsclImagingDriver:
         store: MemoryObjectStore | None = None,
         scanner_role: str = "a",
         pair_id: str = "escl-pair",
-        timeout: float = 60.0,
+        timeout: float = 180.0,
+        retry_s: float = 1.5,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.device_id = device_id or self.base_url
@@ -136,13 +148,80 @@ class EsclImagingDriver:
         self.scanner_role = scanner_role
         self.pair_id = pair_id
         self.timeout = timeout
+        self.retry_s = retry_s
 
     def _url(self, path: str) -> str:
-        if path.startswith("http"):
-            return path
+        if path.startswith("http://") or path.startswith("https://"):
+            parsed = urlparse(path)
+            base = urlparse(self.base_url)
+            return urlunparse(
+                (
+                    base.scheme or parsed.scheme,
+                    base.netloc or parsed.netloc,
+                    parsed.path,
+                    parsed.params,
+                    parsed.query,
+                    parsed.fragment,
+                )
+            )
         if not path.startswith("/"):
             path = "/" + path
         return self.base_url + path
+
+    def _read_next_document(self, next_url: str) -> tuple[bytes, str]:
+        deadline = time.monotonic() + max(float(self.timeout), 180.0)
+        last: Exception | None = None
+        while time.monotonic() < deadline:
+            remaining = max(5.0, deadline - time.monotonic())
+            doc = Request(
+                next_url,
+                headers={"Accept": "image/jpeg, image/png, image/*"},
+            )
+            try:
+                with self._open(doc, timeout=remaining) as resp:
+                    raw = resp.read()
+                    ct = resp.headers.get("Content-Type") or "image/jpeg"
+                    return raw, ct
+            except HTTPError as e:
+                last = e
+                if e.code in (503, 409):
+                    time.sleep(self.retry_s)
+                    continue
+                raise
+            except TimeoutError as e:
+                last = e
+                time.sleep(self.retry_s)
+                continue
+            except URLError as e:
+                last = e
+                time.sleep(self.retry_s)
+                continue
+        raise RuntimeError(f"eSCL NextDocument failed: {last}") from last
+
+    def _close_job(self, location: str) -> None:
+        url = self._url(location.rstrip("/"))
+        req = Request(url, method="DELETE", headers={"Accept": "text/xml"})
+        try:
+            with self._open(req, timeout=min(15.0, float(self.timeout))) as resp:
+                _ = resp.read()
+        except HTTPError as e:
+            if e.code not in (200, 404):
+                return
+        except (URLError, TimeoutError, OSError):
+            return
+
+    def _close_stale_jobs(self) -> None:
+        req = Request(
+            self._url("/eSCL/ScannerStatus"),
+            headers={"Accept": "text/xml, application/xml"},
+        )
+        try:
+            with self._open(req, timeout=min(15.0, float(self.timeout))) as resp:
+                xml = resp.read()
+        except (HTTPError, URLError, TimeoutError, OSError):
+            return
+        for uri in job_uris_from_status(xml):
+            self._close_job(uri)
 
     def capabilities(self) -> dict:
         req = Request(
@@ -160,8 +239,11 @@ class EsclImagingDriver:
         fmt = preferred_document_format(caps.get("document_formats") or [])
         if fmt.lower() not in ("image/png", "image/jpeg", "image/jpg"):
             raise RuntimeError(f"scanner format {fmt} is not a still image")
+        self._close_stale_jobs()
         sources = caps.get("input_sources") or []
-        source = "Feeder" if "Feeder" in sources else "Platen"
+        source = "Platen" if "Platen" in sources else (
+            "Feeder" if "Feeder" in sources else "Platen"
+        )
         job = Request(
             self._url("/eSCL/ScanJobs"),
             data=scan_settings_xml(fmt=fmt, source=source),
@@ -178,14 +260,9 @@ class EsclImagingDriver:
                 raise
         if not location:
             raise RuntimeError("eSCL ScanJobs did not return Location")
-        next_url = location.rstrip("/") + "/NextDocument"
-        doc = Request(self._url(next_url), headers={"Accept": "image/png, image/*"})
-        try:
-            with self._open(doc, timeout=self.timeout) as resp:
-                raw = resp.read()
-                ct = resp.headers.get("Content-Type") or "image/png"
-        except URLError as e:
-            raise RuntimeError(f"eSCL NextDocument failed: {e}") from e
+        next_url = self._url(location.rstrip("/") + "/NextDocument")
+        raw, ct = self._read_next_document(next_url)
+        self._close_job(location)
         png = to_png(raw, ct)
         digest = self.store.put(png)
         return {

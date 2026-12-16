@@ -156,6 +156,8 @@ def create_app(
 ) -> FastAPI:
     store = store or MemoryObjectStore()
     hopper = hopper or LabHopperImagingDriver(store=store)
+    if escl is not None:
+        escl.store = store
     app = FastAPI(title="ZTE capture")
     app.state.store = store
     app.state.hopper = hopper
@@ -248,7 +250,10 @@ def create_app(
                 if escl is None:
                     return _err("no_escl", "ZTE_ESCL_URL not set", 409)
                 escl.scanner_role = role
-                cap = escl.emit_image()
+                try:
+                    cap = escl.emit_image()
+                except Exception as e:
+                    return _err("escl_failed", str(e), 409)
             else:
                 cap = hopper.emit_image()
                 if cap is None:
@@ -448,8 +453,9 @@ def create_app(
 
 def runtime_app() -> FastAPI:
     url = os.environ.get("ZTE_ESCL_URL", "").strip()
-    escl = EsclImagingDriver(url) if url else None
-    return create_app(escl=escl)
+    store = MemoryObjectStore()
+    escl = EsclImagingDriver(url, store=store) if url else None
+    return create_app(escl=escl, store=store)
 
 
 app = runtime_app()

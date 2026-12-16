@@ -9,4 +9,4 @@
 
 Run `pytest` from the repo root (`pyproject.toml` sets `pythonpath`).
 
-Kitchen platen scans: `tests/harness/kitchen/` (`ten_ballot.py ingest`). Empty until the 12-sheet Epson run. Replay test skips when `count` is 0. Not the occupancy suite.
+Kitchen platen scans: `tests/harness/kitchen/` (`ten_ballot.py ingest`). Replay is `test_kitchen_scans_replay_as_camera_evidence`. Not the occupancy suite.
