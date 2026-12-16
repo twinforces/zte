@@ -8,7 +8,7 @@
 
 **How:** `command.ExpandRLASample`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `a26af7e1f3050f24ffa3d71bfdc63851b2e31e13`
 
 ## SubmitObserverReport command meter omits precinct (active)
 
