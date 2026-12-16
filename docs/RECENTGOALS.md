@@ -8,7 +8,7 @@
 
 **How:** `writein.py`; `pytest tests/harness/test_writein_humans.py`.
 
-**Hash:** pending
+**Hash:** `833a2cf063eaebc852f271e83377e2865318d8b7`
 
 ## Virtual shuffle at count (active)
 

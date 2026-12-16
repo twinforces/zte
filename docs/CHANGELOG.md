@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/counting/writein.py`; `pytest tests/harness/test_writein_humans.py`.
 
-**Hash:** pending
+**Hash:** `833a2cf063eaebc852f271e83377e2865318d8b7`
 
 ## 2026-12-16 — Virtual shuffle before each counter
 
