@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OccupancyTamper query error omits set id (active)
+
+**What:** OccupancyTamper query errors omit the set id.
+
+**Why:** A series per set hides the office-wide tamper rate.
+
+**How:** `query.OccupancyTamper.error`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## Grafana notes p95 lives on ObservabilityDriver (active)
 
 **What:** Grafana bulletin copy disclaims p95.

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OccupancyTamper query error omits set id
+
+**What:** `GET /queries/OccupancyTamper` 404 counts `query.OccupancyTamper.error`. The set id is not a tag.
+
+**Why:** Tamper volume must not fan out per image set.
+
+**How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Grafana notes p95 lives on ObservabilityDriver
 
 **What:** Bulletin dashboard text says p95/m1_rate are Timers on OTLP, not OpenSearch JSON.

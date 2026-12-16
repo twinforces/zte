@@ -174,6 +174,21 @@ def test_agreement_publishes_occupancy_on_bulletin() -> None:
     assert bb.latest("ZTE.CounterDisagreement") is None
 
 
+def test_occupancy_tamper_query_error_omits_set_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    missing = client.get("/queries/OccupancyTamper", params={"id": "set-tamper"})
+    assert missing.status_code == 404
+    names = [c["name"] for c in obs.counts]
+    assert "query.OccupancyTamper" in names
+    assert "query.OccupancyTamper.error" in names
+    err = next(c for c in obs.counts if c["name"] == "query.OccupancyTamper.error")
+    assert err["tags"]["status"] == "404"
+    assert "id" not in err["tags"]
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-tamper" not in blob
+
+
 def test_swapped_occupancy_after_agreement_is_tamper() -> None:
     occ = MemoryOccupancy()
     bb = MemoryBulletinBoard()
