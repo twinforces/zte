@@ -41,3 +41,5 @@ Counters tally **successful votes** (counted commitments). VOID / spoiled / prov
 Compares contest totals and, where required, CVR-level interpretation. Agreement -> dashboard shows a single public aggregate with three attestations. Disagreement -> `ZTE.CounterDisagreement` (detection). RLA expansion is an audit command. Mulligan is government. No silent average.
 
 **Occupancy slice:** `services/counting/agree.py` compares three occupancy `WireBallot` lists. Matching bits → `ZTE.CounterAgreement` `agreed`. A flipped box → `ZTE.CounterDisagreement`. No averaged marks. `pytest tests/harness/test_count_triple.py`. Hash-level DETECTED is `compare_counter_reports` after `nist_out.counter_report`.
+
+**HTTP:** `services/counting/app.py`. `POST /commands/RecordCounterReport` then `GET /queries/CounterAgreement?id=`. Third report decides. Disagreement is 409, not a merged winner. `POST /commands/TriggerMulligan` is a recorded decision; software does not auto-void. ObservabilityDriver default Null. JSON only. `pytest tests/harness/test_counting_http.py`.

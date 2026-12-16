@@ -1,0 +1,153 @@
+"""Counting CQRS HTTP: RecordCounterReport, CounterAgreement, TriggerMulligan.
+
+No XML. No silent average. Mulligan does not void a contest.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+from copy import deepcopy
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from nist_out import canonical_sha256
+from observability import MemoryObservabilityDriver
+
+_APP = Path(__file__).resolve().parents[2] / "services" / "counting" / "app.py"
+
+WIRE = {
+    "ballot_id": "U-FIX-1",
+    "marks": [
+        {"option_id": "ada", "state": "no_mark"},
+        {"option_id": "dan", "state": "mark"},
+    ],
+}
+HASHES = {
+    "cvr_report_sha256": canonical_sha256({"cvr": "ok"}),
+    "contest_result_sha256": canonical_sha256({"err": "ok"}),
+    "interpretation_log_sha256": canonical_sha256({"log": "ok"}),
+}
+
+
+def _create_app():
+    spec = importlib.util.spec_from_file_location("zte_counting_app", _APP)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.create_app
+
+
+def _cmd(client: TestClient, name: str, body: dict, headers: dict | None = None):
+    return client.post(f"/commands/{name}", json={"body": body}, headers=headers)
+
+
+def _report(counter_id: str, set_id: str = "set-1", *, flip: bool = False, hashes: bool = False):
+    wire = deepcopy(WIRE)
+    if flip:
+        for m in wire["marks"]:
+            if m["option_id"] == "dan":
+                m["state"] = "no_mark"
+    body: dict = {
+        "counter_id": counter_id,
+        "image_set_id": set_id,
+        "wires": [wire],
+    }
+    if hashes:
+        body.update(HASHES)
+        if flip:
+            body["cvr_report_sha256"] = canonical_sha256({"cvr": "cheat"})
+    return body
+
+
+def test_health_and_hard_delete_and_xml() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    h = client.get("/health").json()
+    assert h["ok"] is True
+    assert h["service"] == "counting"
+    assert h["observability"] == "MemoryObservabilityDriver"
+    bad = _cmd(client, "HardDeleteVoter", {"id": "x"})
+    assert bad.status_code == 400
+    assert bad.json()["code"] == "hard_delete_forbidden"
+    xml = client.post(
+        "/commands/RecordCounterReport",
+        content=b"<cvr/>",
+        headers={"Content-Type": "application/xml"},
+    )
+    assert xml.status_code == 400
+    assert xml.json()["code"] == "xml_forbidden"
+    assert any(c["name"] == "zte.http" for c in obs.counts)
+
+
+def test_three_matching_occupancy_reports_agree() -> None:
+    client = TestClient(_create_app()())
+    assert _cmd(client, "RecordCounterReport", _report("cpp")).status_code == 200
+    assert _cmd(client, "RecordCounterReport", _report("go")).status_code == 200
+    third = _cmd(client, "RecordCounterReport", _report("rust"))
+    assert third.status_code == 200, third.text
+    assert third.json()["agreement"]["status"] == "agreed"
+    q = client.get("/queries/CounterAgreement", params={"id": "set-1"})
+    assert q.status_code == 200
+    assert q.headers.get("Cache-Control") == "no-store"
+    assert q.json()["body"]["@type"] == "ZTE.CounterAgreement"
+    assert q.json()["body"]["status"] == "agreed"
+    assert q.json()["body"]["counter_ids"] == ["cpp", "go", "rust"]
+    assert "disagreement" not in q.json()
+
+
+def test_flipped_occupancy_is_detected_no_average() -> None:
+    client = TestClient(_create_app()())
+    _cmd(client, "RecordCounterReport", _report("cpp"))
+    _cmd(client, "RecordCounterReport", _report("go"))
+    third = _cmd(client, "RecordCounterReport", _report("rust", flip=True))
+    assert third.status_code == 409
+    ev = third.json()["body"]
+    assert ev["@type"] == "ZTE.CounterDisagreement"
+    assert "no silent average" in third.json()["message"]
+    assert "winner" not in ev
+    q = client.get("/queries/CounterAgreement", params={"id": "set-1"})
+    assert q.status_code == 200
+    assert q.json()["body"]["status"] == "disagreed"
+    assert q.json()["disagreement"]["@type"] == "ZTE.CounterDisagreement"
+
+
+def test_nist_hash_mismatch_is_detected() -> None:
+    client = TestClient(_create_app()())
+    _cmd(client, "RecordCounterReport", _report("cpp", hashes=True))
+    _cmd(client, "RecordCounterReport", _report("go", hashes=True))
+    third = _cmd(client, "RecordCounterReport", _report("rust", hashes=True, flip=True))
+    assert third.status_code == 409
+    assert third.json()["body"]["@type"] == "ZTE.CounterDisagreement"
+
+
+def test_incomplete_triple_and_idempotent_retry() -> None:
+    client = TestClient(_create_app()())
+    first = _cmd(client, "RecordCounterReport", _report("cpp"))
+    retry = _cmd(client, "RecordCounterReport", _report("cpp"))
+    assert first.status_code == 200
+    assert retry.status_code == 200
+    clash = _cmd(client, "RecordCounterReport", _report("cpp", flip=True))
+    assert clash.status_code == 409
+    assert clash.json()["code"] == "duplicate_counter"
+    q = client.get("/queries/CounterAgreement", params={"id": "set-1"})
+    assert q.status_code == 409
+    assert q.json()["code"] == "incomplete_triple"
+
+
+def test_mulligan_records_decision_does_not_void() -> None:
+    client = TestClient(_create_app()())
+    _cmd(client, "RecordCounterReport", _report("cpp"))
+    _cmd(client, "RecordCounterReport", _report("go"))
+    _cmd(client, "RecordCounterReport", _report("rust"))
+    race = _cmd(
+        client,
+        "TriggerMulligan",
+        {"reason": "counters disagreed in another set", "image_set_id": "set-1"},
+    )
+    assert race.status_code == 200
+    assert race.json()["body"]["@type"] == "ZTE.Mulligan"
+    q = client.get("/queries/CounterAgreement", params={"id": "set-1"})
+    assert q.json()["body"]["status"] == "agreed"
+    missing = _cmd(client, "TriggerMulligan", {})
+    assert missing.status_code == 400

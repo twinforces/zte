@@ -1,0 +1,246 @@
+"""Counting CQRS HTTP: occupancy reports, agreement, mulligan.
+
+Why FastAPI: one file a tired person can grep. Why no average: a cheating
+stack must shout. Why TriggerMulligan records a decision: software does not
+void a contest because a detector fired. No XML on this wire.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from typing import Any
+
+import yaml
+from fastapi import FastAPI, Header, Query, Request
+from fastapi.responses import JSONResponse
+
+_HERE = Path(__file__).resolve().parent
+_REG = _HERE.parent / "registration"
+_OBS = _HERE.parent / "observability"
+for p in (_HERE, _REG, _OBS):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+
+from agree import compare_occupancy, utc_now
+from nist_out import compare_counter_reports
+from observability import from_env as obs_from_env
+
+SPEC_PATH = (
+    Path(__file__).resolve().parents[2] / "docs" / "contracts" / "openapi" / "zte-cqrs.yaml"
+)
+HARD_DELETE_NAMES = {
+    "HardDelete",
+    "HardDeleteVoter",
+    "PurgeVoter",
+    "EraseVoter",
+}
+
+
+def _err(code: str, message: str, status: int, extra: dict | None = None) -> JSONResponse:
+    content: dict[str, Any] = {"@type": "ZTE.Error", "code": code, "message": message}
+    if extra:
+        content.update(extra)
+    return JSONResponse(status_code=status, content=content)
+
+
+def _has_hashes(row: dict) -> bool:
+    return bool(
+        row.get("cvr_report_sha256")
+        and row.get("contest_result_sha256")
+        and row.get("interpretation_log_sha256")
+    )
+
+
+def _same_payload(stored: dict, incoming: dict) -> bool:
+    keys = (
+        "wires",
+        "cvr_report_sha256",
+        "contest_result_sha256",
+        "interpretation_log_sha256",
+    )
+    return all(stored.get(k) == incoming.get(k) for k in keys)
+
+
+def decide_agreement(rows: list[dict], image_set_id: str) -> dict:
+    """Exactly three distinct counters. Occupancy bits and/or NIST hashes. Never average."""
+    occupancy = all(isinstance(r.get("wires"), list) for r in rows)
+    hashes = all(_has_hashes(r) for r in rows)
+    if not occupancy and not hashes:
+        raise ValueError("need wires or NIST hashes")
+    out = None
+    if occupancy:
+        out = compare_occupancy(
+            [{"counter_id": r["counter_id"], "wires": r["wires"]} for r in rows],
+            image_set_id=image_set_id,
+        )
+    if hashes:
+        hash_out = compare_counter_reports(rows, image_set_id=image_set_id)
+        if out is None or (out.get("disagreement") is None and hash_out.get("disagreement")):
+            out = hash_out
+        elif out.get("disagreement") is None:
+            out = hash_out
+    assert out is not None
+    return out
+
+
+def create_app(*, observability: Any | None = None) -> FastAPI:
+    obs = observability if observability is not None else obs_from_env()
+    app = FastAPI(title="ZTE counting")
+    app.state.observability = obs
+    app.state.reports: dict[str, list[dict]] = {}
+    app.state.agreements: dict[str, dict] = {}
+    app.state.disagreements: dict[str, dict] = {}
+    app.state.mulligans: list[dict] = []
+
+    def _openapi() -> dict:
+        return yaml.safe_load(SPEC_PATH.read_text())
+
+    app.openapi = _openapi
+
+    @app.get("/health")
+    def health() -> dict:
+        n = sum(len(v) for v in app.state.reports.values())
+        return {
+            "ok": True,
+            "service": "counting",
+            "reports": n,
+            "agreements": len(app.state.agreements),
+            "observability": type(obs).__name__,
+        }
+
+    @app.middleware("http")
+    async def observe_http(request: Request, call_next):
+        path = request.url.path
+        ctype = (request.headers.get("content-type") or "").lower()
+        if "xml" in ctype:
+            return _err("xml_forbidden", "CQRS is JSON. No XML on this wire.", 400)
+        obs.count("zte.http", 1, method=request.method, path=path)
+        with obs.span("zte.http", method=request.method, path=path):
+            response = await call_next(request)
+        if request.method == "GET":
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.post("/commands/{name}")
+    def post_command(name: str, payload: dict[str, Any]) -> Any:
+        if name in HARD_DELETE_NAMES:
+            return _err(
+                "hard_delete_forbidden",
+                "Hard erase is a bug. Soft-delete only.",
+                400,
+            )
+        body = payload.get("body") or {}
+        if name == "RecordCounterReport":
+            counter_id = (body.get("counter_id") or "").strip()
+            set_id = (body.get("image_set_id") or "").strip()
+            if not counter_id or not set_id:
+                return _err(
+                    "missing_field",
+                    "body.counter_id and body.image_set_id required",
+                    400,
+                )
+            wires = body.get("wires")
+            if wires is not None and not isinstance(wires, list):
+                return _err("bad_wires", "body.wires must be a list of WireBallot", 400)
+            row = {
+                "@type": "ZTE.CounterReport",
+                "counter_id": counter_id,
+                "image_set_id": set_id,
+                "cvr_report_sha256": body.get("cvr_report_sha256"),
+                "contest_result_sha256": body.get("contest_result_sha256"),
+                "interpretation_log_sha256": body.get("interpretation_log_sha256"),
+                "completed_at": body.get("completed_at") or utc_now(),
+            }
+            if wires is not None:
+                row["wires"] = wires
+            if wires is None and not _has_hashes(row):
+                return _err(
+                    "missing_payload",
+                    "body.wires or NIST hashes required",
+                    400,
+                )
+            bucket = app.state.reports.setdefault(set_id, [])
+            existing = next((r for r in bucket if r["counter_id"] == counter_id), None)
+            if existing is not None:
+                if _same_payload(existing, row):
+                    return {"accepted": True, "status": "accepted", "body": existing}
+                return _err(
+                    "duplicate_counter",
+                    "that counter already reported a different payload",
+                    409,
+                )
+            if len(bucket) >= 3:
+                return _err("triple_full", "already have three counters for this set", 409)
+            bucket.append(row)
+            if len(bucket) < 3:
+                return {"accepted": True, "status": "accepted", "body": row}
+            try:
+                out = decide_agreement(bucket, set_id)
+            except ValueError as e:
+                bucket.pop()
+                return _err("missing_payload", str(e), 400)
+            app.state.agreements[set_id] = out["agreement"]
+            if out["disagreement"] is not None:
+                app.state.disagreements[set_id] = out["disagreement"]
+                return _err(
+                    "counter_disagreement",
+                    "counters disagree; no silent average",
+                    409,
+                    extra={"body": out["disagreement"]},
+                )
+            return {
+                "accepted": True,
+                "status": "accepted",
+                "body": row,
+                "agreement": out["agreement"],
+            }
+        if name == "TriggerMulligan":
+            reason = (body.get("reason") or "").strip()
+            if not reason:
+                return _err("missing_reason", "body.reason required", 400)
+            rec = {
+                "@type": "ZTE.Mulligan",
+                "reason": reason,
+                "contest_id": body.get("contest_id"),
+                "image_set_id": body.get("image_set_id"),
+                "recorded_at": utc_now(),
+            }
+            app.state.mulligans.append(rec)
+            return {"accepted": True, "status": "accepted", "body": rec}
+        return _err("unknown_command", f"no handler for {name}", 404)
+
+    @app.get("/queries/{name}")
+    def get_query(
+        name: str,
+        id: str | None = Query(default=None),
+        x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
+    ) -> Any:
+        del x_zte_actor_key_id
+        if name == "CounterAgreement":
+            set_id = (id or "").strip()
+            if not set_id:
+                return _err("missing_id", "query id is the image_set_id", 400)
+            agreement = app.state.agreements.get(set_id)
+            if agreement is None:
+                n = len(app.state.reports.get(set_id) or [])
+                return _err(
+                    "incomplete_triple",
+                    f"need three reports; have {n}",
+                    409,
+                )
+            payload: dict[str, Any] = {"body": agreement}
+            dis = app.state.disagreements.get(set_id)
+            if dis is not None:
+                payload["disagreement"] = dis
+            return payload
+        return _err("unknown_query", f"no handler for {name}", 404)
+
+    return app
+
+
+def runtime_app() -> FastAPI:
+    return create_app()
+
+
+app = runtime_app()

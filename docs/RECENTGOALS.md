@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Counting CQRS HTTP (active)
+
+**What:** `POST /commands/RecordCounterReport` and `GET /queries/CounterAgreement`. Third report agrees or 409 DETECTED. Mulligan is recorded, not an auto-void.
+
+**Why:** OpenAPI already named the commands. Modules without HTTP are not a service.
+
+**How:** `services/counting/app.py`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## Write-in crops for humans (active)
 
 **What:** Occupied write-in ovals crop `WriteInBox` from the camera PNG. Two people mark a pre-registered list or `not_on_list`. Disagreement DETECTED.

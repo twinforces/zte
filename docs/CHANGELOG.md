@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Counting CQRS HTTP
+
+**What:** FastAPI counting service. `RecordCounterReport` until three counters. Match → `CounterAgreement`. Mismatch → 409 `ZTE.CounterDisagreement`. `TriggerMulligan` records a government decision. No XML. No silent average.
+
+**Why:** Registration and capture already speak CQRS. Counting logic in modules was not on the public wire.
+
+**How:** `services/counting/app.py`; ObservabilityDriver Null; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Write-in crops for parallel humans
 
 **What:** Occupied write-in oval → `WriteInBox` crop. Empty oval → no crop. Humans pick a pre-registered id or `not_on_list`. Split marks → `ZTE.WriteInDisagreement`. No OCR.
