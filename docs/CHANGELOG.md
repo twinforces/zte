@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `layout.py` header y from font bbox; Apple Color Emoji (Noto fallback) with `embedded_color`; style page RGB then `L`.
 
-**Hash:** pending
+**Hash:** `f0dd7aed52829b925a20476561a48b12f61024ee`
 
 ## 2026-12-15 — Kitchen scans land in the capture test set
 

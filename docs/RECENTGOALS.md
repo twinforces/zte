@@ -8,7 +8,7 @@
 
 **How:** `layout._paint_chunks` stacks title then `u_note`; `render_style_page` uses Apple Color Emoji / Noto.
 
-**Hash:** pending
+**Hash:** `f0dd7aed52829b925a20476561a48b12f61024ee`
 
 ## Kitchen camera test set (active)
 
