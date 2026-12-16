@@ -8,7 +8,7 @@
 
 **How:** `CommitTestBallot` / `RevealTestBallot`; `pytest tests/harness/test_oracle.py`.
 
-**Hash:** pending
+**Hash:** `2df2628784d5c44cd6f59e6373968856e4db6f93`
 
 ## Eligibility query meters omit voter id (active)
 

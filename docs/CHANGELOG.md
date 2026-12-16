@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `_commit_test_ballot` / `_reveal_test_ballot`; `pytest tests/harness/test_oracle.py`.
 
-**Hash:** pending
+**Hash:** `2df2628784d5c44cd6f59e6373968856e4db6f93`
 
 ## 2026-12-16 — Eligibility query meters omit voter id
 
