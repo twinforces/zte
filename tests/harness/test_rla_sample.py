@@ -255,6 +255,38 @@ def _paper(u: str, marked: str) -> list[dict]:
     ]
 
 
+def test_record_rla_comparison_command_meter_omits_ids() -> None:
+    occ = MemoryOccupancy()
+    occ.put_agreed("set-cmp", [_wire(u, "dan") for u in IDS])
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(occupancy=occ, observability=obs))
+    rec = _cmd(
+        client,
+        "DrawRLASample",
+        {
+            "seed": "beacon-4",
+            "alpha": ALPHA,
+            "diluted_margin": MARGIN,
+            "image_set_id": "set-cmp",
+            "ids": IDS,
+        },
+    ).json()["body"]
+    sid = rec["id"]
+    u = rec["order"][0]
+    r = _cmd(
+        client,
+        "RecordRLAComparison",
+        {"sample_id": sid, "ballot_id": u, "paper_marks": _paper(u, "dan")},
+    )
+    assert r.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "command.RecordRLAComparison" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert sid not in blob
+    assert u not in blob
+    assert "set-cmp" not in blob
+
+
 def test_rla_discrepancy_query_meter_omits_ids() -> None:
     occ = MemoryOccupancy()
     occ.put_agreed("set-cmp", [_wire(u, "dan") for u in IDS])

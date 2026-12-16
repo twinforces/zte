@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RecordRLAComparison command meter omits ids (active)
+
+**What:** RecordRLAComparison command timers omit sample and ballot ids.
+
+**Why:** A series per compared sheet hides the office-wide rate.
+
+**How:** `command.RecordRLAComparison`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## DrawRLASample command meter omits ids (active)
 
 **What:** DrawRLASample command timers omit sample and set ids.
