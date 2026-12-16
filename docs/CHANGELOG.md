@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Vendored `third_party/elasticsearch-names/names.txt`; `clone_names.next_clone_name`.
 
-**Hash:** pending
+**Hash:** `19ca9f109f1584f5dbb3d6ab1dcd38bc632e8619`
 
 ## 2026-12-15 — Wire-ballot occupancy fixture suite
 

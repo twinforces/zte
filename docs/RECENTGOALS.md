@@ -8,7 +8,7 @@
 
 **How:** `clone_names.py`; `NextCloneName`; blank `DefineOption` name.
 
-**Hash:** pending
+**Hash:** `19ca9f109f1584f5dbb3d6ab1dcd38bc632e8619`
 
 ## Wire-ballot fixture suite (active)
 
