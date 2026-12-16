@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 
 from layout import HEIGHT, WIDTH
+from orient import canonicalize_png
 from sheet_sign import parse_sheet_payload
 
 
@@ -52,6 +53,7 @@ def _crop_barcode(page: Image.Image, face: dict) -> Image.Image | None:
 
 def read_qr_payloads(png: bytes, book: dict | None = None) -> list[str]:
     """One payload per letter face, reading order."""
+    png = canonicalize_png(png)
     pages = _pages(png)
     faces = (book or {}).get("faces") or [{}] * len(pages)
     out: list[str] = []

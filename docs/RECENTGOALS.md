@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Fiducial orientation (active)
+
+**What:** Canonicalize a platen PNG so the square fiducial is upper-left.
+
+**Why:** The ten-ballot test scans the same sheet right-way then backwards. That is still one `U`.
+
+**How:** `services/capture/orient.py`; hooked from QR and WireBallot reads.
+
+**Hash:** pending
+
 ## QR names the sheet (active)
 
 **What:** Dual-scan reads `{U}/p{page}` (or the signed payload) off each PNG.

@@ -7,6 +7,7 @@ from io import BytesIO
 from PIL import Image, ImageDraw
 
 from layout import HEIGHT, WIDTH, cached_style_page
+from orient import canonicalize_png
 from qr_read import read_printed_code
 from uuidv7 import uuidv4
 
@@ -100,6 +101,7 @@ def png_to_wire(
     vote_for: dict[str, int] | None = None,
     mark_fill_threshold: float = DEFAULT_FILL,
 ) -> dict:
+    png = canonicalize_png(png)
     pages = _pages(png)
     faces = book.get("faces") or []
     if len(pages) != len(faces):

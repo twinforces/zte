@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Fiducials rotate wrong-way scans
+
+**What:** Square UL / circle LR decide 0/90/180/270. QR and oval reads run after canonicalize.
+
+**Why:** Pierce’s kitchen test puts the same ten sheets through the glass twice, second time the wrong way.
+
+**How:** `orient.py` compactness of corner blobs; landscape pages rotate to portrait first.
+
+**Hash:** pending
+
 ## 2026-12-15 — QR off the glass names U
 
 **What:** Capture decodes the sheet QR. Dual-scan mismatches if the two cameras read different Us. Clerk `printed_code` is not the identity.
