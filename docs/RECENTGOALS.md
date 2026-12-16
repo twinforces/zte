@@ -8,7 +8,7 @@
 
 **How:** `query.CanaryEnvelopeStatus`; `pytest tests/harness/test_canary_claim.py`.
 
-**Hash:** pending
+**Hash:** `ff545be1a4d268154297084d642182051ed84b64`
 
 ## PersonalStatus query meter omits voter id (active)
 
