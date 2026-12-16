@@ -8,7 +8,7 @@
 
 **How:** `Meter.tick()`; `pytest tests/harness/test_dw_timer.py`.
 
-**Hash:** pending
+**Hash:** `3b6772e69d6358ad50fb5ca9397b6beb1628c8df`
 
 ## Dropwizard time() histogram plus rate (active)
 
