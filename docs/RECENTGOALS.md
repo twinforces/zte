@@ -8,7 +8,7 @@
 
 **How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
 
-**Hash:** pending
+**Hash:** `3a1fa0a43de1a042281be9ea2b5355e8a1554c9f`
 
 ## Publish ScanDisagreement (active)
 
