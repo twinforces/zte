@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `orient._register_style`; `canonicalize_png(png, book)` from wire/QR/stray. Match a text patch, refine with OpenCV ECC. Skip a wild warp. Test: wipe fiducials, shift, still read Dan.
 
-**Hash:** pending
+**Hash:** `f5ee8fff8d2fd7db7a82a648d90b4085151deeb7`
 
 ## 2026-12-15 — Style ink is a registration field
 

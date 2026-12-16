@@ -8,7 +8,7 @@
 
 **How:** Text-patch `matchTemplate` + ECC in `orient._register_style`. Mask overlay, corners, oval interiors, write-ins. Callers pass `book`.
 
-**Hash:** pending
+**Hash:** `f5ee8fff8d2fd7db7a82a648d90b4085151deeb7`
 
 ## Style ink as registration (active)
 
