@@ -15,3 +15,5 @@ Live impl is **IPP / AirPrint** via CUPS on the laptop (`lp` / `lpstat`). Device
 Red-team twin: wrong tray, JPEG labeled as PDF, a queue that is not AirPrint claimed as official stock.
 
 Physical CUPS is opt-in (`ZTE_PRINT=cups`). Harness default is `MemoryPrintDriver` so pytest never spools paper.
+
+Meters wrap the port as `submit_pdf.PrintDriver` / `list_printers.PrintDriver` (`ObservedPrintDriver`). Job ids, printer ids, and PDF hashes are not tags.

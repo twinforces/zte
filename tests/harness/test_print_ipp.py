@@ -6,7 +6,14 @@ from fastapi.testclient import TestClient
 
 from app import create_app
 from http_helpers import cmd, commit_cmd
-from print_ipp import CupsPrintDriver, MemoryPrintDriver, pdf_page_count
+from observability import MemoryObservabilityDriver
+from print_ipp import (
+    CupsPrintDriver,
+    MemoryPrintDriver,
+    ObservedPrintDriver,
+    observe_print,
+    pdf_page_count,
+)
 
 
 def _tiny_pdf() -> bytes:
@@ -21,6 +28,24 @@ def _tiny_pdf() -> bytes:
             "faces": [],
         }
     )
+
+
+def test_observed_print_meters_omit_job_ids() -> None:
+    obs = MemoryObservabilityDriver()
+    inner = MemoryPrintDriver()
+    drv = observe_print(inner, obs)
+    rec = drv.submit_pdf("memory", _tiny_pdf(), job_name="secret-job")
+    drv.list_printers()
+    assert observe_print(drv, obs) is drv
+    assert isinstance(drv, ObservedPrintDriver)
+    names = [c["name"] for c in obs.counts]
+    assert names == ["submit_pdf.PrintDriver", "list_printers.PrintDriver"]
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert rec["job_id"] not in blob
+    assert rec["pdf_sha256"] not in blob
+    assert "secret-job" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
 
 
 def test_memory_driver_records_pdf() -> None:

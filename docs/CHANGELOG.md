@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — PrintDriver time() meters
+
+**What:** `ObservedPrintDriver` names meters `submit_pdf.PrintDriver` and `list_printers.PrintDriver`. Job ids are not tags.
+
+**Why:** Spool latency is a timer, not a job-id series.
+
+**How:** `print_ipp.py`; `pytest tests/harness/test_print_ipp.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — registration wraps Fabric with ObservedLedgerDriver
 
 **What:** `create_app` wraps the Fabric port as `append.LedgerDriver`. Fact ids are not tags.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## PrintDriver time() meters (active)
+
+**What:** Print port timers omit job and PDF ids.
+
+**Why:** A histogram per job id is not a queue health signal.
+
+**How:** `ObservedPrintDriver`; `pytest tests/harness/test_print_ipp.py`.
+
+**Hash:** pending
+
 ## registration wraps Fabric with ObservedLedgerDriver (active)
 
 **What:** Live registration Fabric appends time `append.LedgerDriver`.

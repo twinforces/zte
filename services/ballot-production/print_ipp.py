@@ -9,6 +9,7 @@ import tempfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 
 def utc_now() -> str:
@@ -63,6 +64,33 @@ class MemoryPrintDriver:
         }
         self.jobs.append({**rec, "pdf": pdf})
         return rec
+
+
+class ObservedPrintDriver:
+    """Meter identity is method.PrintDriver. Job ids and hashes are not tags."""
+
+    def __init__(self, inner: Any, obs: Any) -> None:
+        self.inner = inner
+        self.obs = obs
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.inner, name)
+
+    def list_printers(self) -> list[dict]:
+        with self.obs.time("list_printers.PrintDriver"):
+            return self.inner.list_printers()
+
+    def submit_pdf(
+        self, printer_id: str, pdf: bytes, *, job_name: str = "zte-ballot"
+    ) -> dict:
+        with self.obs.time("submit_pdf.PrintDriver"):
+            return self.inner.submit_pdf(printer_id, pdf, job_name=job_name)
+
+
+def observe_print(inner: Any, obs: Any) -> Any:
+    if isinstance(inner, ObservedPrintDriver):
+        return inner
+    return ObservedPrintDriver(inner, obs)
 
 
 def list_cups_printers() -> list[dict]:
