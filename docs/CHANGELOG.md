@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `_official_alert` on `CommitImagePair` / `PairScanPasses`; `pytest tests/harness/test_dual_scan.py`.
 
-**Hash:** pending
+**Hash:** `95329fdbe5d459f95a6d09606393aec4726039b4`
 
 ## 2026-12-16 — Counting official alerts omit set ids
 

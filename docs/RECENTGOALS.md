@@ -8,7 +8,7 @@
 
 **How:** `create_app(notification_driver=)`; `pytest tests/harness/test_dual_scan.py`.
 
-**Hash:** pending
+**Hash:** `95329fdbe5d459f95a6d09606393aec4726039b4`
 
 ## Counting official alerts omit set ids (active)
 
