@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Registration batch command; capture `PairScanPasses`; `scripts/ten_ballot.py`.
 
-**Hash:** pending
+**Hash:** `9146a361fded456a93010bb5f6c0c18c2a6e9669`
 
 ## 2026-12-15 — Fiducials rotate wrong-way scans
 

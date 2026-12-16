@@ -8,7 +8,7 @@
 
 **How:** `PrintIssuedBatch`; `PairScanPasses`; [TEN_BALLOT.md](demo/TEN_BALLOT.md); `scripts/ten_ballot.py print`.
 
-**Hash:** pending
+**Hash:** `9146a361fded456a93010bb5f6c0c18c2a6e9669`
 
 ## Fiducial orientation (active)
 
