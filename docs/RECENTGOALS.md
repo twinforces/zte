@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/DuplicateSheetEvent`; `pytest tests/harness/test_capture_attacks.py`.
 
-**Hash:** pending
+**Hash:** `954130603e87df31f7c81d0e1f9fc60c854b2488`
 
 ## StrayMarkEvent query (active)
 
