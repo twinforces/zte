@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/counters/lcd/`; `pytest tests/harness/test_lcd_sha256.py`.
 
-**Hash:** pending
+**Hash:** `baad74ab16fe434738be6618c082137f9e018408`
 
 ## 2026-12-16 — Bulletin ids per image set
 

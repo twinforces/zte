@@ -8,7 +8,7 @@
 
 **How:** `zte-lcd --sha256`; `pytest tests/harness/test_lcd_sha256.py`.
 
-**Hash:** pending
+**Hash:** `baad74ab16fe434738be6618c082137f9e018408`
 
 ## Bulletin ids per image set (active)
 
