@@ -6,7 +6,7 @@ A toxic office can lie in the product UI. Metrics, traces, and public aggregates
 
 ## Logging
 
-GELF to Graylog for ops. Election-meaningful events also as NIST [EEL](https://doi.org/10.6028/NIST.SP.1500-101) JSON.
+GELF to Graylog for ops. Port is `LogDriver` (`NullLogDriver` default; `GelfLogDriver` when `ZTE_GELF_UDP` is `host:port`). Compose Graylog is profile `logs` (`:12201/udp`). Handlers do not import Graylog. Election-meaningful events also as NIST [EEL](https://doi.org/10.6028/NIST.SP.1500-101) JSON.
 
 ## Metrics
 

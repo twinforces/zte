@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — GELF LogDriver UDP to Graylog
+
+**What:** `LogDriver.log` emits GELF 1.1 UDP. Default is Null. `ZTE_GELF_UDP=host:port` selects `GelfLogDriver`. Ids are not fields.
+
+**Why:** Ops logs are not the bulletin. Graylog is a viewer. Export failure must not unwind a command.
+
+**How:** `gelf.py`; `pytest tests/harness/test_gelf.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — LoadLabHopper command meter omits digest
 
 **What:** `POST /commands/LoadLabHopper` records `command.LoadLabHopper`. PNG shas are not tags.

@@ -19,4 +19,6 @@ A toxic office can lie in the product UI. Metrics and traces are how everyone el
 
 **Grafana:** Compose image **or native** `grafana server` with [infra/grafana/native](../../infra/grafana/native/). Same dashboard JSON. Datasources on localhost vs Compose DNS.
 
+**Logs:** ops lines are `LogDriver` ([LogDriver.md](LogDriver.md)), not this Timer port.
+
 **Forbidden:** importing Grafana/Tempo clients from a View or a CQRS handler; treating dashboards as the ledger; requiring Docker to run tests.

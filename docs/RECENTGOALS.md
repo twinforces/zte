@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## GELF LogDriver UDP to Graylog (active)
+
+**What:** Ops logs go GELF when `ZTE_GELF_UDP` is set. Pytest stays Null.
+
+**Why:** Graylog is not a handler dependency.
+
+**How:** `LogDriver`; `pytest tests/harness/test_gelf.py`.
+
+**Hash:** pending
+
 ## LoadLabHopper command meter omits digest (active)
 
 **What:** LoadLabHopper command timers omit PNG shas.
