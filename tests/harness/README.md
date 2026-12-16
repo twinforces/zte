@@ -27,4 +27,4 @@ Virtual shuffle: `test_virtual_shuffle.py` — per-counter seed, not lab hopper,
 
 Write-in humans: `test_writein_humans.py` / `test_writein_http.py` — occupied oval crops `WriteInBox`; two people; disagreement DETECTED; no OCR. CQRS `CropOccupiedWriteIns` / `RecordWriteInMarks`.
 
-RLA sample: `test_rla_sample.py` — public seed, alpha knob, biased claimed order DETECTED, expand continues the permutation.
+RLA sample: `test_rla_sample.py` — public seed, alpha knob, biased claimed order DETECTED, expand continues the permutation, two humans vs CVR, mismatch DETECTED without auto-expand.

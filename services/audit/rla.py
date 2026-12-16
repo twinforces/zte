@@ -110,3 +110,69 @@ def expand_sample(rec: dict, ids: list[str], *, extra: int) -> dict:
 
 def order_matches(rec: dict, claimed: list[str]) -> bool:
     return claimed == list(rec.get("order") or [])
+
+
+def occupancy_fp(wire: dict) -> tuple:
+    marks = tuple(
+        sorted((m.get("option_id") or "", m.get("state") or "") for m in (wire.get("marks") or []))
+    )
+    return (wire.get("ballot_id") or "", marks)
+
+
+def compare_paper(
+    rec: dict,
+    *,
+    ballot_id: str,
+    cvr_wire: dict,
+    paper_marks: list[dict],
+    detected_at: str,
+) -> dict:
+    """Two humans read paper. CVR is published occupancy. No silent majority. No auto-expand."""
+    if ballot_id not in (rec.get("order") or []):
+        raise ValueError("not_in_sample")
+    if len(paper_marks) < 2:
+        raise ValueError("need_two_readers")
+    papers = []
+    actors = []
+    for row in paper_marks:
+        actors.append(row.get("actor_id") or "")
+        papers.append(occupancy_fp(row.get("wire") or {}))
+    if any(p[0] and p[0] != ballot_id for p in papers):
+        raise ValueError("ballot_mismatch")
+    cvr_fp = occupancy_fp(cvr_wire)
+    if cvr_fp[0] and cvr_fp[0] != ballot_id:
+        raise ValueError("ballot_mismatch")
+    if len(set(papers)) != 1:
+        return {
+            "status": "paper_disagreed",
+            "ballot_id": ballot_id,
+            "sample_id": rec["id"],
+            "disagreement": {
+                "@type": "ZTE.RLAPaperDisagreement",
+                "sample_id": rec["id"],
+                "ballot_id": ballot_id,
+                "actor_ids": actors,
+                "summary": "paper readers differ; no silent majority",
+                "detected_at": detected_at,
+            },
+        }
+    if papers[0] != cvr_fp:
+        return {
+            "status": "cvr_mismatch",
+            "ballot_id": ballot_id,
+            "sample_id": rec["id"],
+            "disagreement": {
+                "@type": "ZTE.RLADiscrepancy",
+                "sample_id": rec["id"],
+                "ballot_id": ballot_id,
+                "summary": "paper occupancy differs from CVR; expand is a command",
+                "detected_at": detected_at,
+            },
+        }
+    return {
+        "status": "match",
+        "ballot_id": ballot_id,
+        "sample_id": rec["id"],
+        "disagreement": None,
+        "decided_at": detected_at,
+    }

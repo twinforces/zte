@@ -137,3 +137,114 @@ def test_under_sample_and_expand() -> None:
     assert exp.json()["body"]["n"] == n0 + 10
     assert exp.json()["body"]["expanded"] is True
     assert set(drawn.json()["body"]["order"]).issubset(set(exp.json()["body"]["order"]))
+
+
+def _wire(u: str, marked: str) -> dict:
+    return {
+        "ballot_id": u,
+        "marks": [
+            {"option_id": "ada", "state": "mark" if marked == "ada" else "no_mark"},
+            {"option_id": "dan", "state": "mark" if marked == "dan" else "no_mark"},
+        ],
+    }
+
+
+def test_paper_matches_cvr_and_mismatch_is_detected() -> None:
+    client = TestClient(_create_app()())
+    drawn = _cmd(
+        client,
+        "DrawRLASample",
+        {
+            "seed": "beacon-4",
+            "alpha": ALPHA,
+            "diluted_margin": MARGIN,
+            "image_set_id": "set-cmp",
+            "ids": IDS,
+        },
+    )
+    rec = drawn.json()["body"]
+    sid = rec["id"]
+    u = rec["order"][0]
+    n0 = rec["n"]
+    ok = _cmd(
+        client,
+        "RecordRLAComparison",
+        {
+            "sample_id": sid,
+            "ballot_id": u,
+            "cvr_wire": _wire(u, "dan"),
+            "paper_marks": [
+                {"actor_id": "a", "wire": _wire(u, "dan")},
+                {"actor_id": "b", "wire": _wire(u, "dan")},
+            ],
+        },
+    )
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["body"]["status"] == "match"
+    retry = _cmd(
+        client,
+        "RecordRLAComparison",
+        {
+            "sample_id": sid,
+            "ballot_id": u,
+            "cvr_wire": _wire(u, "dan"),
+            "paper_marks": [
+                {"actor_id": "a", "wire": _wire(u, "dan")},
+                {"actor_id": "b", "wire": _wire(u, "dan")},
+            ],
+        },
+    )
+    assert retry.status_code == 200
+    u2 = rec["order"][1]
+    bad = _cmd(
+        client,
+        "RecordRLAComparison",
+        {
+            "sample_id": sid,
+            "ballot_id": u2,
+            "cvr_wire": _wire(u2, "dan"),
+            "paper_marks": [
+                {"actor_id": "a", "wire": _wire(u2, "ada")},
+                {"actor_id": "b", "wire": _wire(u2, "ada")},
+            ],
+        },
+    )
+    assert bad.status_code == 409
+    assert bad.json()["code"] == "rla_discrepancy"
+    assert bad.json()["body"]["@type"] == "ZTE.RLADiscrepancy"
+    listed = client.get("/queries/RLASample", params={"id": sid}).json()["body"]
+    assert listed["n"] == n0
+    assert listed["mismatch_count"] == 1
+    assert listed["mismatched_ballot_ids"] == [u2]
+    split = _cmd(
+        client,
+        "RecordRLAComparison",
+        {
+            "sample_id": sid,
+            "ballot_id": rec["order"][2],
+            "cvr_wire": _wire(rec["order"][2], "dan"),
+            "paper_marks": [
+                {"actor_id": "a", "wire": _wire(rec["order"][2], "dan")},
+                {"actor_id": "b", "wire": _wire(rec["order"][2], "ada")},
+            ],
+        },
+    )
+    assert split.status_code == 409
+    assert split.json()["body"]["@type"] == "ZTE.RLAPaperDisagreement"
+    outside = _cmd(
+        client,
+        "RecordRLAComparison",
+        {
+            "sample_id": sid,
+            "ballot_id": "U-not-drawn",
+            "cvr_wire": _wire("U-not-drawn", "dan"),
+            "paper_marks": [
+                {"actor_id": "a", "wire": _wire("U-not-drawn", "dan")},
+                {"actor_id": "b", "wire": _wire("U-not-drawn", "dan")},
+            ],
+        },
+    )
+    assert outside.status_code == 400
+    assert outside.json()["code"] == "not_in_sample"
+    race = _cmd(client, "TriggerMulligan", {"reason": "rla mismatch"})
+    assert race.status_code == 404

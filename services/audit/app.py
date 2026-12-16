@@ -25,7 +25,7 @@ for p in (_HERE, _REG, _OBS, _BB):
 from board import MemoryBulletinBoard
 from observability import from_env as obs_from_env
 from observer import observer_report, public_index, utc_now
-from rla import draw_sample, expand_sample, order_matches
+from rla import compare_paper, draw_sample, expand_sample, order_matches
 
 SPEC_PATH = (
     Path(__file__).resolve().parents[2] / "docs" / "contracts" / "openapi" / "zte-cqrs.yaml"
@@ -38,11 +38,11 @@ HARD_DELETE_NAMES = {
 }
 
 
-def _err(code: str, message: str, status: int) -> JSONResponse:
-    return JSONResponse(
-        status_code=status,
-        content={"@type": "ZTE.Error", "code": code, "message": message},
-    )
+def _err(code: str, message: str, status: int, extra: dict | None = None) -> JSONResponse:
+    content: dict[str, Any] = {"@type": "ZTE.Error", "code": code, "message": message}
+    if extra:
+        content.update(extra)
+    return JSONResponse(status_code=status, content=content)
 
 
 def create_app(*, observability: Any | None = None, bulletin: Any | None = None) -> FastAPI:
@@ -53,6 +53,7 @@ def create_app(*, observability: Any | None = None, bulletin: Any | None = None)
     app.state.bulletin = board
     app.state.reports: list[dict] = []
     app.state.samples: dict[str, dict] = {}
+    app.state.comparisons: dict[str, dict] = {}
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -198,6 +199,70 @@ def create_app(*, observability: Any | None = None, bulletin: Any | None = None)
             out["as_of"] = utc_now()
             app.state.samples[sid] = out
             board.publish(out)
+            return {"accepted": True, "status": "accepted", "body": out}
+        if name == "RecordRLAComparison":
+            sid = (body.get("sample_id") or "").strip()
+            ballot_id = (body.get("ballot_id") or "").strip()
+            cvr = body.get("cvr_wire") or {}
+            paper = body.get("paper_marks") or []
+            rec = app.state.samples.get(sid)
+            if rec is None:
+                return _err("unknown_sample", sid, 404)
+            if not ballot_id or not isinstance(cvr, dict) or not isinstance(paper, list):
+                return _err(
+                    "missing_field",
+                    "body.sample_id, ballot_id, cvr_wire, paper_marks required",
+                    400,
+                )
+            try:
+                out = compare_paper(
+                    rec,
+                    ballot_id=ballot_id,
+                    cvr_wire=cvr,
+                    paper_marks=paper,
+                    detected_at=utc_now(),
+                )
+            except ValueError as e:
+                return _err(str(e), str(e), 400)
+            key = f"{sid}:{ballot_id}"
+            existing = app.state.comparisons.get(key)
+            if existing is not None:
+                if existing.get("status") == out["status"]:
+                    if out["disagreement"] is not None:
+                        return _err(
+                            "rla_discrepancy"
+                            if out["status"] == "cvr_mismatch"
+                            else "paper_disagreement",
+                            existing["disagreement"]["summary"],
+                            409,
+                            extra={"body": existing["disagreement"]},
+                        )
+                    return {"accepted": True, "status": "accepted", "body": existing}
+                return _err("duplicate_comparison", "that sheet already compared differently", 409)
+            app.state.comparisons[key] = out
+            if out["status"] == "cvr_mismatch":
+                mismatched = list(rec.get("mismatched_ballot_ids") or [])
+                if ballot_id not in mismatched:
+                    mismatched.append(ballot_id)
+                rec["mismatched_ballot_ids"] = mismatched
+                rec["mismatch_count"] = len(mismatched)
+                board.publish(rec)
+                return _err(
+                    "rla_discrepancy",
+                    out["disagreement"]["summary"],
+                    409,
+                    extra={"body": out["disagreement"]},
+                )
+            if out["status"] == "paper_disagreed":
+                return _err(
+                    "paper_disagreement",
+                    out["disagreement"]["summary"],
+                    409,
+                    extra={"body": out["disagreement"]},
+                )
+            matches = int(rec.get("match_count") or 0) + 1
+            rec["match_count"] = matches
+            board.publish(rec)
             return {"accepted": True, "status": "accepted", "body": out}
         return _err("unknown_command", f"no handler for {name}", 404)
 

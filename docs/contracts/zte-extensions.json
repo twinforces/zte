@@ -354,7 +354,39 @@
         },
         "order_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
         "as_of": { "$ref": "#/definitions/ZTE.UtcInstant" },
-        "expanded": { "type": "boolean" }
+        "expanded": { "type": "boolean" },
+        "match_count": { "type": "integer", "minimum": 0 },
+        "mismatch_count": { "type": "integer", "minimum": 0 },
+        "mismatched_ballot_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Sheet U where paper occupancy differed from CVR. Public ids only."
+        }
+      }
+    },
+    "ZTE.RLADiscrepancy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "sample_id", "ballot_id", "summary", "detected_at"],
+      "properties": {
+        "@type": { "const": "ZTE.RLADiscrepancy" },
+        "sample_id": { "type": "string" },
+        "ballot_id": { "type": "string" },
+        "summary": { "type": "string" },
+        "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
+      }
+    },
+    "ZTE.RLAPaperDisagreement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "sample_id", "ballot_id", "actor_ids", "summary", "detected_at"],
+      "properties": {
+        "@type": { "const": "ZTE.RLAPaperDisagreement" },
+        "sample_id": { "type": "string" },
+        "ballot_id": { "type": "string" },
+        "actor_ids": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+        "summary": { "type": "string" },
+        "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
       }
     },
     "ZTE.RLASampleBias": {

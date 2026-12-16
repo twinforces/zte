@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RLA paper vs CVR comparison (active)
+
+**What:** Two humans vs published occupancy on a sampled `U`. Disagreement DETECTED. Expand stays a command.
+
+**Why:** A sample without a paper comparison is theater. A single reader is a biased interpretation.
+
+**How:** `POST /commands/RecordRLAComparison`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## RLA sample on a public seed (active)
 
 **What:** `DrawRLASample` / `GET /queries/RLASample`. Public seed. Alpha is a knob. Biased claimed order DETECTED.

@@ -193,6 +193,7 @@ paths:
               - RecordWriteInMarks
               - DrawRLASample
               - ExpandRLASample
+              - RecordRLAComparison
               - TriggerMulligan
               - SubmitObserverReport
       requestBody:

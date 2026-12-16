@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RLA paper vs CVR comparison
+
+**What:** `RecordRLAComparison` takes two human paper reads and the published occupancy wire. Match records. Paper split → `ZTE.RLAPaperDisagreement`. Paper≠CVR → `ZTE.RLADiscrepancy`. No auto-expand. No mulligan.
+
+**Why:** Drawing a sample is not an audit. One reader can interpret to favor a side. Software must not hide a mismatch by expanding itself.
+
+**How:** `rla.compare_paper`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RLA sample on a public seed
 
 **What:** Comparison RLA draw over committed sheet ids. `alpha` is a command knob. Seed and sample list publish. A claimed order that does not match the seed is 409 `biased_sample`. Expand continues the same permutation.
