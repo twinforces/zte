@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ObservedImagingDriver`; `pytest tests/harness/test_lab_hopper.py`.
 
-**Hash:** pending
+**Hash:** `9c8d2297244ef681f96af0b11789fd0b83d294df`
 
 ## 2026-12-16 — RecordVirtualShuffle command meter omits ids
 
