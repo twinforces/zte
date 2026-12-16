@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Capture GET no-store (active)
+
+**What:** Capture queries are not browser-cached.
+
+**Why:** Dual-scan DETECTED must not linger as a 200.
+
+**How:** capture middleware; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## OTLP posts method.op meter names (active)
 
 **What:** Live OTLP count export is the meter name, not a path tag.

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Capture GET no-store
+
+**What:** Capture GET responses send `Cache-Control: no-store`, same as registration, counting, and audit.
+
+**Why:** A cached ImageSet or disagreement would hide a DETECTED row.
+
+**How:** capture middleware; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OTLP posts method.op meter names
 
 **What:** `OtlpObservabilityDriver.count` POSTs `{name, n, tags}` to `/v1/metrics`. Failures do not unwind paper.

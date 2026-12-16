@@ -219,7 +219,10 @@ def create_app(
 
     @app.middleware("http")
     async def observe_cqrs(request, call_next):
-        return await observe_http(obs, request, call_next)
+        response = await observe_http(obs, request, call_next)
+        if request.method == "GET":
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
     @app.put("/objects")
     async def put_object(request: Request) -> dict:
