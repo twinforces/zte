@@ -2,10 +2,18 @@
 
 **Why 2.5.16:** Hyperledger Fabric **2.5** is the LTS line. 2.5.16 (2026-06-18) is the pinned patch. 3.1 exists; we do not float to it. Changing the pin is a 3-of-5 implementation fact later, not a silent `latest` tag.
 
-Images (when a network is stood up — not this slice):
+**Crypto Fairy.** Fabric gives append-only facts signed by enrolled MSP identities — who/what/where behind the scenes ([The Crypto Fairy](https://zero-trust-elections.grok.me)). That is dual-control ink. It is not the public offer: paper is ground truth, 3-of-5 is the roll, writers are FIPS 201 PIV, observers watch the door. One orderer and one peer on a laptop is one operator.
 
-- `hyperledger/fabric-peer:2.5.16`
-- `hyperledger/fabric-orderer:2.5.16`
+## Native lab (no Docker)
+
+[native/](native/) downloads `hyperledger-fabric-darwin-arm64-2.5.16.tar.gz`, runs `orderer` + `peer` + chaincode-as-a-service, and serves the JSON gateway `FabricLedgerDriver` already talks to (`http://127.0.0.1:7474`).
+
+```
+./infra/fabric/native/fetch.sh
+./infra/fabric/native/up.sh
+```
+
+Images exist (`hyperledger/fabric-peer:2.5.16`) but this lab does not use them.
 
 The product port is `LedgerDriver` JSON. Python: `services/registration/fabric_ledger.py`. Tests mock the HTTP gateway. Jepsen still talks to the port, not the brand.
 

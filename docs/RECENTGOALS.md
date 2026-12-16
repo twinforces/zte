@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Native Fabric lab (active)
+
+**What:** 2.5.16 binaries on the laptop, JSON gateway, no Docker.
+
+**Why:** Exercise `LedgerDriver` without Docker Desktop. Fairy dust is enrolled who/what/where ([The Crypto Fairy](https://zero-trust-elections.grok.me)), not the public jobs/paper story.
+
+**How:** `./infra/fabric/native/up.sh` → `http://127.0.0.1:7474`.
+
+**Hash:** pending
+
 ## GitHub Pages demo (active)
 
 **What:** Gallery at [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/).

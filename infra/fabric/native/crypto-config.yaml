@@ -1,0 +1,22 @@
+# Lab identities for a single-machine Fabric 2.5.16 network.
+# Not PIV. Not dual-control. cryptogen is a test CA.
+OrdererOrgs:
+  - Name: Orderer
+    Domain: zte.lab
+    EnableNodeOUs: true
+    Specs:
+      - Hostname: orderer
+        SANS:
+          - localhost
+          - 127.0.0.1
+PeerOrgs:
+  - Name: Org1
+    Domain: org1.zte.lab
+    EnableNodeOUs: true
+    Template:
+      Count: 1
+      SANS:
+        - localhost
+        - 127.0.0.1
+    Users:
+      Count: 1

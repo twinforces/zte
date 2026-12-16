@@ -89,4 +89,5 @@ Classic TWAIN / ISIS / WIA remain USB/local adapters behind the same `ImagingDri
 | Short | What | URL |
 | --- | --- | --- |
 | Election-infrastructure gist | Portable DESIGN BASELINE (not the spec). | [gist](https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5), [provenance](election-infrastructure-gist.md), [snapshot](election-infrastructure-gist-raw.md) |
+| Zero-trust-elections site | Public jobs/paper offer. **The Crypto Fairy** is the metaphor for enrolled who/what/where. | https://zero-trust-elections.grok.me |
 | ZTE repo | Architecture notes and contracts. | https://github.com/twinforces/zte |

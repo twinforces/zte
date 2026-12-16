@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Native Fabric lab (Crypto Fairy)
+
+**What:** Laptop Fabric 2.5.16 as native `peer`/`orderer` plus CCAAS and the existing JSON gateway. Docker is not required. MSP/TLS is the Crypto Fairy: enrolled who/what/where.
+
+**Why:** [zero-trust-elections.grok.me](https://zero-trust-elections.grok.me) calls behind-the-scenes crypto **The Crypto Fairy**. Magic fairy dust is that metaphor, not a claim that Fabric replaces paper. Jobs, paper, and sunlight stay the offer. A Mac does not need Docker Desktop to exercise the adapter.
+
+**How:** `infra/fabric/native/`; CHOICES row; chaincode refuses hard-delete names.
+
+**Hash:** pending
+
 ## 2026-12-15 — Demo gallery on GitHub Pages
 
 **What:** Publish the screenshot gallery (and extensions schema) to [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/).

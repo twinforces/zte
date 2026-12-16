@@ -13,4 +13,4 @@ The roll and commitments need multi-party history that a single office cannot re
 
 **Forbidden:** hard delete, purge, compact-away, rewrite-in-place. Those methods are bugs.
 
-First impl pin: Hyperledger Fabric **2.5.16** ([infra/fabric/VERSION](../../../infra/fabric/VERSION)). Thin Python adapter: `services/registration/fabric_ledger.py`. DuckDB remains the test fake. Not accepted as a production driver until [13-jepsen-ledger.md](../../architecture/13-jepsen-ledger.md) passes.
+First impl pin: Hyperledger Fabric **2.5.16** ([infra/fabric/VERSION](../../../infra/fabric/VERSION)). Thin Python adapter: `services/registration/fabric_ledger.py`. DuckDB remains the test fake. Native laptop lab (no Docker): [infra/fabric/native](../../../infra/fabric/native/). Not accepted as a production driver until [13-jepsen-ledger.md](../../architecture/13-jepsen-ledger.md) passes. MSP/TLS is enrolled who/what/where (Crypto Fairy), not a substitute for paper or PIV.

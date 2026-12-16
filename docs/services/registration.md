@@ -6,7 +6,7 @@
 
 Official console: `http://127.0.0.1:5173/official` (same Vite app). Query `ListPendingProposals` needs `X-ZTE-Actor-Key-Id`. GET queries and `/preview` send `Cache-Control: no-store` so the clerk console cannot keep an empty pending list after a propose. API docs: `/docs` on the service, generated HTML in `docs/api/`.
 
-Fabric pin: **2.5.16** LTS ([infra/fabric/VERSION](../../infra/fabric/VERSION)). Thin driver: `fabric_ledger.py` (JSON invoke to a gateway; tests mock it). Live HTTP still uses the DuckDB fake until a network is stood up.
+Fabric pin: **2.5.16** LTS ([infra/fabric/VERSION](../../infra/fabric/VERSION)). Thin driver: `fabric_ledger.py` (JSON invoke to a gateway; tests mock it). Native lab (no Docker): [infra/fabric/native](../../infra/fabric/native/). Live registration HTTP still uses the DuckDB fake by default. MSP/TLS is Crypto Fairy (who/what/where), not the public jobs/paper story.
 
 Passkey PLACEHOLDER: `BeginPasskeyChallenge`, `FinishPasskeyRegister`, `FinishPasskeyUnlock`. Binds `credential_id` to an enrolled seat. **Signatures are not verified.** Not PIV. Not voter login. `/official` shows the disclaimer list.
 

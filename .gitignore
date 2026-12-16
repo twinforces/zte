@@ -47,3 +47,13 @@ ios/Pods/
 *.log
 data/
 volumes/
+
+# Native Fabric lab (downloaded binaries + generated crypto/ledgers)
+infra/fabric/native/bin/
+infra/fabric/native/builders/
+infra/fabric/native/config/
+infra/fabric/native/crypto-config/
+infra/fabric/native/channel-artifacts/
+infra/fabric/native/run/
+infra/fabric/native/*.tar.gz
+infra/fabric/native/chaincode/zte-ledger/zte-ledger

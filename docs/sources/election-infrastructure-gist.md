@@ -1,6 +1,6 @@
 # Source: election-infrastructure gist
 
-The public gist is the **portable design baseline**. In theory anyone can implement the system from it. This repo's session stack (DuckDB, Redis, YAML-on-disk, Swift/Kotlin, gRPC binding, Fabric version pin) is **implementation detail**, not a gist requirement.
+The public gist is the **portable design baseline**. In theory anyone can implement the system from it. This repo's session stack (DuckDB, Redis, YAML-on-disk, Swift/Kotlin, gRPC binding, Fabric version pin) is **implementation detail**, not a gist requirement. The public jobs/paper offer and **Crypto Fairy** metaphor live at [zero-trust-elections.grok.me](https://zero-trust-elections.grok.me).
 
 **Current gist:** DESIGN BASELINE **2026-12-15 #15**. Snapshot: [election-infrastructure-gist-raw.md](election-infrastructure-gist-raw.md). Page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
 

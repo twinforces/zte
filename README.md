@@ -15,8 +15,9 @@ Registration slice is in motion: CQRS HTTP, DuckDB ledger fake, public ACK web v
 7. Notes [15](docs/architecture/15-endorsement.md)–[28](docs/architecture/28-emoji-sequences.md).
 8. [docs/ORIGIN-PROMPT.md](docs/ORIGIN-PROMPT.md) — historical session prompt and leftover decisions. **Not the spec.**
 9. [docs/sources/election-infrastructure-gist.md](docs/sources/election-infrastructure-gist.md) — prior public baseline (GitHub gist) the session distilled from. **Not the spec.**
-10. [docs/RED_TEAM.md](docs/RED_TEAM.md) — known crowd-sourced and academic attacks already run. CLI / Ringmaster: do not treat as novel.
-11. [docs/sources/REFERENCES.md](docs/sources/REFERENCES.md) — footnotes and official URLs for NIST SPs, VVSG, statutes, FIPS, RFCs, scanner specs.
+10. [https://zero-trust-elections.grok.me](https://zero-trust-elections.grok.me) — public jobs/paper offer. **The Crypto Fairy** is the metaphor for behind-the-scenes who/what/where crypto. **Not the spec.**
+11. [docs/RED_TEAM.md](docs/RED_TEAM.md) — known crowd-sourced and academic attacks already run. CLI / Ringmaster: do not treat as novel.
+12. [docs/sources/REFERENCES.md](docs/sources/REFERENCES.md) — footnotes and official URLs for NIST SPs, VVSG, statutes, FIPS, RFCs, scanner specs.
 
 Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_party/nist-cdf/NOTICE.md). Official publications and statutes: [docs/sources/REFERENCES.md](docs/sources/REFERENCES.md). XML is never on the ZTE wire. YAML is for human files only, compiled to JSON at ingest.
 
