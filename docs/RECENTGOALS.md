@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## StrayMarkEvent query meter omits sha (active)
+
+**What:** StrayMarkEvent query timers omit the PNG sha.
+
+**Why:** A series per scribble hides the office-wide rate.
+
+**How:** `query.StrayMarkEvent`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## PublishedImageSet query meter omits set id (active)
 
 **What:** PublishedImageSet query timers omit the set id.
