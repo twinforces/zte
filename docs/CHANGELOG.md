@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [28-emoji-sequences.md](architecture/28-emoji-sequences.md); [14-open-questions.md](architecture/14-open-questions.md).
 
-**Hash:** pending
+**Hash:** `db45f19339118c0d19725bd93341dfdbf4802a54`
 
 ## 2026-12-15 — Demo is web-only
 

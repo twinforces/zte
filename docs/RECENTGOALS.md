@@ -8,7 +8,7 @@
 
 **How:** [28-emoji-sequences.md](architecture/28-emoji-sequences.md).
 
-**Hash:** pending
+**Hash:** `db45f19339118c0d19725bd93341dfdbf4802a54`
 
 ## Demo is web-only (active)
 
