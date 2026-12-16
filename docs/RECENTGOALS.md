@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## partitioned append times; refuse stays a count (active)
+
+**What:** Successful partitioned appends are Timers. Refuses stay counts.
+
+**Why:** p95 of ink is not the partition shout.
+
+**How:** `append.PartitionedLedgerDriver`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## TriggerMulligan command meter omits set id (active)
 
 **What:** TriggerMulligan command timers omit the set id.

@@ -311,7 +311,11 @@ def test_partition_counts_without_record_ids() -> None:
             }
         )
     names = [c["name"] for c in obs.counts]
-    assert names == ["partition.LedgerDriver", "partition.LedgerDriver"]
+    assert names == [
+        "append.PartitionedLedgerDriver",
+        "partition.LedgerDriver",
+        "partition.LedgerDriver",
+    ]
     blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
     assert "v-part-obs" not in blob
     assert "v-split" not in blob

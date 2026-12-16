@@ -162,7 +162,10 @@ class PartitionedLedgerDriver:
     def append(self, fact: dict[str, Any], idempotency_key: str | None = None) -> str:
         if self.partitioned:
             self._refuse()
-        return self.inner.append(fact, idempotency_key=idempotency_key)
+        if self.obs is None:
+            return self.inner.append(fact, idempotency_key=idempotency_key)
+        with self.obs.time("append.PartitionedLedgerDriver"):
+            return self.inner.append(fact, idempotency_key=idempotency_key)
 
     def query(self, fact_id: str) -> dict[str, Any]:
         return self.inner.query(fact_id)
@@ -173,4 +176,7 @@ class PartitionedLedgerDriver:
     def soft_delete(self, attribution: dict[str, Any]) -> str:
         if self.partitioned:
             self._refuse()
-        return self.inner.soft_delete(attribution)
+        if self.obs is None:
+            return self.inner.soft_delete(attribution)
+        with self.obs.time("soft_delete.PartitionedLedgerDriver"):
+            return self.inner.soft_delete(attribution)

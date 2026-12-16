@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — partitioned append times; refuse stays a count
+
+**What:** Healed `PartitionedLedgerDriver.append` times `append.PartitionedLedgerDriver`. Partition refuse stays `partition.LedgerDriver` count.
+
+**Why:** A refuse is an event. A successful write is a Timer.
+
+**How:** `ledger_driver.py`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — TriggerMulligan command meter omits set id
 
 **What:** `POST /commands/TriggerMulligan` records `command.TriggerMulligan`. The image set id is not a tag.
