@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Grafana RLADiscrepancy panel (active)
+
+**What:** Grafana queries paper≠CVR detections on the bulletin index.
+
+**Why:** A mismatch nobody can count is theater.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## Grafana RLASampleBias panel (active)
 
 **What:** Grafana queries biased-sample detections on the bulletin index.

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Grafana RLADiscrepancy panel
+
+**What:** Public bulletin dashboard counts `ZTE.RLADiscrepancy` from OpenSearch.
+
+**Why:** Naming paper≠CVR in markdown is not a query.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Grafana RLASampleBias panel
 
 **What:** Public bulletin dashboard counts `ZTE.RLASampleBias` from OpenSearch.
