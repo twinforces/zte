@@ -29,11 +29,13 @@ class FabricLedgerDriver:
         channel: str = "zte",
         chaincode: str = "zte-ledger",
         client: httpx.Client | None = None,
+        observability: Any | None = None,
     ) -> None:
         self.gateway_url = gateway_url.rstrip("/")
         self.channel = channel
         self.chaincode = chaincode
         self._client = client or httpx.Client()
+        self.obs = observability
 
     def append(self, fact: dict[str, Any], idempotency_key: str | None = None) -> str:
         body = dict(fact)
@@ -93,6 +95,8 @@ class FabricLedgerDriver:
         )
         r.raise_for_status()
         data = r.json()
+        if self.obs is not None:
+            self.obs.count("invoke.FabricLedgerDriver", 1)
         return data.get("tx_id") or data.get("ledger_tx_id") or ""
 
     def _query(self, function: str, args: list[str]) -> Any:
@@ -107,4 +111,6 @@ class FabricLedgerDriver:
             },
         )
         r.raise_for_status()
+        if self.obs is not None:
+            self.obs.count("query.FabricLedgerDriver", 1)
         return r.json().get("result")

@@ -13,6 +13,7 @@ from fabric_ledger import FABRIC_VERSION, FabricLedgerDriver
 from http_helpers import commit_cmd, commit_register
 from ledger import Ledger
 from materialize import export_facts
+from observability import MemoryObservabilityDriver
 
 
 class _Transport(httpx.BaseTransport):
@@ -60,6 +61,24 @@ def test_append_and_query_round_trip() -> None:
     got = drv.query("fact-1")
     assert got["@type"] == "ZTE.RegisterVoter"
     assert got["voter_id"] == "v1"
+
+
+def test_fabric_gateway_meters_omit_fact_ids() -> None:
+    t = _Transport()
+    obs = MemoryObservabilityDriver()
+    client = httpx.Client(transport=t, base_url="http://fabric.test")
+    drv = FabricLedgerDriver(
+        "http://fabric.test", client=client, observability=obs
+    )
+    drv.append({"@type": "ZTE.RegisterVoter", "id": "fact-obs", "voter_id": "v-secret"})
+    drv.query("fact-obs")
+    names = [c["name"] for c in obs.counts]
+    assert names == ["invoke.FabricLedgerDriver", "query.FabricLedgerDriver"]
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "fact-obs" not in blob
+    assert "v-secret" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
 
 
 def test_fabric_append_idempotency_key_retries() -> None:

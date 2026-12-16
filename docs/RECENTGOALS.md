@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Fabric gateway invoke meter (active)
+
+**What:** Gateway invoke/query meters omit fact ids.
+
+**Why:** Endorsement volume without leaking the roll.
+
+**How:** `invoke.FabricLedgerDriver`; `pytest tests/harness/test_fabric_ledger.py`.
+
+**Hash:** pending
+
 ## Partition nemesis meter (active)
 
 **What:** Split-brain refusal is `partition.LedgerDriver`.

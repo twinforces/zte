@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Fabric gateway invoke meter
+
+**What:** Fabric gateway calls count `invoke.FabricLedgerDriver` / `query.FabricLedgerDriver`. Fact ids are not tags.
+
+**Why:** The HTTP gateway is a second Micrometer boundary below `append.LedgerDriver`.
+
+**How:** optional observability on `FabricLedgerDriver`; `pytest tests/harness/test_fabric_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Partition nemesis meter
 
 **What:** `PartitionedLedgerDriver` counts `partition.LedgerDriver` when it refuses. Record ids are not tags.
