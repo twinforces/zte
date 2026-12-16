@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Grafana WriteInDisagreement panel (active)
+
+**What:** Grafana queries split write-in humans on the bulletin index.
+
+**Why:** A human split nobody can count is theater.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## Grafana RLADiscrepancy panel (active)
 
 **What:** Grafana queries paper≠CVR detections on the bulletin index.
