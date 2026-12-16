@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Grafana occupancy and RLA panels (active)
+
+**What:** Grafana ZTE folder shows occupancy agreement, digest, RLA `n`, and detections.
+
+**Why:** A bulletin nobody can look at is theater.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## Publish occupancy tamper (active)
 
 **What:** Occupancy digest mismatch lands on the bulletin.

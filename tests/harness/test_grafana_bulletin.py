@@ -1,0 +1,42 @@
+"""Grafana dashboard JSON must name public occupancy and RLA types.
+
+Handlers never import Grafana. The JSON is a viewer over BulletinBoardDriver.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+DASH = (
+    Path(__file__).resolve().parents[2]
+    / "infra"
+    / "compose"
+    / "grafana"
+    / "provisioning"
+    / "dashboards"
+    / "json"
+    / "zte-bulletin.json"
+)
+
+REQUIRED = (
+    "ZTE.PublicAggregates",
+    "ZTE.CounterAgreement",
+    "ZTE.OccupancyWires",
+    "ZTE.RLASample",
+    "ZTE.OccupancyTamper",
+    "ZTE.RLADiscrepancy",
+    "ZTE.RLASampleBias",
+    "ZTE.WriteInDisagreement",
+    "ZTE.Mulligan",
+)
+
+
+def test_bulletin_dashboard_names_occupancy_and_rla_types() -> None:
+    raw = DASH.read_text(encoding="utf-8")
+    doc = json.loads(raw)
+    assert doc["uid"] == "zte-bulletin"
+    blob = json.dumps(doc)
+    for name in REQUIRED:
+        assert name in blob, name
+    assert "OccupancyDriver" in blob or "counting" in blob.lower()

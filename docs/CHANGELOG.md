@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Grafana occupancy and RLA panels
+
+**What:** Public bulletin dashboard shows CounterAgreement, OccupancyWires digest, RLA sample `n`, and names the detection types.
+
+**Why:** Occupancy and RLA facts were on the index with no viewer except curl.
+
+**How:** `infra/compose/grafana/provisioning/dashboards/json/zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Publish occupancy tamper
 
 **What:** Rewritten occupancy with a stale digest publishes `ZTE.OccupancyTamper`.

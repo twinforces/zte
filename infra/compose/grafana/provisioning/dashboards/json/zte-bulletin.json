@@ -46,8 +46,72 @@
     {
       "gridPos": { "h": 4, "w": 24, "x": 0, "y": 6 },
       "id": 3,
-      "options": { "content": "OpenSearch index `zte-bulletin` is the public bulletin board: last-name and first-name frequencies plus aggregates. Not the permissioned ledger. CQRS queries remain `/queries/LastNameFrequencies` and `/queries/FirstNameFrequencies`.\n\nGraylog is `docker compose --profile logs up` (needs Mongo).", "mode": "markdown" },
+      "options": { "content": "OpenSearch index `zte-bulletin` is the public bulletin board: last-name and first-name frequencies, aggregates, occupancy agreement, RLA sample, and detections. Not the permissioned ledger. CQRS queries remain `/queries/LastNameFrequencies`, `/queries/OccupancyWires`, `/queries/RLASample`.\n\nGraylog is `docker compose --profile logs up` (needs Mongo).", "mode": "markdown" },
       "title": "Why this dashboard",
+      "type": "text"
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "zte-opensearch" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 10 },
+      "id": 4,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/status/" }, "orientation": "auto", "textMode": "auto", "colorMode": "value", "graphMode": "none", "justifyMode": "auto" },
+      "title": "Counter agreement",
+      "type": "stat",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "@type:ZTE.CounterAgreement",
+          "metrics": [{ "type": "raw_document", "id": "1", "settings": { "size": "1" } }],
+          "bucketAggs": [],
+          "timeField": "as_of"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "zte-opensearch" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 10 },
+      "id": 5,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/wires_sha256/" }, "orientation": "auto", "textMode": "auto", "colorMode": "value", "graphMode": "none", "justifyMode": "auto" },
+      "title": "Occupancy digest",
+      "type": "stat",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "@type:ZTE.OccupancyWires",
+          "metrics": [{ "type": "raw_document", "id": "1", "settings": { "size": "1" } }],
+          "bucketAggs": [],
+          "timeField": "as_of"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "zte-opensearch" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 10 },
+      "id": 6,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "/n/" }, "orientation": "auto", "textMode": "auto", "colorMode": "value", "graphMode": "none", "justifyMode": "auto" },
+      "title": "RLA sample n",
+      "type": "stat",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "@type:ZTE.RLASample",
+          "metrics": [{ "type": "raw_document", "id": "1", "settings": { "size": "1" } }],
+          "bucketAggs": [],
+          "timeField": "as_of"
+        }
+      ]
+    },
+    {
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 16 },
+      "id": 7,
+      "options": {
+        "content": "Detections on this index: `ZTE.CounterDisagreement`, `ZTE.OccupancyTamper`, `ZTE.RLADiscrepancy`, `ZTE.RLAPaperDisagreement`, `ZTE.RLASampleBias`, `ZTE.WriteInDisagreement`, `ZTE.Mulligan`. OccupancyDriver still reads counting, not Grafana.",
+        "mode": "markdown"
+      },
+      "title": "Public detections",
       "type": "text"
     }
   ],
