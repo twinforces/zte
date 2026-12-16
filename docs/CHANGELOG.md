@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ObservedLedgerDriver`; `pytest tests/harness/test_jepsen_ledger.py`.
 
-**Hash:** pending
+**Hash:** `b6e2c84a257b3a45132b5b3c1129bbd56bfc9a73`
 
 ## 2026-12-16 — CommitImagePair command meter omits sha
 
