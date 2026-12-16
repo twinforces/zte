@@ -8,7 +8,7 @@
 
 **How:** `OtlpObservabilityDriver`; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `13d2c07c763e472867465b74f7d5ea8325ec629d`
 
 ## ObservedBulletinBoard method.op meters (active)
 

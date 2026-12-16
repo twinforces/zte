@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** httpx POST, no OTel SDK; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `13d2c07c763e472867465b74f7d5ea8325ec629d`
 
 ## 2026-12-16 — ObservedBulletinBoard method.op meters
 
