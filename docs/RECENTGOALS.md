@@ -8,7 +8,7 @@
 
 **How:** Architecture lock in 07/08/CHOICES/14. Two-point fiducial warp remains the live path.
 
-**Hash:** 
+**Hash:** `2819b2fdbde63891f1596b525309898fad8713ee`
 
 ## Fine affine from two fiducials (active)
 

@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Notes in 07, 08, CHOICES, 14. Live canonicalize is still two-point fiducials; style correlation is the next warp, not a reprint.
 
-**Hash:** 
+**Hash:** `2819b2fdbde63891f1596b525309898fad8713ee`
 
 ## 2026-12-15 — Fine affine from two fiducials
 
