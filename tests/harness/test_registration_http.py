@@ -12,6 +12,11 @@ from fastapi.testclient import TestClient
 from http_helpers import cmd, commit_register
 
 
+def test_get_queries_are_not_cached(client: TestClient) -> None:
+    r = client.get("/queries/PublicAggregates")
+    assert "no-store" in r.headers.get("cache-control", "").lower()
+
+
 def test_hard_delete_is_a_bug(client: TestClient) -> None:
     r = cmd(client, "HardDeleteVoter", "gov", {"record_id": "x"})
     assert r.status_code == 400

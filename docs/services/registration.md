@@ -4,13 +4,13 @@
 
 **How:** FastAPI `POST /commands/{name}` and `GET /queries/{name}`. DuckDB `LedgerDriver` fake (append-only facts; no hard-delete method). Bootstrap five seats for tests. Freeze cutoff is published data: post-cutoff facts still append, precinct mirror ignores them.
 
-Official console: `http://127.0.0.1:5173/official` (same Vite app). Query `ListPendingProposals` needs `X-ZTE-Actor-Key-Id`. API docs: `/docs` on the service, generated HTML in `docs/api/`.
+Official console: `http://127.0.0.1:5173/official` (same Vite app). Query `ListPendingProposals` needs `X-ZTE-Actor-Key-Id`. GET queries and `/preview` send `Cache-Control: no-store` so the clerk console cannot keep an empty pending list after a propose. API docs: `/docs` on the service, generated HTML in `docs/api/`.
 
 Fabric pin: **2.5.16** LTS ([infra/fabric/VERSION](../../infra/fabric/VERSION)). Thin driver: `fabric_ledger.py` (JSON invoke to a gateway; tests mock it). Live HTTP still uses the DuckDB fake until a network is stood up.
 
 Passkey PLACEHOLDER: `BeginPasskeyChallenge`, `FinishPasskeyRegister`, `FinishPasskeyUnlock`. Binds `credential_id` to an enrolled seat. **Signatures are not verified.** Not PIV. Not voter login. `/official` shows the disclaimer list.
 
-Election definition (same process, **not** VRI): `DefineContest` / `DefineOption` / soft-delete; kinds `candidate_office`, `initiative`, `proposition`. Queries `ListContests`, `BallotFacePreview`. 3-of-5. Candidates are not voters.
+Election definition (same process, **not** VRI): `DefineContest` / `DefineOption` / soft-delete; kinds `candidate_office`, `initiative`, `proposition`. Queries `ListContests`, `BallotFacePreview`. Clerk raster `GET /preview/ballot.png` (actor header) sits beside the contest list on `/official`. PNG is a human artifact, not a CQRS command. 3-of-5. Candidates are not voters.
 
 Not this slice: AirScan, canaries, scanners, live Fabric peers, real WebAuthn signature verify.
 

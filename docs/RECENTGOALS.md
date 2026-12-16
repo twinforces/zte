@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Ballot face in contest admin (active)
+
+**What:** Official console paints the list→grid letter beside contest/option admin.
+
+**Why:** Definition and layout are one clerk loop.
+
+**How:** `/preview/ballot.png`; `/official` img. Query GETs are `no-store`.
+
+**Hash:** pending
+
 ## Election-definition admin (active)
 
 **What:** Clerk tools for contests, candidates, initiatives, propositions. 3-of-5. Preview list→grid.

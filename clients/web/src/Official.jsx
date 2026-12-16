@@ -34,6 +34,7 @@ function postCommand(name, actor, body) {
 function getQuery(name, params, actor) {
   const q = new URLSearchParams(params);
   return fetch(`/queries/${name}${q.toString() ? `?${q}` : ""}`, {
+    cache: "no-store",
     headers: { "X-ZTE-Actor-Key-Id": actor },
   }).then(async (r) => {
     const data = await r.json();
@@ -67,6 +68,7 @@ export default function Official() {
   const [optionSeq, setOptionSeq] = useState("🦊,💀");
   const [contests, setContests] = useState([]);
   const [preview, setPreview] = useState(null);
+  const [ballotPng, setBallotPng] = useState(null);
 
   const note = (msg) => setLog(String(msg));
 
@@ -88,10 +90,52 @@ export default function Official() {
     }
   }, [actor]);
 
+  const refreshBallot = useCallback(async () => {
+    try {
+      const face = await getQuery("BallotFacePreview", { printed_code: "U-PREVIEW" }, actor);
+      setPreview(face);
+      const r = await fetch("/preview/ballot.png?printed_code=U-PREVIEW", {
+        cache: "no-store",
+        headers: { "X-ZTE-Actor-Key-Id": actor },
+      });
+      if (!r.ok) {
+        setBallotPng((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return null;
+        });
+        const err = await r.json().catch(() => ({}));
+        note(err.message || "layout preview failed");
+        return;
+      }
+      const blob = await r.blob();
+      setBallotPng((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(blob);
+      });
+    } catch (e) {
+      setPreview(null);
+      setBallotPng((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+      note(e.message);
+    }
+  }, [actor]);
+
   useEffect(() => {
     refreshPending();
     refreshContests();
   }, [refreshPending, refreshContests]);
+
+  useEffect(() => {
+    refreshBallot();
+  }, [refreshBallot, contests]);
+
+  useEffect(() => {
+    return () => {
+      if (ballotPng) URL.revokeObjectURL(ballotPng);
+    };
+  }, [ballotPng]);
 
   async function onRegister(ev) {
     ev.preventDefault();
@@ -165,18 +209,6 @@ export default function Official() {
       note(`option pending ${r.proposal_id} (${r.signatures}/${r.m})`);
       await refreshPending();
     } catch (e) {
-      note(e.message);
-    }
-  }
-
-  async function onPreviewBallot() {
-    try {
-      await refreshContests();
-      const body = await getQuery("BallotFacePreview", { printed_code: "U-PREVIEW" }, actor);
-      setPreview(body);
-      note(`preview ${body.selection_regions?.length || 0} ovals`);
-    } catch (e) {
-      setPreview(null);
       note(e.message);
     }
   }
@@ -283,7 +315,7 @@ export default function Official() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl space-y-8 p-6">
+    <main className="mx-auto max-w-6xl space-y-8 p-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-widest text-amber-400">Official console</p>
@@ -375,22 +407,30 @@ export default function Official() {
       <section className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-medium">Ballot definition</h2>
-          <button type="button" className="text-sm text-slate-400" onClick={onPreviewBallot}>
-            Preview layout
+          <button type="button" className="text-sm text-slate-400" onClick={refreshBallot}>
+            Refresh face
           </button>
         </div>
         <p className="text-sm text-slate-400">
-          Not the voter roll. Kind is candidate office, initiative, or proposition. Options need a
-          two-slot emoji sequence. Layout is list → grid.
+          Not the voter roll. Accepted contests paint the letter face (list → grid). Endorse an
+          option and the ovals appear on the right.
         </p>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="space-y-3">
         <ul className="space-y-2 text-sm">
           {contests.length === 0 && <li className="text-slate-500">No accepted contests</li>}
           {contests.map((c) => (
             <li key={c.id} className="rounded-md bg-slate-950 p-3">
-              <span className={c.valid ? "" : "text-slate-500 line-through"}>
-                {c.kind} · {c.name}
-              </span>
-              <span className="block font-mono text-xs text-slate-500">{c.id}</span>
+              <button
+                type="button"
+                className="text-left"
+                onClick={() => setOptionContestId(c.id)}
+              >
+                <span className={c.valid ? "" : "text-slate-500 line-through"}>
+                  {c.kind} · {c.name}
+                </span>
+                <span className="block font-mono text-xs text-slate-500">{c.id}</span>
+              </button>
               <ul className="mt-1 text-slate-300">
                 {(c.options || []).map((o) => (
                   <li key={o.id}>
@@ -456,6 +496,21 @@ export default function Official() {
               Propose option
             </button>
           </form>
+        </div>
+          </div>
+          <div className="min-h-[24rem] overflow-auto rounded-md bg-white p-2">
+            {ballotPng ? (
+              <img
+                src={ballotPng}
+                alt="Ballot face from current contests"
+                className="mx-auto h-auto w-full max-w-full"
+              />
+            ) : (
+              <p className="p-6 text-sm text-slate-600">
+                Face failed to load. Empty definitions still paint fiducials and QR.
+              </p>
+            )}
+          </div>
         </div>
       </section>
 

@@ -10,6 +10,8 @@ info:
     BeginPasskeyChallenge / FinishPasskeyRegister / FinishPasskeyUnlock are
     PLACEHOLDERS: not PIV, signatures not verified, not voter login.
     Generated docs: docs/api/index.html (from this file, in CI).
+    GET /preview/ballot.png is a clerk raster of the current definition, not a
+    CQRS command. Geometry still comes from BallotFacePreview / layout_ballot.
   contact:
     name: twinforces/zte
 servers:
@@ -20,7 +22,40 @@ servers:
 tags:
   - name: commands
   - name: queries
+  - name: preview
 paths:
+  /preview/ballot.png:
+    get:
+      tags: [preview]
+      summary: Raster the current contest list as a 300 dpi PNG
+      description: >
+        Clerk-facing human artifact. Actor header required. Empty definition
+        still paints fiducials and QR of printed_code. Not a second CQRS dialect.
+      operationId: previewBallotPng
+      parameters:
+        - in: query
+          name: printed_code
+          schema:
+            type: string
+            default: U-PREVIEW
+          description: Paper unique U encoded in the QR
+        - in: header
+          name: X-ZTE-Actor-Key-Id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Letter PNG at 300 dpi
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
   /commands/{name}:
     post:
       tags: [commands]

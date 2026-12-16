@@ -8,13 +8,14 @@ ledger mutation, not a clerk UPDATE.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 import yaml
 from fastapi import FastAPI, Header, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from ledger import Ledger, utc_now
 from passkey_placeholder import (
@@ -26,7 +27,11 @@ from passkey_placeholder import (
     _client_data,
 )
 from uuidv7 import uuidv7
-from layout import layout_ballot
+
+_BALLOT_PROD = Path(__file__).resolve().parents[1] / "ballot-production"
+if str(_BALLOT_PROD) not in sys.path:
+    sys.path.insert(0, str(_BALLOT_PROD))
+from layout import layout_ballot, paint_png
 
 CONTEST_KINDS = frozenset({"candidate_office", "initiative", "proposition"})
 
@@ -70,6 +75,14 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
         allow_headers=["*"],
     )
 
+    @app.middleware("http")
+    async def no_store_gets(request, call_next):
+        # Browser GET cache of ListPending/ListContests would hide new 3-of-5 rows.
+        response = await call_next(request)
+        if request.method == "GET":
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
 
@@ -78,6 +91,24 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
     @app.get("/health")
     def health() -> dict:
         return {"ok": True, "service": "registration"}
+
+    @app.get("/preview/ballot.png")
+    def preview_ballot_png(
+        printed_code: str | None = Query(default="U-PREVIEW"),
+        x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
+    ) -> Any:
+        """Clerk raster of the current election definition. Not a CQRS command."""
+        if not ledger.seat_for_key(x_zte_actor_key_id):
+            return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+        spec = _ballot_spec(ledger, printed_code or "U-PREVIEW")
+        face, errors = layout_ballot(spec)
+        if errors:
+            return _err(
+                "layout_rejected",
+                "; ".join(e.get("code", "error") for e in errors),
+                400,
+            )
+        return Response(content=paint_png(face), media_type="image/png")
 
     @app.post("/commands/{name}")
     def post_command(name: str, payload: dict[str, Any]) -> Any:

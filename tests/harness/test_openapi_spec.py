@@ -69,6 +69,7 @@ def test_fastapi_docs_serve_the_yaml() -> None:
     assert "RegisterVoter" in commands
     assert "HardDeleteVoter" not in commands
     assert "ListPendingProposals" in spec["paths"]["/queries/{name}"]["get"]["parameters"][0]["schema"]["enum"]
+    assert spec["paths"]["/preview/ballot.png"]["get"]["operationId"] == "previewBallotPng"
     docs = client.get("/docs")
     assert docs.status_code == 200
 

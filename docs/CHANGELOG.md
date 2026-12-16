@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Ballot face in contest admin
+
+**What:** `/official` Ballot definition shows the 300 dpi face next to contests. `GET /preview/ballot.png` rasters the current definition.
+
+**Why:** Contest admin and layout are one loop: endorse an option, see the oval.
+
+**How:** `paint_png` on the live contest list; Vite proxies `/preview`. GET queries and the PNG send `Cache-Control: no-store` so a cached empty pending list cannot hide a new 3-of-5 row.
+
+**Hash:** pending
+
 ## 2026-12-15 — Contest / candidate / measure admin
 
 **What:** 3-of-5 admin for `DefineContest` and `DefineOption` (candidate office, initiative, proposition). Soft-delete. `/official` lists contests and previews layout. Not VRI.

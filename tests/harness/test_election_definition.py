@@ -7,6 +7,18 @@ from fastapi.testclient import TestClient
 from http_helpers import cmd, commit_cmd, commit_register
 
 
+def test_preview_png_needs_actor_and_paints_empty_definition(client: TestClient) -> None:
+    denied = client.get("/preview/ballot.png")
+    assert denied.status_code == 401
+    png = client.get(
+        "/preview/ballot.png",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert png.status_code == 200
+    assert png.headers["content-type"].startswith("image/png")
+    assert png.content[:8] == b"\x89PNG\r\n\x1a\n"
+
+
 def test_register_candidate_is_not_a_roll_command(client: TestClient) -> None:
     r = cmd(client, "RegisterCandidate", "gov", {"name": "Dan"})
     assert r.status_code == 404
@@ -99,6 +111,15 @@ def test_candidate_and_proposition_layout(client: TestClient) -> None:
     commit_register(client, "Ada", "Lovelace")
     voters = client.get("/queries/PublicAggregates").json()["body"]
     assert voters["active_count"] == 1
+    png = client.get(
+        "/preview/ballot.png",
+        params={"printed_code": "U-ADMIN-1"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert png.status_code == 200, png.text[:200]
+    assert png.headers["content-type"].startswith("image/png")
+    assert png.content[:8] == b"\x89PNG\r\n\x1a\n"
+    assert len(png.content) > 1000
 
 
 def test_option_requires_accepted_contest(client: TestClient) -> None:
