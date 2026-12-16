@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Election definition is a gov clerk task
+
+**What:** `DefineContest` / `DefineOption` / soft-delete apply immediately for the government seat. Other seats get `gov_required`. Roll mutations stay 3-of-5.
+
+**Why:** Typesetting the ballot is boring office work. The toxic case is who may vote.
+
+**How:** `_gov_clerk` in registration; `/official` Add contest / Add option.
+
+**Hash:** pending
+
 ## 2026-12-15 — Ballot face in contest admin
 
 **What:** `/official` Ballot definition shows the 300 dpi face next to contests. `GET /preview/ballot.png` rasters the current definition.

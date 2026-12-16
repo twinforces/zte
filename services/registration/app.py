@@ -42,6 +42,10 @@ SPEC_PATH = (
 )
 
 M = 3
+GOV_SEAT = "gov"
+ELECTION_DEF_COMMANDS = frozenset(
+    {"DefineContest", "DefineOption", "SoftDeleteContest", "SoftDeleteOption"}
+)
 HARD_DELETE_NAMES = {
     "HardDelete",
     "HardDeleteVoter",
@@ -272,22 +276,8 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
                 shrink=True,
             )
 
-        if name == "DefineContest":
-            return _propose(
-                ledger, "DefineContest", body, seat, actor, idem, shrink=False
-            )
-        if name == "DefineOption":
-            return _propose(
-                ledger, "DefineOption", body, seat, actor, idem, shrink=False
-            )
-        if name == "SoftDeleteContest":
-            return _propose(
-                ledger, "SoftDeleteContest", body, seat, actor, idem, shrink=True
-            )
-        if name == "SoftDeleteOption":
-            return _propose(
-                ledger, "SoftDeleteOption", body, seat, actor, idem, shrink=True
-            )
+        if name in ELECTION_DEF_COMMANDS:
+            return _gov_clerk(ledger, name, body, seat, idem)
 
         return _err("unknown_command", f"no handler for {name}", 404)
 
@@ -489,21 +479,33 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
     return app
 
 
-def _propose(
-    ledger: Ledger,
-    command_name: str,
-    body: dict,
-    seat: str,
-    actor: str,
-    idem: str | None,
-    shrink: bool,
+def _gov_clerk(
+    ledger: Ledger, command_name: str, body: dict, seat: str, idem: str | None
 ) -> Any:
-    if command_name == "RegisterVoter":
-        for field in ("given_name", "family_name", "precinct_id"):
-            if not body.get(field):
-                return _err("missing_field", f"body.{field} required", 400)
-    if command_name == "SoftDeleteVoter" and not body.get("record_id"):
-        return _err("missing_field", "body.record_id required", 400)
+    """Election definition is a government clerk task, not 3-of-5.
+
+    The toxic case is the voter roll. Typesetting Mayor and Measure A is
+    boring office work: one gov key, immediately live, still append-only.
+    """
+    if seat != GOV_SEAT:
+        return _err(
+            "gov_required",
+            "election definition needs the government seat",
+            403,
+        )
+    err = _validate_election_def(ledger, command_name, body)
+    if err:
+        return err
+    try:
+        tx, extra = _apply(ledger, command_name, body)
+    except RuntimeError as e:
+        return _err("apply_failed", str(e), 409)
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    return _ok_cmd(tx, {"status": "accepted", **extra})
+
+
+def _validate_election_def(ledger: Ledger, command_name: str, body: dict) -> Any:
     if command_name == "DefineContest":
         if not body.get("name"):
             return _err("missing_field", "body.name required", 400)
@@ -520,7 +522,9 @@ def _propose(
             return _err("missing_field", "body.name required", 400)
         seq = body.get("sequence")
         if not isinstance(seq, list) or len(seq) < 2:
-            return _err("bad_sequence", "body.sequence needs party and candidate slots", 400)
+            return _err(
+                "bad_sequence", "body.sequence needs party and candidate slots", 400
+            )
         exists = ledger.con.execute(
             "SELECT id FROM contests WHERE id = ? AND valid = TRUE",
             [body["contest_id"]],
@@ -531,7 +535,24 @@ def _propose(
         "record_id"
     ):
         return _err("missing_field", "body.record_id required", 400)
+    return None
 
+
+def _propose(
+    ledger: Ledger,
+    command_name: str,
+    body: dict,
+    seat: str,
+    actor: str,
+    idem: str | None,
+    shrink: bool,
+) -> Any:
+    if command_name == "RegisterVoter":
+        for field in ("given_name", "family_name", "precinct_id"):
+            if not body.get(field):
+                return _err("missing_field", f"body.{field} required", 400)
+    if command_name == "SoftDeleteVoter" and not body.get("record_id"):
+        return _err("missing_field", "body.record_id required", 400)
     pid = uuidv7()
     ledger.con.execute(
         """

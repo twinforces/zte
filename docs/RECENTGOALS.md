@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Election definition is gov clerk (active)
+
+**What:** Ballot setup uses the government seat only. Immediately live. Not 3-of-5.
+
+**Why:** Clerk typesetting is not a withholding channel. The roll is.
+
+**How:** `_gov_clerk`; `gov_required` for other seats.
+
+**Hash:** pending
+
 ## Ballot face in contest admin (active)
 
 **What:** Official console paints the list→grid letter beside contest/option admin.
@@ -12,7 +22,7 @@
 
 ## Election-definition admin (active)
 
-**What:** Clerk tools for contests, candidates, initiatives, propositions. 3-of-5. Preview list→grid.
+**What:** Clerk tools for contests, candidates, initiatives, propositions. Government seat. Preview list→grid.
 
 **Why:** Ballot face is not the voter roll.
 

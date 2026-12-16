@@ -23,7 +23,7 @@ If this list and a later commit disagree, the later architecture note plus git h
 | Optional checksum **E + U** (default off) | Government may add digital inclusion proof for canaries. Envelope still meters. | Required checksum; `U` or voter-record id as the only key | [22](22-identity.md), [27](27-government-decisions.md) |
 | Test ballots via external oracles + physical shuffler | Scanners must not know which sheets are tests in advance. | Office-printed "test mode" | [07](07-ballot-production.md) |
 | Ballot face: **list → standard grid**; paint from Ballot Definition numbers | Contests in, fiducials / `U` barcode / names / ovals out. Legible and decent-looking is HF on that function. Tweaks republish coordinates. | Chromium/HTML as geometry; butterfly/stagger; oval that is not a `SelectionRegion` | [07](07-ballot-production.md) |
-| Contest admin **shows the resulting ballot section** | Definition and layout are one clerk loop. Endorse an option, see the oval on the same `/official` page. | Separate layout app; JSON-only preview with no face | [07](07-ballot-production.md) |
+| Contest admin **shows the resulting ballot section** | Definition and layout are one clerk loop. Add an option, see the oval on the same `/official` page. | Separate layout app; JSON-only preview with no face | [07](07-ballot-production.md) |
 | Emoji: **party + candidate + uniqueness**; allow-list **one glyph per Unicode group** (sloppy); designer rejects lookalikes | Same-name and shirt-confusion. Two smiles are the same category. Shirt remains IRL statute. Example list is not the law. | Unstructured decoration; Unicode free-for-all; two faces on the list | [28](28-emoji-sequences.md) |
 
 ## Data formats and identity
@@ -63,6 +63,7 @@ If this list and a later commit disagree, the later architecture note plus git h
 | Choice | Why | Refused | Note |
 |---|---|---|---|
 | Endorsement **3-of-5**; gov is a permanent seat | Co-signature of a **ledger mutation**, not backing a candidate. 2-of-3 with required gov lets one party plus gov steamroll, or one withholder freeze. `m`/`n` are ledger data. | Compiled 2-of-3; timeout as yes; drop M to finish | [15](15-endorsement.md) |
+| Election definition is a **government clerk** task | Typesetting contests is boring office work. The toxic case is the **roll**. | 3-of-5 on every Mayor name; party keys writing ballot geometry | [15](15-endorsement.md), [07](07-ballot-production.md) |
 | **Withholding is an attack** (public, timed) | Silence is not consent. SLA seconds are a knob. Status-quo / expand-N / freeze are outcomes. | Wait forever; treat missing sig as approval | [15](15-endorsement.md) |
 | Canary **hourly envelope** at the precinct | Gist: walk-up, staff meter. Physical slips beat chaincode mint. Page-id after image commit. Paper wins spoiler speech. | Unlimited page-id; office-picked canaries; required Patriots chaincode | [23](23-canary-oracle.md) |
 | RLA `alpha`, endorsement SLA, mark-fill threshold: **operator knobs, public** | Political and empirical numbers must not hide in headers or in the Python harness. Changing a knob is a 3-of-5 fact on the bulletin board. | Compile `0.05` / 50% fill as law; secret harness-only numbers | [21](21-governance-knobs.md) |

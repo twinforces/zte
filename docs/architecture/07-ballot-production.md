@@ -18,7 +18,7 @@ The face is a **function of the contest list**, not a page-design app. Input: co
 
 Slice: `services/ballot-production/layout.py` (`layout_ballot`, `paint_png`). Letter 300 dpi. QR of `U`. Square UL / circle LR fiducials. Candidates come from the spec list, **not** from registration.
 
-Admin (same `/official` console, same 3-of-5 pending path): `DefineContest`, `DefineOption`, `SoftDeleteContest`, `SoftDeleteOption`. Queries `ListContests`, `BallotFacePreview`. Clerk raster `GET /preview/ballot.png` (actor header) paints that definition beside the contest list. PNG preview is a human artifact, not a second CQRS dialect. Options are candidates **or** Yes/No on an initiative/proposition.
+Admin (same `/official` console): `DefineContest`, `DefineOption`, `SoftDeleteContest`, `SoftDeleteOption` are **government clerk** commands — one gov key, immediately live. Not 3-of-5 (that stays on the roll). Queries `ListContests`, `BallotFacePreview` still need an enrolled official. Clerk raster `GET /preview/ballot.png` (actor header) paints that definition beside the contest list. PNG preview is a human artifact, not a second CQRS dialect. Options are candidates **or** Yes/No on an initiative/proposition.
 
 Default placement is a **standard grid**, same physical layout for every precinct (only text and emoji sequences change). No butterfly, no stagger. Face, in order: fiducials (square upper-left, circle lower-right), 2D barcode of `U` in a reserved strip (not a souvenir billboard), contest headers, each option as oval + name + official emoji sequence.
 

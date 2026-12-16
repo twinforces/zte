@@ -12,6 +12,8 @@ info:
     Generated docs: docs/api/index.html (from this file, in CI).
     GET /preview/ballot.png is a clerk raster of the current definition, not a
     CQRS command. Geometry still comes from BallotFacePreview / layout_ballot.
+    DefineContest / DefineOption / SoftDeleteContest / SoftDeleteOption are
+    government clerk commands (gov seat only), not 3-of-5.
   contact:
     name: twinforces/zte
 servers:

@@ -24,20 +24,30 @@ def test_register_candidate_is_not_a_roll_command(client: TestClient) -> None:
     assert r.status_code == 404
 
 
-def test_define_contest_needs_three_of_five(client: TestClient) -> None:
+def test_define_contest_is_gov_clerk(client: TestClient) -> None:
+    denied = cmd(
+        client,
+        "DefineContest",
+        "party-a",
+        {"name": "Mayor", "kind": "candidate_office", "vote_for": 1},
+    )
+    assert denied.status_code == 403
+    assert denied.json()["code"] == "gov_required"
     r = cmd(
         client,
         "DefineContest",
         "gov",
         {"name": "Mayor", "kind": "candidate_office", "vote_for": 1},
     )
-    assert r.json()["status"] == "pending"
+    assert r.status_code == 200
+    assert r.json()["status"] == "accepted"
     listed = client.get("/queries/ListContests")
     assert listed.status_code == 401
-    empty = client.get(
+    live = client.get(
         "/queries/ListContests", headers={"X-ZTE-Actor-Key-Id": "gov"}
     )
-    assert empty.json()["body"]["contests"] == []
+    names = [c["name"] for c in live.json()["body"]["contests"]]
+    assert names == ["Mayor"]
 
 
 def test_candidate_and_proposition_layout(client: TestClient) -> None:

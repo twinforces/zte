@@ -186,8 +186,8 @@ export default function Official() {
         kind: contestKind,
         vote_for: 1,
       });
-      note(`contest pending ${r.proposal_id} (${r.signatures}/${r.m})`);
-      await refreshPending();
+      note(`contest ${r.status} ${r.contest_id}`);
+      await refreshContests();
     } catch (e) {
       note(e.message);
     }
@@ -206,8 +206,8 @@ export default function Official() {
         party_id: optionParty,
         sequence,
       });
-      note(`option pending ${r.proposal_id} (${r.signatures}/${r.m})`);
-      await refreshPending();
+      note(`option ${r.status} ${r.option_id}`);
+      await refreshContests();
     } catch (e) {
       note(e.message);
     }
@@ -321,8 +321,9 @@ export default function Official() {
           <p className="text-xs uppercase tracking-widest text-amber-400">Official console</p>
           <h1 className="text-3xl font-semibold">Registration</h1>
           <p className="mt-2 text-slate-300">
-            3-of-5 co-signature. Soft-delete only. Voters are VRI. Candidates, initiatives, and
-            propositions are election definition. Seat id still stands in for PIV.
+            Roll mutations are 3-of-5. Ballot definition is a government clerk task. Voters are
+            VRI; candidates, initiatives, and propositions are election definition. Seat id still
+            stands in for PIV.
           </p>
         </div>
         <label className="text-sm">
@@ -412,8 +413,8 @@ export default function Official() {
           </button>
         </div>
         <p className="text-sm text-slate-400">
-          Not the voter roll. Accepted contests paint the letter face (list → grid). Endorse an
-          option and the ovals appear on the right.
+          Not the voter roll. Government seat only — add a contest or option and the ovals appear
+          on the right. Other seats get 403.
         </p>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-3">
@@ -464,7 +465,7 @@ export default function Official() {
               <option value="proposition">proposition</option>
             </select>
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
-              Propose contest
+              Add contest
             </button>
           </form>
           <form onSubmit={onDefineOption} className="space-y-3">
@@ -493,7 +494,7 @@ export default function Official() {
               onChange={(e) => setOptionSeq(e.target.value)}
             />
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
-              Propose option
+              Add option
             </button>
           </form>
         </div>

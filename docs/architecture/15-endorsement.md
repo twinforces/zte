@@ -18,6 +18,14 @@ That is the same idea as dual-control on a vault: more than one independent key.
 
 The integers `m` and `n` are **ledger data**, not compiled constants. That is the generalization for truly toxic cases: add pre-registered alternate seats (raise N) or raise M. Do not silently drop M to "get things done."
 
+## What needs 3-of-5
+
+**The voter roll** (`RegisterVoter`, `SoftDeleteVoter`) and later **election knobs**. That is the toxic-office case: patterned add/drop of a name cohort, freeze games, one key rewriting who may vote.
+
+**Election definition is not that.** `DefineContest`, `DefineOption`, and their soft-deletes are a **government clerk task**. Typesetting Mayor and Measure A is boring office work. One gov key, immediately live, still append-only (no hard-delete). Other seats get `gov_required`. Parties still see the face on `/official`; they do not co-sign the oval placement.
+
+Putting 3-of-5 on every candidate name would turn a clerk afternoon into a withholding channel without protecting the roll.
+
 ## What 3-of-5 does not mean
 
 - Not "gov plus any two." Gov is a seat, not a super-vote.
