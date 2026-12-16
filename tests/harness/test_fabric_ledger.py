@@ -19,14 +19,20 @@ class _Transport(httpx.BaseTransport):
     def __init__(self) -> None:
         self.calls: list[httpx.Request] = []
         self.facts: dict[str, dict] = {}
+        self.keys: dict[str, str] = {}
 
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         self.calls.append(request)
         payload = json.loads(request.content.decode())
         assert payload["fabric_version"] == "2.5.16"
         if request.url.path.endswith("/invoke"):
+            key = payload.get("idempotency_key")
+            if key and key in self.keys:
+                return httpx.Response(200, json={"tx_id": self.keys[key]})
             fact = json.loads(payload["args"][0])
             self.facts[fact["id"]] = fact
+            if key:
+                self.keys[key] = fact["id"]
             return httpx.Response(200, json={"tx_id": fact["id"]})
         if payload.get("function") == "ListFacts":
             return httpx.Response(200, json={"result": list(self.facts.values())})
@@ -54,6 +60,17 @@ def test_append_and_query_round_trip() -> None:
     got = drv.query("fact-1")
     assert got["@type"] == "ZTE.RegisterVoter"
     assert got["voter_id"] == "v1"
+
+
+def test_fabric_append_idempotency_key_retries() -> None:
+    t = _Transport()
+    client = httpx.Client(transport=t, base_url="http://fabric.test")
+    drv = FabricLedgerDriver("http://fabric.test", client=client)
+    fact = {"@type": "ZTE.RegisterVoter", "id": "fact-retry", "voter_id": "v-retry"}
+    a = drv.append(fact, idempotency_key="k1")
+    b = drv.append({**fact, "id": "fact-retry-other"}, idempotency_key="k1")
+    assert a == b
+    assert len(t.facts) == 1
 
 
 def test_list_facts_from_gateway() -> None:

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Fabric append idempotency key (active)
+
+**What:** Fabric retries with the same key do not dual-write.
+
+**Why:** The Duck fake already did this; the live driver did not.
+
+**How:** `idempotency_key` on invoke; `pytest tests/harness/test_fabric_ledger.py`.
+
+**Hash:** pending
+
 ## Grafana ScanDisagreement panel (active)
 
 **What:** Grafana queries dual-scan mismatches on the bulletin.

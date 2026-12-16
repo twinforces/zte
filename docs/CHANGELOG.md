@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Fabric append idempotency key
+
+**What:** `FabricLedgerDriver.append` sends `idempotency_key` on invoke. Same key, same tx.
+
+**Why:** Duck retries were idempotent; Fabric retries could dual-write.
+
+**How:** `fabric_ledger.py`; `pytest tests/harness/test_fabric_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Grafana ScanDisagreement panel
 
 **What:** Public bulletin dashboard counts `ZTE.ScanDisagreement` from OpenSearch.

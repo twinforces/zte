@@ -35,10 +35,14 @@ class FabricLedgerDriver:
         self.chaincode = chaincode
         self._client = client or httpx.Client()
 
-    def append(self, fact: dict[str, Any]) -> str:
+    def append(self, fact: dict[str, Any], idempotency_key: str | None = None) -> str:
         body = dict(fact)
         body.setdefault("id", uuidv7())
-        tx = self._invoke("AppendFact", [json.dumps(body)])
+        tx = self._invoke(
+            "AppendFact",
+            [json.dumps(body)],
+            idempotency_key=idempotency_key,
+        )
         return tx or body["id"]
 
     def query(self, fact_id: str) -> dict[str, Any]:
@@ -68,16 +72,24 @@ class FabricLedgerDriver:
         }
         return self.append(body)
 
-    def _invoke(self, function: str, args: list[str]) -> str:
+    def _invoke(
+        self,
+        function: str,
+        args: list[str],
+        idempotency_key: str | None = None,
+    ) -> str:
+        payload: dict[str, Any] = {
+            "channel": self.channel,
+            "chaincode": self.chaincode,
+            "function": function,
+            "args": args,
+            "fabric_version": FABRIC_VERSION,
+        }
+        if idempotency_key:
+            payload["idempotency_key"] = idempotency_key
         r = self._client.post(
             f"{self.gateway_url}/invoke",
-            json={
-                "channel": self.channel,
-                "chaincode": self.chaincode,
-                "function": function,
-                "args": args,
-                "fabric_version": FABRIC_VERSION,
-            },
+            json=payload,
         )
         r.raise_for_status()
         data = r.json()
