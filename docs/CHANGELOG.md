@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `5d91bca5e8acdf5a5c7ff6fd85e521a6e3249d4d`
 
 ## 2026-12-16 — StrayMarkEvent query meter omits sha
 
