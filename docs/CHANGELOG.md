@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/ballot-production/layout.py`; Pillow + segno.
 
-**Hash:** pending
+**Hash:** `54a3d1aa47eeafe88a5ebe5c10282371eaf059f2`
 
 ## 2026-12-15 — Ballot face is list → grid
 

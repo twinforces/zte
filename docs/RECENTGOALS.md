@@ -8,7 +8,7 @@
 
 **How:** `layout.py`; [07](architecture/07-ballot-production.md).
 
-**Hash:** pending
+**Hash:** `54a3d1aa47eeafe88a5ebe5c10282371eaf059f2`
 
 ## List → grid ballot face (active)
 
