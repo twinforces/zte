@@ -244,31 +244,24 @@ def _register_fiducials(im: Image.Image) -> Image.Image:
 
 
 def style_correlation_mask(face: dict) -> Image.Image:
-    """255 = correlate. Overlay, corners, oval interiors, write-in crops are 0.
+    """255 = oval strokes, rules, write-in outlines. Not the whole letter.
 
-    Fiducials already ran a two-point warp. Style correlation is the known
-    text and oval strokes; corner marks on the template must not pull a
-    scan whose corners were clipped.
+    Interiors stay off so a filled bubble does not pull the warp. Corners
+    and the U overlay are already a different pass.
     """
-    m = Image.new("L", (WIDTH, HEIGHT), 255)
+    m = Image.new("L", (WIDTH, HEIGHT), 0)
     d = ImageDraw.Draw(m)
-    pad = _CORNER_PAD
-    d.rectangle([0, 0, pad, pad], fill=0)
-    d.rectangle([WIDTH - pad, 0, WIDTH, pad], fill=0)
-    d.rectangle([0, HEIGHT - pad, pad, HEIGHT], fill=0)
-    d.rectangle([WIDTH - pad, HEIGHT - pad, WIDTH, HEIGHT], fill=0)
-    for x0, y0, x1, y1 in overlay_rects(face):
-        d.rectangle([x0, y0, x1, y1], fill=0)
     for r in face.get("selection_regions") or []:
-        inset = 8
         d.ellipse(
-            [
-                r["x"] + inset,
-                r["y"] + inset,
-                r["x"] + r["width"] - inset,
-                r["y"] + r["height"] - inset,
-            ],
-            fill=0,
+            [r["x"], r["y"], r["x"] + r["width"], r["y"] + r["height"]],
+            outline=255,
+            width=7,
+        )
+    for rule in face.get("rules") or []:
+        d.line(
+            [(rule["x"], rule["y"]), (rule["x2"], rule["y"])],
+            fill=255,
+            width=5,
         )
     for box in face.get("write_in_boxes") or []:
         d.rectangle(
@@ -278,7 +271,8 @@ def style_correlation_mask(face: dict) -> Image.Image:
                 box["x"] + box["width"],
                 box["y"] + box["height"],
             ],
-            fill=0,
+            outline=255,
+            width=4,
         )
     return m
 
@@ -300,7 +294,7 @@ def _warp_ok(warp: np.ndarray) -> bool:
 
 
 def _text_shift(templ: np.ndarray, scan: np.ndarray, mask: np.ndarray) -> tuple[float, float] | None:
-    """Translation of the style text patch inside the scan."""
+    """Translation of the oval-stroke patch inside the scan."""
     ys, xs = np.where((templ < 160) & (mask > 128))
     if xs.size < 400:
         return None
@@ -335,7 +329,7 @@ def _register_style(im: Image.Image, face: dict) -> Image.Image:
         return im
     mask = style_correlation_mask(face)
     ink = (_u8(templ) < 160) & (_u8(mask) > 128)
-    if int(ink.sum()) < 4000:
+    if int(ink.sum()) < 600:
         return im
     scan = _u8(im)
     templ_a = _u8(templ)

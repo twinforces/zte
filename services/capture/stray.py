@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from io import BytesIO
 
+import cv2
+import numpy as np
 from PIL import Image, ImageDraw
 
 from hopper import utc_now
@@ -68,16 +70,32 @@ def allowed_mask(face: dict) -> Image.Image:
     return m
 
 
+# 3 px at 300 dpi. Platen residual of printed glyphs/rules is not a stray.
+_STYLE_DILATE = 3
+# Filled oval ink that spills 2 px past the published ellipse is still the mark.
+_ALLOW_DILATE = 2
+
+
 def extra_ink_pixels(
     scan: Image.Image, empty: Image.Image, mask: Image.Image
 ) -> int:
-    extra = 0
-    for sp, ep, allow in zip(scan.getdata(), empty.getdata(), mask.getdata()):
-        if allow >= 128:
-            continue
-        if sp < ep - 24 or (sp < 96 and ep >= 160):
-            extra += 1
-    return extra
+    """Dark scan pixels that are not dilated style ink and not in a vote box."""
+    s = np.asarray(scan.convert("L"))
+    e = np.asarray(empty.convert("L"))
+    allow = np.asarray(mask.convert("L")) >= 128
+    if _ALLOW_DILATE:
+        k = cv2.getStructuringElement(
+            cv2.MORPH_ELLIPSE, (_ALLOW_DILATE * 2 + 1, _ALLOW_DILATE * 2 + 1)
+        )
+        allow = cv2.dilate(allow.astype(np.uint8), k).astype(bool)
+    style_ink = (e < 200).astype(np.uint8)
+    if _STYLE_DILATE:
+        k = cv2.getStructuringElement(
+            cv2.MORPH_ELLIPSE, (_STYLE_DILATE * 2 + 1, _STYLE_DILATE * 2 + 1)
+        )
+        style_ink = cv2.dilate(style_ink, k)
+    extra = (s < 96) & (style_ink == 0) & (~allow)
+    return int(extra.sum())
 
 
 def detect_stray(

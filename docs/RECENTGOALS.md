@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Oval strokes and platen stray (active)
+
+**What:** Register to oval rings. Stray does not count printed-face residual after a 3 px style dilate.
+
+**Why:** Ovals are the marks we care about. Hello and the smiley are strays; a shifted rule is not.
+
+**How:** Outline mask in `orient`; dilated style in `stray.extra_ink_pixels`.
+
+**Hash:** pending
+
 ## Style-page correlation (active)
 
 **What:** Live canonicalize correlates the scan to the cached style page after the two fiducials.

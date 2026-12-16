@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Oval-stroke register; stray ignores platen residual
+
+**What:** Style correlation matches oval strokes (and rules), not a whole-page patch. Stray extra is dark scan minus dilated style ink.
+
+**Why:** Filled bubbles and a 480×360 of names are a bad warp target. Kitchen “strays” of 70k px were ghost glyphs from A4 platen skew, not Hello / the smiley.
+
+**How:** `style_correlation_mask` is outline-only. `extra_ink_pixels` dilates style 3 px and the allowed oval 2 px.
+
+**Hash:** pending
+
 ## 2026-12-15 — Style-page correlation
 
 **What:** After fiducials, register the scan to `cached_style_page` using known text, then ECC.

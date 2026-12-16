@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from io import BytesIO
 from pathlib import Path
+
+import pytest
 
 from fastapi.testclient import TestClient
 from PIL import Image, ImageDraw
@@ -78,6 +81,11 @@ def _dot(png: bytes) -> bytes:
     return buf.getvalue()
 
 
+def test_clean_painted_sheet_is_not_a_stray() -> None:
+    book, marked = _book()
+    assert detect_stray(marked, book, book["printed_code"]) is None
+
+
 def test_one_dust_pixel_is_not_a_stray() -> None:
     book, marked = _book()
     dusty = _dot(marked)
@@ -121,6 +129,34 @@ def test_ink_in_write_in_crop_is_not_stray() -> None:
     buf = BytesIO()
     im.save(buf, format="PNG")
     assert detect_stray(buf.getvalue(), book, book["printed_code"]) is None
+
+
+_KITCHEN = Path(__file__).resolve().parent / "kitchen"
+_HELLO_A = "e7c4ef6523770f28316004e26ff3bf7dcecc6d945a1baa82b2cca60306f74c14"
+_SMILEY_A = "c48bdcf9cf07dff2bc09df4d852ae889e17af3a13c517c16ee23229357f287e9"
+
+
+@pytest.mark.skipif(
+    not (_KITCHEN / "png" / f"{_HELLO_A}.png").is_file(),
+    reason="kitchen platen PNG not ingested",
+)
+def test_kitchen_hello_and_smiley_are_strays_not_the_whole_face() -> None:
+    book = json.loads((_KITCHEN / "book.json").read_text())
+    hello = detect_stray(
+        (_KITCHEN / "png" / f"{_HELLO_A}.png").read_bytes(),
+        book,
+        "b2886ce1-1075-4432-bbaa-929e74afa4f9",
+        png_sha256=_HELLO_A,
+    )
+    smiley = detect_stray(
+        (_KITCHEN / "png" / f"{_SMILEY_A}.png").read_bytes(),
+        book,
+        "2dcff680-db11-4b3a-be46-924e002fd56e",
+        png_sha256=_SMILEY_A,
+    )
+    assert hello is not None and smiley is not None
+    assert STRAY_MIN_PIXELS <= hello["extra_pixels"] < 20000
+    assert STRAY_MIN_PIXELS <= smiley["extra_pixels"] < 20000
 
 
 def test_commit_pair_records_stray_and_still_commits() -> None:
