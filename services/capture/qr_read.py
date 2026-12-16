@@ -53,7 +53,7 @@ def _crop_barcode(page: Image.Image, face: dict) -> Image.Image | None:
 
 def read_qr_payloads(png: bytes, book: dict | None = None) -> list[str]:
     """One payload per letter face, reading order."""
-    png = canonicalize_png(png)
+    png = canonicalize_png(png, book)
     pages = _pages(png)
     faces = (book or {}).get("faces") or [{}] * len(pages)
     out: list[str] = []

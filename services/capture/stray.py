@@ -88,7 +88,7 @@ def detect_stray(
     png_sha256: str | None = None,
 ) -> dict | None:
     """None if extra ink is below the dust floor. Else ZTE.StrayMarkEvent."""
-    png = canonicalize_png(png)
+    png = canonicalize_png(png, book)
     stamped = stamp_book(book, printed_code)
     pages = _pages(png)
     faces = stamped.get("faces") or []

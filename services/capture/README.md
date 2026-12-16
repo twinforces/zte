@@ -15,4 +15,4 @@ The Epson ET-2750 on the lab LAN is **platen** AirScan (JPEG/PDF, no PNG, no ADF
 
 Run: `ZTE_ESCL_URL=https://192.168.7.43 uvicorn app:app --app-dir services/capture --port 8001`.
 
-Orientation: `orient.canonicalize_png` (square UL, then two-point similarity onto published fiducial centers). Public publication and explicit `RecordImageSubstitution` HTTP still later.
+Orientation: `orient.canonicalize_png` (square UL, two-point fiducials, then style-page text correlation + ECC). Pass the ballot book so the cached style is the template. Public publication and explicit `RecordImageSubstitution` HTTP still later.

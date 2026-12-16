@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Style-page correlation
+
+**What:** After fiducials, register the scan to `cached_style_page` using known text, then ECC.
+
+**Why:** Two corners can be clipped or biased. The style we painted is already a dense target. Overlay, oval interiors, write-in crops, and corners are masked.
+
+**How:** `orient._register_style`; `canonicalize_png(png, book)` from wire/QR/stray. Match a text patch, refine with OpenCV ECC. Skip a wild warp. Test: wipe fiducials, shift, still read Dan.
+
+**Hash:** pending
+
 ## 2026-12-15 — Style ink is a registration field
 
 **What:** Architecture lock: the cached style raster (names, headers, oval strokes, emoji, rules, fiducials) is known paint and may be used to register a scan.

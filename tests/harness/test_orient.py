@@ -7,7 +7,7 @@ from io import BytesIO
 from pathlib import Path
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST
 from layout import HEIGHT, WIDTH, layout_ballot, paint_book_png
@@ -134,6 +134,45 @@ def test_blank_page_skips_warp() -> None:
     assert out.size == (WIDTH, HEIGHT)
 
 
+def test_style_correlation_without_fiducials() -> None:
+    from layout import cached_style_page
+    from wire_read import region_fill
+
+    book, png = _book_png({"dan"})
+    im = Image.open(BytesIO(png)).convert("L")
+    from layout import FIDUCIAL, MARGIN
+
+    draw = ImageDraw.Draw(im)
+    draw.rectangle(
+        [MARGIN - 8, MARGIN - 8, MARGIN + FIDUCIAL + 8, MARGIN + FIDUCIAL + 8],
+        fill=255,
+    )
+    draw.rectangle(
+        [
+            WIDTH - MARGIN - FIDUCIAL - 8,
+            HEIGHT - MARGIN - FIDUCIAL - 8,
+            WIDTH,
+            HEIGHT,
+        ],
+        fill=255,
+    )
+    shifted = Image.new("L", (WIDTH, HEIGHT), 255)
+    shifted.paste(im, (64, 48))
+    buf = BytesIO()
+    shifted.save(buf, format="PNG")
+    raw = buf.getvalue()
+    no_book = Image.open(BytesIO(canonicalize_png(raw))).convert("L")
+    empty = cached_style_page(book["faces"][0])
+    dan = next(
+        r for r in book["faces"][0]["selection_regions"] if r["option_id"] == "dan"
+    )
+    assert region_fill(no_book, empty, dan) < 0.10
+    wire = png_to_wire(raw, book, printed_code=book["printed_code"])
+    states = {m["option_id"]: m["state"] for m in wire["marks"]}
+    assert states["dan"] == "mark"
+    assert states["ada"] == "no_mark"
+
+
 _KITCHEN = Path(__file__).resolve().parent / "kitchen"
 _WRITEIN_A = "24ad7bb4e8685da516e68ee11d664ccfaa136fd9404b008416648561b5172201"
 _WRITEIN_B = "fd3f642054bf1c9ee4f9f4e1098165a99d973dc2cf118a60cab9dd6505fa124d"
@@ -148,7 +187,7 @@ def test_kitchen_heavy_write_in_registers() -> None:
     wires = []
     for sha in (_WRITEIN_A, _WRITEIN_B):
         png = (_KITCHEN / "png" / f"{sha}.png").read_bytes()
-        wires.append(png_to_wire(png, book))
+        wires.append(png_to_wire(png, book, printed_code="33607d3c-0405-4aca-a4b3-2849ccb42e54"))
     for wire in wires:
         states = {m["option_id"]: m["state"] for m in wire["marks"]}
         write_in = next(k for k in states if k.endswith(":write-in"))

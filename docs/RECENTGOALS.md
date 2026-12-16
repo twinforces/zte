@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Style-page correlation (active)
+
+**What:** Live canonicalize correlates the scan to the cached style page after the two fiducials.
+
+**Why:** Known text is registration. Corners are not the only ink we painted.
+
+**How:** Text-patch `matchTemplate` + ECC in `orient._register_style`. Mask overlay, corners, oval interiors, write-ins. Callers pass `book`.
+
+**Hash:** pending
+
 ## Style ink as registration (active)
 
 **What:** Cached style page is a registration field. Overlay, oval interiors, and write-in crops are the mask.

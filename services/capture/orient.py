@@ -10,9 +10,18 @@ from __future__ import annotations
 import math
 from io import BytesIO
 
-from PIL import Image
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw
 
-from layout import FIDUCIAL, HEIGHT, MARGIN, WIDTH
+from layout import (
+    FIDUCIAL,
+    HEIGHT,
+    MARGIN,
+    WIDTH,
+    cached_style_page,
+    overlay_rects,
+)
 
 # PIL rotate is counterclockwise.
 _ROTATE = {0: None, 90: Image.ROTATE_90, 180: Image.ROTATE_180, 270: Image.ROTATE_270}
@@ -234,7 +243,165 @@ def _register_fiducials(im: Image.Image) -> Image.Image:
     )
 
 
-def canonicalize_image(im: Image.Image) -> Image.Image:
+def style_correlation_mask(face: dict) -> Image.Image:
+    """255 = correlate. Overlay, corners, oval interiors, write-in crops are 0.
+
+    Fiducials already ran a two-point warp. Style correlation is the known
+    text and oval strokes; corner marks on the template must not pull a
+    scan whose corners were clipped.
+    """
+    m = Image.new("L", (WIDTH, HEIGHT), 255)
+    d = ImageDraw.Draw(m)
+    pad = _CORNER_PAD
+    d.rectangle([0, 0, pad, pad], fill=0)
+    d.rectangle([WIDTH - pad, 0, WIDTH, pad], fill=0)
+    d.rectangle([0, HEIGHT - pad, pad, HEIGHT], fill=0)
+    d.rectangle([WIDTH - pad, HEIGHT - pad, WIDTH, HEIGHT], fill=0)
+    for x0, y0, x1, y1 in overlay_rects(face):
+        d.rectangle([x0, y0, x1, y1], fill=0)
+    for r in face.get("selection_regions") or []:
+        inset = 8
+        d.ellipse(
+            [
+                r["x"] + inset,
+                r["y"] + inset,
+                r["x"] + r["width"] - inset,
+                r["y"] + r["height"] - inset,
+            ],
+            fill=0,
+        )
+    for box in face.get("write_in_boxes") or []:
+        d.rectangle(
+            [
+                box["x"],
+                box["y"],
+                box["x"] + box["width"],
+                box["y"] + box["height"],
+            ],
+            fill=0,
+        )
+    return m
+
+
+def _u8(im: Image.Image) -> np.ndarray:
+    return np.asarray(im.convert("L"), dtype=np.uint8)
+
+
+def _warp_ok(warp: np.ndarray) -> bool:
+    a, b, c = float(warp[0, 0]), float(warp[0, 1]), float(warp[0, 2])
+    d, e, f = float(warp[1, 0]), float(warp[1, 1]), float(warp[1, 2])
+    if abs(a - 1.0) > 0.12 or abs(e - 1.0) > 0.12:
+        return False
+    if abs(b) > 0.12 or abs(d) > 0.12:
+        return False
+    if abs(c) > 160 or abs(f) > 160:
+        return False
+    return True
+
+
+def _text_shift(templ: np.ndarray, scan: np.ndarray, mask: np.ndarray) -> tuple[float, float] | None:
+    """Translation of the style text patch inside the scan."""
+    ys, xs = np.where((templ < 160) & (mask > 128))
+    if xs.size < 400:
+        return None
+    mx, my = int(np.median(xs)), int(np.median(ys))
+    pw, ph = 480, 360
+    x0 = max(0, min(templ.shape[1] - pw, mx - pw // 2))
+    y0 = max(0, min(templ.shape[0] - ph, my - ph // 2))
+    x1, y1 = x0 + pw, y0 + ph
+    if x1 > templ.shape[1] or y1 > templ.shape[0]:
+        return None
+    patch = templ[y0:y1, x0:x1]
+    if scan.shape[0] <= patch.shape[0] or scan.shape[1] <= patch.shape[1]:
+        return None
+    res = cv2.matchTemplate(scan, patch, cv2.TM_CCOEFF_NORMED)
+    _min, maxv, _minloc, maxloc = cv2.minMaxLoc(res)
+    if maxv < 0.25:
+        return None
+    dx = float(maxloc[0] - x0)
+    dy = float(maxloc[1] - y0)
+    return dx, dy
+
+
+def _register_style(im: Image.Image, face: dict) -> Image.Image:
+    """Text-patch translation plus ECC onto cached_style_page."""
+    if not face.get("selection_regions") and not face.get("labels"):
+        return im
+    try:
+        templ = cached_style_page(face).convert("L").resize(
+            (WIDTH, HEIGHT), Image.Resampling.NEAREST
+        )
+    except (KeyError, TypeError, ValueError):
+        return im
+    mask = style_correlation_mask(face)
+    ink = (_u8(templ) < 160) & (_u8(mask) > 128)
+    if int(ink.sum()) < 4000:
+        return im
+    scan = _u8(im)
+    templ_a = _u8(templ)
+    mask_a = (ink.astype(np.uint8)) * 255
+    shift = _text_shift(templ_a, scan, mask_a)
+    if shift is None:
+        return im
+    dx, dy = shift
+    step0 = 8
+    warp = np.array(
+        [[1.0, 0.0, dx / step0], [0.0, 1.0, dy / step0]],
+        dtype=np.float32,
+    )
+    criteria = (
+        cv2.TERM_CRITERIA_COUNT | cv2.TERM_CRITERIA_EPS,
+        40,
+        1e-4,
+    )
+    last_step = step0
+    for step in (8, 4):
+        tw = max(32, templ_a.shape[1] // step)
+        th = max(32, templ_a.shape[0] // step)
+        t = cv2.resize(templ_a, (tw, th), interpolation=cv2.INTER_AREA)
+        s = cv2.resize(scan, (tw, th), interpolation=cv2.INTER_AREA)
+        m = cv2.resize(mask_a, (tw, th), interpolation=cv2.INTER_NEAREST)
+        w = warp.copy()
+        w[:, 2] *= last_step / step
+        try:
+            _cc, w = cv2.findTransformECC(
+                t.astype(np.float32),
+                s.astype(np.float32),
+                w,
+                cv2.MOTION_AFFINE,
+                criteria,
+                m,
+                5,
+            )
+        except cv2.error:
+            if step == 8:
+                last_step = step0
+                break
+            break
+        warp = w
+        last_step = step
+    full = warp.copy()
+    full[:, 2] *= last_step
+    if not _warp_ok(full):
+        return im
+    coeffs = (
+        float(full[0, 0]),
+        float(full[0, 1]),
+        float(full[0, 2]),
+        float(full[1, 0]),
+        float(full[1, 1]),
+        float(full[1, 2]),
+    )
+    return im.transform(
+        (WIDTH, HEIGHT),
+        Image.AFFINE,
+        coeffs,
+        resample=Image.Resampling.BICUBIC,
+        fillcolor=255,
+    )
+
+
+def canonicalize_image(im: Image.Image, face: dict | None = None) -> Image.Image:
     page = im.convert("L")
     if page.width > page.height:
         page = page.transpose(Image.ROTATE_90)
@@ -244,12 +411,37 @@ def canonicalize_image(im: Image.Image) -> Image.Image:
         if page.width > page.height:
             page = page.transpose(Image.ROTATE_90)
         page = to_letter(page)
-    return _register_fiducials(page)
+    page = _register_fiducials(page)
+    if face:
+        page = _register_style(page, face)
+    return page
 
 
-def canonicalize_png(png: bytes) -> bytes:
+def _split_letter_pages(im: Image.Image) -> list[Image.Image]:
+    page = im.convert("L")
+    if page.size[0] == WIDTH and page.size[1] >= HEIGHT and page.size[1] % HEIGHT == 0:
+        n = page.size[1] // HEIGHT
+        if n > 1:
+            return [
+                page.crop((0, i * HEIGHT, WIDTH, (i + 1) * HEIGHT)) for i in range(n)
+            ]
+    return [page]
+
+
+def canonicalize_png(png: bytes, book: dict | None = None) -> bytes:
     im = Image.open(BytesIO(png))
-    out = canonicalize_image(im)
+    faces = (book or {}).get("faces") or []
+    pages = _split_letter_pages(im)
+    outs = [
+        canonicalize_image(page, faces[i] if i < len(faces) else None)
+        for i, page in enumerate(pages)
+    ]
+    if len(outs) == 1:
+        canvas = outs[0]
+    else:
+        canvas = Image.new("L", (WIDTH, HEIGHT * len(outs)), 255)
+        for i, page in enumerate(outs):
+            canvas.paste(page, (0, i * HEIGHT))
     buf = BytesIO()
-    out.save(buf, format="PNG", dpi=(300, 300))
+    canvas.save(buf, format="PNG", dpi=(300, 300))
     return buf.getvalue()

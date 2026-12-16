@@ -101,7 +101,7 @@ def png_to_wire(
     vote_for: dict[str, int] | None = None,
     mark_fill_threshold: float = DEFAULT_FILL,
 ) -> dict:
-    png = canonicalize_png(png)
+    png = canonicalize_png(png, book)
     pages = _pages(png)
     faces = book.get("faces") or []
     if len(pages) != len(faces):
