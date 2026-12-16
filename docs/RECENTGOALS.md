@@ -8,7 +8,7 @@
 
 **How:** `query.OccupancyWires`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `bfa06e5b52f94badda1bc61cbaf25a46edebb056`
 
 ## Capture wraps ObjectStoreDriver (active)
 

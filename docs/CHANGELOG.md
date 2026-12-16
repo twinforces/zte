@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `bfa06e5b52f94badda1bc61cbaf25a46edebb056`
 
 ## 2026-12-16 — Capture wraps ObjectStoreDriver
 
