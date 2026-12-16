@@ -8,7 +8,7 @@
 
 **How:** `command.RecordVirtualShuffle`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `239d55680637d5008b55a0c1a50e4ec05d7546a0`
 
 ## RLADiscrepancy query meter omits ids (active)
 
