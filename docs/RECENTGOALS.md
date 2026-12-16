@@ -8,7 +8,7 @@
 
 **How:** `m5_rate` / `m15_rate`; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `b589bea85063305baae28a57b4d15b7f977734fe`
 
 ## ImagingDriver emit error count omits device id (active)
 

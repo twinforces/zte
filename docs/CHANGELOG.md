@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `OtlpObservabilityDriver`; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `b589bea85063305baae28a57b4d15b7f977734fe`
 
 ## 2026-12-16 — ImagingDriver emit error count omits device id
 
