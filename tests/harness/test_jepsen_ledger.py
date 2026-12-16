@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
+import httpx
 import pytest
 
 from fabric_ledger import FabricLedgerDriver
@@ -15,6 +17,37 @@ from ledger_driver import (
     PartitionError,
     PartitionedLedgerDriver,
 )
+
+
+class _FabricGateway(httpx.BaseTransport):
+    """Thread-safe mock gateway. Same JSON as FabricLedgerDriver."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self.facts: dict[str, dict] = {}
+        self.order: list[str] = []
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        payload = json.loads(request.content.decode())
+        with self._lock:
+            if request.url.path.endswith("/invoke"):
+                fact = json.loads(payload["args"][0])
+                self.facts[fact["id"]] = fact
+                self.order.append(fact["id"])
+                return httpx.Response(200, json={"tx_id": fact["id"]})
+            if payload.get("function") == "ListFacts":
+                return httpx.Response(
+                    200,
+                    json={"result": [self.facts[i] for i in self.order]},
+                )
+            fid = payload["args"][0]
+            return httpx.Response(200, json={"result": self.facts[fid]})
+
+
+def _fabric_driver() -> FabricLedgerDriver:
+    gw = _FabricGateway()
+    client = httpx.Client(transport=gw, base_url="http://fabric.test")
+    return FabricLedgerDriver("http://fabric.test", client=client)
 
 
 def test_forbidden_methods_are_absent() -> None:
@@ -39,6 +72,41 @@ def test_concurrent_soft_delete_keeps_every_attribution() -> None:
         return drv.soft_delete(
             {
                 "record_id": "v1",
+                "valid": False,
+                "reason": f"attempt-{i}",
+                "actor_key_id": "gov",
+            }
+        )
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        txs = list(pool.map(once, range(8)))
+    assert len(txs) == 8
+    assert len(set(txs)) == 8
+    facts = drv.list_facts()
+    deletes = [f for f in facts if f.get("@type") == "ZTE.SoftDeleteAttribution"]
+    assert len(deletes) == 8
+    assert {d["reason"] for d in deletes} == {f"attempt-{i}" for i in range(8)}
+    assert drv.query(voter)["valid"] is True
+    for tx in txs:
+        assert drv.query(tx)["valid"] is False
+
+
+def test_concurrent_soft_delete_on_fabric_gateway_mock() -> None:
+    drv = _fabric_driver()
+    voter = drv.append(
+        {
+            "@type": "ZTE.RegisterVoter",
+            "voter_id": "v-fab",
+            "valid": True,
+        }
+    )
+    barrier = threading.Barrier(8)
+
+    def once(i: int) -> str:
+        barrier.wait()
+        return drv.soft_delete(
+            {
+                "record_id": "v-fab",
                 "valid": False,
                 "reason": f"attempt-{i}",
                 "actor_key_id": "gov",

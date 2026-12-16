@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Jepsen concurrent Fabric soft-delete (active)
+
+**What:** Concurrent Fabric soft-deletes keep eight unique attributions.
+
+**Why:** The live driver was untested under the same race as Duck.
+
+**How:** `_FabricGateway`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## Fabric append idempotency key (active)
 
 **What:** Fabric retries with the same key do not dual-write.

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Jepsen concurrent Fabric soft-delete
+
+**What:** Eight concurrent `soft_delete` calls against `FabricLedgerDriver` on a thread-safe gateway mock keep every attribution.
+
+**Why:** Duck passing Jepsen does not prove Fabric invoke is append-only under races.
+
+**How:** `_FabricGateway`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Fabric append idempotency key
 
 **What:** `FabricLedgerDriver.append` sends `idempotency_key` on invoke. Same key, same tx.
