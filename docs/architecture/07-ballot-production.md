@@ -16,6 +16,8 @@ The designer **writes** a YAML forest: 2-space indent, aliases where a contest o
 
 The face is a **function of the contest list**, not a page-design app. Input: contests, candidates, party emoji, `U` barcode payload, stock size. Output: [Ballot Definition](https://doi.org/10.6028/NIST.SP.1500-20) geometry plus `ZTE.SelectionRegion`s. Paint (300 dpi PNG, optional print PDF) reads those numbers. HTML is a **preview View** of the same numbers if we want one. Chromium is not the layout engine.
 
+Slice: `services/ballot-production/layout.py` (`layout_ballot`, `paint_png`). Letter 300 dpi. QR of `U`. Square UL / circle LR fiducials. Candidates come from the spec list, **not** from registration.
+
 Default placement is a **standard grid**, same physical layout for every precinct (only text and emoji sequences change). No butterfly, no stagger. Face, in order: fiducials (square upper-left, circle lower-right), 2D barcode of `U` in a reserved strip (not a souvenir billboard), contest headers, each option as oval + name + official emoji sequence.
 
 **Legible and decent-looking** is human factors: high contrast, large type, generous oval vs text, emoji as identifiers not decoration. Pretty is a constraint on the layout function, not an excuse for a second geometry.

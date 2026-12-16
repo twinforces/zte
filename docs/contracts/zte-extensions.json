@@ -415,6 +415,27 @@
         "note": { "type": "string", "description": "Original is never deleted; public sees cleaned only" }
       }
     },
+    "ZTE.BallotFace": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["@type", "ballot_style_id", "dpi", "width", "height", "printed_code", "fiducials", "selection_regions"],
+      "properties": {
+        "@type": { "const": "ZTE.BallotFace" },
+        "ballot_style_id": { "type": "string" },
+        "dpi": { "type": "integer", "const": 300 },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "unit": { "enum": ["px"] },
+        "printed_code": { "type": "string", "description": "Paper unique U; QR payload. Not a public marks lookup." },
+        "fiducials": { "type": "array" },
+        "barcode": { "type": "object" },
+        "selection_regions": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ZTE.SelectionRegion" }
+        },
+        "labels": { "type": "array" }
+      }
+    },
     "ZTE.SelectionRegion": {
       "type": "object",
       "additionalProperties": false,

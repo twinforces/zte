@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## List-to-grid layout slice (active)
+
+**What:** Contest list → `ZTE.BallotFace` + 300 dpi PNG. QR of paper `U`. Square/circle fiducials.
+
+**Why:** List-to-layout without Chromium. Candidates are not VRI.
+
+**How:** `layout.py`; [07](architecture/07-ballot-production.md).
+
+**Hash:** pending
+
 ## List → grid ballot face (active)
 
 **What:** Contest list becomes a standard-grid Ballot Definition. Legible layout; optional tweaks still emit `SelectionRegion`s.

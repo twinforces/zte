@@ -4,3 +4,5 @@ duckdb>=1.1
 httpx>=0.27
 pytest>=8
 pyyaml>=6
+pillow>=11
+segno>=1.6

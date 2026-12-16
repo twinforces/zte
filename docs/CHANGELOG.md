@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — List-to-grid layout + 300 dpi PNG
+
+**What:** `layout_ballot` places fiducials, QR of `U`, names, emoji, ovals. `paint_png` rasters letter at 300 dpi. Registration still has no candidates.
+
+**Why:** Geometry must exist before capture. Voters and candidates are different ledgers.
+
+**How:** `services/ballot-production/layout.py`; Pillow + segno.
+
+**Hash:** pending
+
 ## 2026-12-15 — Ballot face is list → grid
 
 **What:** Layout is a function of the contest list. Standard grid; paint from Ballot Definition coordinates. Tweaks republish boxes. Chromium/HTML is preview only, not the geometry engine.

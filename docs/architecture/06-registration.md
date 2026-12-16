@@ -9,7 +9,7 @@ This slice of the design comes from the public election-infrastructure gist (pri
 ## Services (design)
 
 - Permissioned ledger (Fabric-style peers, orderers, chaincode) behind `LedgerDriver`.
-- Registration service: VRI-shaped commands, soft-delete only, **3-of-5 endorsement**. Government is a seat. Withholding is an attack. Policy details: [15-endorsement.md](15-endorsement.md).
+- Registration service: VRI-shaped commands, soft-delete only, **3-of-5 endorsement**. Government is a seat. Withholding is an attack. Policy details: [15-endorsement.md](15-endorsement.md). **Voters only.** Candidates, contests, and ballot styles are election definition (ERR / Ballot Definition), consumed by ballot production. There is no `RegisterCandidate` on this service.
 - Oracle adapters: eligibility and aliveness. Office-run oracles are insufficient alone.
 - Precinct mirrors: read replicas of permissioned facts for poll operations; they cannot silently drop `valid=false` history. How the slice arrives (sneakernet, internet, Fabric) is **operational**, not a product fork.
 - Personal-view: status, public last-name and first-name frequencies, participation ACK, provisional ACK.
