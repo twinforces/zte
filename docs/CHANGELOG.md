@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `2e22bfccdd4126cdc2cf3dc5b7eefa45ac2b68ce`
 
 ## 2026-12-16 — ObserverReportIndex query meter omits precinct id
 

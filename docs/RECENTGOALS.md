@@ -8,7 +8,7 @@
 
 **How:** `query.FirstNameFrequencies`; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `2e22bfccdd4126cdc2cf3dc5b7eefa45ac2b68ce`
 
 ## ObserverReportIndex query meter omits precinct id (active)
 
