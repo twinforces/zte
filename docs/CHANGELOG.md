@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — FirstNameFrequencies query meter omits id
+
+**What:** `GET /queries/FirstNameFrequencies?id=` records `query.FirstNameFrequencies`. The query id is not a tag.
+
+**Why:** Same cardinality rule as last-name frequencies.
+
+**How:** `observe_http`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ObserverReportIndex query meter omits precinct id
 
 **What:** `GET /queries/ObserverReportIndex?id=` records `query.ObserverReportIndex`. The precinct id is not a tag.

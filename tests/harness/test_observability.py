@@ -68,6 +68,20 @@ def test_register_records_on_memory_driver() -> None:
     assert snap.p95 >= 0
 
 
+def test_first_name_frequencies_query_meter_omits_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(create_app(":memory:", observability=obs))
+    fake = "should-not-appear"
+    client.get("/queries/FirstNameFrequencies", params={"id": fake})
+    names = [c["name"] for c in obs.counts]
+    assert "query.FirstNameFrequencies" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert fake not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+
+
 def test_http_errors_count_separately_from_the_timer() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(create_app(":memory:", observability=obs))

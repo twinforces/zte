@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## FirstNameFrequencies query meter omits id (active)
+
+**What:** FirstNameFrequencies query timers omit the query id.
+
+**Why:** Public frequencies are one series.
+
+**How:** `query.FirstNameFrequencies`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## ObserverReportIndex query meter omits precinct id (active)
 
 **What:** ObserverReportIndex query timers omit the precinct id.
