@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RLASample query meter omits ids
+
+**What:** `GET /queries/RLASample?id=` records `query.RLASample`. Sample and set ids are not tags.
+
+**Why:** RLA query volume must not fan out per sample.
+
+**How:** `observe_http`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — WriteInDisagreement query meter omits crop id
 
 **What:** `GET /queries/WriteInDisagreement?id=` records `query.WriteInDisagreement`. Crop ids are not tags.

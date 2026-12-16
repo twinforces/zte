@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RLASample query meter omits ids (active)
+
+**What:** RLASample query timers omit sample and set ids.
+
+**Why:** A series per sample hides the audit load.
+
+**How:** `query.RLASample`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## WriteInDisagreement query meter omits crop id (active)
 
 **What:** WriteInDisagreement query timers omit the crop id.
