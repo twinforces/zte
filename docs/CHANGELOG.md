@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — PublishedImageSet query
+
+**What:** `GET /queries/PublishedImageSet?id=` returns the public cleaned-hash index. Omit id for the latest set.
+
+**Why:** Publishing hashes without a CQRS read left the list on the bulletin only.
+
+**How:** capture `app.py`; `pytest tests/harness/test_publish_images.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Grafana Mulligan panel
 
 **What:** Public bulletin dashboard counts `ZTE.Mulligan` from OpenSearch.

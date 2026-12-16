@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from fastapi import FastAPI, Header, Request
+from fastapi import FastAPI, Header, Query, Request
 from fastapi.responses import JSONResponse, Response
 
 _HERE = Path(__file__).resolve().parent
@@ -197,6 +197,7 @@ def create_app(
     app.state.provisionals: list[str] = []
     app.state.unused_stock: int = 0
     app.state.published_cleaned: set[str] = set()
+    app.state.published_sets: dict[str, dict] = {}
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -576,6 +577,7 @@ def create_app(
                 return _err("publish_failed", code, 400)
             for sheet in doc["sheets"]:
                 app.state.published_cleaned.add(sheet["cleaned_png_sha256"])
+            app.state.published_sets[set_id] = doc
             board.publish(doc)
             return {"accepted": True, "status": "accepted", "body": doc}
         return _err("unknown_command", f"no handler for {name}", 404)
@@ -583,6 +585,7 @@ def create_app(
     @app.get("/queries/{name}")
     def get_query(
         name: str,
+        id: str | None = Query(default=None),
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
         del x_zte_actor_key_id
@@ -635,6 +638,17 @@ def create_app(
                 unused=app.state.unused_stock,
             )
             return {"body": close_json(people, sheets)}
+        if name == "PublishedImageSet":
+            key = (id or "").strip()
+            if not key:
+                if not app.state.published_sets:
+                    return _err("unknown_published_set", "none", 404)
+                rec = next(reversed(app.state.published_sets.values()))
+                return {"body": rec}
+            rec = app.state.published_sets.get(key)
+            if rec is None:
+                return _err("unknown_published_set", key, 404)
+            return {"body": rec}
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app

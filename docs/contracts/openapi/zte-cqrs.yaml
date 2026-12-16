@@ -246,6 +246,7 @@ paths:
               - ListCaptures
               - ScannerCapabilities
               - ImageSet
+              - PublishedImageSet
               - PrecinctClose
               - CounterAgreement
               - CounterDisagreement

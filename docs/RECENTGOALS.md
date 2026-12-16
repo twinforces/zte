@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## PublishedImageSet query (active)
+
+**What:** CQRS read for the public cleaned image-set index.
+
+**Why:** The command published; the query was missing.
+
+**How:** `GET /queries/PublishedImageSet`; `pytest tests/harness/test_publish_images.py`.
+
+**Hash:** pending
+
 ## Grafana Mulligan panel (active)
 
 **What:** Grafana queries recorded mulligans on the bulletin index.

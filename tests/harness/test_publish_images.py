@@ -111,6 +111,14 @@ def test_publish_images_exposes_cleaned_not_original() -> None:
     listed = bb.latest("ZTE.PublishedImageSet")
     assert listed is not None
     assert listed["image_set_id"] == "set-pub"
+    q = client.get("/queries/PublishedImageSet", params={"id": "set-pub"})
+    assert q.status_code == 200
+    assert q.json()["body"]["image_set_id"] == "set-pub"
+    latest = client.get("/queries/PublishedImageSet")
+    assert latest.status_code == 200
+    assert latest.json()["body"]["image_set_id"] == "set-pub"
+    missing = client.get("/queries/PublishedImageSet", params={"id": "no-such"})
+    assert missing.status_code == 404
     assert b"PNG" in client.get(f"/public/objects/{cleaned}").content[:8]
     hidden = client.get(f"/public/objects/{orig}")
     assert hidden.status_code == 404
