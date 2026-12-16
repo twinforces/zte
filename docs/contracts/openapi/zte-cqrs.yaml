@@ -171,8 +171,10 @@ paths:
               - LoadLabHopper
               - ScanNext
               - RecordImageCapture
+              - LoadCanaryEnvelope
               - RecordCanaryClaim
               - RevealCanary
+              - NoteImageCommitment
               - CommitTestBallot
               - RevealTestBallot
               - CommitImagePair

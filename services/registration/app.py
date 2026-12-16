@@ -30,6 +30,7 @@ from passkey_placeholder import (
     _client_data,
 )
 from uuidv7 import uuid_version, uuidv4, uuidv7
+from canary import checksum_id, coupon_sha256
 from clone_names import CLONE_NAMES, next_clone_name
 from measure_lines import MEASURE_LINES, next_measure_line
 
@@ -248,6 +249,10 @@ def create_app(
             "PrintIssuedSheet",
             "PrintIssuedBatch",
             "PrintPoisonBatch",
+            "LoadCanaryEnvelope",
+            "RecordCanaryClaim",
+            "RevealCanary",
+            "NoteImageCommitment",
         ):
             if not seat:
                 return _err("unknown_actor", "actor_key_id is not an enrolled seat", 401)
@@ -541,6 +546,15 @@ def create_app(
                 },
             )
 
+        if name == "LoadCanaryEnvelope":
+            return _load_canary_envelope(ledger, body, idem)
+        if name == "RecordCanaryClaim":
+            return _record_canary_claim(ledger, body, idem)
+        if name == "RevealCanary":
+            return _reveal_canary(ledger, body, idem)
+        if name == "NoteImageCommitment":
+            return _note_image_commitment(ledger, body, idem)
+
         return _err("unknown_command", f"no handler for {name}", 404)
 
     @app.get("/queries/{name}")
@@ -549,6 +563,7 @@ def create_app(
         id: str | None = Query(default=None),
         precinct_id: str | None = Query(default=None),
         printed_code: str | None = Query(default=None),
+        hour_window_start: str | None = Query(default=None),
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
         as_of = utc_now()
@@ -814,6 +829,54 @@ def create_app(
                     "printers": printer.list_printers(),
                 },
             }
+        if name == "CanaryEnvelopeStatus":
+            if not precinct_id or not hour_window_start:
+                return _err(
+                    "missing_field",
+                    "precinct_id and hour_window_start required",
+                    400,
+                )
+            env = ledger.con.execute(
+                """
+                SELECT stuffed, remaining FROM canary_envelopes
+                WHERE precinct_id = ? AND hour_window_start = ?
+                """,
+                [precinct_id, hour_window_start],
+            ).fetchone()
+            if not env:
+                return _err("not_found", "no envelope this hour", 404)
+            used = env[0] - env[1]
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.CanaryEnvelopeStatus",
+                    "precinct_id": precinct_id,
+                    "hour_window_start": hour_window_start,
+                    "stuffed": env[0],
+                    "remaining": env[1],
+                    "claimed": used,
+                },
+            }
+        if name == "CanaryPage":
+            if not id:
+                return _err("missing_id", "id is checksum_id", 400)
+            row = ledger.con.execute(
+                """
+                SELECT checksum_id, revealed_at FROM canary_claims
+                WHERE checksum_id = ? AND revealed_at IS NOT NULL
+                """,
+                [id],
+            ).fetchone()
+            if not row:
+                return _err("not_found", "no public canary page", 404)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.CanaryPage",
+                    "checksum_id": row[0],
+                    "revealed_at": row[1],
+                },
+            }
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app
@@ -952,6 +1015,222 @@ def _propose(
         "signatures": 1,
         "m": M,
     }
+
+
+def _load_canary_envelope(ledger: Ledger, body: dict, idem: str | None) -> Any:
+    precinct = body.get("precinct_id")
+    hour = body.get("hour_window_start")
+    slips = body.get("slip_ids") or []
+    if not precinct or not hour:
+        return _err("missing_field", "body.precinct_id and hour_window_start required", 400)
+    if not isinstance(slips, list) or not slips:
+        return _err("missing_field", "body.slip_ids must be a non-empty list", 400)
+    exists = ledger.con.execute(
+        """
+        SELECT stuffed FROM canary_envelopes
+        WHERE precinct_id = ? AND hour_window_start = ?
+        """,
+        [precinct, hour],
+    ).fetchone()
+    if exists:
+        return _err("envelope_exists", "this hour is already stuffed; unused slips do not carry", 409)
+    n = len(slips)
+    ledger.con.execute(
+        """
+        INSERT INTO canary_envelopes (precinct_id, hour_window_start, stuffed, remaining)
+        VALUES (?, ?, ?, ?)
+        """,
+        [precinct, hour, n, n],
+    )
+    for sid in slips:
+        ledger.con.execute(
+            """
+            INSERT INTO canary_slips (slip_id, precinct_id, hour_window_start, used)
+            VALUES (?, ?, ?, FALSE)
+            """,
+            [sid, precinct, hour],
+        )
+    tx = ledger.append_fact(
+        "ZTE.CanaryEnvelope",
+        {
+            "@type": "ZTE.CanaryEnvelope",
+            "precinct_id": precinct,
+            "hour_window_start": hour,
+            "stuffed": n,
+        },
+    )
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    return _ok_cmd(tx, {"stuffed": n, "remaining": n})
+
+
+def _record_canary_claim(ledger: Ledger, body: dict, idem: str | None) -> Any:
+    precinct = body.get("precinct_id")
+    hour = body.get("hour_window_start")
+    slip_id = body.get("slip_id")
+    coupon_c = body.get("coupon_c")
+    printed = body.get("printed_code")
+    if not all([precinct, hour, slip_id, coupon_c, printed]):
+        return _err(
+            "missing_field",
+            "coupon_c, printed_code, slip_id, precinct_id, hour_window_start required",
+            400,
+        )
+    env = ledger.con.execute(
+        """
+        SELECT remaining FROM canary_envelopes
+        WHERE precinct_id = ? AND hour_window_start = ?
+        """,
+        [precinct, hour],
+    ).fetchone()
+    if not env:
+        return _err("no_envelope", "LoadCanaryEnvelope first", 409)
+    if env[0] < 1:
+        return _err("envelope_empty", "this hour is done", 409)
+    slip = ledger.con.execute(
+        """
+        SELECT used FROM canary_slips
+        WHERE slip_id = ? AND precinct_id = ? AND hour_window_start = ?
+        """,
+        [slip_id, precinct, hour],
+    ).fetchone()
+    if not slip:
+        return _err("bad_slip", "slip is not in this hour's envelope", 409)
+    if slip[0]:
+        return _err("slip_used", "that slip is already claimed", 409)
+    c_sha = coupon_sha256(str(coupon_c))
+    bind = checksum_id(str(coupon_c), str(printed))
+    dup = ledger.con.execute(
+        "SELECT id FROM canary_claims WHERE coupon_sha256 = ? OR bind_sha256 = ?",
+        [c_sha, bind],
+    ).fetchone()
+    if dup:
+        return _err("coupon_spent", "C is single-use", 409)
+    cid = uuidv7()
+    now = utc_now()
+    ledger.con.execute(
+        """
+        INSERT INTO canary_claims (
+          id, precinct_id, hour_window_start, slip_id, bind_sha256, coupon_sha256,
+          claimed_at, revealed_at, checksum_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL)
+        """,
+        [cid, precinct, hour, slip_id, bind, c_sha, now],
+    )
+    ledger.con.execute(
+        "UPDATE canary_slips SET used = TRUE WHERE slip_id = ?", [slip_id]
+    )
+    ledger.con.execute(
+        """
+        UPDATE canary_envelopes SET remaining = remaining - 1
+        WHERE precinct_id = ? AND hour_window_start = ?
+        """,
+        [precinct, hour],
+    )
+    leftover = body.get("coupon_c")
+    leftover_u = body.get("printed_code")
+    del leftover, leftover_u
+    tx = ledger.append_fact(
+        "ZTE.CanaryClaim",
+        {
+            "@type": "ZTE.CanaryClaim",
+            "id": cid,
+            "precinct_id": precinct,
+            "hour_window_start": hour,
+            "slip_id": slip_id,
+            "claimed_at": now,
+            "commit_sha256": bind,
+        },
+    )
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    return _ok_cmd(tx, {"claim_id": cid, "bind_sha256": bind})
+
+
+def _note_image_commitment(ledger: Ledger, body: dict, idem: str | None) -> Any:
+    printed = body.get("printed_code")
+    if not printed:
+        return _err("missing_field", "body.printed_code required", 400)
+    now = utc_now()
+    ledger.con.execute(
+        """
+        INSERT INTO image_commitments (printed_code, committed_at)
+        VALUES (?, ?)
+        ON CONFLICT (printed_code) DO NOTHING
+        """,
+        [printed, now],
+    )
+    tx = ledger.append_fact(
+        "ZTE.ImageCommitment",
+        {"@type": "ZTE.ImageCommitment", "printed_code": printed, "committed_at": now},
+    )
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    return _ok_cmd(tx, {"printed_code": printed})
+
+
+def _reveal_canary(ledger: Ledger, body: dict, idem: str | None) -> Any:
+    coupon_c = body.get("coupon_c")
+    printed = body.get("printed_code")
+    if not coupon_c or not printed:
+        return _err("missing_field", "coupon_c and printed_code required", 400)
+    bind = checksum_id(str(coupon_c), str(printed))
+    c_sha = coupon_sha256(str(coupon_c))
+    row = ledger.con.execute(
+        """
+        SELECT id, bind_sha256, coupon_sha256, revealed_at FROM canary_claims
+        WHERE coupon_sha256 = ?
+        """,
+        [c_sha],
+    ).fetchone()
+    if not row:
+        return _err("no_claim", "no claim for that C", 404)
+    if row[1] != bind:
+        return _err("bind_mismatch", "C cannot unlock a different sheet", 409)
+    if row[3]:
+        return _err("already_revealed", "C is single-use", 409)
+    committed = ledger.con.execute(
+        "SELECT printed_code FROM image_commitments WHERE printed_code = ?",
+        [printed],
+    ).fetchone()
+    if not committed:
+        ledger.append_fact(
+            "ZTE.EarlyCanaryReveal",
+            {
+                "@type": "ZTE.EarlyCanaryReveal",
+                "claim_id": row[0],
+                "at": utc_now(),
+            },
+        )
+        return _err("early_reveal", "image commitment required; no page", 409)
+    now = utc_now()
+    ledger.con.execute(
+        """
+        UPDATE canary_claims SET revealed_at = ?, checksum_id = ?
+        WHERE id = ?
+        """,
+        [now, bind, row[0]],
+    )
+    tx = ledger.append_fact(
+        "ZTE.CanaryReveal",
+        {
+            "@type": "ZTE.CanaryReveal",
+            "claim_id": row[0],
+            "checksum_id": bind,
+            "printed_code": printed,
+            "revealed_at": now,
+        },
+    )
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    return _ok_cmd(
+        tx,
+        {
+            "checksum_id": bind,
+            "printed_code": printed,
+            "page": {"@type": "ZTE.CanaryPage", "checksum_id": bind, "revealed_at": now},
+        },
+    )
 
 
 def _publish_bulletin(ledger: Ledger, board: Any, result: Any) -> None:

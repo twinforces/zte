@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Canary claim/reveal HTTP (active)
+
+**What:** Slip QR `C` plus paper `U` bind on the claim. Reveal after image commit. Envelope is physical remaining.
+
+**Why:** Architecture 23/22 / gist #16. Not coded until this slice.
+
+**How:** Registration commands; `checksum_id` domain-separated SHA-256.
+
+**Hash:** pending
+
 ## OpenSearch bulletin and Grafana (active)
 
 **What:** Public frequencies land in OpenSearch. Grafana is provisioned against that index. Compose default stack listens.
@@ -36,7 +46,7 @@
 
 **Why:** Coupon is single-sheet. Precinct should not store which QR to pull from the box.
 
-**How:** Architecture lock in 23/22/CHOICES. Not coded yet.
+**How:** Registration HTTP in `canary.py` + `RecordCanaryClaim`. Capture commitment note is still a lab command.
 
 **Hash:** `8da4f8a4d2b2587018b736d559d7a129bf39b980`
 

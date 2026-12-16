@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Canary claim stores bind hash
+
+**What:** `LoadCanaryEnvelope`, `RecordCanaryClaim`, `RevealCanary`. Claim persists `SHA-256(C || U)`, not `U` or `C`. Reveal after `NoteImageCommitment`. Envelope remaining is public.
+
+**Why:** `C` is single-use. The office must not get a shopping list of canary `U`s. Early reveal is an event, no page.
+
+**How:** `canary.py`; registration DuckDB tables; queries `CanaryEnvelopeStatus` / `CanaryPage`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OpenSearch bulletin + Grafana compose
 
 **What:** Compose actually boots OpenSearch, Grafana, Redis, Tempo. Registration publishes name-frequency reports through `BulletinBoardDriver`. Grafana dashboard reads `zte-bulletin`.

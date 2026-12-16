@@ -1,0 +1,189 @@
+"""Canary claim stores the bind hash, not U. Reveal after image commit."""
+
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+from app import create_app
+from canary import checksum_id
+from http_helpers import cmd
+from uuidv7 import uuidv7
+
+HOUR = "2026-12-16T14:00:00Z"
+U = "b2886ce1-1075-4432-bbaa-929e74afa4f9"
+C = "coupon-secret-not-on-ballot"
+
+
+def _client() -> TestClient:
+    return TestClient(create_app(":memory:"))
+
+
+def _stuff(client: TestClient, n: int = 2) -> list[str]:
+    slips = [uuidv7() for _ in range(n)]
+    r = cmd(
+        client,
+        "LoadCanaryEnvelope",
+        "gov",
+        {
+            "precinct_id": "p1",
+            "hour_window_start": HOUR,
+            "slip_ids": slips,
+        },
+    )
+    assert r.status_code == 200, r.text
+    return slips
+
+
+def test_claim_stores_bind_not_u() -> None:
+    client = _client()
+    slips = _stuff(client)
+    r = cmd(
+        client,
+        "RecordCanaryClaim",
+        "gov",
+        {
+            "precinct_id": "p1",
+            "hour_window_start": HOUR,
+            "slip_id": slips[0],
+            "coupon_c": C,
+            "printed_code": U,
+        },
+    )
+    assert r.status_code == 200, r.text
+    bind = r.json()["bind_sha256"]
+    assert bind == checksum_id(C, U)
+    assert U not in r.text or r.json()["body"]["bind_sha256"] == bind
+    facts = client.app.state.ledger.con.execute(
+        "SELECT body_json FROM facts WHERE fact_type = 'ZTE.CanaryClaim'"
+    ).fetchall()
+    blob = " ".join(row[0] for row in facts)
+    assert U not in blob
+    assert C not in blob
+    stored_u = client.app.state.ledger.con.execute(
+        "SELECT bind_sha256 FROM canary_claims"
+    ).fetchone()[0]
+    assert stored_u == bind
+    env = client.get(
+        "/queries/CanaryEnvelopeStatus",
+        params={"precinct_id": "p1", "hour_window_start": HOUR},
+    ).json()["body"]
+    assert env["remaining"] == 1
+    assert env["claimed"] == 1
+    page = client.get("/queries/CanaryPage", params={"id": bind})
+    assert page.status_code == 404
+
+
+def test_early_reveal_has_no_page() -> None:
+    client = _client()
+    slips = _stuff(client)
+    cmd(
+        client,
+        "RecordCanaryClaim",
+        "gov",
+        {
+            "precinct_id": "p1",
+            "hour_window_start": HOUR,
+            "slip_id": slips[0],
+            "coupon_c": C,
+            "printed_code": U,
+        },
+    )
+    r = cmd(
+        client,
+        "RevealCanary",
+        "gov",
+        {"coupon_c": C, "printed_code": U},
+    )
+    assert r.status_code == 409
+    assert r.json()["code"] == "early_reveal"
+    page = client.get(
+        "/queries/CanaryPage", params={"id": checksum_id(C, U)}
+    )
+    assert page.status_code == 404
+
+
+def test_reveal_after_commit_opens_page() -> None:
+    client = _client()
+    slips = _stuff(client)
+    cmd(
+        client,
+        "RecordCanaryClaim",
+        "gov",
+        {
+            "precinct_id": "p1",
+            "hour_window_start": HOUR,
+            "slip_id": slips[0],
+            "coupon_c": C,
+            "printed_code": U,
+        },
+    )
+    note = cmd(client, "NoteImageCommitment", "gov", {"printed_code": U})
+    assert note.status_code == 200
+    r = cmd(
+        client,
+        "RevealCanary",
+        "gov",
+        {"coupon_c": C, "printed_code": U},
+    )
+    assert r.status_code == 200, r.text
+    cid = r.json()["checksum_id"]
+    assert cid == checksum_id(C, U)
+    page = client.get("/queries/CanaryPage", params={"id": cid})
+    assert page.status_code == 200
+    assert page.json()["body"]["checksum_id"] == cid
+    again = cmd(
+        client,
+        "RevealCanary",
+        "gov",
+        {"coupon_c": C, "printed_code": U},
+    )
+    assert again.status_code == 409
+    other = cmd(
+        client,
+        "RecordCanaryClaim",
+        "gov",
+        {
+            "precinct_id": "p1",
+            "hour_window_start": HOUR,
+            "slip_id": slips[1],
+            "coupon_c": C,
+            "printed_code": "11111111-1111-4111-8111-111111111111",
+        },
+    )
+    assert other.status_code == 409
+    assert other.json()["code"] == "coupon_spent"
+
+
+def test_c_cannot_unlock_a_different_sheet() -> None:
+    client = _client()
+    slips = _stuff(client)
+    cmd(
+        client,
+        "RecordCanaryClaim",
+        "gov",
+        {
+            "precinct_id": "p1",
+            "hour_window_start": HOUR,
+            "slip_id": slips[0],
+            "coupon_c": C,
+            "printed_code": U,
+        },
+    )
+    cmd(client, "NoteImageCommitment", "gov", {"printed_code": U})
+    cmd(
+        client,
+        "NoteImageCommitment",
+        "gov",
+        {"printed_code": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"},
+    )
+    r = cmd(
+        client,
+        "RevealCanary",
+        "gov",
+        {
+            "coupon_c": C,
+            "printed_code": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        },
+    )
+    assert r.status_code == 409
+    assert r.json()["code"] == "bind_mismatch"

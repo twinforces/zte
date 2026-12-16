@@ -145,6 +145,34 @@ class Ledger:
               page_count INTEGER NOT NULL,
               issued_at VARCHAR NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS canary_envelopes (
+              precinct_id VARCHAR NOT NULL,
+              hour_window_start VARCHAR NOT NULL,
+              stuffed INTEGER NOT NULL,
+              remaining INTEGER NOT NULL,
+              PRIMARY KEY (precinct_id, hour_window_start)
+            );
+            CREATE TABLE IF NOT EXISTS canary_slips (
+              slip_id VARCHAR PRIMARY KEY,
+              precinct_id VARCHAR NOT NULL,
+              hour_window_start VARCHAR NOT NULL,
+              used BOOLEAN NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS canary_claims (
+              id VARCHAR PRIMARY KEY,
+              precinct_id VARCHAR NOT NULL,
+              hour_window_start VARCHAR NOT NULL,
+              slip_id VARCHAR NOT NULL,
+              bind_sha256 VARCHAR NOT NULL UNIQUE,
+              coupon_sha256 VARCHAR NOT NULL UNIQUE,
+              claimed_at VARCHAR NOT NULL,
+              revealed_at VARCHAR,
+              checksum_id VARCHAR
+            );
+            CREATE TABLE IF NOT EXISTS image_commitments (
+              printed_code VARCHAR PRIMARY KEY,
+              committed_at VARCHAR NOT NULL
+            );
             """
         )
         self.ballot_issue_key = None

@@ -30,6 +30,10 @@ IMPLEMENTED_COMMANDS = {
     "PrintIssuedSheet",
     "PrintIssuedBatch",
     "PrintPoisonBatch",
+    "LoadCanaryEnvelope",
+    "RecordCanaryClaim",
+    "RevealCanary",
+    "NoteImageCommitment",
 }
 IMPLEMENTED_QUERIES = {
     "PersonalStatus",
@@ -48,6 +52,8 @@ IMPLEMENTED_QUERIES = {
     "BallotFacePreview",
     "PublishedBallotDefinition",
     "ListPrinters",
+    "CanaryPage",
+    "CanaryEnvelopeStatus",
 }
 FORBIDDEN_IN_SPEC = {"HardDelete", "HardDeleteVoter", "PurgeVoter", "EraseVoter"}
 
