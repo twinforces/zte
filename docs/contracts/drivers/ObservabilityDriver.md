@@ -6,8 +6,9 @@ A toxic office can lie in the product UI. Metrics and traces are how everyone el
 
 ## Contract
 
-- `count(name, n=1, **tags)` — Micrometer/Dropwizard-style counter at CQRS and driver boundaries.
-- `span(name, **tags)` — context manager. One OpenTelemetry Protocol (OTLP) span name, not a nested SDK.
+- `count(name, n=1, **tags)` — Micrometer/Dropwizard-style counter. CQRS meter identity is `command.{Op}` / `query.{Op}` (or `{httpMethod}.{route}` for health/objects). Status may be a tag. Path, query string, and ids never enter the name or tags.
+- `span(name, **tags)` — same name as the meter. One OpenTelemetry Protocol (OTLP) span, not a nested SDK.
+- HTTP services call `observe_http` once in middleware. Handlers do not count per method.
 
 **Default:** `NullObservabilityDriver` — the stub that goes nowhere. Pytest never needs Grafana.
 

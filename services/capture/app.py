@@ -23,7 +23,7 @@ from publish import published_image_set, substitution_for
 _OBS = Path(__file__).resolve().parents[1] / "observability"
 if str(_OBS) not in sys.path:
     sys.path.insert(0, str(_OBS))
-from observability import from_env as obs_from_env
+from observability import from_env as obs_from_env, observe_http
 _BB = Path(__file__).resolve().parents[1] / "bulletin-board"
 if str(_BB) not in sys.path:
     sys.path.insert(0, str(_BB))
@@ -218,11 +218,8 @@ def create_app(
         }
 
     @app.middleware("http")
-    async def observe_http(request, call_next):
-        path = request.url.path
-        obs.count("zte.http", 1, method=request.method, path=path)
-        with obs.span("zte.http", method=request.method, path=path):
-            return await call_next(request)
+    async def observe_cqrs(request, call_next):
+        return await observe_http(obs, request, call_next)
 
     @app.put("/objects")
     async def put_object(request: Request) -> dict:

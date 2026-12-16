@@ -28,7 +28,7 @@ for p in (_HERE, _REG, _OBS, _BB):
 from agree import compare_occupancy, utc_now
 from board import MemoryBulletinBoard
 from nist_out import compare_counter_reports
-from observability import from_env as obs_from_env
+from observability import from_env as obs_from_env, observe_http
 from occupancy import MemoryOccupancy, occupancy_wires_doc
 from virtual_shuffle import virtual_shuffle
 from writein import crop_occupied_writeins, resolve_writein_humans
@@ -139,14 +139,11 @@ def create_app(
         return Response(content=crop["png"], media_type="image/png")
 
     @app.middleware("http")
-    async def observe_http(request: Request, call_next):
-        path = request.url.path
+    async def observe_cqrs(request: Request, call_next):
         ctype = (request.headers.get("content-type") or "").lower()
         if "xml" in ctype:
             return _err("xml_forbidden", "CQRS is JSON. No XML on this wire.", 400)
-        obs.count("zte.http", 1, method=request.method, path=path)
-        with obs.span("zte.http", method=request.method, path=path):
-            response = await call_next(request)
+        response = await observe_http(obs, request, call_next)
         if request.method == "GET":
             response.headers["Cache-Control"] = "no-store"
         return response

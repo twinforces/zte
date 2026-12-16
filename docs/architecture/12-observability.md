@@ -10,7 +10,7 @@ GELF to Graylog for ops. Election-meaningful events also as NIST [EEL](https://d
 
 ## Metrics
 
-Micrometer or Dropwizard/Yammer-style meters at every CQRS handler and every driver call: count, error, latency. Grafana dashboards.
+Micrometer or Dropwizard/Yammer-style meters at every CQRS handler and every driver call: count, error, latency. Grafana dashboards. The meter name is `method.op` (`command.RegisterVoter`, `query.ScanDisagreement`, `get.health`). Not one `zte.http` series with a path tag. Ids stay out of names and tags.
 
 The port is `ObservabilityDriver`. Default implementation is **`NullObservabilityDriver`**: a stub that does not go anywhere. Pytest never boots Grafana. `MemoryObservabilityDriver` records the same names for tests. Live export is OpenTelemetry Protocol (OTLP, not OLTP) when `ZTE_OTLP_URL` is set.
 

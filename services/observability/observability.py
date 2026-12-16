@@ -8,9 +8,49 @@ an OTLP SDK.
 from __future__ import annotations
 
 import os
-from collections.abc import Iterator
+import re
+from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
 from typing import Any, Protocol
+
+# CQRS ops are PascalCase names, never ids.
+_OP = re.compile(r"^[A-Za-z][A-Za-z0-9]*$")
+_STATIC = {
+    "health": "health",
+    "objects": "objects",
+    "writein-crops": "writein_crops",
+    "preview": "preview",
+}
+
+
+def cqrs_meter(path: str, http_method: str) -> str:
+    """Meter identity is method.op. Path ids and query strings never enter the name."""
+    method = (http_method or "GET").lower()
+    segs = [s for s in (path or "").split("/") if s]
+    if len(segs) >= 2 and segs[0] == "commands" and _OP.fullmatch(segs[1]):
+        return f"command.{segs[1]}"
+    if len(segs) >= 2 and segs[0] == "queries" and _OP.fullmatch(segs[1]):
+        return f"query.{segs[1]}"
+    if segs and segs[0] in _STATIC:
+        return f"{method}.{_STATIC[segs[0]]}"
+    return f"{method}.other"
+
+
+async def observe_http(
+    obs: Any,
+    request: Any,
+    call_next: Callable[..., Awaitable[Any]],
+) -> Any:
+    """One CQRS HTTP meter. Handlers do not call count/span themselves."""
+    name = cqrs_meter(request.url.path, request.method)
+    with obs.span(name):
+        response = await call_next(request)
+    status = getattr(response, "status_code", None)
+    if status is None:
+        obs.count(name, 1)
+    else:
+        obs.count(name, 1, status=str(status))
+    return response
 
 
 class ObservabilityDriver(Protocol):

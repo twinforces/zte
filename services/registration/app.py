@@ -45,7 +45,7 @@ from opensearch_board import OpenSearchBulletinBoard
 _OBS = Path(__file__).resolve().parents[1] / "observability"
 if str(_OBS) not in sys.path:
     sys.path.insert(0, str(_OBS))
-from observability import from_env as obs_from_env
+from observability import from_env as obs_from_env, observe_http
 from layout import (
     layout_ballot,
     layout_style,
@@ -146,10 +146,7 @@ def create_app(
     @app.middleware("http")
     async def no_store_gets(request, call_next):
         # Browser GET cache of ListPending/ListContests would hide new 3-of-5 rows.
-        path = request.url.path
-        obs.count("zte.http", 1, method=request.method, path=path)
-        with obs.span("zte.http", method=request.method, path=path):
-            response = await call_next(request)
+        response = await observe_http(obs, request, call_next)
         if request.method == "GET":
             response.headers["Cache-Control"] = "no-store"
         return response

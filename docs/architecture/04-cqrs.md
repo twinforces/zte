@@ -23,7 +23,7 @@ Worth doing **later**, not instead:
 
 ## Rules
 
-- Every command and query handler records Micrometer/Dropwizard-style metrics and an OpenTelemetry span via `ObservabilityDriver` (default Null sink).
+- Every command and query records Micrometer/Dropwizard-style metrics and an OpenTelemetry span via `ObservabilityDriver` (default Null sink). Meter name is `command.{Op}` / `query.{Op}` from the middleware, not a per-handler call and not the URL path.
 - Idempotency keys on commands that might be retried (registration mutations, image commit).
 - Time fields are UTC [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) / [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339.html).
 - Errors use the shared envelope (`ZTE.Error`).

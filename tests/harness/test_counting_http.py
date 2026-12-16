@@ -79,7 +79,9 @@ def test_health_and_hard_delete_and_xml() -> None:
     )
     assert xml.status_code == 400
     assert xml.json()["code"] == "xml_forbidden"
-    assert any(c["name"] == "zte.http" for c in obs.counts)
+    assert any(c["name"] == "get.health" for c in obs.counts)
+    assert any(c["name"] == "command.HardDeleteVoter" for c in obs.counts)
+    assert not any(c["name"] == "zte.http" for c in obs.counts)
 
 
 def test_three_matching_occupancy_reports_agree() -> None:

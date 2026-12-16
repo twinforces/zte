@@ -24,7 +24,7 @@ for p in (_HERE, _REG, _OBS, _BB, _COUNT):
         sys.path.insert(0, str(p))
 
 from board import MemoryBulletinBoard
-from observability import from_env as obs_from_env
+from observability import from_env as obs_from_env, observe_http
 from occupancy import from_env as occupancy_from_env, occupancy_wires_doc
 from observer import observer_report, public_index, utc_now
 from rla import compare_paper, draw_sample, expand_sample, order_matches
@@ -99,14 +99,11 @@ def create_app(
         }
 
     @app.middleware("http")
-    async def observe_http(request: Request, call_next):
-        path = request.url.path
+    async def observe_cqrs(request: Request, call_next):
         ctype = (request.headers.get("content-type") or "").lower()
         if "xml" in ctype:
             return _err("xml_forbidden", "CQRS is JSON. No XML on this wire.", 400)
-        obs.count("zte.http", 1, method=request.method, path=path)
-        with obs.span("zte.http", method=request.method, path=path):
-            response = await call_next(request)
+        response = await observe_http(obs, request, call_next)
         if request.method == "GET":
             response.headers["Cache-Control"] = "no-store"
         return response

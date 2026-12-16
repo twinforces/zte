@@ -9,16 +9,28 @@ from http_helpers import commit_register
 from observability import (
     MemoryObservabilityDriver,
     NullObservabilityDriver,
+    cqrs_meter,
     from_env,
 )
 
 
 def test_null_sink_swallows() -> None:
     n = NullObservabilityDriver()
-    n.count("zte.http", 1, path="/health")
-    with n.span("zte.http", path="/health"):
+    n.count("get.health", 1, status="200")
+    with n.span("get.health"):
         pass
     assert isinstance(from_env(), NullObservabilityDriver)
+
+
+def test_cqrs_meter_is_method_dot_op_without_ids() -> None:
+    assert cqrs_meter("/commands/RegisterVoter", "POST") == "command.RegisterVoter"
+    assert cqrs_meter("/queries/ScanDisagreement", "GET") == "query.ScanDisagreement"
+    assert cqrs_meter("/health", "GET") == "get.health"
+    assert cqrs_meter("/objects/aabbccddeeff0011", "GET") == "get.objects"
+    assert cqrs_meter("/objects", "PUT") == "put.objects"
+    assert cqrs_meter("/writein-crops/crop-uuid-here", "GET") == "get.writein_crops"
+    assert "aabbccddeeff0011" not in cqrs_meter("/objects/aabbccddeeff0011", "GET")
+    assert "crop-uuid-here" not in cqrs_meter("/writein-crops/crop-uuid-here", "GET")
 
 
 def test_register_records_on_memory_driver() -> None:
@@ -26,9 +38,21 @@ def test_register_records_on_memory_driver() -> None:
     client = TestClient(create_app(":memory:", observability=obs))
     commit_register(client, "Ada", "Lovelace")
     names = [c["name"] for c in obs.counts]
-    assert "zte.http" in names
-    paths = [c["tags"].get("path") for c in obs.counts]
-    assert any(p and p.startswith("/commands/") for p in paths)
+    assert "command.RegisterVoter" in names
+    assert "zte.http" not in names
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+        blob = c["name"] + "".join(c["tags"].values())
+        assert "Ada" not in blob
+        assert "Lovelace" not in blob
+    client.get("/queries/LastNameFrequencies", params={"id": "should-not-appear"})
+    for c in obs.counts:
+        blob = c["name"] + "".join(c["tags"].values())
+        assert "should-not-appear" not in blob
+    query_names = [c["name"] for c in obs.counts]
+    assert "query.LastNameFrequencies" in query_names
     assert obs.spans
     health = client.get("/health").json()
     assert health["observability"] == "MemoryObservabilityDriver"
+    assert "get.health" in [c["name"] for c in obs.counts]

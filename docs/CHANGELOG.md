@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — CQRS meters are method.op
+
+**What:** One `observe_http` middleware names meters `command.{Op}` / `query.{Op}`. Handlers do not count. Path and ids are not series.
+
+**Why:** `zte.http` plus a path tag hides the operation and fans out on ids.
+
+**How:** `observability.cqrs_meter`; four services share it; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — PartitionedLedgerDriver wraps Fabric
 
 **What:** `PartitionedLedgerDriver` takes any `LedgerDriver`. Fabric mock refuses append and soft-delete until heal; `list_facts` stays the endorsed sequence.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## CQRS meters are method.op (active)
+
+**What:** CQRS HTTP meters are `command.RegisterVoter`, not `zte.http`.
+
+**Why:** Dropwizard/Micrometer identity is method.op. Ids must not be cardinality.
+
+**How:** `observe_http`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## PartitionedLedgerDriver wraps Fabric (active)
 
 **What:** The partition nemesis wraps Fabric the same way it wraps Duck.
