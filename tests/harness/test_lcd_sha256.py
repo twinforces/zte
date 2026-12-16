@@ -1,4 +1,4 @@
-"""C++ LCD hashes stored file bytes. It does not classify marks."""
+"""C++ LCD hashes stored file bytes and copies a rectangle. It does not classify marks."""
 
 from __future__ import annotations
 
@@ -12,14 +12,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 LCD = ROOT / "services" / "counters" / "lcd"
 BIN = LCD / "build" / "zte-lcd"
+SRC = LCD / "lcd.cpp"
 
 
 def _ensure_binary() -> Path:
-    if BIN.is_file():
-        return BIN
     if shutil.which("clang++") is None:
         pytest.skip("clang++ missing")
-    subprocess.run(["/bin/sh", str(LCD / "build.sh")], check=True, cwd=ROOT)
+    if (not BIN.is_file()) or SRC.stat().st_mtime > BIN.stat().st_mtime:
+        subprocess.run(["/bin/sh", str(LCD / "build.sh")], check=True, cwd=ROOT)
     assert BIN.is_file()
     return BIN
 
@@ -31,5 +31,23 @@ def test_lcd_sha256_matches_hashlib(tmp_path: Path) -> None:
     bin_path = _ensure_binary()
     out = subprocess.check_output([str(bin_path), "--sha256", str(path)], text=True)
     assert out.strip() == expect
-    src = (LCD / "lcd.cpp").read_text(encoding="utf-8")
-    assert "mark" not in src.lower() or "No mark classification" in src
+    src = SRC.read_text(encoding="utf-8")
+    assert "No mark classification" in src
+
+
+def test_lcd_copy_rect_writes_pgm(tmp_path: Path) -> None:
+    raster = bytes(range(12))
+    path = tmp_path / "gray.bin"
+    path.write_bytes(raster)
+    bin_path = _ensure_binary()
+    out = subprocess.check_output(
+        [str(bin_path), "--copy-rect", str(path), "4", "1", "1", "2", "2"]
+    )
+    header, pixels = out.split(b"\n255\n", 1)
+    assert header == b"P5\n2 2"
+    assert pixels == bytes([5, 6, 9, 10])
+    bad = subprocess.run(
+        [str(bin_path), "--copy-rect", str(path), "4", "3", "0", "2", "1"],
+        capture_output=True,
+    )
+    assert bad.returncode == 1

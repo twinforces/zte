@@ -1,5 +1,5 @@
 #!/bin/sh
-# Shared C++ LCD: file SHA-256. No cmake required. No mark classification.
+# Shared C++ LCD: file SHA-256 and packed grayscale copy. No cmake. No mark classification.
 set -e
 ROOT="$(CDPATH= cd -- "$(dirname "$0")" && pwd)"
 mkdir -p "$ROOT/build"

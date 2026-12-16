@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## C++ LCD copy-rect (active)
+
+**What:** LCD copies a packed grayscale rectangle. Occupancy classifiers stay in each counter.
+
+**Why:** A shared oval library would be one bug in three costumes.
+
+**How:** `zte-lcd --copy-rect`; `pytest tests/harness/test_lcd_sha256.py`.
+
+**Hash:** pending
+
 ## OccupancyTamper query (active)
 
 **What:** CQRS read for occupancy digest mismatch.

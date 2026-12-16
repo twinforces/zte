@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — C++ LCD copy-rect
+
+**What:** Shared C++ LCD copies a packed grayscale rectangle to P5 PGM. No oval classification.
+
+**Why:** Counters may share geometry extraction. They must not share mark decisions.
+
+**How:** `zte-lcd --copy-rect`; `pytest tests/harness/test_lcd_sha256.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OccupancyTamper query
 
 **What:** `GET /queries/OccupancyTamper?id=` returns the stored detection. Repeat 409s keep the first `detected_at`.

@@ -1,9 +1,11 @@
-// Shared C++ LCD: SHA-256 of stored file bytes.
-// No mark classification. Counters must not call this to decide mark/no-mark.
+// Shared C++ LCD: SHA-256 of stored file bytes, and copy of a packed
+// grayscale rectangle. No mark classification. Counters must not call
+// this to decide mark/no-mark.
 
 #include <CommonCrypto/CommonDigest.h>
 
 #include <cstdint>
+#include <cstdlib>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -35,17 +37,58 @@ std::string sha256_hex(const std::vector<std::uint8_t>& bytes) {
   return out.str();
 }
 
+int require_int(const char* s, const char* name) {
+  char* end = nullptr;
+  long v = std::strtol(s, &end, 10);
+  if (end == s || *end != '\0' || v < 0 || v > 100000) {
+    throw std::runtime_error(std::string("bad ") + name);
+  }
+  return static_cast<int>(v);
+}
+
+void copy_rect(const std::vector<std::uint8_t>& bytes, int width, int x, int y,
+               int w, int h) {
+  if (width <= 0 || w <= 0 || h <= 0) {
+    throw std::runtime_error("width, w, and h must be positive");
+  }
+  if (bytes.size() % static_cast<std::size_t>(width) != 0) {
+    throw std::runtime_error("file length is not width times rows");
+  }
+  int height = static_cast<int>(bytes.size() / static_cast<std::size_t>(width));
+  if (x < 0 || y < 0 || x + w > width || y + h > height) {
+    throw std::runtime_error("rectangle is outside the raster");
+  }
+  std::cout << "P5\n" << w << " " << h << "\n255\n";
+  for (int row = 0; row < h; ++row) {
+    const char* src = reinterpret_cast<const char*>(
+        bytes.data() + static_cast<std::size_t>(y + row) * static_cast<std::size_t>(width) +
+        static_cast<std::size_t>(x));
+    std::cout.write(src, w);
+  }
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 3 || std::string(argv[1]) != "--sha256") {
-    std::cerr << "usage: zte-lcd --sha256 PATH\n";
-    return 2;
-  }
   try {
-    auto bytes = read_all(argv[2]);
-    std::cout << sha256_hex(bytes) << "\n";
-    return 0;
+    if (argc == 3 && std::string(argv[1]) == "--sha256") {
+      auto bytes = read_all(argv[2]);
+      std::cout << sha256_hex(bytes) << "\n";
+      return 0;
+    }
+    if (argc == 8 && std::string(argv[1]) == "--copy-rect") {
+      auto bytes = read_all(argv[2]);
+      int width = require_int(argv[3], "WIDTH");
+      int x = require_int(argv[4], "X");
+      int y = require_int(argv[5], "Y");
+      int w = require_int(argv[6], "W");
+      int h = require_int(argv[7], "H");
+      copy_rect(bytes, width, x, y, w, h);
+      return 0;
+    }
+    std::cerr << "usage: zte-lcd --sha256 PATH\n"
+              << "       zte-lcd --copy-rect PATH WIDTH X Y W H\n";
+    return 2;
   } catch (const std::exception& e) {
     std::cerr << e.what() << "\n";
     return 1;
