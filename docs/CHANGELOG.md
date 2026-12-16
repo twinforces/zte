@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** capture `app.py`; `pytest tests/harness/test_stray_marks.py`.
 
-**Hash:** pending
+**Hash:** `4afea5b6374bdee78a4fe6eb1dd24b8d96b540a8`
 
 ## 2026-12-16 — ScanDisagreement query
 
