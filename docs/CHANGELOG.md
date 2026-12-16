@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `bulletin_doc_id`; `pytest tests/harness/test_bulletin_board.py`.
 
-**Hash:** pending
+**Hash:** `5db89b377c850a99407f02f77bc3ab36aecb1f77`
 
 ## 2026-12-16 — Mulligan query
 
