@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `4447b02f13bcb139c9ecb8c1a44b02a37e1b08ab`
 
 ## 2026-12-16 — DrawRLASample command meter omits ids
 
