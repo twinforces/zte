@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
 
-**Hash:** pending
+**Hash:** `c0c6ed6d53d0a5634419dd0d62b0d5a4bb6f05c3`
 
 ## 2026-12-16 — Grafana CounterDisagreement panel
 
