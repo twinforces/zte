@@ -8,7 +8,7 @@
 
 **How:** `BulletinBoardDriver`; `docker compose up -d`; registration `ZTE_OPENSEARCH_URL`.
 
-**Hash:** pending
+**Hash:** `e3d6a78ca36371af5a6fd06a24d4200125a61ed6`
 
 ## Kitchen platen dual-scan ingest (active)
 

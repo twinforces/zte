@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `OpenSearchBulletinBoard` / `MemoryBulletinBoard`; `ZTE_OPENSEARCH_URL`; `infra/compose/grafana`. Graylog is profile `logs`.
 
-**Hash:** pending
+**Hash:** `e3d6a78ca36371af5a6fd06a24d4200125a61ed6`
 
 ## 2026-12-16 — Kitchen platen eSCL dual-scan set
 
