@@ -8,7 +8,7 @@
 
 **How:** `query.CanaryPage`; `pytest tests/harness/test_canary_claim.py`.
 
-**Hash:** pending
+**Hash:** `6a4de6ec87b2a019240297759b071b50b739d5c6`
 
 ## PrecinctClose query meter omits path (active)
 
