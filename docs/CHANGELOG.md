@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** counting `app.py`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `6c995d181e9ac5c9fa8eba1b60389963737225fa`
 
 ## 2026-12-16 — Publish write-in disagreement
 

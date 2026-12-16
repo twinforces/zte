@@ -8,7 +8,7 @@
 
 **How:** `ZTE.VirtualShuffle` on BulletinBoardDriver.
 
-**Hash:** pending
+**Hash:** `6c995d181e9ac5c9fa8eba1b60389963737225fa`
 
 ## Publish write-in disagreement (active)
 
