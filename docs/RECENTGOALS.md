@@ -8,7 +8,7 @@
 
 **How:** `test_handlers_do_not_import_grafana`; `pytest tests/harness/test_grafana_timers.py`.
 
-**Hash:** pending
+**Hash:** `ac710f3b94b55d755c866d801a824d7b25161f04`
 
 ## OccupancyTamper query 200 omits set id (active)
 

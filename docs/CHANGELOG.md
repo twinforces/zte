@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `test_grafana_timers.py`; `pytest tests/harness/test_grafana_timers.py`.
 
-**Hash:** pending
+**Hash:** `ac710f3b94b55d755c866d801a824d7b25161f04`
 
 ## 2026-12-16 — OccupancyTamper query 200 omits set id
 
