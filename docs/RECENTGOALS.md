@@ -8,7 +8,7 @@
 
 **How:** `pages.yml` deploys `docs/demo` plus `zte-extensions.json` at `/schema/`.
 
-**Hash:** pending
+**Hash:** `ca48a60f5417210ed2aa3d872b9ea7fa253e518a`
 
 ## Screenshot demo gallery (active)
 
