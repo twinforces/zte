@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## LoadLabHopper command meter omits digest (active)
+
+**What:** LoadLabHopper command timers omit PNG shas.
+
+**Why:** A series per digest hides the office-wide rate.
+
+**How:** `command.LoadLabHopper`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## ImagingDriver capabilities error omits device (active)
 
 **What:** Imaging capabilities failures are a count without device ids.

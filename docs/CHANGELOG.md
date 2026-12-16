@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — LoadLabHopper command meter omits digest
+
+**What:** `POST /commands/LoadLabHopper` records `command.LoadLabHopper`. PNG shas are not tags.
+
+**Why:** Hopper loads must not fan out per camera file.
+
+**How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ImagingDriver capabilities error omits device
 
 **What:** A failed `capabilities` counts `capabilities.ImagingDriver.error`. Device id is not a tag.
