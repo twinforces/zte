@@ -33,6 +33,6 @@ Worth doing **later**, not instead:
 
 Commands (examples): `EnrollHardwareKey`, `RegisterVoter`, `SoftDeleteVoter`, `BeginPasskeyChallenge` / `FinishPasskeyRegister` / `FinishPasskeyUnlock` (PLACEHOLDER; signatures not verified), `RecordCanaryClaim`, `RevealCanary`, `CommitTestBallot`, `CommitImagePair`, `RecordCheckIn`, `RecordBallotIssued`, `RecordWalkaway`, `RecordSheetVoid`, `RecordProvisionalHeld`, `RecordImageSubstitution`, `PublishImages`, `RecordCounterReport`, `RecordVirtualShuffle`, `CropOccupiedWriteIns`, `RecordWriteInMarks`, `DrawRLASample`, `ExpandRLASample`, `RecordRLAComparison`, `TriggerMulligan`, `SubmitObserverReport`.
 
-Queries (examples): `PersonalStatus`, `PublicAggregates`, `LastNameFrequencies`, `FirstNameFrequencies`, `ImageSet`, `PrecinctClose`, `CounterAgreement`, `OccupancyWires`, `VirtualShuffle`, `Mulligan`, `OccupancyTamper`, `WriteInDisagreement`, `RLASampleBias`, `CanaryPage`, `CanaryEnvelopeStatus`, `RLASample`.
+Queries (examples): `PersonalStatus`, `PublicAggregates`, `LastNameFrequencies`, `FirstNameFrequencies`, `ImageSet`, `PrecinctClose`, `CounterAgreement`, `OccupancyWires`, `VirtualShuffle`, `Mulligan`, `OccupancyTamper`, `WriteInMarks`, `WriteInDisagreement`, `RLASampleBias`, `CanaryPage`, `CanaryEnvelopeStatus`, `RLASample`.
 
 Payload `$ref` NIST definitions where they exist; otherwise `zte-extensions.json`.

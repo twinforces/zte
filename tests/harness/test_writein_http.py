@@ -141,6 +141,10 @@ def test_crop_then_humans_agree() -> None:
     )
     assert agree.status_code == 200, agree.text
     assert agree.json()["body"]["choice"] == "write-in-pat"
+    marked = client.get("/queries/WriteInMarks", params={"id": cid})
+    assert marked.status_code == 200
+    assert marked.json()["body"]["choice"] == "write-in-pat"
+    assert marked.json()["body"]["status"] == "agreed"
     retry = _cmd(
         client,
         "RecordWriteInMarks",
@@ -193,5 +197,9 @@ def test_human_split_is_detected() -> None:
     q = client.get("/queries/WriteInDisagreement", params={"id": cid})
     assert q.status_code == 200
     assert q.json()["body"]["crop_id"] == cid
+    marks = client.get("/queries/WriteInMarks", params={"id": cid})
+    assert marks.status_code == 200
+    assert marks.json()["body"]["status"] == "disagreed"
+    assert marks.json()["body"]["choice"] is None
     missing = client.get("/queries/WriteInDisagreement", params={"id": "no-such"})
     assert missing.status_code == 404

@@ -252,6 +252,7 @@ paths:
               - VirtualShuffle
               - Mulligan
               - OccupancyTamper
+              - WriteInMarks
               - WriteInDisagreement
               - RLASampleBias
               - CanaryPage

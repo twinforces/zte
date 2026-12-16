@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — WriteInMarks query
+
+**What:** `GET /queries/WriteInMarks?id=` returns the human resolution for a crop. Split crops have `choice` null.
+
+**Why:** Recording marks without a read left the agreed name on the command response only.
+
+**How:** counting `app.py`; `pytest tests/harness/test_writein_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — WriteInDisagreement query
 
 **What:** `GET /queries/WriteInDisagreement?id=` returns the stored human split. Id is the crop id.

@@ -424,6 +424,14 @@ def create_app(
             if rec is None:
                 return _err("unknown_tamper", set_id, 404)
             return {"body": rec}
+        if name == "WriteInMarks":
+            crop_id = (id or "").strip()
+            if not crop_id:
+                return _err("missing_id", "query id is the crop_id", 400)
+            rec = app.state.writein_marks.get(crop_id)
+            if rec is None:
+                return _err("unknown_writein_marks", crop_id, 404)
+            return {"body": rec}
         if name == "WriteInDisagreement":
             crop_id = (id or "").strip()
             if not crop_id:

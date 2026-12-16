@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## WriteInMarks query (active)
+
+**What:** CQRS read for the human write-in choice.
+
+**Why:** The command stored the resolution; the query was missing.
+
+**How:** `GET /queries/WriteInMarks`; `pytest tests/harness/test_writein_http.py`.
+
+**Hash:** pending
+
 ## WriteInDisagreement query (active)
 
 **What:** CQRS read for split write-in humans.
