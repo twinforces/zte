@@ -8,7 +8,7 @@
 
 **How:** `scrub_from_wire`; `ZTE.ImageSubstitution.style_page_sha256`.
 
-**Hash:** pending
+**Hash:** `29e4a8640c3c3be4478336d372c8cc738e16d9cc`
 
 ## Ballot U is random (active)
 

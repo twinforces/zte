@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `layout.scrub_from_wire`; occupancy only on write-in ovals.
 
-**Hash:** pending
+**Hash:** `29e4a8640c3c3be4478336d372c8cc738e16d9cc`
 
 ## 2026-12-15 — Ballot sheet U is random, not UUIDv7
 
