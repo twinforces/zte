@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
 
-**Hash:** pending
+**Hash:** `34e75731e0bcd259968181735a27d5d6bb0d4b05`
 
 ## 2026-12-16 — Grafana RLASampleBias panel
 

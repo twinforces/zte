@@ -8,7 +8,7 @@
 
 **How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
 
-**Hash:** pending
+**Hash:** `34e75731e0bcd259968181735a27d5d6bb0d4b05`
 
 ## Grafana RLASampleBias panel (active)
 
