@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RLA occupancy from CounterAgreement
+
+**What:** Agreed occupancy lives in `MemoryOccupancy`. `GET /queries/OccupancyWires`. `RecordRLAComparison` looks up that wire. A clerk `cvr_wire` is 400. Disagreement or missing agreement is 409.
+
+**Why:** Letting the comparison command carry the CVR lets a clerk invent the bits the paper is judged against.
+
+**How:** `services/counting/occupancy.py`; counting and audit `app.py`; `pytest tests/harness/test_rla_sample.py tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RLA paper vs CVR comparison
 
 **What:** `RecordRLAComparison` takes two human paper reads and the published occupancy wire. Match records. Paper split → `ZTE.RLAPaperDisagreement`. Paper≠CVR → `ZTE.RLADiscrepancy`. No auto-expand. No mulligan.

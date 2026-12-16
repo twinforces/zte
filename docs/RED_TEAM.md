@@ -25,6 +25,7 @@ Outcome labels match the gist: **FAILURE** (no independent signal), **DETECTED**
 | Extra ballots inserted after check-in | DETECTED | Paper or electronic ballots added post-check-in |
 | Toxic precinct captain false checklist | DETECTED | Captain reports wrong turnout or wrong marks |
 | Biased RLA sample | DETECTED | Sample drawn or interpreted to favor one side |
+| Clerk-supplied RLA CVR wire | DETECTED | Comparison body cannot replace CounterAgreement occupancy |
 | Ghost / deceased voters left active | DETECTED | Tom Sawyer problem: dead-but-active records |
 | Selective scanner under-count | DETECTED | Scanner drops or under-counts one candidate |
 | One of three counters flips occupancy | DETECTED | A single `WireBallot` disagrees; no silent average |

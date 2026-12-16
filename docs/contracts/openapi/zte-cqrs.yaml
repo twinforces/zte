@@ -248,6 +248,7 @@ paths:
               - ImageSet
               - PrecinctClose
               - CounterAgreement
+              - OccupancyWires
               - CanaryPage
               - CanaryEnvelopeStatus
               - RLASample

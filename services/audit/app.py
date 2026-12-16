@@ -18,12 +18,14 @@ _HERE = Path(__file__).resolve().parent
 _REG = _HERE.parent / "registration"
 _OBS = _HERE.parent / "observability"
 _BB = _HERE.parent / "bulletin-board"
-for p in (_HERE, _REG, _OBS, _BB):
+_COUNT = _HERE.parent / "counting"
+for p in (_HERE, _REG, _OBS, _BB, _COUNT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
 from board import MemoryBulletinBoard
 from observability import from_env as obs_from_env
+from occupancy import MemoryOccupancy
 from observer import observer_report, public_index, utc_now
 from rla import compare_paper, draw_sample, expand_sample, order_matches
 
@@ -45,12 +47,19 @@ def _err(code: str, message: str, status: int, extra: dict | None = None) -> JSO
     return JSONResponse(status_code=status, content=content)
 
 
-def create_app(*, observability: Any | None = None, bulletin: Any | None = None) -> FastAPI:
+def create_app(
+    *,
+    observability: Any | None = None,
+    bulletin: Any | None = None,
+    occupancy: Any | None = None,
+) -> FastAPI:
     obs = observability if observability is not None else obs_from_env()
     board = bulletin if bulletin is not None else MemoryBulletinBoard()
+    occ = occupancy if occupancy is not None else MemoryOccupancy()
     app = FastAPI(title="ZTE audit")
     app.state.observability = obs
     app.state.bulletin = board
+    app.state.occupancy = occ
     app.state.reports: list[dict] = []
     app.state.samples: dict[str, dict] = {}
     app.state.comparisons: dict[str, dict] = {}
@@ -203,16 +212,40 @@ def create_app(*, observability: Any | None = None, bulletin: Any | None = None)
         if name == "RecordRLAComparison":
             sid = (body.get("sample_id") or "").strip()
             ballot_id = (body.get("ballot_id") or "").strip()
-            cvr = body.get("cvr_wire") or {}
             paper = body.get("paper_marks") or []
             rec = app.state.samples.get(sid)
             if rec is None:
                 return _err("unknown_sample", sid, 404)
-            if not ballot_id or not isinstance(cvr, dict) or not isinstance(paper, list):
+            if body.get("cvr_wire") is not None:
+                return _err(
+                    "clerk_cvr_forbidden",
+                    "occupancy bits come from CounterAgreement, not the command body",
+                    400,
+                )
+            if not ballot_id or not isinstance(paper, list):
                 return _err(
                     "missing_field",
-                    "body.sample_id, ballot_id, cvr_wire, paper_marks required",
+                    "body.sample_id, ballot_id, and paper_marks required",
                     400,
+                )
+            if ballot_id not in (rec.get("order") or []):
+                return _err("not_in_sample", ballot_id, 400)
+            set_id = rec.get("image_set_id") or ""
+            st = occ.agreement_status(set_id)
+            if st == "disagreed":
+                return _err(
+                    "counter_disagreement",
+                    "counters disagree; no occupancy to audit",
+                    409,
+                )
+            cvr = occ.agreed_wire(set_id, ballot_id)
+            if cvr is None:
+                if st == "agreed":
+                    return _err("unknown_occupancy_sheet", ballot_id, 404)
+                return _err(
+                    "no_agreed_occupancy",
+                    "need three matching occupancy reports",
+                    409,
                 )
             try:
                 out = compare_paper(

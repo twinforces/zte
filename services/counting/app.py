@@ -27,6 +27,7 @@ for p in (_HERE, _REG, _OBS):
 from agree import compare_occupancy, utc_now
 from nist_out import compare_counter_reports
 from observability import from_env as obs_from_env
+from occupancy import MemoryOccupancy
 from virtual_shuffle import virtual_shuffle
 from writein import crop_occupied_writeins, resolve_writein_humans
 
@@ -88,10 +89,12 @@ def decide_agreement(rows: list[dict], image_set_id: str) -> dict:
     return out
 
 
-def create_app(*, observability: Any | None = None) -> FastAPI:
+def create_app(*, observability: Any | None = None, occupancy: Any | None = None) -> FastAPI:
     obs = observability if observability is not None else obs_from_env()
+    occ = occupancy if occupancy is not None else MemoryOccupancy()
     app = FastAPI(title="ZTE counting")
     app.state.observability = obs
+    app.state.occupancy = occ
     app.state.reports: dict[str, list[dict]] = {}
     app.state.agreements: dict[str, dict] = {}
     app.state.disagreements: dict[str, dict] = {}
@@ -197,12 +200,16 @@ def create_app(*, observability: Any | None = None) -> FastAPI:
             app.state.agreements[set_id] = out["agreement"]
             if out["disagreement"] is not None:
                 app.state.disagreements[set_id] = out["disagreement"]
+                occ.put_disagreed(set_id)
                 return _err(
                     "counter_disagreement",
                     "counters disagree; no silent average",
                     409,
                     extra={"body": out["disagreement"]},
                 )
+            wires_agreed = bucket[0].get("wires")
+            if wires_agreed:
+                occ.put_agreed(set_id, wires_agreed)
             return {
                 "accepted": True,
                 "status": "accepted",
@@ -349,6 +356,27 @@ def create_app(*, observability: Any | None = None) -> FastAPI:
             if dis is not None:
                 payload["disagreement"] = dis
             return payload
+        if name == "OccupancyWires":
+            set_id = (id or "").strip()
+            if not set_id:
+                return _err("missing_id", "query id is the image_set_id", 400)
+            st = occ.agreement_status(set_id)
+            if st == "disagreed":
+                return _err(
+                    "counter_disagreement",
+                    "counters disagree; no occupancy to audit",
+                    409,
+                )
+            wires = occ.agreed_wires(set_id)
+            if wires is None:
+                return _err("no_agreed_occupancy", "need three matching occupancy reports", 409)
+            return {
+                "body": {
+                    "@type": "ZTE.OccupancyWires",
+                    "image_set_id": set_id,
+                    "wires": wires,
+                }
+            }
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app

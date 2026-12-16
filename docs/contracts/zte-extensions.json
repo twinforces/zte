@@ -235,6 +235,20 @@
         "decided_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
       }
     },
+    "ZTE.OccupancyWires": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "image_set_id", "wires"],
+      "properties": {
+        "@type": { "const": "ZTE.OccupancyWires" },
+        "image_set_id": { "type": "string" },
+        "wires": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Agreed occupancy WireBallot list. RLA reads this, not a clerk CVR body."
+        }
+      }
+    },
     "ZTE.VirtualShuffle": {
       "type": "object",
       "additionalProperties": false,

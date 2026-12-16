@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RLA occupancy from CounterAgreement (active)
+
+**What:** RLA paper reads against occupancy published by three matching counters, not a clerk body.
+
+**Why:** A clerk-chosen CVR wire is the biased-interpretation attack after a fair sample.
+
+**How:** `MemoryOccupancy` shared by counting and audit; `OccupancyWires`; `clerk_cvr_forbidden`.
+
+**Hash:** pending
+
 ## RLA paper vs CVR comparison (active)
 
 **What:** Two humans vs published occupancy on a sampled `U`. Disagreement DETECTED. Expand stays a command.

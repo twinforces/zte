@@ -9,11 +9,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from board import MemoryBulletinBoard
+from occupancy import MemoryOccupancy
 from rla import comparison_n, permute_ids
 from virtual_shuffle import permute_committed
 from uuidv7 import uuid_version
 
 _APP = Path(__file__).resolve().parents[2] / "services" / "audit" / "app.py"
+_COUNT = Path(__file__).resolve().parents[2] / "services" / "counting" / "app.py"
 _RLA = Path(__file__).resolve().parents[2] / "services" / "audit" / "rla.py"
 
 IDS = [f"U-{i}" for i in range(1, 81)]
@@ -24,6 +26,14 @@ MARGIN = 0.10
 
 def _create_app():
     spec = importlib.util.spec_from_file_location("zte_audit_app_rla", _APP)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.create_app
+
+
+def _create_counting_app():
+    spec = importlib.util.spec_from_file_location("zte_counting_app_rla", _COUNT)
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -149,8 +159,17 @@ def _wire(u: str, marked: str) -> dict:
     }
 
 
+def _paper(u: str, marked: str) -> list[dict]:
+    return [
+        {"actor_id": "a", "wire": _wire(u, marked)},
+        {"actor_id": "b", "wire": _wire(u, marked)},
+    ]
+
+
 def test_paper_matches_cvr_and_mismatch_is_detected() -> None:
-    client = TestClient(_create_app()())
+    occ = MemoryOccupancy()
+    occ.put_agreed("set-cmp", [_wire(u, "dan") for u in IDS])
+    client = TestClient(_create_app()(occupancy=occ))
     drawn = _cmd(
         client,
         "DrawRLASample",
@@ -169,45 +188,21 @@ def test_paper_matches_cvr_and_mismatch_is_detected() -> None:
     ok = _cmd(
         client,
         "RecordRLAComparison",
-        {
-            "sample_id": sid,
-            "ballot_id": u,
-            "cvr_wire": _wire(u, "dan"),
-            "paper_marks": [
-                {"actor_id": "a", "wire": _wire(u, "dan")},
-                {"actor_id": "b", "wire": _wire(u, "dan")},
-            ],
-        },
+        {"sample_id": sid, "ballot_id": u, "paper_marks": _paper(u, "dan")},
     )
     assert ok.status_code == 200, ok.text
     assert ok.json()["body"]["status"] == "match"
     retry = _cmd(
         client,
         "RecordRLAComparison",
-        {
-            "sample_id": sid,
-            "ballot_id": u,
-            "cvr_wire": _wire(u, "dan"),
-            "paper_marks": [
-                {"actor_id": "a", "wire": _wire(u, "dan")},
-                {"actor_id": "b", "wire": _wire(u, "dan")},
-            ],
-        },
+        {"sample_id": sid, "ballot_id": u, "paper_marks": _paper(u, "dan")},
     )
     assert retry.status_code == 200
     u2 = rec["order"][1]
     bad = _cmd(
         client,
         "RecordRLAComparison",
-        {
-            "sample_id": sid,
-            "ballot_id": u2,
-            "cvr_wire": _wire(u2, "dan"),
-            "paper_marks": [
-                {"actor_id": "a", "wire": _wire(u2, "ada")},
-                {"actor_id": "b", "wire": _wire(u2, "ada")},
-            ],
-        },
+        {"sample_id": sid, "ballot_id": u2, "paper_marks": _paper(u2, "ada")},
     )
     assert bad.status_code == 409
     assert bad.json()["code"] == "rla_discrepancy"
@@ -216,16 +211,16 @@ def test_paper_matches_cvr_and_mismatch_is_detected() -> None:
     assert listed["n"] == n0
     assert listed["mismatch_count"] == 1
     assert listed["mismatched_ballot_ids"] == [u2]
+    u3 = rec["order"][2]
     split = _cmd(
         client,
         "RecordRLAComparison",
         {
             "sample_id": sid,
-            "ballot_id": rec["order"][2],
-            "cvr_wire": _wire(rec["order"][2], "dan"),
+            "ballot_id": u3,
             "paper_marks": [
-                {"actor_id": "a", "wire": _wire(rec["order"][2], "dan")},
-                {"actor_id": "b", "wire": _wire(rec["order"][2], "ada")},
+                {"actor_id": "a", "wire": _wire(u3, "dan")},
+                {"actor_id": "b", "wire": _wire(u3, "ada")},
             ],
         },
     )
@@ -237,14 +232,148 @@ def test_paper_matches_cvr_and_mismatch_is_detected() -> None:
         {
             "sample_id": sid,
             "ballot_id": "U-not-drawn",
-            "cvr_wire": _wire("U-not-drawn", "dan"),
-            "paper_marks": [
-                {"actor_id": "a", "wire": _wire("U-not-drawn", "dan")},
-                {"actor_id": "b", "wire": _wire("U-not-drawn", "dan")},
-            ],
+            "paper_marks": _paper("U-not-drawn", "dan"),
         },
     )
     assert outside.status_code == 400
     assert outside.json()["code"] == "not_in_sample"
     race = _cmd(client, "TriggerMulligan", {"reason": "rla mismatch"})
     assert race.status_code == 404
+
+
+def test_clerk_cvr_wire_is_forbidden() -> None:
+    occ = MemoryOccupancy()
+    occ.put_agreed("set-clerk", [_wire(u, "dan") for u in IDS])
+    client = TestClient(_create_app()(occupancy=occ))
+    rec = _cmd(
+        client,
+        "DrawRLASample",
+        {
+            "seed": "beacon-5",
+            "alpha": ALPHA,
+            "diluted_margin": MARGIN,
+            "image_set_id": "set-clerk",
+            "ids": IDS,
+        },
+    ).json()["body"]
+    u = rec["order"][0]
+    r = _cmd(
+        client,
+        "RecordRLAComparison",
+        {
+            "sample_id": rec["id"],
+            "ballot_id": u,
+            "cvr_wire": _wire(u, "ada"),
+            "paper_marks": _paper(u, "ada"),
+        },
+    )
+    assert r.status_code == 400
+    assert r.json()["code"] == "clerk_cvr_forbidden"
+
+
+def test_rla_needs_agreed_occupancy() -> None:
+    client = TestClient(_create_app()())
+    rec = _cmd(
+        client,
+        "DrawRLASample",
+        {
+            "seed": "beacon-6",
+            "alpha": ALPHA,
+            "diluted_margin": MARGIN,
+            "image_set_id": "set-none",
+            "ids": IDS,
+        },
+    ).json()["body"]
+    u = rec["order"][0]
+    missing = _cmd(
+        client,
+        "RecordRLAComparison",
+        {"sample_id": rec["id"], "ballot_id": u, "paper_marks": _paper(u, "dan")},
+    )
+    assert missing.status_code == 409
+    assert missing.json()["code"] == "no_agreed_occupancy"
+    occ = MemoryOccupancy()
+    occ.put_disagreed("set-split")
+    split_client = TestClient(_create_app()(occupancy=occ))
+    split_rec = _cmd(
+        split_client,
+        "DrawRLASample",
+        {
+            "seed": "beacon-7",
+            "alpha": ALPHA,
+            "diluted_margin": MARGIN,
+            "image_set_id": "set-split",
+            "ids": IDS,
+        },
+    ).json()["body"]
+    disagreed = _cmd(
+        split_client,
+        "RecordRLAComparison",
+        {
+            "sample_id": split_rec["id"],
+            "ballot_id": split_rec["order"][0],
+            "paper_marks": _paper(split_rec["order"][0], "dan"),
+        },
+    )
+    assert disagreed.status_code == 409
+    assert disagreed.json()["code"] == "counter_disagreement"
+
+
+def test_rla_reads_counting_counter_agreement() -> None:
+    occ = MemoryOccupancy()
+    counting = TestClient(_create_counting_app()(occupancy=occ))
+    audit = TestClient(_create_app()(occupancy=occ))
+    wires = [_wire(u, "dan") for u in IDS]
+    for counter_id in ("cpp", "go", "rust"):
+        r = _cmd(
+            counting,
+            "RecordCounterReport",
+            {"counter_id": counter_id, "image_set_id": "set-share", "wires": wires},
+        )
+        assert r.status_code == 200, r.text
+    listed = counting.get("/queries/OccupancyWires", params={"id": "set-share"})
+    assert listed.status_code == 200
+    rec = _cmd(
+        audit,
+        "DrawRLASample",
+        {
+            "seed": "beacon-8",
+            "alpha": ALPHA,
+            "diluted_margin": MARGIN,
+            "image_set_id": "set-share",
+            "ids": IDS,
+        },
+    ).json()["body"]
+    u = rec["order"][0]
+    ok = _cmd(
+        audit,
+        "RecordRLAComparison",
+        {"sample_id": rec["id"], "ballot_id": u, "paper_marks": _paper(u, "dan")},
+    )
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["body"]["status"] == "match"
+
+
+def test_agreed_occupancy_missing_sheet_is_unknown() -> None:
+    occ = MemoryOccupancy()
+    occ.put_agreed("set-miss", [_wire("U-only", "dan")])
+    client = TestClient(_create_app()(occupancy=occ))
+    rec = _cmd(
+        client,
+        "DrawRLASample",
+        {
+            "seed": "beacon-9",
+            "alpha": ALPHA,
+            "diluted_margin": MARGIN,
+            "image_set_id": "set-miss",
+            "ids": IDS,
+        },
+    ).json()["body"]
+    u = rec["order"][0]
+    r = _cmd(
+        client,
+        "RecordRLAComparison",
+        {"sample_id": rec["id"], "ballot_id": u, "paper_marks": _paper(u, "dan")},
+    )
+    assert r.status_code == 404
+    assert r.json()["code"] == "unknown_occupancy_sheet"

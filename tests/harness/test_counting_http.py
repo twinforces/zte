@@ -94,6 +94,10 @@ def test_three_matching_occupancy_reports_agree() -> None:
     assert q.json()["body"]["status"] == "agreed"
     assert q.json()["body"]["counter_ids"] == ["cpp", "go", "rust"]
     assert "disagreement" not in q.json()
+    wires = client.get("/queries/OccupancyWires", params={"id": "set-1"})
+    assert wires.status_code == 200
+    assert wires.json()["body"]["@type"] == "ZTE.OccupancyWires"
+    assert wires.json()["body"]["wires"][0]["ballot_id"] == "U-FIX-1"
 
 
 def test_flipped_occupancy_is_detected_no_average() -> None:
@@ -110,6 +114,9 @@ def test_flipped_occupancy_is_detected_no_average() -> None:
     assert q.status_code == 200
     assert q.json()["body"]["status"] == "disagreed"
     assert q.json()["disagreement"]["@type"] == "ZTE.CounterDisagreement"
+    occ = client.get("/queries/OccupancyWires", params={"id": "set-1"})
+    assert occ.status_code == 409
+    assert occ.json()["code"] == "counter_disagreement"
 
 
 def test_nist_hash_mismatch_is_detected() -> None:
