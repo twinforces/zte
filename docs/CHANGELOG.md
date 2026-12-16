@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OccupancyDriver HTTP
+
+**What:** `OccupancyDriver` port. Counting still writes `MemoryOccupancy`. Audit reads `HttpOccupancyDriver` `GET /queries/OccupancyWires`. `ZTE_COUNTING_URL` unset stays memory.
+
+**Why:** Sharing an in-process map is a test trick. Live audit must not invent occupancy, and must not take a clerk body.
+
+**How:** `services/counting/occupancy.py`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RLA occupancy from CounterAgreement
 
 **What:** Agreed occupancy lives in `MemoryOccupancy`. `GET /queries/OccupancyWires`. `RecordRLAComparison` looks up that wire. A clerk `cvr_wire` is 400. Disagreement or missing agreement is 409.

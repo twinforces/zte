@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OccupancyDriver HTTP (active)
+
+**What:** Audit fetches agreed occupancy from counting over HTTP. Memory stays the harness.
+
+**Why:** A shared Python object is not a county deployment.
+
+**How:** `HttpOccupancyDriver`; `ZTE_COUNTING_URL`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## RLA occupancy from CounterAgreement (active)
 
 **What:** RLA paper reads against occupancy published by three matching counters, not a clerk body.

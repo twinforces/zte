@@ -1,6 +1,17 @@
-"""Agreed occupancy bits. RLA reads this, not a clerk-supplied CVR wire."""
+"""OccupancyDriver: agreed occupancy bits. RLA reads this, not a clerk CVR."""
 
 from __future__ import annotations
+
+import os
+from typing import Any, Protocol
+
+
+class OccupancyDriver(Protocol):
+    def agreement_status(self, image_set_id: str) -> str | None: ...
+
+    def agreed_wire(self, image_set_id: str, ballot_id: str) -> dict | None: ...
+
+    def agreed_wires(self, image_set_id: str) -> list[dict] | None: ...
 
 
 class MemoryOccupancy:
@@ -34,3 +45,60 @@ class MemoryOccupancy:
         if self._status.get(image_set_id) != "agreed":
             return None
         return list((self._wires.get(image_set_id) or {}).values())
+
+
+class HttpOccupancyDriver:
+    """Audit GET /queries/OccupancyWires on counting. No clerk body. No shared map."""
+
+    def __init__(self, get: Any) -> None:
+        self._get = get
+
+    @classmethod
+    def from_url(cls, base_url: str) -> HttpOccupancyDriver:
+        import httpx
+
+        client = httpx.Client(base_url=base_url.rstrip("/"), timeout=10.0)
+        return cls(lambda path, params: client.get(path, params=params))
+
+    def _query(self, image_set_id: str) -> tuple[int, dict]:
+        r = self._get("/queries/OccupancyWires", {"id": image_set_id})
+        try:
+            body = r.json()
+        except Exception:
+            body = {}
+        if not isinstance(body, dict):
+            body = {}
+        return r.status_code, body
+
+    def agreement_status(self, image_set_id: str) -> str | None:
+        code, body = self._query(image_set_id)
+        if code == 200:
+            return "agreed"
+        if body.get("code") == "counter_disagreement":
+            return "disagreed"
+        return None
+
+    def agreed_wires(self, image_set_id: str) -> list[dict] | None:
+        code, body = self._query(image_set_id)
+        if code != 200:
+            return None
+        wires = (body.get("body") or {}).get("wires")
+        if not isinstance(wires, list):
+            return None
+        return wires
+
+    def agreed_wire(self, image_set_id: str, ballot_id: str) -> dict | None:
+        wires = self.agreed_wires(image_set_id)
+        if wires is None:
+            return None
+        for w in wires:
+            if (w or {}).get("ballot_id") == ballot_id:
+                return w
+        return None
+
+
+def from_env() -> OccupancyDriver:
+    url = os.environ.get("ZTE_COUNTING_URL", "").strip()
+    if url:
+        return HttpOccupancyDriver.from_url(url)
+    return MemoryOccupancy()

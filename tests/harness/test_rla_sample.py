@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from board import MemoryBulletinBoard
-from occupancy import MemoryOccupancy
+from occupancy import HttpOccupancyDriver, MemoryOccupancy, from_env as occupancy_from_env
 from rla import comparison_n, permute_ids
 from virtual_shuffle import permute_committed
 from uuidv7 import uuid_version
@@ -377,3 +377,70 @@ def test_agreed_occupancy_missing_sheet_is_unknown() -> None:
     )
     assert r.status_code == 404
     assert r.json()["code"] == "unknown_occupancy_sheet"
+
+
+def test_http_occupancy_driver_reads_counting_not_shared_memory() -> None:
+    counting = TestClient(_create_counting_app()())
+    drv = HttpOccupancyDriver(lambda path, params: counting.get(path, params=params))
+    assert drv.agreement_status("set-http") is None
+    wires = [_wire(u, "dan") for u in IDS]
+    for counter_id in ("cpp", "go", "rust"):
+        r = _cmd(
+            counting,
+            "RecordCounterReport",
+            {"counter_id": counter_id, "image_set_id": "set-http", "wires": wires},
+        )
+        assert r.status_code == 200, r.text
+    assert drv.agreement_status("set-http") == "agreed"
+    assert drv.agreed_wire("set-http", "U-1")["ballot_id"] == "U-1"
+    audit = TestClient(_create_app()(occupancy=drv))
+    rec = _cmd(
+        audit,
+        "DrawRLASample",
+        {
+            "seed": "beacon-10",
+            "alpha": ALPHA,
+            "diluted_margin": MARGIN,
+            "image_set_id": "set-http",
+            "ids": IDS,
+        },
+    ).json()["body"]
+    u = rec["order"][0]
+    ok = _cmd(
+        audit,
+        "RecordRLAComparison",
+        {"sample_id": rec["id"], "ballot_id": u, "paper_marks": _paper(u, "dan")},
+    )
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["body"]["status"] == "match"
+
+
+def test_http_occupancy_driver_maps_disagreement() -> None:
+    counting = TestClient(_create_counting_app()())
+    drv = HttpOccupancyDriver(lambda path, params: counting.get(path, params=params))
+    wires = [_wire(u, "dan") for u in IDS[:2]]
+    flipped = [_wire(u, "ada") for u in IDS[:2]]
+    assert _cmd(
+        counting,
+        "RecordCounterReport",
+        {"counter_id": "cpp", "image_set_id": "set-http-bad", "wires": wires},
+    ).status_code == 200
+    assert _cmd(
+        counting,
+        "RecordCounterReport",
+        {"counter_id": "go", "image_set_id": "set-http-bad", "wires": wires},
+    ).status_code == 200
+    third = _cmd(
+        counting,
+        "RecordCounterReport",
+        {"counter_id": "rust", "image_set_id": "set-http-bad", "wires": flipped},
+    )
+    assert third.status_code == 409
+    assert drv.agreement_status("set-http-bad") == "disagreed"
+    assert drv.agreed_wires("set-http-bad") is None
+
+
+def test_occupancy_from_env_stays_memory_without_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ZTE_COUNTING_URL", raising=False)
+    occ = occupancy_from_env()
+    assert type(occ).__name__ == "MemoryOccupancy"

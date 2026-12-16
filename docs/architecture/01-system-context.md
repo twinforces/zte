@@ -26,6 +26,7 @@ flowchart TB
     ImagingDriver
     OracleDriver
     CounterDriver
+    OccupancyDriver
     BulletinBoardDriver
     NotificationDriver
     ObjectStoreDriver
