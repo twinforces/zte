@@ -74,6 +74,12 @@ class ObservedOccupancyDriver:
         self._call("put_disagreed", lambda: put(image_set_id))
 
 
+def observe_occupancy(inner: OccupancyDriver, obs: Any) -> OccupancyDriver:
+    if isinstance(inner, ObservedOccupancyDriver):
+        return inner
+    return ObservedOccupancyDriver(inner, obs)
+
+
 class MemoryOccupancy:
     """Harness and in-process counting. Status is agreed / disagreed / missing."""
 

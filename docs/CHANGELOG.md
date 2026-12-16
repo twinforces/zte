@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Counting wraps OccupancyDriver
+
+**What:** Counting `create_app` wraps occupancy in `ObservedOccupancyDriver`. Agreement writes `put_agreed.OccupancyDriver` with no set id.
+
+**Why:** The wrapper was only a pytest object.
+
+**How:** `observe_occupancy`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Occupancy put meters
 
 **What:** `ObservedOccupancyDriver` forwards `put_agreed` / `put_disagreed` as `put_agreed.OccupancyDriver`. Image-set ids are not tags.

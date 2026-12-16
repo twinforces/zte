@@ -29,7 +29,7 @@ from agree import compare_occupancy, utc_now
 from board import MemoryBulletinBoard
 from nist_out import compare_counter_reports
 from observability import from_env as obs_from_env, observe_http
-from occupancy import MemoryOccupancy, occupancy_wires_doc
+from occupancy import MemoryOccupancy, observe_occupancy, occupancy_wires_doc
 from virtual_shuffle import virtual_shuffle
 from writein import crop_occupied_writeins, resolve_writein_humans
 
@@ -99,6 +99,7 @@ def create_app(
 ) -> FastAPI:
     obs = observability if observability is not None else obs_from_env()
     occ = occupancy if occupancy is not None else MemoryOccupancy()
+    occ = observe_occupancy(occ, obs)
     board = bulletin if bulletin is not None else MemoryBulletinBoard()
     app = FastAPI(title="ZTE counting")
     app.state.observability = obs

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Counting wraps OccupancyDriver (active)
+
+**What:** Live counting occupancy calls are metered.
+
+**Why:** A wrapper nobody installs is theater.
+
+**How:** `observe_occupancy`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## Occupancy put meters (active)
 
 **What:** Occupancy writes meter without `U` or set ids.

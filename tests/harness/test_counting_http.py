@@ -84,6 +84,19 @@ def test_health_and_hard_delete_and_xml() -> None:
     assert not any(c["name"] == "zte.http" for c in obs.counts)
 
 
+def test_counting_put_agreed_meter_omits_set_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    _cmd(client, "RecordCounterReport", _report("cpp"))
+    _cmd(client, "RecordCounterReport", _report("go"))
+    assert _cmd(client, "RecordCounterReport", _report("rust")).status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "put_agreed.OccupancyDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-1" not in blob
+    assert "U-FIX-1" not in blob
+
+
 def test_three_matching_occupancy_reports_agree() -> None:
     client = TestClient(_create_app()())
     assert _cmd(client, "RecordCounterReport", _report("cpp")).status_code == 200
