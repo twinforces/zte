@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## QR names the sheet (active)
+
+**What:** Dual-scan reads `{U}/p{page}` (or the signed payload) off each PNG.
+
+**Why:** A clerk-typed `U` is not camera evidence. The paper is.
+
+**How:** `services/capture/qr_read.py` (OpenCV `QRCodeDetector`); `CommitImagePair` requires both cameras to see the same `U`.
+
+**Hash:** pending
+
 ## Dual-scan WireBallot (active)
 
 **What:** Two camera PNGs become mark/no-mark wires. Equal bits commit; mismatch is an event.

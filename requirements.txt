@@ -7,3 +7,4 @@ pyyaml>=6
 pillow>=11
 segno>=1.6
 cryptography>=44
+opencv-python-headless>=4.8

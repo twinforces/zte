@@ -7,6 +7,7 @@ from io import BytesIO
 from PIL import Image, ImageDraw
 
 from layout import HEIGHT, WIDTH, cached_style_page
+from qr_read import read_printed_code
 from uuidv7 import uuidv4
 
 DEFAULT_FILL = 0.10
@@ -120,7 +121,9 @@ def png_to_wire(
         for oid, _ in rows:
             marks.append({"option_id": oid, "state": states[oid]})
     marks.sort(key=lambda m: m["option_id"])
-    ballot_id = printed_code or book.get("printed_code") or ""
+    ballot_id = printed_code or ""
+    if not ballot_id:
+        ballot_id = read_printed_code(png, book)
     return {
         "@type": "ZTE.WireBallot",
         "id": uuidv4(),

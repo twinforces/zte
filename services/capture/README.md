@@ -13,4 +13,4 @@ The Epson ET-2750 on the lab LAN is **platen** AirScan (JPEG/PDF, no PNG, no ADF
 
 Run: `ZTE_ESCL_URL=https://192.168.7.43 uvicorn app:app --app-dir services/capture --port 8001`.
 
-Still later: QR from the camera PNG, fiducial warp, public image publication, `RecordImageSubstitution` HTTP.
+Still later: fiducial warp of a skewed platen photo, public image publication, `RecordImageSubstitution` HTTP.

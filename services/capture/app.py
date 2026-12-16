@@ -20,6 +20,7 @@ for p in (_HERE, _BALLOT):
 from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, utc_now
 from object_store import MemoryObjectStore, sha256_hex
+from qr_read import read_printed_code
 from wire_read import DEFAULT_FILL, png_to_wire, wires_agree
 
 SPEC_PATH = (
@@ -180,10 +181,33 @@ def create_app(
                 png_b = store.get(sha_b)
             except KeyError as e:
                 return _err("missing_object", str(e), 404)
-            printed = (body.get("printed_code") or book.get("printed_code") or "").strip()
             knobs = body.get("knobs") or {}
             threshold = float(knobs.get("mark_fill_threshold") or DEFAULT_FILL)
             vote_for = body.get("vote_for") or {}
+            try:
+                ua = read_printed_code(png_a, book)
+                ub = read_printed_code(png_b, book)
+            except ValueError as e:
+                return _err("qr_unreadable", str(e), 400)
+            if ua != ub:
+                rec = {
+                    "@type": "ZTE.ScanDisagreement",
+                    "pair_id": body.get("pair_id") or utc_now(),
+                    "png_sha256_a": sha_a,
+                    "png_sha256_b": sha_b,
+                    "detected_at": utc_now(),
+                }
+                app.state.disagreements.append(rec)
+                return JSONResponse(
+                    status_code=409,
+                    content={
+                        "@type": "ZTE.Error",
+                        "code": "dual_scan_mismatch",
+                        "message": "cameras disagree on sheet U",
+                        "body": rec,
+                    },
+                )
+            printed = ua
             try:
                 wire_a = png_to_wire(
                     png_a,

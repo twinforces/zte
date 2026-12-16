@@ -118,7 +118,6 @@ def test_commit_image_pair_http() -> None:
                 "pair_id": "pair-1",
                 "png_sha256_a": a,
                 "png_sha256_b": b,
-                "printed_code": book["printed_code"],
                 "book": book,
                 "vote_for": {"mayor": 1},
             }
@@ -134,7 +133,6 @@ def test_commit_image_pair_http() -> None:
                 "pair_id": "pair-2",
                 "png_sha256_a": a,
                 "png_sha256_b": c,
-                "printed_code": book["printed_code"],
                 "book": book,
                 "vote_for": {"mayor": 1},
             }

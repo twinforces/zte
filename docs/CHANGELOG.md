@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — QR off the glass names U
+
+**What:** Capture decodes the sheet QR. Dual-scan mismatches if the two cameras read different Us. Clerk `printed_code` is not the identity.
+
+**Why:** The paper is the name. A typed field is not.
+
+**How:** `qr_read.py` + OpenCV; unsigned `{U}/p{page}` and signed `{U}/p{page}.{sig}`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Dual-scan agrees on vote boxes
 
 **What:** `CommitImagePair` reads each PNG to a `ZTE.WireBallot` and commits only when the bits match. Margin dust is ignored. A mark flip is `ZTE.ScanDisagreement`.
