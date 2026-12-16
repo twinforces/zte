@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** audit `app.py`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `0e2c53405590fc6f2eebfc1bb7f4a7441384ddd8`
 
 ## 2026-12-16 — Publish mulligan decision
 
