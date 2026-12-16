@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `escl.py`, `qr_read.py`, `test_capture_escl.py`, `tests/harness/kitchen/`, `scripts/ten_ballot.py`. ImagingDriver note.
 
-**Hash:** pending
+**Hash:** `4255cb547dfa083bd2ef335cb18e47eac75d065d`
 
 ## 2026-12-16 — Rules gist #16: canary slip QR and bind hash
 

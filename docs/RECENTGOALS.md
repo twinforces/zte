@@ -8,7 +8,7 @@
 
 **How:** `EsclImagingDriver`; `ten_ballot.py ingest`; replay `test_kitchen_scans_replay_as_camera_evidence`.
 
-**Hash:** pending
+**Hash:** `4255cb547dfa083bd2ef335cb18e47eac75d065d`
 
 ## Rules gist #16 canary bind (active)
 
