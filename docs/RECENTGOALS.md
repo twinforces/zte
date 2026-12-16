@@ -8,7 +8,7 @@
 
 **How:** stamp `obs` on `FabricLedgerDriver`; `pytest tests/harness/test_fabric_ledger.py`.
 
-**Hash:** pending
+**Hash:** `6d592e4fb7be831088a069d09f0847d6578425b7`
 
 ## Services wrap BulletinBoardDriver (active)
 

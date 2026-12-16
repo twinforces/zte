@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** stamp `obs` before `attach_fabric`; `pytest tests/harness/test_fabric_ledger.py`.
 
-**Hash:** pending
+**Hash:** `6d592e4fb7be831088a069d09f0847d6578425b7`
 
 ## 2026-12-16 — Services wrap BulletinBoardDriver
 
