@@ -27,6 +27,20 @@ def test_capture_get_is_no_store() -> None:
     assert r.headers.get("Cache-Control") == "no-store"
 
 
+def test_scan_next_command_meter_omits_digest() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_capture_create_app()(observability=obs))
+    r = client.post("/commands/ScanNext", json={"body": {"source": "lab"}})
+    assert r.status_code == 409
+    names = [c["name"] for c in obs.counts]
+    assert "command.ScanNext" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "lab" not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+
+
 def test_list_captures_and_capabilities_query_meters_omit_device() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(_capture_create_app()(observability=obs))

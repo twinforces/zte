@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ScanNext command meter omits digest
+
+**What:** `POST /commands/ScanNext` records `command.ScanNext`. Digests and source names are not tags.
+
+**Why:** Hopper empties must not fan out per file.
+
+**How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OccupancyDriver get error omits set id
 
 **What:** A failed occupancy get counts `agreed_wires.OccupancyDriver.error`. Set id is not a tag.

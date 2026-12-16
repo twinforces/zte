@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ScanNext command meter omits digest (active)
+
+**What:** ScanNext command timers omit digests and source names.
+
+**Why:** Empty hopper is a rate, not a series per file.
+
+**How:** `command.ScanNext`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## OccupancyDriver get error omits set id (active)
 
 **What:** Occupancy get failures are a count without set ids.
