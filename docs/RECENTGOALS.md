@@ -8,7 +8,7 @@
 
 **How:** `sheet_sign.py`; `IssueBallotSheet`; `BallotIssuePublicKey`. Demo key, not PIV.
 
-**Hash:** pending
+**Hash:** `70103979ea868715d57e77e9d275724761a47832`
 
 ## Scrub from cached style (active)
 

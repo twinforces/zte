@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `sheet_sign.py` Ed25519 PLACEHOLDER (not FIPS 201). `/official` Issue signed U.
 
-**Hash:** pending
+**Hash:** `70103979ea868715d57e77e9d275724761a47832`
 
 ## 2026-12-15 — Scrub marked ballots from the cached style
 
