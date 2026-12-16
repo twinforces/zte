@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/ObserverReportIndex`; `pytest tests/harness/test_observer_report.py`.
 
-**Hash:** pending
+**Hash:** `31aa01ca381adfd273d2ebd0f3c5c04c028ae6d1`
 
 ## RLAPaperDisagreement query (active)
 
