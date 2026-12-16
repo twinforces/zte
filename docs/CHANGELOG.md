@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [election-infrastructure gist](sources/election-infrastructure-gist.md); snapshot [raw](sources/election-infrastructure-gist-raw.md). Page https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
 
-**Hash:** pending
+**Hash:** `c0db5a9470dc76f8249c2facfe5a1e26cbdceaff`
 
 ## 2026-12-16 — One person, one successful vote
 

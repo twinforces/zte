@@ -8,7 +8,7 @@
 
 **How:** Public `Elections.md`; local snapshot in `docs/sources/`.
 
-**Hash:** pending
+**Hash:** `c0db5a9470dc76f8249c2facfe5a1e26cbdceaff`
 
 ## One person, one successful vote (active)
 
