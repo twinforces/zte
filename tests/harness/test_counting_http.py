@@ -95,6 +95,7 @@ def test_counting_put_agreed_meter_omits_set_id() -> None:
     blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
     assert "set-1" not in blob
     assert "U-FIX-1" not in blob
+    assert "publish.BulletinBoardDriver" in names
 
 
 def test_three_matching_occupancy_reports_agree() -> None:

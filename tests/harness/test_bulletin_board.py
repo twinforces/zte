@@ -11,10 +11,17 @@ from urllib.request import Request
 from fastapi.testclient import TestClient
 
 from app import create_app
-from board import MemoryBulletinBoard, ObservedBulletinBoard, bulletin_doc_id
+from board import MemoryBulletinBoard, ObservedBulletinBoard, bulletin_doc_id, observe_board
 from http_helpers import commit_register
 from observability import MemoryObservabilityDriver
 from opensearch_board import OpenSearchBulletinBoard
+
+
+def test_observe_board_is_idempotent() -> None:
+    obs = MemoryObservabilityDriver()
+    inner = MemoryBulletinBoard()
+    once = observe_board(inner, obs)
+    assert observe_board(once, obs) is once
 
 
 def test_observed_bulletin_meters_without_ids() -> None:

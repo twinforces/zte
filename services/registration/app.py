@@ -40,7 +40,7 @@ if str(_BALLOT_PROD) not in sys.path:
 _BB = Path(__file__).resolve().parents[1] / "bulletin-board"
 if str(_BB) not in sys.path:
     sys.path.insert(0, str(_BB))
-from board import MemoryBulletinBoard, roll_documents
+from board import MemoryBulletinBoard, observe_board, roll_documents
 from opensearch_board import OpenSearchBulletinBoard
 _OBS = Path(__file__).resolve().parents[1] / "observability"
 if str(_OBS) not in sys.path:
@@ -131,6 +131,7 @@ def create_app(
     printer = print_driver or MemoryPrintDriver()
     board = bulletin or MemoryBulletinBoard()
     obs = observability if observability is not None else obs_from_env()
+    board = observe_board(board, obs)
     app = FastAPI(title="ZTE registration")
     app.state.ledger = ledger
     app.state.print_driver = printer

@@ -14,6 +14,6 @@ The public must see aggregates and commitments without querying the permissioned
 
 Document ids are `DOC_IDS[@type]` plus `image_set_id` (or sample/crop id) when present, so two image sets do not overwrite. `ZTE.VirtualShuffle` also includes `counter_id`, so C++ and Go attestations do not clobber. `ZTE.RLADiscrepancy` and `ZTE.RLAPaperDisagreement` also include `ballot_id`, so two sheets in one sample do not clobber. `ZTE.Mulligan` also includes `recorded_at`, so two decisions on one set do not clobber. `latest(type)` is still the last write of that type.
 
-Meters wrap the port as `publish.BulletinBoardDriver` / `latest.BulletinBoardDriver` (`ObservedBulletinBoard`). Document ids and image-set ids are not tags.
+Meters wrap the port as `publish.BulletinBoardDriver` / `latest.BulletinBoardDriver` (`ObservedBulletinBoard`). Document ids and image-set ids are not tags. Services install this via `observe_board`.
 
 **Forbidden:** storing ordinary voter-ballot links; treating this store as the ledger.

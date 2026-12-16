@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Services wrap BulletinBoardDriver (active)
+
+**What:** All four CQRS services meter bulletin publish.
+
+**Why:** A wrapper only pytest constructed is theater.
+
+**How:** `observe_board`; `pytest tests/harness/test_bulletin_board.py tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## Audit wraps OccupancyDriver (active)
 
 **What:** Audit occupancy lookups are metered without `U`.

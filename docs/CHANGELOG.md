@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Services wrap BulletinBoardDriver
+
+**What:** Registration, capture, counting, and audit install `observe_board`. Publish meters `publish.BulletinBoardDriver` without document ids.
+
+**Why:** Four copies of a naked MemoryBulletinBoard would hide the hot path.
+
+**How:** `observe_board`; `pytest tests/harness/test_bulletin_board.py tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Audit wraps OccupancyDriver
 
 **What:** Audit `create_app` wraps occupancy. `GET OccupancyWires` records `agreed_wires.OccupancyDriver` without the set id.

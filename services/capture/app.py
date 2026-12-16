@@ -27,7 +27,7 @@ from observability import from_env as obs_from_env, observe_http
 _BB = Path(__file__).resolve().parents[1] / "bulletin-board"
 if str(_BB) not in sys.path:
     sys.path.insert(0, str(_BB))
-from board import MemoryBulletinBoard
+from board import MemoryBulletinBoard, observe_board
 from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, utc_now
 from object_store import MemoryObjectStore, sha256_hex
@@ -176,6 +176,7 @@ def create_app(
         note_commitment = from_env()
     obs = observability if observability is not None else obs_from_env()
     board = bulletin if bulletin is not None else MemoryBulletinBoard()
+    board = observe_board(board, obs)
     app = FastAPI(title="ZTE capture")
     app.state.store = store
     app.state.hopper = hopper

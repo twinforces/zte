@@ -36,6 +36,12 @@ class ObservedBulletinBoard:
         return self._call("latest", lambda: self.inner.latest(type_name))
 
 
+def observe_board(inner: BulletinBoardDriver, obs) -> BulletinBoardDriver:
+    if isinstance(inner, ObservedBulletinBoard):
+        return inner
+    return ObservedBulletinBoard(inner, obs)
+
+
 def bulletin_doc_id(doc: dict) -> str:
     """OpenSearch _id. Image sets must not clobber each other."""
     t = doc.get("@type") or ""

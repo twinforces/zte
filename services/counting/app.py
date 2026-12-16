@@ -26,7 +26,7 @@ for p in (_HERE, _REG, _OBS, _BB):
         sys.path.insert(0, str(p))
 
 from agree import compare_occupancy, utc_now
-from board import MemoryBulletinBoard
+from board import MemoryBulletinBoard, observe_board
 from nist_out import compare_counter_reports
 from observability import from_env as obs_from_env, observe_http
 from occupancy import MemoryOccupancy, observe_occupancy, occupancy_wires_doc
@@ -101,6 +101,7 @@ def create_app(
     occ = occupancy if occupancy is not None else MemoryOccupancy()
     occ = observe_occupancy(occ, obs)
     board = bulletin if bulletin is not None else MemoryBulletinBoard()
+    board = observe_board(board, obs)
     app = FastAPI(title="ZTE counting")
     app.state.observability = obs
     app.state.occupancy = occ

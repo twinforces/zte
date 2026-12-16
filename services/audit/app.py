@@ -23,7 +23,7 @@ for p in (_HERE, _REG, _OBS, _BB, _COUNT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from board import MemoryBulletinBoard
+from board import MemoryBulletinBoard, observe_board
 from observability import from_env as obs_from_env, observe_http
 from occupancy import (
     from_env as occupancy_from_env,
@@ -59,6 +59,7 @@ def create_app(
 ) -> FastAPI:
     obs = observability if observability is not None else obs_from_env()
     board = bulletin if bulletin is not None else MemoryBulletinBoard()
+    board = observe_board(board, obs)
     occ = occupancy if occupancy is not None else occupancy_from_env()
     occ = observe_occupancy(occ, obs)
     app = FastAPI(title="ZTE audit")
