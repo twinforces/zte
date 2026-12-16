@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ImageSet query meter omits path
+
+**What:** `GET /queries/ImageSet` records `query.ImageSet`. The path is not a tag.
+
+**Why:** The capture inventory is one series.
+
+**How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — CounterDisagreement query meter omits set id
 
 **What:** `GET /queries/CounterDisagreement?id=` records `query.CounterDisagreement`. The set id is not a tag.

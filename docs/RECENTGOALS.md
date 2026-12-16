@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ImageSet query meter omits path (active)
+
+**What:** ImageSet query timers omit the path.
+
+**Why:** One inventory query, one series.
+
+**How:** `query.ImageSet`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## CounterDisagreement query meter omits set id (active)
 
 **What:** CounterDisagreement query timers omit the set id.
