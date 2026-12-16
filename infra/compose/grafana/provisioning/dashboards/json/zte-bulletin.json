@@ -293,6 +293,24 @@
           "timeField": "shuffled_at"
         }
       ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "zte-opensearch" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 39 },
+      "id": 18,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "orientation": "auto", "textMode": "auto", "colorMode": "value", "graphMode": "none", "justifyMode": "auto" },
+      "title": "Scan disagreement (public copy)",
+      "type": "stat",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "@type:ZTE.ScanDisagreement",
+          "metrics": [{ "type": "count", "id": "1" }],
+          "bucketAggs": [],
+          "timeField": "detected_at"
+        }
+      ]
     }
   ],
   "schemaVersion": 39,

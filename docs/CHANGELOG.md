@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Grafana ScanDisagreement panel
+
+**What:** Public bulletin dashboard counts `ZTE.ScanDisagreement` from OpenSearch.
+
+**Why:** Naming camera mismatch in markdown is not a query.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Publish ScanDisagreement
 
 **What:** Dual-scan mismatch publishes `ZTE.ScanDisagreement` on the bulletin. Public copy is hashes and `pair_id`, not wires.

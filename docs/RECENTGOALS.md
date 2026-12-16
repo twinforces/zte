@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Grafana ScanDisagreement panel (active)
+
+**What:** Grafana queries dual-scan mismatches on the bulletin.
+
+**Why:** A camera split nobody can count is theater.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## Publish ScanDisagreement (active)
 
 **What:** Dual-scan mismatch lands on the bulletin without wire ballots.
