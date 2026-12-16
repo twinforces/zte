@@ -11,9 +11,32 @@ from urllib.request import Request
 from fastapi.testclient import TestClient
 
 from app import create_app
-from board import MemoryBulletinBoard, bulletin_doc_id
+from board import MemoryBulletinBoard, ObservedBulletinBoard, bulletin_doc_id
 from http_helpers import commit_register
+from observability import MemoryObservabilityDriver
 from opensearch_board import OpenSearchBulletinBoard
+
+
+def test_observed_bulletin_meters_without_ids() -> None:
+    obs = MemoryObservabilityDriver()
+    inner = MemoryBulletinBoard()
+    bb = ObservedBulletinBoard(inner, obs)
+    bb.publish(
+        {
+            "@type": "ZTE.PublishedImageSet",
+            "as_of": "2026-12-16T00:00:00Z",
+            "image_set_id": "set-secret",
+            "sheets": [],
+        }
+    )
+    got = bb.latest("ZTE.PublishedImageSet")
+    assert got["image_set_id"] == "set-secret"
+    names = [c["name"] for c in obs.counts]
+    assert names == ["publish.BulletinBoardDriver", "latest.BulletinBoardDriver"]
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-secret" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
 
 
 def test_memory_board_refuses_pii_types() -> None:

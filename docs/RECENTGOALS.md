@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ObservedBulletinBoard method.op meters (active)
+
+**What:** BulletinBoardDriver meters are method.op without document ids.
+
+**Why:** Image-set ids as tags would fan out the public copy.
+
+**How:** `ObservedBulletinBoard`; `pytest tests/harness/test_bulletin_board.py`.
+
+**Hash:** pending
+
 ## ObservedOccupancyDriver method.op meters (active)
 
 **What:** OccupancyDriver meters are method.op without ballot ids.

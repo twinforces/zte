@@ -15,6 +15,27 @@ class BulletinBoardDriver(Protocol):
     def latest(self, type_name: str) -> dict | None: ...
 
 
+class ObservedBulletinBoard:
+    """Meter identity is method.BulletinBoardDriver. Document ids are not tags."""
+
+    def __init__(self, inner: BulletinBoardDriver, obs) -> None:
+        self.inner = inner
+        self.obs = obs
+
+    def _call(self, method: str, fn):
+        name = f"{method}.BulletinBoardDriver"
+        with self.obs.span(name):
+            out = fn()
+        self.obs.count(name, 1)
+        return out
+
+    def publish(self, doc: dict) -> None:
+        self._call("publish", lambda: self.inner.publish(doc))
+
+    def latest(self, type_name: str) -> dict | None:
+        return self._call("latest", lambda: self.inner.latest(type_name))
+
+
 def bulletin_doc_id(doc: dict) -> str:
     """OpenSearch _id. Image sets must not clobber each other."""
     t = doc.get("@type") or ""

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ObservedBulletinBoard method.op meters
+
+**What:** Bulletin publish/latest meter as `publish.BulletinBoardDriver`. Document ids are not tags.
+
+**Why:** A public copy still has a hot path; ids must not be series.
+
+**How:** `ObservedBulletinBoard`; `pytest tests/harness/test_bulletin_board.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ObservedOccupancyDriver method.op meters
 
 **What:** Occupancy reads meter as `agreed_wire.OccupancyDriver`. Ballot ids are not tags.
