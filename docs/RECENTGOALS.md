@@ -8,7 +8,7 @@
 
 **How:** capture middleware; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `c9aea1ced6d972788b991b5bc10b5de2670f1983`
 
 ## OTLP posts method.op meter names (active)
 

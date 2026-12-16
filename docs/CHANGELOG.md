@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** capture middleware; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `c9aea1ced6d972788b991b5bc10b5de2670f1983`
 
 ## 2026-12-16 — OTLP posts method.op meter names
 
