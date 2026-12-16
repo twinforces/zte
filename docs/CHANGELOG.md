@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Occupancy NIST CVR/ERR hashes
+
+**What:** Map occupancy bits to `CVR.CastVoteRecordReport` and ERR-shaped `ElectionResults.ElectionReport`. SHA-256 of canonical JSON into `ZTE.CounterReport`. Frozen `GeneratedDate`. Sheet `U`, not voter ids. Hash disagreement is DETECTED.
+
+**Why:** CounterDriver promised NIST output. Averaging hashes would hide a cheating stack.
+
+**How:** `services/counting/nist_out.py`; `pytest tests/harness/test_nist_cvr.py`. Vote-for-1 argmax waits.
+
+**Hash:** pending
+
 ## 2026-12-16 — Count-triple occupancy DETECTED
 
 **What:** Agreement handler on occupancy bits. Matching C++/Go/Rust reports → `agreed`. One flipped box → `ZTE.CounterDisagreement`. Live mayor suite must match.

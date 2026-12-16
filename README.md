@@ -2,7 +2,7 @@
 
 Paper is ground truth. The election office is a potentially toxic actor by default. Ordinary ballots stay secret. Scanners produce images only. Counting is separate and triple. Detection is enough: software names the cheat and the actors; a mulligan is a government decision; bad actors still pay.
 
-Registration slice is in motion: CQRS HTTP, DuckDB ledger fake, public ACK web view, Fabric 2.5.16 pin. Print is IPP/AirPrint. Capture is eSCL/AirScan plus a lab PNG hopper. C++ / Go / Rust occupancy counters read the public fixture PNGs; CVR/ERR wait. Read the docs and contracts before extending the roll.
+Registration slice is in motion: CQRS HTTP, DuckDB ledger fake, public ACK web view, Fabric 2.5.16 pin. Print is IPP/AirPrint. Capture is eSCL/AirScan plus a lab PNG hopper. C++ / Go / Rust occupancy counters read the public fixture PNGs; counting maps those bits to NIST CVR/ERR hashes. Vote-for-1 argmax waits. Read the docs and contracts before extending the roll.
 
 ## How to read this repo
 

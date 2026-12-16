@@ -16,7 +16,9 @@ Each implementation consumes published images (canonical ordinary, full canary/t
 
 Independent stacks: **C++**, **Go**, **Rust**. Shared C++ LCD is allowed for [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of files and selection-region geometry only. Mark classification must not live in a shared library. The public validation suite is the ballot-subsystem image set keyed by wire ballot. Public ordinary input is the **canonical** image; auditors may rerun against originals when checking a substitution.
 
-**Occupancy copies:** C++ counts luma &lt; 128 in the inner-half oval. Go averages darkness in a 0.6-radius ellipse. Rust takes median darkness after a 7 px shrink. None of those is `wire_read.region_fill`. Overvotes stay as bits. Vote-for-1 argmax and NIST CVR/ERR wait. `pytest tests/harness/test_{cpp,go,rust}_counter.py`.
+**Occupancy copies:** C++ counts luma &lt; 128 in the inner-half oval. Go averages darkness in a 0.6-radius ellipse. Rust takes median darkness after a 7 px shrink. None of those is `wire_read.region_fill`. Overvotes stay as bits. Vote-for-1 argmax waits. `pytest tests/harness/test_{cpp,go,rust}_counter.py`.
+
+**NIST hashes:** `nist_out.py` builds `CVR.CastVoteRecordReport` and ERR-shaped contest totals from occupancy bits, then SHA-256 of canonical JSON. Frozen `GeneratedDate`. No voter ids on ordinary CVRs. `pytest tests/harness/test_nist_cvr.py`.
 
 Before each counter runs, a **virtual shuffler** permutes the committed set so scan order is not a side channel. Physical hoppers stay in the precinct. [26-shufflers.md](26-shufflers.md).
 
@@ -38,4 +40,4 @@ Counters tally **successful votes** (counted commitments). VOID / spoiled / prov
 
 Compares contest totals and, where required, CVR-level interpretation. Agreement -> dashboard shows a single public aggregate with three attestations. Disagreement -> `ZTE.CounterDisagreement` (detection). RLA expansion is an audit command. Mulligan is government. No silent average.
 
-**Occupancy slice:** `services/counting/agree.py` compares three occupancy `WireBallot` lists. Matching bits → `ZTE.CounterAgreement` `agreed`. A flipped box → `ZTE.CounterDisagreement`. No averaged marks. `pytest tests/harness/test_count_triple.py`. Contest-total / CVR-hash agreement waits on NIST output.
+**Occupancy slice:** `services/counting/agree.py` compares three occupancy `WireBallot` lists. Matching bits → `ZTE.CounterAgreement` `agreed`. A flipped box → `ZTE.CounterDisagreement`. No averaged marks. `pytest tests/harness/test_count_triple.py`. Hash-level DETECTED is `compare_counter_reports` after `nist_out.counter_report`.

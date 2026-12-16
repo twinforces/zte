@@ -4,6 +4,6 @@
 
 Occupancy slice: `agree.compare_occupancy` compares `ZTE.WireBallot` mark bits from C++, Go, and Rust. Same bits → `ZTE.CounterAgreement` status `agreed`. Any flip → `ZTE.CounterDisagreement` (DETECTED). No merged winner.
 
-NIST CVR/ERR hashes and vote-for-1 argmax wait. Binaries live under [../counters/](../counters/README.md).
+NIST slice: `nist_out.counter_report` maps occupancy bits to `CVR.CastVoteRecordReport` and an ERR-shaped `ElectionResults.ElectionReport`, then SHA-256 of canonical JSON. `GeneratedDate` is an input so hashes are stable. Ordinary CVRs have sheet `U`, not voter ids. Matching hashes agree; a flipped box is DETECTED. Vote-for-1 argmax still waits. Binaries live under [../counters/](../counters/README.md).
 
-Harness: `pytest tests/harness/test_count_triple.py`.
+Harness: `pytest tests/harness/test_count_triple.py tests/harness/test_nist_cvr.py`.

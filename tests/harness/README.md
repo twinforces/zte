@@ -18,3 +18,5 @@ Go occupancy counter: `test_go_counter.py` builds `zte-counter-go` (`go build`, 
 Rust occupancy counter: `test_rust_counter.py` builds `zte-counter-rust` (`cargo build --release`) against the same suite.
 
 Count-triple occupancy: `test_count_triple.py` — three matching reports agree; a flipped third is DETECTED; live C++/Go/Rust on the mayor suite.
+
+NIST CVR/ERR hashes: `test_nist_cvr.py` — occupancy bits to CastVoteRecordReport + ERR-shaped totals; flipped hashes DETECTED.

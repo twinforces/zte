@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Occupancy NIST CVR/ERR hashes (active)
+
+**What:** Occupancy `WireBallot` bits become a CVR report and ERR-shaped contest totals. SHA-256 of canonical JSON. Flipped bits DETECTED on hashes.
+
+**Why:** CounterDriver output is NIST, not a private dialect. Hashes must not mix.
+
+**How:** `nist_out.counter_report`; `pytest tests/harness/test_nist_cvr.py`.
+
+**Hash:** pending
+
 ## Count-triple occupancy DETECTED (active)
 
 **What:** Three occupancy `WireBallot` lists either agree or emit `ZTE.CounterDisagreement`. No averaged marks.
