@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## WriteInMarks query meter omits crop id (active)
+
+**What:** WriteInMarks query timers omit the crop id.
+
+**Why:** A series per crop is not an office-wide heads-up.
+
+**How:** `query.WriteInMarks`; `pytest tests/harness/test_writein_http.py`.
+
+**Hash:** pending
+
 ## audit OccupancyTamper query error omits set id (active)
 
 **What:** Audit tamper-query errors omit the set id.

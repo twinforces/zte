@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw
 from board import MemoryBulletinBoard
 from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST
 from layout import layout_ballot, paint_book_png
+from observability import MemoryObservabilityDriver
 from writein import NOT_ON_LIST
 
 _APP = Path(__file__).resolve().parents[2] / "services" / "counting" / "app.py"
@@ -158,6 +159,41 @@ def test_crop_then_humans_agree() -> None:
         },
     )
     assert retry.status_code == 200
+
+
+def test_writein_marks_query_meter_omits_crop_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    book = _mayor()
+    cropped = _cmd(
+        client,
+        "CropOccupiedWriteIns",
+        {
+            "book": book,
+            "wire": _wire("mayor:write-in"),
+            "png_base64": base64.b64encode(_ink(book)).decode(),
+        },
+    )
+    cid = cropped.json()["crops"][0]["id"]
+    _cmd(
+        client,
+        "RecordWriteInMarks",
+        {
+            "crop_id": cid,
+            "registered": ["write-in-pat", "write-in-lee"],
+            "marks": [
+                {"actor_id": "a", "choice": "write-in-pat"},
+                {"actor_id": "b", "choice": "write-in-pat"},
+            ],
+        },
+    )
+    r = client.get("/queries/WriteInMarks", params={"id": cid})
+    assert r.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "query.WriteInMarks" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert cid not in blob
+    assert "write-in-pat" not in blob
 
 
 def test_human_split_is_detected() -> None:

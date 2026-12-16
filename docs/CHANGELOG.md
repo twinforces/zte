@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — WriteInMarks query meter omits crop id
+
+**What:** `GET /queries/WriteInMarks?id=` records `query.WriteInMarks`. The crop id is not a tag.
+
+**Why:** Human write-in volume must not fan out per crop.
+
+**How:** `observe_http`; `pytest tests/harness/test_writein_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — audit OccupancyTamper query error omits set id
 
 **What:** Audit `GET /queries/OccupancyTamper` 404 counts `query.OccupancyTamper.error` without the set id.
