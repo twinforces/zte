@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OracleDriver test-ballot stub omits ids (active)
+
+**What:** Memory oracle commits a WireBallot intent and refuses early reveal. Observed meters omit ids.
+
+**Why:** The office must not solely control test-ballot commit/reveal.
+
+**How:** `OracleDriver`; `pytest tests/harness/test_oracle.py`.
+
+**Hash:** pending
+
 ## NotificationDriver ACK stub omits channel (active)
 
 **What:** Out-of-band ACKs go through a Null/Memory port. Observed meters omit the channel.

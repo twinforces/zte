@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OracleDriver test-ballot stub omits ids
+
+**What:** Eligibility and test-ballot commit/reveal go through `OracleDriver`. Meters are `method.OracleDriver`. Voter ids, commit ids, and mark bits are not tags. Reveal before image commitment fails.
+
+**Why:** Office-run oracles self-grade the tests. Early reveal is the red-team twin.
+
+**How:** `services/oracle/oracle.py`; `pytest tests/harness/test_oracle.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — NotificationDriver ACK stub omits channel
 
 **What:** `send` accepts `ZTE.PersonalViewAck` and `ZTE.OfficialAlert` only. Meters are `send.NotificationDriver`. Channel and voter ids are not tags. Ballot images and marks are rejected.
