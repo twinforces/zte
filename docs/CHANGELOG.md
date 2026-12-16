@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Corner blobs by size/compactness (QR is not a mark); wider corner pad; two-point Helmert → PIL inverse AFFINE; skip if blobs are weak or scale is wild. Extra printed marks are allowed on a later style. Tests: shift, 4° skew, residual ≤ 2 px, kitchen write-in sheet if ingested.
 
-**Hash:** pending
+**Hash:** `7f17ad8f4330a5dcac9b00184963090c9c5831be`
 
 ## 2026-12-15 — Ballot header: U below title, emoji glyphs
 

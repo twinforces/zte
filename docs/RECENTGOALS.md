@@ -8,7 +8,7 @@
 
 **How:** Two-point Helmert → PIL AFFINE inverse in `orient._register_fiducials`. Weak blobs skip.
 
-**Hash:** pending
+**Hash:** `7f17ad8f4330a5dcac9b00184963090c9c5831be`
 
 ## Ballot face header and emoji (active)
 
