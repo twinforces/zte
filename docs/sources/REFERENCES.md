@@ -60,8 +60,10 @@ ZTE’s freeze-cutoff **seven-day** example is a design trade-off that *relies o
 | RFC 9562 | IETF RFC 9562, *Universally Unique IDentifiers (UUIDs)* (May 2024). **UUIDv7** is §5.7. Obsoletes RFC 4122. | [RFC Editor](https://www.rfc-editor.org/rfc/rfc9562.html), [info](https://www.rfc-editor.org/info/rfc9562) |
 | RFC 3339 | IETF RFC 3339, *Date and Time on the Internet: Timestamps* (profile of ISO 8601). ZTE wire times are UTC ISO-8601; RFC 3339 is the internet profile. | [RFC Editor](https://www.rfc-editor.org/rfc/rfc3339.html) |
 | ISO 8601 | ISO 8601 date and time. | [ISO](https://www.iso.org/iso-8601-date-and-time-format.html) |
-| WebAuthn | W3C *Web Authentication: An API for accessing Public Key Credentials* (Level 2). Acceptable where PIV is impractical in a browser; same enrolled `key_id`. | [W3C](https://www.w3.org/TR/webauthn-2/) |
+| WebAuthn | W3C *Web Authentication: An API for accessing Public Key Credentials* Level 3 (and Level 2). Passkeys are discoverable WebAuthn credentials. Placeholder for phone/browser officials; not PIV replacement. | [Level 3](https://www.w3.org/TR/webauthn-3/), [Level 2](https://www.w3.org/TR/webauthn-2/) |
+| Passkeys | FIDO / platform credential managers (iCloud Keychain, Google Password Manager, Windows Hello). Web conditional UI; native Apple AuthenticationServices; Android Credential Manager. | [passkeys.dev](https://passkeys.dev/), [Android](https://developer.android.com/identity/passkeys), [Apple](https://developer.apple.com/documentation/authenticationservices/supporting-passkeys), [Google RP guide](https://developers.google.com/identity/passkeys/developer-guides) |
 | FIDO2 | FIDO Alliance FIDO2 (WebAuthn + CTAP). | [FIDO Alliance](https://fidoalliance.org/fido2/) |
+| Digital Credentials API | W3C presentations (mDL-class). **Not** passkeys. Do not mix. | [W3C](https://www.w3.org/TR/digital-credentials/) |
 
 ## Scanner network APIs (later ImagingDriver)
 

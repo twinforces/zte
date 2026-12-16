@@ -144,7 +144,8 @@ export default function Official() {
           <p className="text-xs uppercase tracking-widest text-amber-400">Official console</p>
           <h1 className="text-3xl font-semibold">Registration</h1>
           <p className="mt-2 text-slate-300">
-            3-of-5 co-signature. Soft-delete only. PIV is a key id until hardware is wired.
+            3-of-5 co-signature. Soft-delete only. Seat id stands in for PIV. Phone passkeys are a
+            documented placeholder, not this screen.
           </p>
         </div>
         <label className="text-sm">

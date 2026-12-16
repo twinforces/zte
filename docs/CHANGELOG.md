@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Platform passkeys placeholder
+
+**What:** Document how sites access phone/platform keys (WebAuthn passkeys). Not implemented. Not voter login. Not a PIV replacement.
+
+**Why:** `/official` will need a real authenticator; the industry push is passkeys, which are a different threat model than FIPS tokens.
+
+**How:** [25-auth-piv.md](architecture/25-auth-piv.md); [REFERENCES.md](sources/REFERENCES.md).
+
+**Hash:** pending
+
 ## 2026-12-15 — Official console + always-on OpenAPI docs
 
 **What:** `/official` registration admin (propose, pending inbox, endorse, cutoff, lookup, mirror). No hard-delete. Static API docs generated from `zte-cqrs.yaml` on every CI run; FastAPI `/docs` serves that YAML.

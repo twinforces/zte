@@ -12,9 +12,28 @@ YubiKey 5 FIPS is one **token that speaks PIV**. It is not a Fabric feature. Hyp
 
 Use **[FIPS 201-3](https://doi.org/10.6028/NIST.FIPS.201-3)** Personal Identity Verification (PIV), the HSPD-12 / [NIST SP 800-73-5](https://doi.org/10.6028/NIST.SP.800-73pt1-5) card interface family. That is the DoD Common Access Card (CAC) class of credential, without requiring an actual CAC. Prefer tokens and cards that have been through NSA hardware evaluation (or the current DoD-approved PIV product list). We do not invent a custom writer protocol.
 
-- Protocol on the token: **PIV** ([FIDO2](https://fidoalliance.org/fido2/) [WebAuthn](https://www.w3.org/TR/webauthn-2/) is acceptable where PIV is impractical in a browser, same enrolled `key_id`).
+- Protocol on the token: **PIV**. Phone/browser **passkeys** are a later adapter (placeholder below), same enrolled `key_id`.
 - Unlock: PIN or biometric on the token. Software never sees the raw private key.
 - Roles: official, auditor, observer as ledger facts (`ZTE.HardwareKeyEnrollment`). Enrollment is 3-of-5, not a clerk with a USB pile.
+
+## Placeholder: platform passkeys (phone keys sites push)
+
+**Not implemented.** Officials still pick a seat id in `/official`. Do not ship this as voter login.
+
+What sites are pushing in 2026 is **passkeys**: discoverable WebAuthn credentials held by the platform credential manager (iCloud Keychain, Google Password Manager / Android Credential Manager, Windows Hello). The private key stays on the device (or synced vault). The site stores a public key. Unlock is the phone/laptop screen lock (Face ID, fingerprint, PIN).
+
+| Surface | API (research, not code) |
+| --- | --- |
+| Web | [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) `navigator.credentials.create` / `get`. **Conditional UI** (`mediation: "conditional"`, `autocomplete="username webauthn"`) is the autofill prompt. Guide: [passkeys.dev](https://passkeys.dev/). |
+| iOS / macOS | [AuthenticationServices](https://developer.apple.com/documentation/authenticationservices/supporting-passkeys) `ASAuthorizationPlatformPublicKeyCredentialProvider`. Associated Domains `webcredentials:`. |
+| Android 9+ | [Credential Manager](https://developer.android.com/identity/passkeys) `CreatePublicKeyCredentialRequest` / `GetCredentialRequest`. Digital Asset Links. |
+| Cross-device | Phone as roaming authenticator (“passkey from another device” / FIDO Cross-Device Authentication). |
+
+**Not this:** the W3C [Digital Credentials API](https://www.w3.org/TR/digital-credentials/) (mDL / presentations). That is a different chooser. Do not mix it with WebAuthn passkeys.
+
+**ZTE mapping when we wire it:** ceremony proves possession of a platform key; enrollment is still 3-of-5; ledger still stores `actor_key_id`. Same idea as FIDO2 already named for “PIV impractical in a browser.” It does **not** replace NSA-evaluated PIV for high-assurance writers. Synced cloud vaults are a different threat model than a FIPS token.
+
+Until then: `/official` actor dropdown is the stub.
 
 ## What this is not
 
@@ -27,5 +46,6 @@ Use **[FIPS 201-3](https://doi.org/10.6028/NIST.FIPS.201-3)** Personal Identity 
 - NIST FIPS 201-3, *Personal Identity Verification (PIV)*: [DOI](https://doi.org/10.6028/NIST.FIPS.201-3), [PDF](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.201-3.pdf).
 - NIST SP 800-73-5, *Interfaces for Personal Identity Verification*: [DOI](https://doi.org/10.6028/NIST.SP.800-73pt1-5).
 - Homeland Security Presidential Directive 12 (Aug. 27, 2004): [DHS](https://www.dhs.gov/homeland-security-presidential-directive-12).
-- W3C Web Authentication Level 2: <https://www.w3.org/TR/webauthn-2/>.
+- W3C Web Authentication Level 3: <https://www.w3.org/TR/webauthn-3/> (Level 2 still: <https://www.w3.org/TR/webauthn-2/>).
+- Passkeys (RP guide): <https://passkeys.dev/>; Android: <https://developer.android.com/identity/passkeys>; Apple: <https://developer.apple.com/documentation/authenticationservices/supporting-passkeys>.
 - Catalog: [REFERENCES.md](../sources/REFERENCES.md).

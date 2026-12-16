@@ -38,6 +38,7 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md). External citations
 1. Fabric version pin: **2.5.16** (2.5 LTS). [infra/fabric/VERSION](../../infra/fabric/VERSION). Does not change `LedgerDriver`.
 2. **Red-team unit tests (registration rows):** [tests/harness/test_registration_attacks.py](../../tests/harness/test_registration_attacks.py). Remaining: capture/count DETECTED rows, designer emoji reject ([28](28-emoji-sequences.md)). IRL shirt / sole-office are not software tests.
 3. Exact members of the official emoji allow-list (jurisdiction publishes distinctive glyphs). Lookalike **metric** among those glyphs: start conservative.
+4. **Platform passkeys** (phone/browser keys sites push): placeholder only. [25-auth-piv.md](25-auth-piv.md). Not voter login. Does not replace PIV for writers. `/official` still uses a seat-id dropdown.
 
 Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-governance-knobs.md)).
 

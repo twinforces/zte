@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Passkeys placeholder (active)
+
+**What:** Phone/platform passkeys researched and parked. Officials still use a seat-id stub.
+
+**Why:** Do not invent a writer protocol; do not confuse passkeys with mDL Digital Credentials.
+
+**How:** [25-auth-piv.md](architecture/25-auth-piv.md).
+
+**Hash:** pending
+
 ## Official console + OpenAPI docs (active)
 
 **What:** Admin View for registration CQRS. Generate API docs from the YAML on every CI push.
