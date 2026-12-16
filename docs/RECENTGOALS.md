@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Publish write-in disagreement (active)
+
+**What:** Write-in reader split lands on the bulletin.
+
+**Why:** Occupancy ovals are public; a name fight must be too.
+
+**How:** `ZTE.WriteInDisagreement`; `pytest tests/harness/test_writein_http.py`.
+
+**Hash:** pending
+
 ## OccupancyWires as_of (active)
 
 **What:** OccupancyWires documents stamp `as_of`.

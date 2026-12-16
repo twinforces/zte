@@ -340,6 +340,7 @@ def create_app(
                 )
             app.state.writein_marks[crop_id] = out
             if out["disagreement"] is not None:
+                board.publish(out["disagreement"])
                 return _err(
                     "writein_disagreement",
                     "human write-in marks differ; no silent majority",

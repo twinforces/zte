@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Publish write-in disagreement
+
+**What:** Split human write-in marks publish `ZTE.WriteInDisagreement` on the bulletin.
+
+**Why:** Handwriting disagreement that never leaves counting is a private log.
+
+**How:** counting `RecordWriteInMarks`; `pytest tests/harness/test_writein_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OccupancyWires as_of
 
 **What:** `ZTE.OccupancyWires` carries `as_of` like other bulletin documents.

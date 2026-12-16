@@ -10,6 +10,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from PIL import Image, ImageDraw
 
+from board import MemoryBulletinBoard
 from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST
 from layout import layout_ballot, paint_book_png
 from writein import NOT_ON_LIST
@@ -156,7 +157,8 @@ def test_crop_then_humans_agree() -> None:
 
 
 def test_human_split_is_detected() -> None:
-    client = TestClient(_create_app()())
+    bb = MemoryBulletinBoard()
+    client = TestClient(_create_app()(bulletin=bb))
     book = _mayor()
     cropped = _cmd(
         client,
@@ -185,3 +187,6 @@ def test_human_split_is_detected() -> None:
     assert ev["@type"] == "ZTE.WriteInDisagreement"
     assert "no silent majority" in split.json()["message"]
     assert ev.get("winner") is None
+    listed = bb.latest("ZTE.WriteInDisagreement")
+    assert listed is not None
+    assert listed["crop_id"] == cid
