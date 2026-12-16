@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Ten-ballot kitchen test path (active)
+
+**What:** Print N issued sheets. Pair two scan passes by QR `U` even if the second pass is shuffled and upside down.
+
+**Why:** Pierce’s home test: ten ballots, mixed sharpie fills, scan, shuffle, scan the wrong way. One camera, two passes.
+
+**How:** `PrintIssuedBatch`; `PairScanPasses`; [TEN_BALLOT.md](demo/TEN_BALLOT.md); `scripts/ten_ballot.py print`.
+
+**Hash:** pending
+
 ## Fiducial orientation (active)
 
 **What:** Canonicalize a platen PNG so the square fiducial is upper-left.

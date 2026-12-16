@@ -77,3 +77,17 @@ def test_print_issued_sheet_http() -> None:
     assert pdf.content.startswith(b"%PDF")
     assert pdf_page_count(pdf.content) >= 1
     assert client.get("/health").json()["print"] == "MemoryPrintDriver"
+
+
+def test_print_issued_batch_ten() -> None:
+    printer = MemoryPrintDriver()
+    client = TestClient(create_app(":memory:", print_driver=printer))
+    out = commit_cmd(
+        client,
+        "PrintIssuedBatch",
+        {"count": 10, "precinct_id": "p1", "printer_id": "memory"},
+    )
+    assert out["count"] == 10
+    codes = [s["printed_code"] for s in out["sheets"]]
+    assert len(set(codes)) == 10
+    assert len(printer.jobs) == 10

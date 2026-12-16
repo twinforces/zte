@@ -236,6 +236,7 @@ def create_app(
             "PublishBallotDefinition",
             "IssueBallotSheet",
             "PrintIssuedSheet",
+            "PrintIssuedBatch",
         ):
             if not seat:
                 return _err("unknown_actor", "actor_key_id is not an enrolled seat", 401)
@@ -394,6 +395,47 @@ def create_app(
             if idem:
                 ledger.remember_idempotency(idem, rec["ledger_tx_id"])
             return _ok_cmd(rec["ledger_tx_id"], {"status": "accepted", **rec})
+
+        if name == "PrintIssuedBatch":
+            if seat != GOV_SEAT:
+                return _err(
+                    "gov_required",
+                    "election definition needs the government seat",
+                    403,
+                )
+            try:
+                count = int(body.get("count") or 0)
+            except (TypeError, ValueError):
+                count = 0
+            if count < 1 or count > 50:
+                return _err("bad_count", "body.count must be 1..50", 400)
+            printer_id = (body.get("printer_id") or "").strip() or "memory"
+            precinct_id = (body.get("precinct_id") or "").strip() or "p1"
+            sheets = []
+            last_tx = ""
+            for _ in range(count):
+                tx, extra = _apply(
+                    ledger, "IssueBallotSheet", {"precinct_id": precinct_id}
+                )
+                rec = _print_issued(
+                    ledger, printer, extra["printed_code"], printer_id
+                )
+                last_tx = rec["ledger_tx_id"]
+                sheets.append(
+                    {
+                        "printed_code": extra["printed_code"],
+                        "payloads": extra["payloads"],
+                        "pdf_sha256": rec["pdf_sha256"],
+                        "pages": rec["pages"],
+                        "printer_id": rec["printer_id"],
+                    }
+                )
+            if idem:
+                ledger.remember_idempotency(idem, last_tx)
+            return _ok_cmd(
+                last_tx,
+                {"status": "accepted", "count": count, "sheets": sheets},
+            )
 
         return _err("unknown_command", f"no handler for {name}", 404)
 

@@ -2,6 +2,8 @@
 
 Static screenshots of the web-only demo (`/` public board, `/official` clerk console, OpenAPI `/docs`) plus one issued 300 dpi letter. Live: [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/). Local: [index.html](index.html). These files are not a hosted election. GitHub Pages publishes this folder (and the extensions schema at `/schema/`) from `.github/workflows/pages.yml`.
 
+Kitchen-table ten-ballot (print, mark, scan, shuffle, scan wrong-way): [TEN_BALLOT.md](TEN_BALLOT.md).
+
 ## Recapture
 
 ```

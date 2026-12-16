@@ -24,10 +24,10 @@ def _capture_create_app():
     return mod.create_app
 
 
-def _book(marked: set[str] | None = None):
+def _book(marked: set[str] | None = None, printed: str | None = None):
     spec = {
         "ballot_style_id": "style-demo",
-        "printed_code": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "printed_code": printed or "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
         "title": "Dual Scan Town 2026",
         "allow_list": SLOPPY_EXAMPLE_ALLOW_LIST,
         "party_glyph": {"a": "🦊"},
@@ -144,3 +144,40 @@ def test_commit_image_pair_http() -> None:
     assert len(listed["commitments"]) == 1
     assert len(listed["disagreements"]) == 1
     assert listed["commitments"][0]["png_sha256"] != listed["commitments"][0]["png_sha256_b"]
+
+
+def test_pair_scan_passes_by_u_not_order() -> None:
+    u1 = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+    u2 = "ffffffff-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+    book1, a1 = _book({"dan"}, printed=u1)
+    _, a2 = _book({"ada"}, printed=u2)
+    b1 = _rotate_if_possible(a1)
+    b2 = _rotate_if_possible(a2)
+    client = TestClient(_capture_create_app()())
+    sha = lambda png: client.put("/objects", content=png).json()["png_sha256"]
+    pass_a = [sha(a1), sha(a2)]
+    pass_b = [sha(b2), sha(b1)]
+    r = client.post(
+        "/commands/PairScanPasses",
+        json={
+            "body": {
+                "book": book1,
+                "png_sha256s_a": pass_a,
+                "png_sha256s_b": pass_b,
+                "vote_for": {"mayor": 1},
+            }
+        },
+    )
+    assert r.status_code == 200, r.text
+    pairs = r.json()["pairs"]
+    assert len(pairs) == 2
+    assert all(p["ok"] for p in pairs)
+    assert r.json()["unmatched_a"] == []
+    assert r.json()["unmatched_b"] == []
+
+
+def _rotate_if_possible(png: bytes) -> bytes:
+    im = Image.open(BytesIO(png)).convert("L")
+    buf = BytesIO()
+    im.transpose(Image.ROTATE_180).save(buf, format="PNG")
+    return buf.getvalue()

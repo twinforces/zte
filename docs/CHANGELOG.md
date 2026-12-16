@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Ten-ballot print batch and pair-by-U
+
+**What:** `PrintIssuedBatch` issues and AirPrints N sheets. `PairScanPasses` matches two capture lists by QR `U`. Kitchen protocol is in TEN_BALLOT.md.
+
+**Why:** The home test shuffles between passes. Hopper order is not identity.
+
+**How:** Registration batch command; capture `PairScanPasses`; `scripts/ten_ballot.py`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Fiducials rotate wrong-way scans
 
 **What:** Square UL / circle LR decide 0/90/180/270. QR and oval reads run after canonicalize.

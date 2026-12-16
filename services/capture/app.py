@@ -34,6 +34,64 @@ HARD_DELETE_NAMES = {
 }
 
 
+def try_commit_pair(
+    store: MemoryObjectStore,
+    commitments: list,
+    disagreements: list,
+    *,
+    sha_a: str,
+    sha_b: str,
+    book: dict,
+    vote_for: dict | None = None,
+    threshold: float = DEFAULT_FILL,
+    pair_id: str | None = None,
+) -> dict:
+    """Match two PNGs by QR U, then by vote boxes. Order of the stack does not matter."""
+    png_a = store.get(sha_a)
+    png_b = store.get(sha_b)
+    ua = read_printed_code(png_a, book)
+    ub = read_printed_code(png_b, book)
+    pair_id = pair_id or ua
+    if ua != ub:
+        rec = {
+            "@type": "ZTE.ScanDisagreement",
+            "pair_id": pair_id,
+            "png_sha256_a": sha_a,
+            "png_sha256_b": sha_b,
+            "detected_at": utc_now(),
+        }
+        disagreements.append(rec)
+        return {"ok": False, "code": "dual_scan_mismatch", "body": rec}
+    wire_a = png_to_wire(
+        png_a, book, printed_code=ua, vote_for=vote_for or {}, mark_fill_threshold=threshold
+    )
+    wire_b = png_to_wire(
+        png_b, book, printed_code=ua, vote_for=vote_for or {}, mark_fill_threshold=threshold
+    )
+    if not wires_agree(wire_a, wire_b):
+        rec = {
+            "@type": "ZTE.ScanDisagreement",
+            "pair_id": pair_id,
+            "png_sha256_a": sha_a,
+            "png_sha256_b": sha_b,
+            "wire_a": wire_a,
+            "wire_b": wire_b,
+            "detected_at": utc_now(),
+        }
+        disagreements.append(rec)
+        return {"ok": False, "code": "dual_scan_mismatch", "body": rec}
+    commit = {
+        "@type": "ZTE.ImageCommitment",
+        "png_sha256": sha_a,
+        "png_sha256_b": sha_b,
+        "pair_id": pair_id,
+        "committed_at": utc_now(),
+        "wire": wire_a,
+    }
+    commitments.append(commit)
+    return {"ok": True, "body": commit}
+
+
 def _err(code: str, message: str, status: int) -> JSONResponse:
     return JSONResponse(
         status_code=status,
@@ -176,89 +234,82 @@ def create_app(
                 return _err("missing_png", "body.png_sha256_a and png_sha256_b required", 400)
             if not isinstance(book, dict) or not (book.get("faces") or []):
                 return _err("missing_book", "body.book (ZTE.BallotBook) required", 400)
+            knobs = body.get("knobs") or {}
+            threshold = float(knobs.get("mark_fill_threshold") or DEFAULT_FILL)
             try:
-                png_a = store.get(sha_a)
-                png_b = store.get(sha_b)
+                out = try_commit_pair(
+                    store,
+                    app.state.commitments,
+                    app.state.disagreements,
+                    sha_a=sha_a,
+                    sha_b=sha_b,
+                    book=book,
+                    vote_for=body.get("vote_for") or {},
+                    threshold=threshold,
+                    pair_id=body.get("pair_id"),
+                )
             except KeyError as e:
                 return _err("missing_object", str(e), 404)
+            except ValueError as e:
+                return _err("wire_read_failed", str(e), 400)
+            if not out["ok"]:
+                return JSONResponse(
+                    status_code=409,
+                    content={
+                        "@type": "ZTE.Error",
+                        "code": out["code"],
+                        "message": "cameras disagree",
+                        "body": out["body"],
+                    },
+                )
+            return {"accepted": True, "status": "accepted", "body": out["body"]}
+        if name == "PairScanPasses":
+            book = body.get("book")
+            a_list = body.get("png_sha256s_a") or []
+            b_list = body.get("png_sha256s_b") or []
+            if not isinstance(book, dict) or not (book.get("faces") or []):
+                return _err("missing_book", "body.book (ZTE.BallotBook) required", 400)
+            if not a_list or not b_list:
+                return _err("missing_png", "body.png_sha256s_a and png_sha256s_b required", 400)
             knobs = body.get("knobs") or {}
             threshold = float(knobs.get("mark_fill_threshold") or DEFAULT_FILL)
             vote_for = body.get("vote_for") or {}
+            by_u: dict[str, str] = {}
             try:
-                ua = read_printed_code(png_a, book)
-                ub = read_printed_code(png_b, book)
-            except ValueError as e:
-                return _err("qr_unreadable", str(e), 400)
-            if ua != ub:
-                rec = {
-                    "@type": "ZTE.ScanDisagreement",
-                    "pair_id": body.get("pair_id") or utc_now(),
-                    "png_sha256_a": sha_a,
-                    "png_sha256_b": sha_b,
-                    "detected_at": utc_now(),
-                }
-                app.state.disagreements.append(rec)
-                return JSONResponse(
-                    status_code=409,
-                    content={
-                        "@type": "ZTE.Error",
-                        "code": "dual_scan_mismatch",
-                        "message": "cameras disagree on sheet U",
-                        "body": rec,
-                    },
-                )
-            printed = ua
-            try:
-                wire_a = png_to_wire(
-                    png_a,
-                    book,
-                    printed_code=printed,
+                for sha in b_list:
+                    u = read_printed_code(store.get(sha), book)
+                    by_u[u] = sha
+            except (KeyError, ValueError) as e:
+                return _err("pass_b_unreadable", str(e), 400)
+            committed = []
+            unmatched_a = []
+            for sha in a_list:
+                try:
+                    u = read_printed_code(store.get(sha), book)
+                except (KeyError, ValueError) as e:
+                    return _err("pass_a_unreadable", str(e), 400)
+                sha_b = by_u.pop(u, None)
+                if not sha_b:
+                    unmatched_a.append(u)
+                    continue
+                out = try_commit_pair(
+                    store,
+                    app.state.commitments,
+                    app.state.disagreements,
+                    sha_a=sha,
+                    sha_b=sha_b,
+                    book=book,
                     vote_for=vote_for,
-                    mark_fill_threshold=threshold,
+                    threshold=threshold,
+                    pair_id=u,
                 )
-                wire_b = png_to_wire(
-                    png_b,
-                    book,
-                    printed_code=printed,
-                    vote_for=vote_for,
-                    mark_fill_threshold=threshold,
-                )
-            except ValueError as e:
-                return _err("wire_read_failed", str(e), 400)
-            pair_id = body.get("pair_id") or utc_now()
-            if not wires_agree(wire_a, wire_b):
-                rec = {
-                    "@type": "ZTE.ScanDisagreement",
-                    "pair_id": pair_id,
-                    "png_sha256_a": sha_a,
-                    "png_sha256_b": sha_b,
-                    "wire_a": wire_a,
-                    "wire_b": wire_b,
-                    "detected_at": utc_now(),
-                }
-                app.state.disagreements.append(rec)
-                return JSONResponse(
-                    status_code=409,
-                    content={
-                        "@type": "ZTE.Error",
-                        "code": "dual_scan_mismatch",
-                        "message": "cameras disagree on vote boxes",
-                        "body": rec,
-                    },
-                )
-            commit = {
-                "@type": "ZTE.ImageCommitment",
-                "png_sha256": sha_a,
-                "png_sha256_b": sha_b,
-                "pair_id": pair_id,
-                "committed_at": utc_now(),
-                "wire": wire_a,
-            }
-            app.state.commitments.append(commit)
+                committed.append(out)
             return {
                 "accepted": True,
                 "status": "accepted",
-                "body": commit,
+                "pairs": committed,
+                "unmatched_a": unmatched_a,
+                "unmatched_b": list(by_u.keys()),
             }
         return _err("unknown_command", f"no handler for {name}", 404)
 
