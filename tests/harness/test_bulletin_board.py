@@ -23,6 +23,15 @@ def test_memory_board_refuses_pii_types() -> None:
         raise AssertionError("pii type")
     except ValueError:
         pass
+    bb.publish(
+        {
+            "@type": "ZTE.PublishedImageSet",
+            "as_of": "2026-12-16T00:00:00Z",
+            "image_set_id": "set-1",
+            "sheets": [],
+        }
+    )
+    assert bb.latest("ZTE.PublishedImageSet")["image_set_id"] == "set-1"
 
 
 def test_register_publishes_name_frequencies() -> None:

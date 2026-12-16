@@ -476,6 +476,30 @@
         "note": { "type": "string", "description": "Original is never deleted; public sees cleaned only" }
       }
     },
+    "ZTE.PublishedImageSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "as_of", "image_set_id", "sheets"],
+      "properties": {
+        "@type": { "const": "ZTE.PublishedImageSet" },
+        "as_of": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "image_set_id": { "type": "string" },
+        "sheets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["cleaned_png_sha256", "original_png_sha256"],
+            "properties": {
+              "pair_id": { "type": "string" },
+              "cleaned_png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+              "original_png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex", "description": "Hash of the camera PNG. Bytes are not public." },
+              "committed_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
+            }
+          }
+        }
+      }
+    },
     "ZTE.PublishedBallotDefinition": {
       "type": "object",
       "additionalProperties": true,

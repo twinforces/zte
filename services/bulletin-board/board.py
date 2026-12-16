@@ -25,11 +25,7 @@ class MemoryBulletinBoard:
         t = doc.get("@type")
         if not t:
             raise ValueError("bulletin document needs @type")
-        if t not in (
-            "ZTE.LastNameFrequencyReport",
-            "ZTE.FirstNameFrequencyReport",
-            "ZTE.PublicAggregates",
-        ):
+        if t not in PUBLIC_TYPES:
             raise ValueError(f"not a public bulletin type: {t}")
         self._latest[t] = dict(doc)
 
@@ -38,10 +34,20 @@ class MemoryBulletinBoard:
         return dict(row) if row else None
 
 
+PUBLIC_TYPES = frozenset(
+    {
+        "ZTE.LastNameFrequencyReport",
+        "ZTE.FirstNameFrequencyReport",
+        "ZTE.PublicAggregates",
+        "ZTE.PublishedImageSet",
+    }
+)
+
 DOC_IDS = {
     "ZTE.LastNameFrequencyReport": "lastname-freq",
     "ZTE.FirstNameFrequencyReport": "firstname-freq",
     "ZTE.PublicAggregates": "public-aggregates",
+    "ZTE.PublishedImageSet": "published-images",
 }
 
 

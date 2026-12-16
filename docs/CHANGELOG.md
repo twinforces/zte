@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Publish canonical images
+
+**What:** `PublishImages` writes `ZTE.PublishedImageSet` to the bulletin. Public fetch is cleaned PNG only. Camera originals stay on lab `/objects`. `RecordImageSubstitution` is idempotent.
+
+**Why:** Commitments without a public canonical set leave counters nothing honest to read. Publishing the camera PNG would leak handwriting and stray ink.
+
+**How:** `services/capture/publish.py`; BulletinBoardDriver type `ZTE.PublishedImageSet`; `pytest tests/harness/test_publish_images.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Counting CQRS HTTP
 
 **What:** FastAPI counting service. `RecordCounterReport` until three counters. Match → `CounterAgreement`. Mismatch → 409 `ZTE.CounterDisagreement`. `TriggerMulligan` records a government decision. No XML. No silent average.

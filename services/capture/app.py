@@ -19,10 +19,15 @@ for p in (_HERE, _BALLOT):
 
 from close import VOID_REASONS, close_json, precinct_close
 from commitment_note import NoteFn, apply_note, from_env
+from publish import published_image_set, substitution_for
 _OBS = Path(__file__).resolve().parents[1] / "observability"
 if str(_OBS) not in sys.path:
     sys.path.insert(0, str(_OBS))
 from observability import from_env as obs_from_env
+_BB = Path(__file__).resolve().parents[1] / "bulletin-board"
+if str(_BB) not in sys.path:
+    sys.path.insert(0, str(_BB))
+from board import MemoryBulletinBoard
 from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, utc_now
 from object_store import MemoryObjectStore, sha256_hex
@@ -161,6 +166,7 @@ def create_app(
     store: MemoryObjectStore | None = None,
     note_commitment: NoteFn | None = None,
     observability: Any | None = None,
+    bulletin: Any | None = None,
 ) -> FastAPI:
     store = store or MemoryObjectStore()
     hopper = hopper or LabHopperImagingDriver(store=store)
@@ -169,12 +175,14 @@ def create_app(
     if note_commitment is None:
         note_commitment = from_env()
     obs = observability if observability is not None else obs_from_env()
+    board = bulletin if bulletin is not None else MemoryBulletinBoard()
     app = FastAPI(title="ZTE capture")
     app.state.store = store
     app.state.hopper = hopper
     app.state.escl = escl
     app.state.note_commitment = note_commitment
     app.state.observability = obs
+    app.state.bulletin = board
     app.state.captures: list[dict] = []
     app.state.commitments: list[dict] = []
     app.state.disagreements: list[dict] = []
@@ -188,6 +196,7 @@ def create_app(
     app.state.voids: list[dict] = []
     app.state.provisionals: list[str] = []
     app.state.unused_stock: int = 0
+    app.state.published_cleaned: set[str] = set()
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -204,6 +213,7 @@ def create_app(
             "captures": len(app.state.captures),
             "commitments": len(app.state.commitments),
             "observability": type(obs).__name__,
+            "bulletin": type(board).__name__,
         }
 
     @app.middleware("http")
@@ -223,6 +233,16 @@ def create_app(
 
     @app.get("/objects/{sha}")
     def get_object(sha: str) -> Response:
+        try:
+            data = store.get(sha)
+        except KeyError:
+            return _err("missing_object", sha, 404)
+        return Response(content=data, media_type="image/png")
+
+    @app.get("/public/objects/{sha}")
+    def get_public_object(sha: str) -> Response:
+        if sha not in app.state.published_cleaned:
+            return _err("not_public", sha, 404)
         try:
             data = store.get(sha)
         except KeyError:
@@ -505,6 +525,59 @@ def create_app(
                 return _err("bad_count", "unused stock cannot be negative", 400)
             app.state.unused_stock = n
             return {"accepted": True, "status": "accepted", "count": n}
+        if name == "RecordImageSubstitution":
+            orig = (body.get("original_png_sha256") or "").strip()
+            cleaned = (body.get("cleaned_png_sha256") or "").strip()
+            if not orig or not cleaned:
+                return _err(
+                    "missing_png",
+                    "body.original_png_sha256 and cleaned_png_sha256 required",
+                    400,
+                )
+            try:
+                store.get(orig)
+                store.get(cleaned)
+            except KeyError as e:
+                return _err("missing_object", str(e), 404)
+            existing = substitution_for(app.state.substitutions, orig)
+            rec = {
+                "@type": "ZTE.ImageSubstitution",
+                "original_png_sha256": orig,
+                "cleaned_png_sha256": cleaned,
+                "substituted_at": body.get("substituted_at") or utc_now(),
+                "ballot_id": body.get("ballot_id"),
+                "note": (
+                    "Original is never deleted; public sees cleaned only."
+                ),
+            }
+            if existing and existing.get("cleaned_png_sha256") == cleaned:
+                return {"accepted": True, "status": "accepted", "body": existing}
+            app.state.substitutions.append(rec)
+            return {"accepted": True, "status": "accepted", "body": rec}
+        if name == "PublishImages":
+            set_id = (body.get("image_set_id") or "").strip() or utc_now()
+            try:
+                doc = published_image_set(
+                    list(app.state.commitments),
+                    list(app.state.substitutions),
+                    as_of=utc_now(),
+                    image_set_id=set_id,
+                )
+            except ValueError as e:
+                code = str(e)
+                if code == "nothing_to_publish":
+                    return _err(code, "CommitImagePair first", 409)
+                if code == "missing_substitution":
+                    return _err(
+                        code,
+                        "every commitment needs a canonical substitution",
+                        409,
+                    )
+                return _err("publish_failed", code, 400)
+            for sheet in doc["sheets"]:
+                app.state.published_cleaned.add(sheet["cleaned_png_sha256"])
+            board.publish(doc)
+            return {"accepted": True, "status": "accepted", "body": doc}
         return _err("unknown_command", f"no handler for {name}", 404)
 
     @app.get("/queries/{name}")

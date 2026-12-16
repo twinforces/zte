@@ -2,7 +2,7 @@
 
 **Why:** OpenSearch-backed public read model. Not the permissioned ledger. Last-name and first-name frequencies plus aggregates are counts only.
 
-**Live:** `OpenSearchBulletinBoard` (`ZTE_OPENSEARCH_URL`, default `http://127.0.0.1:9200` when Compose is up). Tests inject `MemoryBulletinBoard`. Registration publishes after an accepted 3-of-5 roll change. Handlers do not import the OpenSearch client; they talk to this port.
+**Live:** `OpenSearchBulletinBoard` (`ZTE_OPENSEARCH_URL`, default `http://127.0.0.1:9200` when Compose is up). Tests inject `MemoryBulletinBoard`. Registration publishes after an accepted 3-of-5 roll change. Capture `PublishImages` publishes `ZTE.PublishedImageSet`. Handlers do not import the OpenSearch client; they talk to this port.
 
 ```
 docker compose up -d opensearch grafana redis tempo

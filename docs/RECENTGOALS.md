@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Publish canonical images (active)
+
+**What:** Capture `PublishImages` publishes cleaned hashes. `/public/objects` serves those bytes. Originals stay permissioned.
+
+**Why:** Public ordinary images are substitutions. The bulletin is not the camera roll.
+
+**How:** `publish.py`; `pytest tests/harness/test_publish_images.py`.
+
+**Hash:** pending
+
 ## Counting CQRS HTTP (active)
 
 **What:** `POST /commands/RecordCounterReport` and `GET /queries/CounterAgreement`. Third report agrees or 409 DETECTED. Mulligan is recorded, not an auto-void.
