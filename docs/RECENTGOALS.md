@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OccupancyDriver get error omits set id (active)
+
+**What:** Occupancy get failures are a count without set ids.
+
+**Why:** One broken lookup must not explode cardinality.
+
+**How:** `agreed_wires.OccupancyDriver.error`; `pytest tests/harness/test_observed_occupancy.py`.
+
+**Hash:** pending
+
 ## ListCaptures and ScannerCapabilities query meters omit device (active)
 
 **What:** ListCaptures and ScannerCapabilities query timers omit device ids.

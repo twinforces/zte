@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OccupancyDriver get error omits set id
+
+**What:** A failed occupancy get counts `agreed_wires.OccupancyDriver.error`. Set id is not a tag.
+
+**Why:** Counting faults are a rate, not a per-set series.
+
+**How:** `ObservedOccupancyDriver`; `pytest tests/harness/test_observed_occupancy.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ListCaptures and ScannerCapabilities query meters omit device
 
 **What:** `GET /queries/ListCaptures` and `GET /queries/ScannerCapabilities` record `query.ListCaptures` / `query.ScannerCapabilities`. Device id is not a tag.
