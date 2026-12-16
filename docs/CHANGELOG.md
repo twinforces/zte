@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `test_hand_marks.py`.
 
-**Hash:** pending
+**Hash:** `a491b2b7c94321b9c5fb0b8e7b813735a9d50490`
 
 ## 2026-12-15 — Ten-ballot print batch and pair-by-U
 

@@ -8,7 +8,7 @@
 
 **How:** `tests/harness/test_hand_marks.py` on `png_to_wire`.
 
-**Hash:** pending
+**Hash:** `a491b2b7c94321b9c5fb0b8e7b813735a9d50490`
 
 ## Ten-ballot kitchen test path (active)
 
