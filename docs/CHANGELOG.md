@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ListPendingProposals`; `clients/web/src/Official.jsx`; `scripts/generate_api_docs.py`; CI `openapi-docs`.
 
-**Hash:** pending
+**Hash:** `42a3bf8ec9c642f52ac8d98f18df0dcdfdfa5857`
 
 ## 2026-12-15 — Registration attacks, ACK web, Fabric 2.5.16 pin
 

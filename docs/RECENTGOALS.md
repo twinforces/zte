@@ -8,7 +8,7 @@
 
 **How:** `/official`; `scripts/generate_api_docs.py`; FastAPI `app.openapi` loads the YAML.
 
-**Hash:** pending
+**Hash:** `42a3bf8ec9c642f52ac8d98f18df0dcdfdfa5857`
 
 ## Registration slice 2 (active)
 
