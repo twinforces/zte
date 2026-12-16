@@ -8,7 +8,7 @@
 
 **How:** `query.RLASample`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `493535a7505c85976f1f13eda232fb5e14a02b10`
 
 ## WriteInDisagreement query meter omits crop id (active)
 
