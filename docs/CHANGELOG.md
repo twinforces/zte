@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `canary.py`; registration DuckDB tables; queries `CanaryEnvelopeStatus` / `CanaryPage`.
 
-**Hash:** pending
+**Hash:** `a4ac32d0c81d0a265cb471bad85648689806bf60`
 
 ## 2026-12-16 — OpenSearch bulletin + Grafana compose
 

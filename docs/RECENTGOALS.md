@@ -8,7 +8,7 @@
 
 **How:** Registration commands; `checksum_id` domain-separated SHA-256.
 
-**Hash:** pending
+**Hash:** `a4ac32d0c81d0a265cb471bad85648689806bf60`
 
 ## OpenSearch bulletin and Grafana (active)
 
