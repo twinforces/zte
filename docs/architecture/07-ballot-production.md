@@ -16,7 +16,7 @@ The designer **writes** a YAML forest: 2-space indent, aliases where a contest o
 
 The face is a **function of the contest list**, not a page-design app. Input: contests, candidates, party emoji, `U` barcode payload, stock size. Output: [Ballot Definition](https://doi.org/10.6028/NIST.SP.1500-20) geometry plus `ZTE.SelectionRegion`s. Paint (300 dpi PNG, optional print PDF) reads those numbers. HTML is a **preview View** of the same numbers if we want one. Chromium is not the layout engine.
 
-Slice: `services/ballot-production/layout.py` (`layout_ballot`, `paint_png`, `paint_book_png`). Letter 300 dpi. QR of `U/p{page}`. Square UL / circle LR fiducials. Candidates come from the spec list, **not** from registration.
+Slice: `services/ballot-production/layout.py` (`layout_ballot`, `paint_png`, `paint_book_png`). Letter 300 dpi. QR of `U/p{page}`. Square UL / circle LR fiducials. Extra registration marks are allowed when they make warp easier (a later style may add UR/LL; that is a new published definition, not a silent paint tweak). Candidates come from the spec list, **not** from registration.
 
 **Pagination is the layout.** Ballots pack as many races as will fit on a sheet (paper is expensive), then emit the next face. It is not an overflow error and not a rare extra. A contest that does not fit the remaining space starts a new page; a contest taller than one content area continues with “(cont.)”. Empty definition is still page 1 of 1 (fiducials + QR). Clerk preview stacks faces. `ZTE.BallotBook` is the query body.
 

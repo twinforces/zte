@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Fine affine from two fiducials
+
+**What:** After 0/180, pin the UL square and LR circle onto published letter centers with a two-point similarity (scale, rotate, translate).
+
+**Why:** Kitchen pass B put ink in the printed ovals while layout boxes sat left and low. `to_letter` pad does not register marks. A thin X in No is a fill question only after the oval is on the ink.
+
+**How:** Corner blobs by size/compactness (QR is not a mark); wider corner pad; two-point Helmert → PIL inverse AFFINE; skip if blobs are weak or scale is wild. Extra printed marks are allowed on a later style. Tests: shift, 4° skew, residual ≤ 2 px, kitchen write-in sheet if ingested.
+
+**Hash:** pending
+
 ## 2026-12-15 — Ballot header: U below title, emoji glyphs
 
 **What:** Sheet `U` sits under the measured title line. Option sequences paint with a color-emoji face, then flatten to gray for print.

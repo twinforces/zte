@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Fine affine from two fiducials (active)
+
+**What:** Canonicalize pins UL square and LR circle onto published centers after 0/180.
+
+**Why:** Shifted/skewed platen scans read empty ovals. Write-in fill of 0% on a heavily marked kitchen sheet was registration, not threshold.
+
+**How:** Two-point Helmert → PIL AFFINE inverse in `orient._register_fiducials`. Weak blobs skip.
+
+**Hash:** pending
+
 ## Ballot face header and emoji (active)
 
 **What:** `U` is a second line under the title. Official sequences are real glyphs, not tofu boxes.

@@ -2,13 +2,23 @@
 
 from __future__ import annotations
 
+import json
 from io import BytesIO
+from pathlib import Path
 
+import pytest
 from PIL import Image
 
 from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST
 from layout import HEIGHT, WIDTH, layout_ballot, paint_book_png
-from orient import canonicalize_png, fiducial_ccw, to_letter
+from orient import (
+    canonicalize_image,
+    canonicalize_png,
+    fiducial_ccw,
+    fiducial_centers,
+    published_fiducial_centers,
+    to_letter,
+)
 from qr_read import read_printed_code
 from wire_read import png_to_wire
 
@@ -82,3 +92,67 @@ def test_ninety_degree_scan() -> None:
     wire = png_to_wire(canon, book)
     states = {m["option_id"]: m["state"] for m in wire["marks"]}
     assert states["ada"] == "mark"
+
+
+def test_aligned_fiducials_stay_put() -> None:
+    _book, png = _book_png()
+    im = Image.open(BytesIO(canonicalize_png(png))).convert("L")
+    got = fiducial_centers(im)
+    want = published_fiducial_centers()
+    assert got is not None
+    for (gx, gy), (wx, wy) in zip(got, want):
+        assert abs(gx - wx) <= 2
+        assert abs(gy - wy) <= 2
+
+
+def test_shifted_scan_still_marks() -> None:
+    book, png = _book_png({"dan"})
+    im = Image.open(BytesIO(png)).convert("L")
+    shifted = Image.new("L", (WIDTH, HEIGHT), 255)
+    shifted.paste(im, (48, 36))
+    buf = BytesIO()
+    shifted.save(buf, format="PNG")
+    wire = png_to_wire(buf.getvalue(), book)
+    states = {m["option_id"]: m["state"] for m in wire["marks"]}
+    assert states["dan"] == "mark"
+    assert states["ada"] == "no_mark"
+
+
+def test_few_degree_skew_still_marks() -> None:
+    book, png = _book_png({"ada"})
+    im = Image.open(BytesIO(png)).convert("L")
+    skewed = im.rotate(4, resample=Image.Resampling.BICUBIC, fillcolor=255)
+    buf = BytesIO()
+    skewed.save(buf, format="PNG")
+    wire = png_to_wire(buf.getvalue(), book)
+    states = {m["option_id"]: m["state"] for m in wire["marks"]}
+    assert states["ada"] == "mark"
+
+
+def test_blank_page_skips_warp() -> None:
+    out = canonicalize_image(Image.new("L", (WIDTH, HEIGHT), 255))
+    assert out.size == (WIDTH, HEIGHT)
+
+
+_KITCHEN = Path(__file__).resolve().parent / "kitchen"
+_WRITEIN_A = "24ad7bb4e8685da516e68ee11d664ccfaa136fd9404b008416648561b5172201"
+_WRITEIN_B = "fd3f642054bf1c9ee4f9f4e1098165a99d973dc2cf118a60cab9dd6505fa124d"
+
+
+@pytest.mark.skipif(
+    not (_KITCHEN / "png" / f"{_WRITEIN_A}.png").is_file(),
+    reason="kitchen platen PNG not ingested",
+)
+def test_kitchen_heavy_write_in_registers() -> None:
+    book = json.loads((_KITCHEN / "book.json").read_text())
+    wires = []
+    for sha in (_WRITEIN_A, _WRITEIN_B):
+        png = (_KITCHEN / "png" / f"{sha}.png").read_bytes()
+        wires.append(png_to_wire(png, book))
+    for wire in wires:
+        states = {m["option_id"]: m["state"] for m in wire["marks"]}
+        write_in = next(k for k in states if k.endswith(":write-in"))
+        assert states[write_in] == "mark"
+    assert [m["state"] for m in wires[0]["marks"]] == [
+        m["state"] for m in wires[1]["marks"]
+    ]
