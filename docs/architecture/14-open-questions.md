@@ -51,7 +51,7 @@ Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-gover
 
 **Capture slice (this repo):** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan `ImagingDriver`, IPP/AirPrint `PrintDriver`, and `CommitImagePair` dual-scan on vote boxes. Canary reveal waits on that pair via `NoteImageCommitment` (`ZTE_REG`). [TWAIN Direct](https://twaindirect.org/) and IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) remain optional twins. Two-point fiducial similarity and style-page correlation are in `orient.canonicalize_png` (corners first, then text-patch + ECC against `cached_style_page`, overlay/ovals/write-ins/corners masked). A three-point full affine is not needed on a flat platen. `CommitImagePair` already stores `scrub_from_wire` as `ZTE.ImageSubstitution`. Kitchen-table ten-ballot protocol: [TEN_BALLOT.md](../demo/TEN_BALLOT.md). Ballot accounting vs vendor close tapes: [29](29-ballot-reconciliation.md). [08](08-capture.md).
 
-**Later slice (counting):** occupied write-in crops + pre-registered list + parallel human marking. Layout already emits the oval and `ZTE.WriteInBox`. Do not read handwriting in software. [09](09-counting.md). The occupancy PNG suite (`wire_fixtures.fixture_suite`) is the public box test; C++/Go/Rust copies consume it later.
+**Counting slice (this repo):** first C++ occupancy counter (`zte-counter-cpp`) must match `fixture_suite` mark/no-mark bits. Classifier is inner-half ellipse luma, not Python `wire_read`. Vote-for-1 most-filled, NIST CVR/ERR, Go/Rust copies, and occupied write-in crops + pre-registered list + parallel human marking wait. Do not read handwriting in software. [09](09-counting.md).
 
 ## Not product work (answered)
 

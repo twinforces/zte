@@ -10,3 +10,5 @@
 Run `pytest` from the repo root (`pyproject.toml` sets `pythonpath`).
 
 Kitchen platen scans: `tests/harness/kitchen/` (`ten_ballot.py ingest`). Replay is `test_kitchen_scans_replay_as_camera_evidence`. Not the occupancy suite.
+
+C++ occupancy counter: `test_cpp_counter.py` builds `zte-counter-cpp` (clang++ + zlib, cmake optional) and checks mayor `fixture_suite` bits.

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — First C++ occupancy counter
+
+**What:** Independent C++ classifier on the mayor `fixture_suite` PNGs. Inner-half oval, luma < 128, public fill threshold. Occupancy bits including overvotes. No handwriting. No shared mark library.
+
+**Why:** Triple count starts with a binary that is not `wire_read.py`. One vendor stack is not a count.
+
+**How:** `services/counters/cpp/`; `./services/counters/cpp/build.sh`; `pytest tests/harness/test_cpp_counter.py`. CVR/ERR, vote-for-1 argmax, Go/Rust wait.
+
+**Hash:** pending
+
 ## 2026-12-16 — Laptop Jepsen suite on LedgerDriver
 
 **What:** Concurrent soft-delete keeps every attribution. Crash reopen. Idempotent retry. Order is append sequence, not `issued_at` / UUIDv7. Partition nemesis is explicit failure.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## First C++ occupancy counter (active)
+
+**What:** C++ `zte-counter-cpp` reads fixture PNGs plus published ovals and emits occupancy `ZTE.WireBallot` bits.
+
+**Why:** The public suite was a box with no consumer. Classification must not be Python.
+
+**How:** Inner-half ellipse luma vs the 10% knob. `pytest tests/harness/test_cpp_counter.py`.
+
+**Hash:** pending
+
 ## Laptop Jepsen LedgerDriver (active)
 
 **What:** Jepsen minimum suite against the ledger port on one process. Partition is a nemesis, not a second folder.

@@ -24,6 +24,8 @@ A second implementation of the same driver in another language is a feature. It 
 
 Independent codebases, in order: **C++**, **Go**, **Rust**. They consume the same published image set and emit NIST CVR + ERR hashes. They may call a **shared C++ LCD** only for hashing files and rectangle math if that LCD contains **no mark classification**. Classification stays inside each counter. Additional counters in other languages are welcome if they pass the public suite.
 
+First C++ occupancy CLI is in `services/counters/cpp/`. It emits `ZTE.WireBallot` bits, not CVR yet. Go and Rust wait.
+
 ## Mobile
 
 Fully native. **No React Native. No Flutter.**

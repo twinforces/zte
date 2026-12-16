@@ -60,3 +60,6 @@ infra/fabric/native/chaincode/zte-ledger/zte-ledger
 
 # Native Grafana (generated provisioning copy + pid)
 infra/grafana/native/run/
+
+# C++ counter build tree
+services/counters/cpp/build/
