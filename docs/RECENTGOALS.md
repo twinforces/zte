@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/BadSheetSignature`; `pytest tests/harness/test_poison_pack.py`.
 
-**Hash:** pending
+**Hash:** `f5138533c7e20c196fe43e2be440d7a5721fae7b`
 
 ## DuplicateSheetEvent query (active)
 
