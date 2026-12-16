@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `DuckLedgerDriver`; `pytest tests/harness/test_jepsen_ledger.py`. No hard-delete method.
 
-**Hash:** pending
+**Hash:** `13cb215a4d2717a71aefb8076a63525d8055678e`
 
 ## 2026-12-16 — Spoil, void, walk-away as close facts
 

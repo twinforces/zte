@@ -8,7 +8,7 @@
 
 **How:** `pytest tests/harness/test_jepsen_ledger.py`.
 
-**Hash:** pending
+**Hash:** `13cb215a4d2717a71aefb8076a63525d8055678e`
 
 ## Spoil/void/walk-away close facts (active)
 
