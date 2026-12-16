@@ -8,7 +8,7 @@
 
 **How:** Outline mask in `orient`; dilated style in `stray.extra_ink_pixels`.
 
-**Hash:** pending
+**Hash:** `319ad406594735c0f77a754778996e47b37be3df`
 
 ## Style-page correlation (active)
 

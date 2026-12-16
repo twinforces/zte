@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `style_correlation_mask` is outline-only. `extra_ink_pixels` dilates style 3 px and the allowed oval 2 px.
 
-**Hash:** pending
+**Hash:** `319ad406594735c0f77a754778996e47b37be3df`
 
 ## 2026-12-15 — Style-page correlation
 
