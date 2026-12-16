@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `export_facts` → temp JSON array → `read_json` → SQL project in `materialize.py`.
 
-**Hash:** pending
+**Hash:** `ce49b1ce4a37e94d88f81a5b1d43e0b26b4c312e`
 
 ## 2026-12-15 — Registration writes Fabric facts
 

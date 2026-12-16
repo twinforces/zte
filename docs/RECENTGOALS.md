@@ -8,7 +8,7 @@
 
 **How:** `export_facts` + `read_json` in `services/registration/materialize.py`.
 
-**Hash:** pending
+**Hash:** `ce49b1ce4a37e94d88f81a5b1d43e0b26b4c312e`
 
 ## Registration on Fabric (active)
 
