@@ -8,7 +8,7 @@
 
 **How:** `bulletin_doc_id`; `pytest tests/harness/test_bulletin_board.py`.
 
-**Hash:** pending
+**Hash:** `7f81865394616187d578576f2bf538db5e55f95f`
 
 ## ObserverReportIndex query (active)
 
