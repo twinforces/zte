@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `_official_alert`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `16adf7777a8c936d34acb13b30eb9a57306c542f`
 
 ## 2026-12-16 — Test-ballot commands omit wire meters
 

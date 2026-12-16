@@ -8,7 +8,7 @@
 
 **How:** `create_app(notification_driver=)`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `16adf7777a8c936d34acb13b30eb9a57306c542f`
 
 ## Test-ballot commands omit wire meters (active)
 
