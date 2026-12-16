@@ -206,7 +206,8 @@ def test_incomplete_triple_and_idempotent_retry() -> None:
 
 
 def test_mulligan_records_decision_does_not_void() -> None:
-    client = TestClient(_create_app()())
+    bb = MemoryBulletinBoard()
+    client = TestClient(_create_app()(bulletin=bb))
     _cmd(client, "RecordCounterReport", _report("cpp"))
     _cmd(client, "RecordCounterReport", _report("go"))
     _cmd(client, "RecordCounterReport", _report("rust"))
@@ -217,6 +218,9 @@ def test_mulligan_records_decision_does_not_void() -> None:
     )
     assert race.status_code == 200
     assert race.json()["body"]["@type"] == "ZTE.Mulligan"
+    listed = bb.latest("ZTE.Mulligan")
+    assert listed is not None
+    assert listed["reason"] == "counters disagreed in another set"
     q = client.get("/queries/CounterAgreement", params={"id": "set-1"})
     assert q.json()["body"]["status"] == "agreed"
     missing = _cmd(client, "TriggerMulligan", {})

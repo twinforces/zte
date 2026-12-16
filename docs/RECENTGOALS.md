@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Publish mulligan decision (active)
+
+**What:** Mulligan is a public recorded decision.
+
+**Why:** Detection is not a void. The decision still must be visible.
+
+**How:** `ZTE.Mulligan` on BulletinBoardDriver.
+
+**Hash:** pending
+
 ## Publish virtual shuffle (active)
 
 **What:** Per-counter virtual shuffle order is public.

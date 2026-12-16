@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Publish mulligan decision
+
+**What:** `TriggerMulligan` publishes `ZTE.Mulligan`. Software still does not void the contest.
+
+**Why:** A government re-run that never leaves counting is rumor.
+
+**How:** counting `app.py`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Publish virtual shuffle
 
 **What:** `RecordVirtualShuffle` publishes `ZTE.VirtualShuffle` on the bulletin.

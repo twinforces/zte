@@ -240,11 +240,14 @@ def create_app(
             rec = {
                 "@type": "ZTE.Mulligan",
                 "reason": reason,
-                "contest_id": body.get("contest_id"),
-                "image_set_id": body.get("image_set_id"),
                 "recorded_at": utc_now(),
             }
+            if body.get("contest_id"):
+                rec["contest_id"] = body.get("contest_id")
+            if body.get("image_set_id"):
+                rec["image_set_id"] = body.get("image_set_id")
             app.state.mulligans.append(rec)
+            board.publish(rec)
             return {"accepted": True, "status": "accepted", "body": rec}
         if name == "RecordVirtualShuffle":
             seed = (body.get("seed") or "").strip()

@@ -422,6 +422,18 @@
         "seed": { "type": "string" }
       }
     },
+    "ZTE.Mulligan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "reason", "recorded_at"],
+      "properties": {
+        "@type": { "const": "ZTE.Mulligan" },
+        "reason": { "type": "string", "minLength": 1 },
+        "contest_id": { "type": "string" },
+        "image_set_id": { "type": "string" },
+        "recorded_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
+      }
+    },
     "ZTE.MulliganTrigger": {
       "type": "object",
       "additionalProperties": false,
