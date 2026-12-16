@@ -8,7 +8,7 @@
 
 **How:** `query.Mulligan`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `d19d2cf1bf210cba6cc2d93591d31e7cdd07fabd`
 
 ## ImagingDriver time() meters (active)
 

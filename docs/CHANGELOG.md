@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `d19d2cf1bf210cba6cc2d93591d31e7cdd07fabd`
 
 ## 2026-12-16 — ImagingDriver time() meters
 
