@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ScanDisagreement query (active)
+
+**What:** CQRS read for cameras that disagree on occupancy bits.
+
+**Why:** Dual-scan mismatch lived only on ImageSet and the 409 body.
+
+**How:** `GET /queries/ScanDisagreement`; `pytest tests/harness/test_dual_scan.py`.
+
+**Hash:** pending
+
 ## Jepsen partition refuses soft-delete (active)
 
 **What:** Soft-delete during a partition is explicit failure, then one history after heal.

@@ -638,6 +638,20 @@ def create_app(
                 unused=app.state.unused_stock,
             )
             return {"body": close_json(people, sheets)}
+        if name == "ScanDisagreement":
+            key = (id or "").strip()
+            rows = list(app.state.disagreements)
+            if not rows:
+                return _err("unknown_scan_disagreement", key or "none", 404)
+            if not key:
+                return {"body": rows[-1]}
+            rec = next(
+                (d for d in reversed(rows) if d.get("pair_id") == key),
+                None,
+            )
+            if rec is None:
+                return _err("unknown_scan_disagreement", key, 404)
+            return {"body": rec}
         if name == "PublishedImageSet":
             key = (id or "").strip()
             if not key:

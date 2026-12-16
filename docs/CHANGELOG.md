@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ScanDisagreement query
+
+**What:** `GET /queries/ScanDisagreement?id=` returns a dual-scan mismatch. Id is `pair_id`. Omit id for the latest.
+
+**Why:** A 409 without a query is a private shout.
+
+**How:** capture `app.py`; `pytest tests/harness/test_dual_scan.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Jepsen partition refuses soft-delete
 
 **What:** `PartitionedLedgerDriver` raises `PartitionError` on `soft_delete` until heal. History is not rewritten.

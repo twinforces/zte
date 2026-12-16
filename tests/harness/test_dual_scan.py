@@ -140,6 +140,12 @@ def test_commit_image_pair_http() -> None:
     )
     assert bad.status_code == 409
     assert bad.json()["code"] == "dual_scan_mismatch"
+    q = client.get("/queries/ScanDisagreement", params={"id": "pair-2"})
+    assert q.status_code == 200
+    assert q.json()["body"]["@type"] == "ZTE.ScanDisagreement"
+    assert q.json()["body"]["pair_id"] == "pair-2"
+    missing = client.get("/queries/ScanDisagreement", params={"id": "no-such"})
+    assert missing.status_code == 404
     listed = client.get("/queries/ImageSet").json()["body"]
     assert len(listed["commitments"]) == 1
     assert len(listed["disagreements"]) == 1
