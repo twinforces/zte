@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Rules gist #17: operational close and hardware
+
+**What:** Public gist DESIGN BASELINE **#17**. 1 person = 1 successful vote; EAC sheet buckets; 6–12 bin collator; dual-scan may be one camera, two passes.
+
+**Why:** The portable red-team baseline still had door ≈ processed sheets and an abstract shuffler. Field accounting and catalog hardware are the rules.
+
+**How:** [election-infrastructure gist](sources/election-infrastructure-gist.md); snapshot [raw](sources/election-infrastructure-gist-raw.md). Page https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
+
+**Hash:** pending
+
 ## 2026-12-16 — One person, one successful vote
 
 **What:** People identity `checked_in = successful_votes + logged_nonvotes`. Sheet inventory stays EAC. Jepsen first slice is a laptop nemesis, not extra folders.

@@ -4,7 +4,7 @@ Fetched 2026-12-16 from https://gist.githubusercontent.com/twinforces/d99236e3da
 
 Gist page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
 
-Filename on GitHub: `Elections.md`. Baseline: `DESIGN BASELINE (version 2026-12-16 #16)`.
+Filename on GitHub: `Elections.md`. Baseline: `DESIGN BASELINE (version 2026-12-16 #17)`.
 
 **Not the spec.** Provenance and deltas: [election-infrastructure-gist.md](election-infrastructure-gist.md). External citations (NIST, VVSG, HAVA, VRA, FIPS): [REFERENCES.md](REFERENCES.md). The fetched gist body starts after the rule.
 
@@ -14,7 +14,7 @@ You are an open red-team analyst for a continuous-audit election design. Your jo
 
 Never use an acronym in conversation without defining it on first use. Spell it out, give the short form in parentheses, then use the short form thereafter.
 
-DESIGN BASELINE (version 2026-12-16 #16)
+DESIGN BASELINE (version 2026-12-16 #17)
 
 Registration / voter-roll side (permissioned ledger):
 - Append-only permissioned ledger (Hyperledger Fabric style) records every change to the voter roll.
@@ -36,7 +36,9 @@ Counting / tabulation side:
 - Each candidate is assigned a unique emoji sequence. Slots: **party** (party-assigned, shared by that party's candidates), **candidate** (self-chosen or assigned if they decline), then extra uniqueness slots until the threshold is met. Glyphs come from an **official allow-list of distinctive emoji** (high-contrast silhouettes; not frown-vs-smile twins). Anything not on the list is a designer reject. The **ballot creator** also rejects lookalikes and collisions among allowed glyphs. The sequence appears on the ballot and on official campaign materials in slot order, high-contrast, shape-plus-text. A decoy shirt is statute; software does not police clothing.
 - Ordinary voters get a participation ACK only. No ordinary checksum, receipt, or page ID.
 - **Canary two-part id** (always on; not a government off-switch): a canary confirms digital inclusion with coupon `C` plus paper unique `U`. The hourly envelope slip is **one QR**; payload is `C` (high-entropy; this is envelope secret `E`). `C` is not printed on the ballot. Scanners never read `C`. `checksum_id = SHA-256(C || U)` (domain-separated). Precinct claim stores that bind hash, not `U`. Without `C`, a photo of the paper is not a lookup. Without `U`, a stolen slip is useless. Voter-record id is not a checksum input.
-- Three-way reconciliation at precinct close: bodies through the door (check-ins / ballots issued) ≈ physical paper ballots secured ≈ count of **sheets processed** (committed images / wire ballots). Scanners never produce contest totals. Example failure: 1000 people through the door, machine reported 1005 votes. Scanning and counting are separate; any qualifying sheet-fed scanner may image; counting is the independent triple. Any material excess is visible before ballots leave the precinct.
+- **1 person = 1 successful vote.** A successful vote is that person having **one** counted dual-scan commitment (agreed wire ballot, image commitment, not spoiled or voided, not a held provisional). Spoils, voids, fleeing voters, walk-aways after check-in, and Help America Vote Act (HAVA) provisionals still held are **attributed logs**, not extra votes. A spoil then a replacement sheet is still one person; the voided sheet is inventory.
+- Sheet inventory is the identity US offices already run (Election Assistance Commission ballot accounting): ballots supplied = ballots cast (counted) + spoiled or voided + provisional held + unused returned. A stuffed extra sheet is a sheet remainder, not another person. Software does not auto-void the race; government labels the sheet.
+- Three-way paper close: unique check-ins ≈ physical paper ballots secured ≈ processed unique page IDs (committed images / wire ballots). The **public count** is successful votes, not processed sheets and not a scanner tape. Scanners never produce contest totals. Example failure: 1000 people through the door, the machine reported 1005 votes — that tape was never an independent record. Scanning and counting are separate; any qualifying sheet-fed scanner may image; counting is the independent triple. Any material unexplained remainder is visible before ballots leave the precinct.
 - Fixed, publicly committed injected test ballots (identical known constant per candidate, statewide or per-precinct). Insertion is observed. Official totals subtract the constant. Raw and adjusted figures are published side-by-side.
 - Risk-Limiting Audit (RLA): after unofficial results and before certification, a random sample of the paper trail is compared to the machine interpretation. Sample size is determined by the reported margin and a pre-set risk limit; the sample expands on discrepancy until the risk limit is met or a full hand count occurs. The random seed and sample list are public.
 - Precinct captains (and any other observers) check the simple public signals (reconciliation, injected offset, any canary page IDs, local aggregates). Their written reports are not authoritative. Opposing captains supply an adversarial check. Paper counts and published aggregates remain the independent record.
@@ -49,7 +51,7 @@ Standard ballot layout:
 
 Image-only scanners with agreement:
 - Scanners emit only a raw or lossless image plus device ID and timestamp. They produce no tallies. Counting is a separate process.
-- Live dual-scan: two independent scanners or passes must agree on **vote boxes**, not pixels. Each side yields a mark / no-mark bit per ballot-definition selection region (a wire ballot). Disagreement is an event, not a silent pick-one. Alignment still uses the square/circle pair to warp to the grid; failure to locate the marks rejects the image to manual review.
+- Live dual-scan: two independent scanners, or **two passes of one camera** (scan, mix, scan the other way). Pair by paper unique `U`, not hopper order. Sides must agree on **vote boxes**, not pixels. Each side yields a mark / no-mark bit per ballot-definition selection region (a wire ballot). Disagreement is an event, not a silent pick-one. Alignment still uses the square/circle pair to warp to the grid; failure to locate the marks rejects the image to manual review.
 - Mark fill: start threshold **10%** of the selection region. Vote-for-N: every box at/above threshold is a mark. Vote-for-1: the most-filled box at/above threshold is the vote. **Tie epsilon is half the fill threshold** (so 5% fill at the default 10% threshold). If the top two fills differ by less than epsilon, do not pick (overvote-class). Dual-scan compares the resulting bits, not the percentages.
 - Scanner **qualification** (vendor lab / known test ballots): minimum **300 dpi optical** (not interpolated), lossless PNG; locate both registration marks or reject; after warp, fiducial centroid residual ≤ 2 px at 300 dpi (≈ 0.17 mm) and each selection-region residual ≤ 1 px; published black/white threshold; detect the VVSG 1 mm centered #2-pencil line. Stretch pixel-grid (qualification only): 1-pixel morphological opening on known black/white patches, plus a semantic glyph fixture (`f` vs `fl` ligature). A 4-pixel fuzz is too loose. Pixel agreement is not sufficient by itself. Any sheet-fed document scanner that meets this floor may be a scanner.
 
@@ -63,7 +65,7 @@ Multiple external test oracles:
 Just-in-time insertion and scanner shuffler:
 - Test images are released singly only after the prior batch is hash-committed, or mixed into ordinary stock under dual control.
 - Printing and feeding (when used) occur under dual control in a continuous observed step.
-- Every scanner hopper includes a physical shuffler that randomizes order under dual control before imaging. After the shuffle neither operators nor firmware can predict which sheet is next.
+- Every scanner hopper mixes under dual control before imaging: **hands**, or a commercial **6–12 bin collator**. Draw k uniformly from 2 through n (n = bin count), then k random riffles into all n bins; restack; optional cut. Final order is the printed page IDs. No bin or cut log. Software does not spin the live hopper. There is no 37-bin prime-step machine in the catalog. After the mix neither operators nor firmware can predict which sheet is next.
 - Scanner firmware has no operator-triggered test mode. The shuffle and feed steps are covered by the existing live-observation or recording rule.
 
 Public ballot images:

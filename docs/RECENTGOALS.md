@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Rules gist #17 operational close (active)
+
+**What:** Gist baseline **#17**: people identity, EAC inventory, 6–12 bin collator, one-camera dual-scan.
+
+**Why:** If gist and notes disagree on rules, fix the gist. Operational hardware is the baseline.
+
+**How:** Public `Elections.md`; local snapshot in `docs/sources/`.
+
+**Hash:** pending
+
 ## One person, one successful vote (active)
 
 **What:** Public count is unique persons with one counted commitment. Voids and the rest are logs. Laptop Jepsen, not a folder cluster.
