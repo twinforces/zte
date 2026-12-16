@@ -10,7 +10,7 @@ Voters and officials need out-of-band ACKs. Every mobile OS already has a notifi
 - Officials may receive EEL-derived alerts (`ZTE.OfficialAlert`: `disagreement`, `mulligan`).
 - `send(channel, payload)` — channel is the OS/web push address. Payload keys are `@type`, `kind`, `at`, `note` only.
 
-**Default:** `NullNotificationDriver`. Pytest uses `MemoryNotificationDriver`. Live mobile OS wrap is later.
+**Default:** `NullNotificationDriver`. Pytest uses `MemoryNotificationDriver`. Live mobile OS wrap is later. Registration `create_app` installs the wrap. After 3-of-5 `RegisterVoter` / `SoftDeleteVoter`, it sends participation / provisional. Push failure must not unwind the command.
 
 Meters wrap the port as `send.NotificationDriver` (`ObservedNotificationDriver`). Send failures also `count(send.NotificationDriver.error)`. Channel, voter ids, and kinds are not tags.
 

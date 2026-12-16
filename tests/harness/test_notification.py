@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from fastapi.testclient import TestClient
+
+from app import create_app
+from http_helpers import cmd, commit_register
 from observability import MemoryObservabilityDriver
 from notify import (
     MemoryNotificationDriver,
@@ -114,3 +118,54 @@ def test_observed_send_error_omits_channel() -> None:
     assert "voter-secret" not in blob
     for c in obs.counts:
         assert "id" not in c["tags"]
+
+
+def test_registration_health_names_null_notification() -> None:
+    h = TestClient(create_app(":memory:")).get("/health").json()
+    assert h["notification"] == "NullNotificationDriver"
+
+
+def test_register_sends_participation_ack_omitting_ids() -> None:
+    obs = MemoryObservabilityDriver()
+    inner = MemoryNotificationDriver()
+    client = TestClient(
+        create_app(":memory:", notification_driver=inner, observability=obs)
+    )
+    vid = commit_register(client, "Ada", "Lovelace")
+    assert inner.sent
+    ack = inner.sent[-1]
+    assert ack["channel"] == vid
+    assert ack["payload"]["kind"] == "participation"
+    assert "Lovelace" not in str(ack["payload"])
+    names = [c["name"] for c in obs.counts]
+    assert "send.NotificationDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert vid not in blob
+    assert "Lovelace" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+
+
+def test_soft_delete_sends_provisional_ack() -> None:
+    inner = MemoryNotificationDriver()
+    client = TestClient(create_app(":memory:", notification_driver=inner))
+    vid = commit_register(client, "Ada", "Lovelace")
+    r = cmd(client, "SoftDeleteVoter", "gov", {"record_id": vid, "reason": "moved"})
+    pid = r.json()["proposal_id"]
+    cmd(client, "EndorsePending", "party-a", {"proposal_id": pid})
+    done = cmd(client, "EndorsePending", "civic", {"proposal_id": pid})
+    assert done.json()["status"] == "accepted"
+    kinds = [s["payload"]["kind"] for s in inner.sent]
+    assert kinds[-1] == "provisional"
+    assert inner.sent[-1]["channel"] == vid
+
+
+def test_notify_failure_does_not_unwind_register() -> None:
+    class _Boom:
+        def send(self, channel: str, payload: dict) -> dict:
+            raise RuntimeError("push down")
+
+    client = TestClient(create_app(":memory:", notification_driver=_Boom()))
+    vid = commit_register(client, "Ada", "Lovelace")
+    me = client.get("/queries/PersonalStatus", params={"id": vid}).json()["body"]
+    assert me["kind"] == "participation"

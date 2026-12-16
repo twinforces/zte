@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Registration sends ACKs without voter meters (active)
+
+**What:** 3-of-5 roll mutations emit ACK-only pushes. Observed meters omit the voter id.
+
+**Why:** A push is not a receipt of contest choices, and not a per-voter series.
+
+**How:** `create_app(notification_driver=)`; `pytest tests/harness/test_notification.py`.
+
+**Hash:** pending
+
 ## OracleDriver test-ballot stub omits ids (active)
 
 **What:** Memory oracle commits a WireBallot intent and refuses early reveal. Observed meters omit ids.

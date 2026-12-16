@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Registration sends ACKs without voter meters
+
+**What:** After 3-of-5 `RegisterVoter` / `SoftDeleteVoter`, registration `send`s participation / provisional. Health names the inner driver. Push failure does not unwind. Meters stay `send.NotificationDriver`.
+
+**Why:** The ACK is out-of-band. A series per voter hides the office-wide rate. Graylog/APNs must not be a command dependency.
+
+**How:** `_notify_roll_ack`; `pytest tests/harness/test_notification.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OracleDriver test-ballot stub omits ids
 
 **What:** Eligibility and test-ballot commit/reveal go through `OracleDriver`. Meters are `method.OracleDriver`. Voter ids, commit ids, and mark bits are not tags. Reveal before image commitment fails.

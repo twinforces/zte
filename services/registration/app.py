@@ -48,6 +48,10 @@ if str(_OBS) not in sys.path:
     sys.path.insert(0, str(_OBS))
 from gelf import from_env as log_from_env
 from observability import from_env as obs_from_env, observe_http
+_NOTIFY = Path(__file__).resolve().parents[1] / "notification"
+if str(_NOTIFY) not in sys.path:
+    sys.path.insert(0, str(_NOTIFY))
+from notify import NullNotificationDriver, observe_notify
 from layout import (
     layout_ballot,
     layout_style,
@@ -121,6 +125,7 @@ def create_app(
     bulletin: MemoryBulletinBoard | OpenSearchBulletinBoard | None = None,
     observability: Any | None = None,
     log: Any | None = None,
+    notification_driver: Any | None = None,
 ) -> FastAPI:
     """Harness passes db_path only (DuckDB fake). Uvicorn uses runtime_app()."""
     obs = observability if observability is not None else obs_from_env()
@@ -140,10 +145,13 @@ def create_app(
     printer = observe_print(printer, obs)
     board = bulletin or MemoryBulletinBoard()
     board = observe_board(board, obs)
+    notify = notification_driver or NullNotificationDriver()
+    notify = observe_notify(notify, obs)
     app = FastAPI(title="ZTE registration")
     app.state.ledger = ledger
     app.state.print_driver = printer
     app.state.bulletin = board
+    app.state.notification = notify
     app.state.observability = obs
     app.state.log = logsink
     app.add_middleware(
@@ -175,6 +183,7 @@ def create_app(
             "fabric_version": FABRIC_VERSION if ledger.fabric is not None else None,
             "print": type(getattr(printer, "inner", printer)).__name__,
             "bulletin": type(board).__name__,
+            "notification": type(getattr(notify, "inner", notify)).__name__,
             "observability": type(obs).__name__,
         }
 
@@ -382,6 +391,7 @@ def create_app(
             if not pid:
                 return _err("missing_proposal", "body.proposal_id required", 400)
             result = _endorse(ledger, pid, seat, actor, idem)
+            _notify_roll_ack(notify, result)
             _publish_bulletin(ledger, board, result)
             return result
 
@@ -1290,6 +1300,36 @@ def _publish_bulletin(ledger: Ledger, board: Any, result: Any) -> None:
             board.publish(doc)
     except Exception:
         # Ledger already committed. Missing public copy is DETECTED later, not a rollback.
+        return
+
+
+def _notify_roll_ack(notify: Any, result: Any) -> None:
+    """Participation/provisional ACK after 3-of-5. Push failure must not unwind."""
+    if isinstance(result, JSONResponse):
+        return
+    if not isinstance(result, dict) or result.get("status") != "accepted":
+        return
+    if "voter_id" in result:
+        kind = "participation"
+        channel = result["voter_id"]
+        note = "registered"
+    elif "record_id" in result:
+        kind = "provisional"
+        channel = result["record_id"]
+        note = "soft-deleted"
+    else:
+        return
+    try:
+        notify.send(
+            channel,
+            {
+                "@type": "ZTE.PersonalViewAck",
+                "kind": kind,
+                "at": utc_now(),
+                "note": note,
+            },
+        )
+    except Exception:
         return
 
 
