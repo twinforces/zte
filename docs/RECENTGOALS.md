@@ -8,7 +8,7 @@
 
 **How:** `command.TriggerMulligan`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `557ceed34f55f297440e53e3f29d929b8c36cdad`
 
 ## eSCL capabilities.ImagingDriver omits device id (active)
 

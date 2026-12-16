@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `557ceed34f55f297440e53e3f29d929b8c36cdad`
 
 ## 2026-12-16 — eSCL capabilities.ImagingDriver omits device id
 
