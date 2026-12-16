@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RLADiscrepancy query (active)
+
+**What:** CQRS read for paper occupancy that differs from CVR.
+
+**Why:** Publish without query left the detection on the bulletin only.
+
+**How:** `GET /queries/RLADiscrepancy`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## CounterDisagreement query (active)
 
 **What:** CQRS read for a three-counter split.

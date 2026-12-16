@@ -65,6 +65,7 @@ def create_app(
     app.state.comparisons: dict[str, dict] = {}
     app.state.tampers: dict[str, dict] = {}
     app.state.biases: dict[str, dict] = {}
+    app.state.discrepancies: dict[str, dict] = {}
 
     def _occupancy_tamper(set_id: str, summary: str) -> dict:
         existing = app.state.tampers.get(set_id)
@@ -313,6 +314,7 @@ def create_app(
                 rec["mismatch_count"] = len(mismatched)
                 board.publish(rec)
                 board.publish(out["disagreement"])
+                app.state.discrepancies[key] = out["disagreement"]
                 return _err(
                     "rla_discrepancy",
                     out["disagreement"]["summary"],
@@ -394,6 +396,23 @@ def create_app(
             rec = app.state.biases.get(set_id)
             if rec is None:
                 return _err("unknown_bias", set_id, 404)
+            return {"body": rec}
+        if name == "RLADiscrepancy":
+            key = (id or "").strip()
+            if not key:
+                return _err("missing_id", "query id is sample_id:ballot_id", 400)
+            rec = app.state.discrepancies.get(key)
+            if rec is None:
+                rec = next(
+                    (
+                        d
+                        for d in app.state.discrepancies.values()
+                        if d.get("ballot_id") == key
+                    ),
+                    None,
+                )
+            if rec is None:
+                return _err("unknown_discrepancy", key, 404)
             return {"body": rec}
         return _err("unknown_query", f"no handler for {name}", 404)
 

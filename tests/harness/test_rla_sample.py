@@ -221,6 +221,9 @@ def test_paper_matches_cvr_and_mismatch_is_detected() -> None:
     disc = bb.latest("ZTE.RLADiscrepancy")
     assert disc is not None
     assert disc["ballot_id"] == u2
+    q = client.get("/queries/RLADiscrepancy", params={"id": f"{sid}:{u2}"})
+    assert q.status_code == 200
+    assert q.json()["body"]["ballot_id"] == u2
     listed = client.get("/queries/RLASample", params={"id": sid}).json()["body"]
     assert listed["n"] == n0
     assert listed["mismatch_count"] == 1
