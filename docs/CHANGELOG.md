@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `.github/workflows/pages.yml`; Actions Pages source.
 
-**Hash:** pending
+**Hash:** `ca48a60f5417210ed2aa3d872b9ea7fa253e518a`
 
 ## 2026-12-15 — Screenshot demo gallery
 
