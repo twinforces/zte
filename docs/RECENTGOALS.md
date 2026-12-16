@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Sharpie occupancy (active)
+
+**What:** An X or a light blob in the oval is `mark` at the 10% fill knob.
+
+**Why:** The kitchen test is mixed sharpie, not filled-bubble fixtures.
+
+**How:** `tests/harness/test_hand_marks.py` on `png_to_wire`.
+
+**Hash:** pending
+
 ## Ten-ballot kitchen test path (active)
 
 **What:** Print N issued sheets. Pair two scan passes by QR `U` even if the second pass is shuffled and upside down.

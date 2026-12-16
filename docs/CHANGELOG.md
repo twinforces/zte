@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — X and light blob count as marks
+
+**What:** Wire read treats a cross or a small ink blob in the oval as `mark` at 10% fill.
+
+**Why:** Kitchen-table ballots are sharpie, not machine-filled ellipses.
+
+**How:** `test_hand_marks.py`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Ten-ballot print batch and pair-by-U
 
 **What:** `PrintIssuedBatch` issues and AirPrints N sheets. `PairScanPasses` matches two capture lists by QR `U`. Kitchen protocol is in TEN_BALLOT.md.
