@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Spoil, void, walk-away as close facts
+
+**What:** `RecordCheckIn` / `RecordBallotIssued` / `RecordWalkaway` / `RecordSheetVoid` / `RecordProvisionalHeld`. Query `PrecinctClose`. Government labels the sheet. No auto-void of the race.
+
+**Why:** People vs VOID math was dataclasses. The envelope is a fact when they say so.
+
+**How:** `precinct_close` in `close.py`; capture CQRS; `pytest tests/harness/test_precinct_close.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Capture DETECTED fixtures vs people identity
 
 **What:** Extra sheet after check-in is `DuplicateSheetEvent`, not another person. Mark flip is disagreement, no commit. 1000 vs 1005 fails `PeopleClose`.

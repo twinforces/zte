@@ -35,6 +35,9 @@ class PeopleClose:
         return self.remainder() == 0
 
 
+VOID_REASONS = frozenset({"spoil", "void", "fleeing"})
+
+
 @dataclass(frozen=True)
 class SheetClose:
     """EAC-shaped inventory. ``cast_counted`` is unique committed ``U``."""
@@ -58,3 +61,93 @@ class SheetClose:
 
     def balanced(self) -> bool:
         return self.remainder() == 0 and self.stuffing_extra == 0
+
+
+def precinct_close(
+    *,
+    check_ins: list[str],
+    issued: list[dict],
+    walkaways: list[str],
+    voids: list[dict],
+    provisionals: list[str],
+    committed_codes: list[str],
+    stuffing_extra: int = 0,
+    unused: int = 0,
+) -> tuple[PeopleClose, SheetClose]:
+    """Build people and sheet identities from attributed facts.
+
+    Government labels voids. Software does not auto-void the race.
+    A spoil-then-replacement is one successful vote if the new ``U`` committed.
+    """
+    checked = list(dict.fromkeys(check_ins))
+    void_u = {str(v.get("printed_code") or "") for v in voids}
+    void_u.discard("")
+    committed = [str(u) for u in committed_codes if u]
+    unique_committed = list(dict.fromkeys(committed))
+    counted_u = [u for u in unique_committed if u not in void_u]
+    person_for_u = {
+        str(row["printed_code"]): str(row["person_id"])
+        for row in issued
+        if row.get("printed_code") and row.get("person_id")
+    }
+    successful: set[str] = set()
+    for u in counted_u:
+        pid = person_for_u.get(u)
+        if pid:
+            successful.add(pid)
+    remaining = [p for p in checked if p not in successful]
+    prov = {str(p) for p in provisionals}
+    void_persons: set[str] = set()
+    for v in voids:
+        u = str(v.get("printed_code") or "")
+        pid = person_for_u.get(u)
+        if pid and pid not in successful:
+            void_persons.add(pid)
+    walk = {str(p) for p in walkaways}
+    provisional_held = [p for p in remaining if p in prov]
+    rest = [p for p in remaining if p not in prov]
+    void_unreplaced = [p for p in rest if p in void_persons]
+    rest = [p for p in rest if p not in void_persons]
+    walkaway = [p for p in rest if p in walk]
+    people = PeopleClose(
+        checked_in=len(checked),
+        successful_votes=len(successful),
+        walkaway=len(walkaway),
+        void_unreplaced=len(void_unreplaced),
+        provisional_held=len(provisional_held),
+    )
+    sheets = SheetClose(
+        supplied=len(issued),
+        cast_counted=len(unique_committed),
+        spoiled_or_voided=len(void_u),
+        provisional_held=len(prov),
+        unused=unused,
+        stuffing_extra=stuffing_extra,
+    )
+    return people, sheets
+
+
+def close_json(people: PeopleClose, sheets: SheetClose) -> dict:
+    return {
+        "@type": "ZTE.PrecinctClose",
+        "people": {
+            "checked_in": people.checked_in,
+            "successful_votes": people.successful_votes,
+            "walkaway": people.walkaway,
+            "void_unreplaced": people.void_unreplaced,
+            "provisional_held": people.provisional_held,
+            "logged_nonvotes": people.logged_nonvotes,
+            "remainder": people.remainder(),
+            "balanced": people.balanced(),
+        },
+        "sheets": {
+            "supplied": sheets.supplied,
+            "cast_counted": sheets.cast_counted,
+            "spoiled_or_voided": sheets.spoiled_or_voided,
+            "provisional_held": sheets.provisional_held,
+            "unused": sheets.unused,
+            "stuffing_extra": sheets.stuffing_extra,
+            "remainder": sheets.remainder(),
+            "balanced": sheets.balanced(),
+        },
+    }

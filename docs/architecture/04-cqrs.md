@@ -31,8 +31,8 @@ Worth doing **later**, not instead:
 
 ## Command vs query ownership (sketch)
 
-Commands (examples): `EnrollHardwareKey`, `RegisterVoter`, `SoftDeleteVoter`, `BeginPasskeyChallenge` / `FinishPasskeyRegister` / `FinishPasskeyUnlock` (PLACEHOLDER; signatures not verified), `RecordCanaryClaim`, `RevealCanary`, `CommitTestBallot`, `CommitImagePair`, `RecordImageSubstitution`, `PublishImages`, `RecordCounterReport`, `TriggerMulligan`, `SubmitObserverReport`.
+Commands (examples): `EnrollHardwareKey`, `RegisterVoter`, `SoftDeleteVoter`, `BeginPasskeyChallenge` / `FinishPasskeyRegister` / `FinishPasskeyUnlock` (PLACEHOLDER; signatures not verified), `RecordCanaryClaim`, `RevealCanary`, `CommitTestBallot`, `CommitImagePair`, `RecordCheckIn`, `RecordBallotIssued`, `RecordWalkaway`, `RecordSheetVoid`, `RecordProvisionalHeld`, `RecordImageSubstitution`, `PublishImages`, `RecordCounterReport`, `TriggerMulligan`, `SubmitObserverReport`.
 
-Queries (examples): `PersonalStatus`, `PublicAggregates`, `LastNameFrequencies`, `FirstNameFrequencies`, `ImageSet`, `CounterAgreement`, `CanaryPage`, `CanaryEnvelopeStatus`, `RLASample`.
+Queries (examples): `PersonalStatus`, `PublicAggregates`, `LastNameFrequencies`, `FirstNameFrequencies`, `ImageSet`, `PrecinctClose`, `CounterAgreement`, `CanaryPage`, `CanaryEnvelopeStatus`, `RLASample`.
 
 Payload `$ref` NIST definitions where they exist; otherwise `zte-extensions.json`.

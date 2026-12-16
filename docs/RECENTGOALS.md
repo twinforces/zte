@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Spoil/void/walk-away close facts (active)
+
+**What:** Precinct close is a query over attributed logs. Spoil-then-replacement is one successful vote.
+
+**Why:** 1 person = 1 vote cannot live only in dataclasses.
+
+**How:** `GET /queries/PrecinctClose`; `RecordSheetVoid` reasons spoil / void / fleeing.
+
+**Hash:** pending
+
 ## Capture DETECTED fixtures (active)
 
 **What:** Stuffing vs 1 person = 1 vote. Dual-scan mark flip is DETECTED. No IRL shirt tests.

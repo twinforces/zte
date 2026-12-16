@@ -179,6 +179,12 @@ paths:
               - RevealTestBallot
               - CommitImagePair
               - PairScanPasses
+              - RecordCheckIn
+              - RecordBallotIssued
+              - RecordWalkaway
+              - RecordSheetVoid
+              - RecordProvisionalHeld
+              - RecordUnusedStock
               - RecordImageSubstitution
               - PublishImages
               - RecordCounterReport
@@ -234,6 +240,7 @@ paths:
               - ListCaptures
               - ScannerCapabilities
               - ImageSet
+              - PrecinctClose
               - CounterAgreement
               - CanaryPage
               - CanaryEnvelopeStatus

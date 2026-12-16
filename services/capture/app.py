@@ -17,6 +17,7 @@ for p in (_HERE, _BALLOT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
+from close import VOID_REASONS, close_json, precinct_close
 from commitment_note import NoteFn, apply_note, from_env
 _OBS = Path(__file__).resolve().parents[1] / "observability"
 if str(_OBS) not in sys.path:
@@ -181,6 +182,12 @@ def create_app(
     app.state.duplicates: list[dict] = []
     app.state.bad_sigs: list[dict] = []
     app.state.substitutions: list[dict] = []
+    app.state.check_ins: list[str] = []
+    app.state.issued: list[dict] = []
+    app.state.walkaways: list[str] = []
+    app.state.voids: list[dict] = []
+    app.state.provisionals: list[str] = []
+    app.state.unused_stock: int = 0
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -428,6 +435,76 @@ def create_app(
                 "unmatched_a": unmatched_a,
                 "unmatched_b": list(by_u.keys()),
             }
+        if name == "RecordCheckIn":
+            pid = (body.get("person_id") or "").strip()
+            if not pid:
+                return _err("missing_person", "body.person_id required", 400)
+            if pid in app.state.check_ins:
+                return _err("duplicate_checkin", "person already checked in", 409)
+            app.state.check_ins.append(pid)
+            return {"accepted": True, "status": "accepted", "person_id": pid}
+        if name == "RecordBallotIssued":
+            pid = (body.get("person_id") or "").strip()
+            printed = (body.get("printed_code") or "").strip()
+            if not pid or not printed:
+                return _err("missing_field", "person_id and printed_code required", 400)
+            if pid not in app.state.check_ins:
+                return _err("not_checked_in", "RecordCheckIn first", 409)
+            if any(row["printed_code"] == printed for row in app.state.issued):
+                return _err("duplicate_u", "that U was already issued", 409)
+            rec = {
+                "@type": "ZTE.BallotIssued",
+                "person_id": pid,
+                "printed_code": printed,
+                "issued_at": utc_now(),
+            }
+            app.state.issued.append(rec)
+            return {"accepted": True, "status": "accepted", "body": rec}
+        if name == "RecordWalkaway":
+            pid = (body.get("person_id") or "").strip()
+            if not pid:
+                return _err("missing_person", "body.person_id required", 400)
+            if pid not in app.state.check_ins:
+                return _err("not_checked_in", "RecordCheckIn first", 409)
+            if pid in app.state.walkaways:
+                return {"accepted": True, "status": "accepted", "person_id": pid}
+            app.state.walkaways.append(pid)
+            return {"accepted": True, "status": "accepted", "person_id": pid}
+        if name == "RecordSheetVoid":
+            printed = (body.get("printed_code") or "").strip()
+            reason = (body.get("reason") or "").strip()
+            if not printed:
+                return _err("missing_u", "body.printed_code required", 400)
+            if reason not in VOID_REASONS:
+                return _err("bad_reason", "reason is spoil, void, or fleeing", 400)
+            if not any(row["printed_code"] == printed for row in app.state.issued):
+                return _err("unknown_sheet", "RecordBallotIssued first", 404)
+            rec = {
+                "@type": "ZTE.SheetVoid",
+                "printed_code": printed,
+                "reason": reason,
+                "voided_at": utc_now(),
+            }
+            app.state.voids.append(rec)
+            return {"accepted": True, "status": "accepted", "body": rec}
+        if name == "RecordProvisionalHeld":
+            pid = (body.get("person_id") or "").strip()
+            if not pid:
+                return _err("missing_person", "body.person_id required", 400)
+            if pid not in app.state.check_ins:
+                return _err("not_checked_in", "RecordCheckIn first", 409)
+            if pid not in app.state.provisionals:
+                app.state.provisionals.append(pid)
+            return {"accepted": True, "status": "accepted", "person_id": pid}
+        if name == "RecordUnusedStock":
+            try:
+                n = int(body.get("count"))
+            except (TypeError, ValueError):
+                return _err("bad_count", "body.count required", 400)
+            if n < 0:
+                return _err("bad_count", "unused stock cannot be negative", 400)
+            app.state.unused_stock = n
+            return {"accepted": True, "status": "accepted", "count": n}
         return _err("unknown_command", f"no handler for {name}", 404)
 
     @app.get("/queries/{name}")
@@ -469,6 +546,22 @@ def create_app(
                     "substitutions": list(app.state.substitutions),
                 }
             }
+        if name == "PrecinctClose":
+            codes = []
+            for c in app.state.commitments:
+                wire = c.get("wire") or {}
+                codes.append(wire.get("ballot_id") or c.get("pair_id"))
+            people, sheets = precinct_close(
+                check_ins=list(app.state.check_ins),
+                issued=list(app.state.issued),
+                walkaways=list(app.state.walkaways),
+                voids=list(app.state.voids),
+                provisionals=list(app.state.provisionals),
+                committed_codes=codes,
+                stuffing_extra=len(app.state.duplicates),
+                unused=app.state.unused_stock,
+            )
+            return {"body": close_json(people, sheets)}
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app
