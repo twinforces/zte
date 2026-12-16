@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Registration stamps Fabric observability (active)
+
+**What:** Live Fabric invoke counts when registration has an obs sink.
+
+**Why:** The gateway meter did not fire from CQRS HTTP.
+
+**How:** stamp `obs` on `FabricLedgerDriver`; `pytest tests/harness/test_fabric_ledger.py`.
+
+**Hash:** pending
+
 ## Services wrap BulletinBoardDriver (active)
 
 **What:** All four CQRS services meter bulletin publish.

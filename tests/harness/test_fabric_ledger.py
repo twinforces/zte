@@ -112,6 +112,20 @@ def test_fabric_export_is_uniform_json_array() -> None:
     assert body["voter_id"] == "v1"
 
 
+def test_registration_stamps_fabric_observability() -> None:
+    t = _Transport()
+    obs = MemoryObservabilityDriver()
+    http = httpx.Client(transport=t, base_url="http://fabric.test")
+    drv = FabricLedgerDriver("http://fabric.test", client=http)
+    client = TestClient(create_app(":memory:", fabric_driver=drv, observability=obs))
+    commit_register(client, "Ada", "Lovelace", "p1")
+    names = [c["name"] for c in obs.counts]
+    assert "invoke.FabricLedgerDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "Ada" not in blob
+    assert "Lovelace" not in blob
+
+
 def test_empty_duckdb_rebuilds_roll_and_contests_from_fabric() -> None:
     t = _Transport()
     http = httpx.Client(transport=t, base_url="http://fabric.test")

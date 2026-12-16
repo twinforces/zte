@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Registration stamps Fabric observability
+
+**What:** `create_app` sets `FabricLedgerDriver.obs` so invoke meters fire on RegisterVoter. Names stay off the series.
+
+**Why:** A driver constructed without obs was a silent gateway.
+
+**How:** stamp `obs` before `attach_fabric`; `pytest tests/harness/test_fabric_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Services wrap BulletinBoardDriver
 
 **What:** Registration, capture, counting, and audit install `observe_board`. Publish meters `publish.BulletinBoardDriver` without document ids.

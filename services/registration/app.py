@@ -120,17 +120,19 @@ def create_app(
     observability: Any | None = None,
 ) -> FastAPI:
     """Harness passes db_path only (DuckDB fake). Uvicorn uses runtime_app()."""
+    obs = observability if observability is not None else obs_from_env()
     ledger = Ledger(db_path)
     driver = fabric_driver
     if driver is None and fabric_gateway:
-        driver = FabricLedgerDriver(fabric_gateway)
+        driver = FabricLedgerDriver(fabric_gateway, observability=obs)
+    elif driver is not None and getattr(driver, "obs", None) is None:
+        driver.obs = obs
     if driver is not None:
         ledger.attach_fabric(driver)
         ledger.rebuild_from_fabric()
     ledger.ballot_issue_key = new_issue_key()
     printer = print_driver or MemoryPrintDriver()
     board = bulletin or MemoryBulletinBoard()
-    obs = observability if observability is not None else obs_from_env()
     board = observe_board(board, obs)
     app = FastAPI(title="ZTE registration")
     app.state.ledger = ledger
