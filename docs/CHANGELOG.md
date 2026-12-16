@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** counting `app.py`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `d3427f7ebee96b1045d5d37e397ad473e91e363e`
 
 ## 2026-12-16 — Grafana occupancy and RLA panels
 
