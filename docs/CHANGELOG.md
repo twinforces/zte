@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ObserverReportIndex query
+
+**What:** `GET /queries/ObserverReportIndex` returns precinct/party counts. Optional id is precinct. Never returns `text`.
+
+**Why:** Public observer grain lived only on the bulletin.
+
+**How:** audit `app.py`; `pytest tests/harness/test_observer_report.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RLAPaperDisagreement query
 
 **What:** `GET /queries/RLAPaperDisagreement?id=` returns split paper readers. Id is `sample_id:ballot_id` or the sheet `U`.

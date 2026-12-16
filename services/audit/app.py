@@ -344,6 +344,18 @@ def create_app(
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
         del x_zte_actor_key_id
+        if name == "ObserverReportIndex":
+            as_of = utc_now()
+            if app.state.reports:
+                as_of = app.state.reports[-1].get("submitted_at") or as_of
+            rec = public_index(app.state.reports, as_of=as_of)
+            precinct = (id or "").strip()
+            if precinct:
+                rec["rows"] = [r for r in rec["rows"] if r.get("precinct_id") == precinct]
+                rec["report_count"] = sum(int(r.get("count") or 0) for r in rec["rows"])
+                if not rec["rows"]:
+                    return _err("unknown_precinct", precinct, 404)
+            return {"body": rec}
         if name == "RLASample":
             key = (id or "").strip()
             if not key:

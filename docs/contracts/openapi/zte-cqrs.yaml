@@ -261,6 +261,7 @@ paths:
               - CanaryPage
               - CanaryEnvelopeStatus
               - RLASample
+              - ObserverReportIndex
         - in: query
           name: as_of
           schema:

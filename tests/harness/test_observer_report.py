@@ -77,6 +77,18 @@ def test_dual_party_reports_bulletin_hides_text() -> None:
     assert secret not in blob
     assert "Alice" not in blob
     assert "Disagree" not in blob
+    q = client.get("/queries/ObserverReportIndex")
+    assert q.status_code == 200
+    body = q.json()["body"]
+    assert body["@type"] == "ZTE.ObserverReportIndex"
+    assert body["report_count"] == 2
+    assert secret not in str(body)
+    assert "Alice" not in str(body)
+    one = client.get("/queries/ObserverReportIndex", params={"id": "p1"})
+    assert one.status_code == 200
+    assert one.json()["body"]["report_count"] == 2
+    missing = client.get("/queries/ObserverReportIndex", params={"id": "p-none"})
+    assert missing.status_code == 404
     h = client.get("/health").json()
     assert h["service"] == "audit"
     assert h["reports"] == 2

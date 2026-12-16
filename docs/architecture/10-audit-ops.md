@@ -28,7 +28,7 @@ A **mulligan** (re-run the race) is a **government decision**, not an automatic 
 
 ## Observer/captain intake
 
-Dual-party reports. Stored, listed on the bulletin board at a non-identifying summary grain, full text permissioned. Command body is `SubmitObserverReport`. Do not invent extra observer-body types. Slice: `services/audit/app.py`. `pytest tests/harness/test_observer_report.py`.
+Dual-party reports. Stored, listed on the bulletin board at a non-identifying summary grain, full text permissioned. Command body is `SubmitObserverReport`. `GET /queries/ObserverReportIndex` is counts, never `text`. Do not invent extra observer-body types. Slice: `services/audit/app.py`. `pytest tests/harness/test_observer_report.py`.
 
 ## Assisted marking
 

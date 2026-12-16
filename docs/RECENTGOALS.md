@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ObserverReportIndex query (active)
+
+**What:** CQRS read for public observer counts.
+
+**Why:** Captains filed reports; the public query was missing.
+
+**How:** `GET /queries/ObserverReportIndex`; `pytest tests/harness/test_observer_report.py`.
+
+**Hash:** pending
+
 ## RLAPaperDisagreement query (active)
 
 **What:** CQRS read for split RLA paper readers.
