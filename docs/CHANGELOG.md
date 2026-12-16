@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** counting `app.py`; `pytest tests/harness/test_writein_http.py`.
 
-**Hash:** pending
+**Hash:** `ac259abf11939680ed3826fdc56f11e96975275a`
 
 ## 2026-12-16 — RLASampleBias query
 

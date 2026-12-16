@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/WriteInDisagreement`; `pytest tests/harness/test_writein_http.py`.
 
-**Hash:** pending
+**Hash:** `ac259abf11939680ed3826fdc56f11e96975275a`
 
 ## RLASampleBias query (active)
 
