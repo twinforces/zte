@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [25-auth-piv.md](architecture/25-auth-piv.md); [REFERENCES.md](sources/REFERENCES.md).
 
-**Hash:** pending
+**Hash:** `4fe1b7048cda8c3f0dd0a794ce69413ae77156ae`
 
 ## 2026-12-15 — Official console + always-on OpenAPI docs
 

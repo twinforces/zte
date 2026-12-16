@@ -8,7 +8,7 @@
 
 **How:** [25-auth-piv.md](architecture/25-auth-piv.md).
 
-**Hash:** pending
+**Hash:** `4fe1b7048cda8c3f0dd0a794ce69413ae77156ae`
 
 ## Official console + OpenAPI docs (active)
 
