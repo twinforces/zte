@@ -192,7 +192,7 @@ export default function Official() {
     ev.preventDefault();
     try {
       const r = await postCommand("DefineContest", actor, {
-        name: contestName,
+        name: contestName.trim() || undefined,
         kind: contestKind,
         vote_for: 1,
         write_in: contestWriteIn,
@@ -508,12 +508,34 @@ export default function Official() {
         )}
         <div className="grid gap-4 md:grid-cols-2">
           <form onSubmit={onDefineContest} className="space-y-3">
-            <input
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              placeholder="contest name"
-              value={contestName}
-              onChange={(e) => setContestName(e.target.value)}
-            />
+            <div className="flex gap-2">
+              <input
+                className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+                placeholder={
+                  contestKind === "candidate_office"
+                    ? "contest name"
+                    : "measure title, or blank for a poem line"
+                }
+                value={contestName}
+                onChange={(e) => setContestName(e.target.value)}
+              />
+              {contestKind !== "candidate_office" && (
+                <button
+                  type="button"
+                  className="shrink-0 rounded-md bg-slate-800 px-3 py-2 text-xs text-slate-200"
+                  onClick={async () => {
+                    try {
+                      const body = await getQuery("NextMeasureLine", {}, actor);
+                      setContestName(body.name);
+                    } catch (e) {
+                      note(e.message);
+                    }
+                  }}
+                >
+                  Poem line
+                </button>
+              )}
+            </div>
             <select
               className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
               value={contestKind}

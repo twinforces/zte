@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Public-domain lines for test initiatives
+
+**What:** Arbitrary test ballots mix clone-name candidates with initiative/proposition titles from Shakespeare and out-of-copyright poems. Blank measures get a line. `/official` Poem line button.
+
+**Why:** Candidate clones were not enough. Measures need readable dummy questions that are not copyrighted statute.
+
+**How:** `arbitrary_test_ballot`; `measure_lines.py`; `NextMeasureLine`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Comic-book clone names
 
 **What:** Unnamed options and wire-ballot fixtures pick a name from Elasticsearch 2.x `names.txt` (superheroes and villains). `/official` Clone name button. Query `NextCloneName`.

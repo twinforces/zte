@@ -37,6 +37,7 @@ IMPLEMENTED_QUERIES = {
     "ListContests",
     "ListBallotStyles",
     "NextCloneName",
+    "NextMeasureLine",
     "BallotFacePreview",
 }
 FORBIDDEN_IN_SPEC = {"HardDelete", "HardDeleteVoter", "PurgeVoter", "EraseVoter"}

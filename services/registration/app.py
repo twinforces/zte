@@ -28,6 +28,7 @@ from passkey_placeholder import (
 )
 from uuidv7 import uuidv7
 from clone_names import CLONE_NAMES, next_clone_name
+from measure_lines import MEASURE_LINES, next_measure_line
 
 _BALLOT_PROD = Path(__file__).resolve().parents[1] / "ballot-production"
 if str(_BALLOT_PROD) not in sys.path:
@@ -35,6 +36,7 @@ if str(_BALLOT_PROD) not in sys.path:
 from layout import layout_ballot, paint_book_png
 
 CONTEST_KINDS = frozenset({"candidate_office", "initiative", "proposition"})
+MEASURE_KINDS = frozenset({"initiative", "proposition"})
 
 # Contract file is the public spec. FastAPI /docs and /redoc must not invent
 # a second dialect (no hard-delete, named commands only).
@@ -470,6 +472,19 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
                     "contests": _list_contests(ledger),
                 },
             }
+        if name == "NextMeasureLine":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            used = _used_measure_lines(ledger)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.MeasureLine",
+                    "name": next_measure_line(used),
+                    "catalog_size": len(MEASURE_LINES),
+                    "used": len(used),
+                },
+            }
         if name == "NextCloneName":
             if not ledger.seat_for_key(x_zte_actor_key_id):
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
@@ -541,14 +556,14 @@ def _gov_clerk(
 
 def _validate_election_def(ledger: Ledger, command_name: str, body: dict) -> Any:
     if command_name == "DefineContest":
-        if not body.get("name"):
-            return _err("missing_field", "body.name required", 400)
         if body.get("kind") not in CONTEST_KINDS:
             return _err(
                 "bad_kind",
                 "kind must be candidate_office, initiative, or proposition",
                 400,
             )
+        if body.get("kind") not in MEASURE_KINDS and not (body.get("name") or "").strip():
+            return _err("missing_field", "body.name required", 400)
     if command_name == "DefineOption":
         if not body.get("contest_id"):
             return _err("missing_field", "body.contest_id required", 400)
@@ -733,6 +748,10 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         keep = body.get("keep_together")
         if keep is None:
             keep = True
+        name = (body.get("name") or "").strip()
+        if not name and body.get("kind") in MEASURE_KINDS:
+            name = next_measure_line(_used_measure_lines(ledger))
+            body = {**body, "name": name}
         ledger.con.execute(
             """
             INSERT INTO contests (
@@ -743,7 +762,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             """,
             [
                 cid,
-                body["name"],
+                name,
                 body["kind"],
                 vote_for,
                 bool(body.get("write_in")),
@@ -758,7 +777,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             "ZTE.DefineContest",
             {"@type": "ZTE.DefineContest", "contest_id": cid, **body},
         )
-        return tx, {"contest_id": cid}
+        return tx, {"contest_id": cid, "name": name}
     if command_name == "DefineOption":
         contest_id = body["contest_id"]
         row = ledger.con.execute(
@@ -938,6 +957,16 @@ def _list_contests(ledger: Ledger) -> list[dict]:
 def _used_clone_names(ledger: Ledger) -> set[str]:
     rows = ledger.con.execute(
         "SELECT name FROM contest_options WHERE valid = TRUE"
+    ).fetchall()
+    return {r[0] for r in rows if r[0]}
+
+
+def _used_measure_lines(ledger: Ledger) -> set[str]:
+    rows = ledger.con.execute(
+        """
+        SELECT name FROM contests
+        WHERE valid = TRUE AND kind IN ('initiative', 'proposition')
+        """
     ).fetchall()
     return {r[0] for r in rows if r[0]}
 

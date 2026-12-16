@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Public-domain test initiatives (active)
+
+**What:** Shakespeare and public-domain poem bits as dummy measure titles. Generator covers offices plus initiatives.
+
+**Why:** Test ballots need Yes/No races, not only candidates.
+
+**How:** `test_ballots.arbitrary_test_ballot`; blank `DefineContest` for measures.
+
+**Hash:** pending
+
 ## Comic-book clone names (active)
 
 **What:** Elasticsearch-era superhero/villain list for unnamed clones.

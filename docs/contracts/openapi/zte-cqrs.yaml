@@ -144,6 +144,7 @@ paths:
               - ListContests
               - ListBallotStyles
               - NextCloneName
+              - NextMeasureLine
               - BallotFacePreview
               - ImageSet
               - CounterAgreement
