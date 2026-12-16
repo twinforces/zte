@@ -8,7 +8,7 @@
 
 **How:** `virtual_shuffle.virtual_shuffle`; counting `app.py`.
 
-**Hash:** pending
+**Hash:** `54b7014038138ab08aefbe253821c347596bc6a7`
 
 ## Ledger ink, not brand (active)
 

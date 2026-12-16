@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/counting/app.py`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `54b7014038138ab08aefbe253821c347596bc6a7`
 
 ## 2026-12-16 — Ledger ink, not brand
 
