@@ -29,7 +29,7 @@ if str(_BB) not in sys.path:
     sys.path.insert(0, str(_BB))
 from board import MemoryBulletinBoard, observe_board
 from escl import EsclImagingDriver
-from hopper import LabHopperImagingDriver, utc_now
+from hopper import LabHopperImagingDriver, observe_imaging, utc_now
 from object_store import MemoryObjectStore, observe_store, sha256_hex
 from layout import scrub_from_wire
 from qr_auth import bad_sheet_signature, duplicate_sheet_event
@@ -172,8 +172,10 @@ def create_app(
     store = store or MemoryObjectStore()
     store = observe_store(store, obs)
     hopper = hopper or LabHopperImagingDriver(store=store)
+    hopper = observe_imaging(hopper, obs)
     if escl is not None:
         escl.store = store
+        escl = observe_imaging(escl, obs)
     if note_commitment is None:
         note_commitment = from_env()
     board = bulletin if bulletin is not None else MemoryBulletinBoard()

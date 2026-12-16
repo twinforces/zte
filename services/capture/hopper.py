@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import datetime, timezone
+from typing import Any
 
 from object_store import MemoryObjectStore, sha256_hex
 
@@ -76,3 +77,34 @@ class LabHopperImagingDriver:
             "pair_id": self.pair_id,
             "scanner_role": self.scanner_role,
         }
+
+
+class ObservedImagingDriver:
+    """Meter identity is method.ImagingDriver. Digests and device ids are not tags."""
+
+    def __init__(self, inner: Any, obs: Any) -> None:
+        object.__setattr__(self, "inner", inner)
+        object.__setattr__(self, "obs", obs)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.inner, name)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        if name in ("inner", "obs"):
+            object.__setattr__(self, name, value)
+            return
+        setattr(self.inner, name, value)
+
+    def emit_image(self) -> dict | None:
+        with self.obs.time("emit_image.ImagingDriver"):
+            return self.inner.emit_image()
+
+    def capabilities(self) -> dict:
+        with self.obs.time("capabilities.ImagingDriver"):
+            return self.inner.capabilities()
+
+
+def observe_imaging(inner: Any, obs: Any) -> Any:
+    if isinstance(inner, ObservedImagingDriver):
+        return inner
+    return ObservedImagingDriver(inner, obs)

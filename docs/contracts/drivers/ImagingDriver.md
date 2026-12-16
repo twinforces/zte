@@ -13,3 +13,5 @@ A scanner that returns totals cannot be audited against paper independently. Thi
 - **Forbidden:** NIST CVR, ERR contest results, voter ids, "is_test" flags.
 
 Red-team twin: wrong timestamp, JPEG labeled as PNG, extra interpretation fields.
+
+Meters wrap the port as `emit_image.ImagingDriver` (`ObservedImagingDriver`). Capture `create_app` installs that wrap. Digests, device ids, and pair ids are not tags.

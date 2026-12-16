@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ImagingDriver time() meters
+
+**What:** `ObservedImagingDriver` times `emit_image.ImagingDriver`. Capture installs the wrap. Digests are not tags.
+
+**Why:** Scan latency is a camera timer, not a per-device series.
+
+**How:** `observe_imaging`; `pytest tests/harness/test_lab_hopper.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — registration wraps PrintDriver
 
 **What:** `create_app` installs `ObservedPrintDriver`. Health still names the inner queue.

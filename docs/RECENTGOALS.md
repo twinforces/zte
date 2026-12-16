@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ImagingDriver time() meters (active)
+
+**What:** Live ScanNext times `emit_image.ImagingDriver`.
+
+**Why:** A hopper wrapper only pytest constructed is theater.
+
+**How:** `observe_imaging`; `pytest tests/harness/test_lab_hopper.py`.
+
+**Hash:** pending
+
 ## registration wraps PrintDriver (active)
 
 **What:** Live PrintIssuedSheet times `submit_pdf.PrintDriver`.
