@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Mulligan query (active)
+
+**What:** CQRS read for a recorded mulligan.
+
+**Why:** The command published; the query was missing.
+
+**How:** `GET /queries/Mulligan`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## VirtualShuffle query (active)
 
 **What:** CQRS read for attested virtual shuffle order.

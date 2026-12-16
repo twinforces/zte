@@ -410,6 +410,17 @@ def create_app(
             if rec is None:
                 return _err("unknown_shuffle", key, 404)
             return {"body": rec}
+        if name == "Mulligan":
+            key = (id or "").strip()
+            rows = list(app.state.mulligans)
+            if not rows:
+                return _err("unknown_mulligan", key or "none", 404)
+            if not key:
+                return {"body": rows[-1]}
+            rec = next((m for m in reversed(rows) if m.get("image_set_id") == key), None)
+            if rec is None:
+                return _err("unknown_mulligan", key, 404)
+            return {"body": rec}
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app

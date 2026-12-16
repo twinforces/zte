@@ -221,6 +221,10 @@ def test_mulligan_records_decision_does_not_void() -> None:
     listed = bb.latest("ZTE.Mulligan")
     assert listed is not None
     assert listed["reason"] == "counters disagreed in another set"
+    q = client.get("/queries/Mulligan", params={"id": "set-1"})
+    assert q.status_code == 200
+    assert q.json()["body"]["@type"] == "ZTE.Mulligan"
+    assert q.json()["body"]["image_set_id"] == "set-1"
     q = client.get("/queries/CounterAgreement", params={"id": "set-1"})
     assert q.json()["body"]["status"] == "agreed"
     missing = _cmd(client, "TriggerMulligan", {})

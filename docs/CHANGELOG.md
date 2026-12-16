@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Mulligan query
+
+**What:** `GET /queries/Mulligan?id=` returns the recorded government decision for an image set.
+
+**Why:** A public mulligan that cannot be queried is rumor.
+
+**How:** counting `app.py`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — VirtualShuffle query
 
 **What:** `GET /queries/VirtualShuffle?id=` returns the attested permutation. Id is `image_set_id:counter_id` or the image set.
