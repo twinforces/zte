@@ -8,7 +8,7 @@
 
 **How:** `ObservedLedgerDriver`; `pytest tests/harness/test_jepsen_ledger.py`.
 
-**Hash:** pending
+**Hash:** `e331980d83e0f9caba89b9b9b35288e4ba87066d`
 
 ## Fabric list_facts is invoke order (active)
 

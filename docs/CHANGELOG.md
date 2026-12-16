@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** wrap any `LedgerDriver`; `pytest tests/harness/test_jepsen_ledger.py`.
 
-**Hash:** pending
+**Hash:** `e331980d83e0f9caba89b9b9b35288e4ba87066d`
 
 ## 2026-12-16 — Fabric list_facts is invoke order
 
