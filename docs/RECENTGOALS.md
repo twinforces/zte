@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## DuplicateSheetEvent query (active)
+
+**What:** CQRS read for a second sheet with an already-committed `U`.
+
+**Why:** ImageSet listed stuffing; the named query was missing.
+
+**How:** `GET /queries/DuplicateSheetEvent`; `pytest tests/harness/test_capture_attacks.py`.
+
+**Hash:** pending
+
 ## StrayMarkEvent query (active)
 
 **What:** CQRS read for margin ink that is not dust.

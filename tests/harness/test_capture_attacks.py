@@ -97,6 +97,9 @@ def test_extra_ballots_after_checkin_are_detected_not_people() -> None:
     assert stuffed["status"] == 200
     assert stuffed["json"]["duplicate_sheets"]
     assert stuffed["json"]["duplicate_sheets"][0]["@type"] == "ZTE.DuplicateSheetEvent"
+    dup = client.get("/queries/DuplicateSheetEvent", params={"id": U1})
+    assert dup.status_code == 200
+    assert dup.json()["body"]["printed_code"] == U1
     listed = client.get("/queries/ImageSet").json()["body"]
     unique_u = {c["wire"]["ballot_id"] for c in listed["commitments"]}
     stuffing = len(listed["duplicate_sheets"])

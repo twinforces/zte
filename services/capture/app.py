@@ -638,6 +638,20 @@ def create_app(
                 unused=app.state.unused_stock,
             )
             return {"body": close_json(people, sheets)}
+        if name == "DuplicateSheetEvent":
+            key = (id or "").strip()
+            rows = list(app.state.duplicates)
+            if not rows:
+                return _err("unknown_duplicate_sheet", key or "none", 404)
+            if not key:
+                return {"body": rows[-1]}
+            rec = next(
+                (d for d in reversed(rows) if d.get("printed_code") == key),
+                None,
+            )
+            if rec is None:
+                return _err("unknown_duplicate_sheet", key, 404)
+            return {"body": rec}
         if name == "StrayMarkEvent":
             key = (id or "").strip()
             rows = list(app.state.strays)

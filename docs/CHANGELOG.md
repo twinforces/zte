@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — DuplicateSheetEvent query
+
+**What:** `GET /queries/DuplicateSheetEvent?id=` returns a stuffed second sheet. Id is printed `U`.
+
+**Why:** Poison lived only on ImageSet.
+
+**How:** capture `app.py`; `pytest tests/harness/test_capture_attacks.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — StrayMarkEvent query
 
 **What:** `GET /queries/StrayMarkEvent?id=` returns ink outside selection regions. Id is the PNG SHA-256.
