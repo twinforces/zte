@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [test_capture_attacks.py](../tests/harness/test_capture_attacks.py); `PeopleClose` / `SheetClose`. IRL shirt / sole-office stay out.
 
-**Hash:** pending
+**Hash:** `b1df9ed2e430fbfe7cd3037a2d5e03a73bbb942a`
 
 ## 2026-12-16 — ObservabilityDriver Null sink; native Grafana
 

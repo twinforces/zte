@@ -8,7 +8,7 @@
 
 **How:** `pytest tests/harness/test_capture_attacks.py`.
 
-**Hash:** pending
+**Hash:** `b1df9ed2e430fbfe7cd3037a2d5e03a73bbb942a`
 
 ## ObservabilityDriver Null sink (active)
 
