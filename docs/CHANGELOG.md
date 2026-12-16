@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_occupancy`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `49521a5f9d75d6940479a30b9d09cb42702c6363`
 
 ## 2026-12-16 — Counting wraps OccupancyDriver
 
