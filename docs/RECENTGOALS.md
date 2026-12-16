@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Test-ballot commands omit wire meters (active)
+
+**What:** Seat commands commit and reveal a WireBallot intent. Observed meters omit ids and marks.
+
+**Why:** Paper commitment unlocks reveal. The office ledger is not the oracle.
+
+**How:** `CommitTestBallot` / `RevealTestBallot`; `pytest tests/harness/test_oracle.py`.
+
+**Hash:** pending
+
 ## Eligibility query meters omit voter id (active)
 
 **What:** Official Eligibility lookups go through the oracle port. Observed meters omit the voter id.

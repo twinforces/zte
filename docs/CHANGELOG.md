@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Test-ballot commands omit wire meters
+
+**What:** `CommitTestBallot` / `RevealTestBallot` go through `OracleDriver`. Reveal is 409 until `NoteImageCommitment` for that `U`. Ledger facts carry `commit_id`, not mark bits. Meters omit commit ids and ovals.
+
+**Why:** Test-ballot oracles must not mix with walk-up canaries. The office must not self-grade the intent. Early reveal is the red-team twin.
+
+**How:** `_commit_test_ballot` / `_reveal_test_ballot`; `pytest tests/harness/test_oracle.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Eligibility query meters omit voter id
 
 **What:** `GET /queries/Eligibility` is official-only and returns a VRI-shaped body from `OracleDriver`. Meters are `query.Eligibility` and `eligibility.OracleDriver`. The voter id is not a tag.

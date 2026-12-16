@@ -34,6 +34,8 @@ IMPLEMENTED_COMMANDS = {
     "RecordCanaryClaim",
     "RevealCanary",
     "NoteImageCommitment",
+    "CommitTestBallot",
+    "RevealTestBallot",
 }
 IMPLEMENTED_QUERIES = {
     "PersonalStatus",

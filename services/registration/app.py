@@ -289,6 +289,8 @@ def create_app(
             "RecordCanaryClaim",
             "RevealCanary",
             "NoteImageCommitment",
+            "CommitTestBallot",
+            "RevealTestBallot",
         ):
             if not seat:
                 return _err("unknown_actor", "actor_key_id is not an enrolled seat", 401)
@@ -590,7 +592,11 @@ def create_app(
         if name == "RevealCanary":
             return _reveal_canary(ledger, body, idem)
         if name == "NoteImageCommitment":
-            return _note_image_commitment(ledger, body, idem)
+            return _note_image_commitment(ledger, oracle, body, idem)
+        if name == "CommitTestBallot":
+            return _commit_test_ballot(ledger, oracle, body, idem)
+        if name == "RevealTestBallot":
+            return _reveal_test_ballot(ledger, oracle, body, idem)
 
         return _err("unknown_command", f"no handler for {name}", 404)
 
@@ -1191,7 +1197,9 @@ def _record_canary_claim(ledger: Ledger, body: dict, idem: str | None) -> Any:
     return _ok_cmd(tx, {"claim_id": cid, "bind_sha256": bind})
 
 
-def _note_image_commitment(ledger: Ledger, body: dict, idem: str | None) -> Any:
+def _note_image_commitment(
+    ledger: Ledger, oracle: Any, body: dict, idem: str | None
+) -> Any:
     printed = body.get("printed_code")
     if not printed:
         return _err("missing_field", "body.printed_code required", 400)
@@ -1208,9 +1216,53 @@ def _note_image_commitment(ledger: Ledger, body: dict, idem: str | None) -> Any:
         "ZTE.ImageCommitment",
         {"@type": "ZTE.ImageCommitment", "printed_code": printed, "committed_at": now},
     )
+    try:
+        oracle.note_printed(printed)
+    except Exception:
+        pass
     if idem:
         ledger.remember_idempotency(idem, tx)
     return _ok_cmd(tx, {"printed_code": printed})
+
+
+def _commit_test_ballot(
+    ledger: Ledger, oracle: Any, body: dict, idem: str | None
+) -> Any:
+    wire = body if body.get("@type") == "ZTE.WireBallot" else body.get("wire")
+    if not isinstance(wire, dict):
+        return _err("missing_field", "body WireBallot required", 400)
+    try:
+        rec = oracle.commit_test_ballot(wire)
+    except ValueError:
+        return _err("not_a_wire", "body must be a WireBallot", 400)
+    tx = ledger.append_fact(
+        "ZTE.TestBallotCommit",
+        {"@type": "ZTE.TestBallotCommit", "commit_id": rec["id"]},
+    )
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    return _ok_cmd(tx, {"status": "accepted", "commit_id": rec["id"]})
+
+
+def _reveal_test_ballot(
+    ledger: Ledger, oracle: Any, body: dict, idem: str | None
+) -> Any:
+    cid = body.get("commit_id") or body.get("id")
+    if not cid:
+        return _err("missing_field", "body.commit_id required", 400)
+    try:
+        opened = oracle.reveal_test_ballot(cid)
+    except ValueError as e:
+        if "early" in str(e):
+            return _err("early_reveal", "image commitment required; no page", 409)
+        return _err("unknown_commit", "no such test ballot", 404)
+    tx = ledger.append_fact(
+        "ZTE.TestBallotReveal",
+        {"@type": "ZTE.TestBallotReveal", "commit_id": cid},
+    )
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    return _ok_cmd(tx, {"status": "accepted", **opened})
 
 
 def _reveal_canary(ledger: Ledger, body: dict, idem: str | None) -> Any:

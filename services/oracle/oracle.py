@@ -35,6 +35,8 @@ class OracleDriver(Protocol):
 
     def note_image_commitment(self, commit_id: str) -> None: ...
 
+    def note_printed(self, printed_code: str) -> None: ...
+
     def reveal_test_ballot(self, commit_id: str) -> dict: ...
 
 
@@ -61,6 +63,9 @@ class NullOracleDriver:
 
     def note_image_commitment(self, commit_id: str) -> None:
         del commit_id
+
+    def note_printed(self, printed_code: str) -> None:
+        del printed_code
 
     def reveal_test_ballot(self, commit_id: str) -> dict:
         del commit_id
@@ -105,6 +110,12 @@ class MemoryOracleDriver:
         if commit_id not in self.commits:
             raise ValueError("unknown commit")
         self.committed_images.add(commit_id)
+
+    def note_printed(self, printed_code: str) -> None:
+        """Same hop as canary NoteImageCommitment. Unknown U is a no-op."""
+        for cid, rec in self.commits.items():
+            if rec["wire"].get("ballot_id") == printed_code:
+                self.committed_images.add(cid)
 
     def reveal_test_ballot(self, commit_id: str) -> dict:
         rec = self.commits.get(commit_id)
@@ -151,6 +162,12 @@ class ObservedOracleDriver:
             "note_image_commitment",
             lambda: self.inner.note_image_commitment(commit_id),
         )
+
+    def note_printed(self, printed_code: str) -> None:
+        note = getattr(self.inner, "note_printed", None)
+        if note is None:
+            return None
+        return self._call("note_printed", lambda: note(printed_code))
 
     def reveal_test_ballot(self, commit_id: str) -> dict:
         return self._call(
