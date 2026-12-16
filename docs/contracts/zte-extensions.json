@@ -69,11 +69,13 @@
       "properties": {
         "@type": { "const": "ZTE.ImageCommitment" },
         "png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "png_sha256_b": { "$ref": "#/definitions/ZTE.Sha256Hex" },
         "pair_id": { "type": "string" },
         "ledger_tx_id": { "type": "string" },
         "bulletin_board_id": { "type": "string" },
         "committed_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
-        "batch_id": { "type": "string" }
+        "batch_id": { "type": "string" },
+        "wire": { "$ref": "#/definitions/ZTE.WireBallot" }
       }
     },
     "ZTE.CanaryClaim": {
@@ -566,6 +568,20 @@
         "png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
         "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
         "note": { "type": "string", "description": "Ink outside selection regions; none allowed" }
+      }
+    },
+    "ZTE.ScanDisagreement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "pair_id", "png_sha256_a", "png_sha256_b", "detected_at"],
+      "properties": {
+        "@type": { "const": "ZTE.ScanDisagreement" },
+        "pair_id": { "type": "string" },
+        "png_sha256_a": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "png_sha256_b": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "wire_a": { "$ref": "#/definitions/ZTE.WireBallot" },
+        "wire_b": { "$ref": "#/definitions/ZTE.WireBallot" },
+        "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
       }
     },
     "ZTE.RegisterVoter": {

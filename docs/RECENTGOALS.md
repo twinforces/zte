@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Dual-scan WireBallot (active)
+
+**What:** Two camera PNGs become mark/no-mark wires. Equal bits commit; mismatch is an event.
+
+**Why:** Dust is not an election. Vote boxes are.
+
+**How:** `services/capture/wire_read.py`; `CommitImagePair`; query `ImageSet`.
+
+**Hash:** pending
+
 ## AirPrint + AirScan + lab hopper (active)
 
 **What:** Letter PDF to IPP/AirPrint. eSCL ImagingDriver. Lab hopper permutes PNG feed order.

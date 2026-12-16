@@ -1,0 +1,148 @@
+"""Dual-scan agrees on vote boxes. Pixel dust is not a mismatch."""
+
+from __future__ import annotations
+
+import importlib.util
+from io import BytesIO
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST
+from layout import HEIGHT, layout_ballot, paint_book_png
+from wire_read import interpret_contest, png_to_wire, wires_agree
+
+_CAPTURE_APP = Path(__file__).resolve().parents[2] / "services" / "capture" / "app.py"
+
+
+def _capture_create_app():
+    spec = importlib.util.spec_from_file_location("zte_capture_app_dual", _CAPTURE_APP)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.create_app
+
+
+def _book(marked: set[str] | None = None):
+    spec = {
+        "ballot_style_id": "style-demo",
+        "printed_code": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        "title": "Dual Scan Town 2026",
+        "allow_list": SLOPPY_EXAMPLE_ALLOW_LIST,
+        "party_glyph": {"a": "🦊"},
+        "contests": [
+            {
+                "id": "mayor",
+                "name": "Mayor",
+                "vote_for": 1,
+                "options": [
+                    {
+                        "id": "dan",
+                        "name": "Dan Sullivan",
+                        "party_id": "a",
+                        "sequence": ["🦊", "💀"],
+                    },
+                    {
+                        "id": "ada",
+                        "name": "Ada Lovelace",
+                        "party_id": "a",
+                        "sequence": ["🦊", "🎃"],
+                    },
+                ],
+            }
+        ],
+    }
+    book, errors = layout_ballot(spec)
+    assert errors == []
+    png = paint_book_png(book, marked)
+    return book, png
+
+
+def _dust(png: bytes) -> bytes:
+    im = Image.open(BytesIO(png)).convert("L")
+    im.putpixel((10, HEIGHT // 2), 0)
+    buf = BytesIO()
+    im.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_empty_and_marked_round_trip() -> None:
+    book, empty = _book(set())
+    _, marked = _book({"dan"})
+    w0 = png_to_wire(empty, book, printed_code=book["printed_code"])
+    w1 = png_to_wire(marked, book, printed_code=book["printed_code"])
+    assert {m["option_id"]: m["state"] for m in w0["marks"]} == {
+        "ada": "no_mark",
+        "dan": "no_mark",
+    }
+    assert {m["option_id"]: m["state"] for m in w1["marks"]} == {
+        "ada": "no_mark",
+        "dan": "mark",
+    }
+
+
+def test_dust_outside_ovals_still_agrees() -> None:
+    book, marked = _book({"dan"})
+    dusty = _dust(marked)
+    assert dusty != marked
+    a = png_to_wire(marked, book, printed_code=book["printed_code"])
+    b = png_to_wire(dusty, book, printed_code=book["printed_code"])
+    assert wires_agree(a, b)
+
+
+def test_vote_for_one_argmax_and_tie() -> None:
+    states = interpret_contest(
+        [("dan", 0.9), ("ada", 0.12)], vote_for=1, threshold=0.10
+    )
+    assert states == {"dan": "mark", "ada": "no_mark"}
+    tied = interpret_contest(
+        [("dan", 0.40), ("ada", 0.38)], vote_for=1, threshold=0.10
+    )
+    assert tied == {"dan": "mark", "ada": "mark"}
+
+
+def test_commit_image_pair_http() -> None:
+    create_app = _capture_create_app()
+    client = TestClient(create_app())
+    book, marked = _book({"ada"})
+    dusty = _dust(marked)
+    other = _book({"dan"})[1]
+    a = client.put("/objects", content=marked).json()["png_sha256"]
+    b = client.put("/objects", content=dusty).json()["png_sha256"]
+    c = client.put("/objects", content=other).json()["png_sha256"]
+    ok = client.post(
+        "/commands/CommitImagePair",
+        json={
+            "body": {
+                "pair_id": "pair-1",
+                "png_sha256_a": a,
+                "png_sha256_b": b,
+                "printed_code": book["printed_code"],
+                "book": book,
+                "vote_for": {"mayor": 1},
+            }
+        },
+    )
+    assert ok.status_code == 200, ok.text
+    wire = ok.json()["body"]["wire"]
+    assert {m["option_id"]: m["state"] for m in wire["marks"]}["ada"] == "mark"
+    bad = client.post(
+        "/commands/CommitImagePair",
+        json={
+            "body": {
+                "pair_id": "pair-2",
+                "png_sha256_a": a,
+                "png_sha256_b": c,
+                "printed_code": book["printed_code"],
+                "book": book,
+                "vote_for": {"mayor": 1},
+            }
+        },
+    )
+    assert bad.status_code == 409
+    assert bad.json()["code"] == "dual_scan_mismatch"
+    listed = client.get("/queries/ImageSet").json()["body"]
+    assert len(listed["commitments"]) == 1
+    assert len(listed["disagreements"]) == 1
+    assert listed["commitments"][0]["png_sha256"] != listed["commitments"][0]["png_sha256_b"]

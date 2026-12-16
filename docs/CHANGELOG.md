@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Dual-scan agrees on vote boxes
+
+**What:** `CommitImagePair` reads each PNG to a `ZTE.WireBallot` and commits only when the bits match. Margin dust is ignored. A mark flip is `ZTE.ScanDisagreement`.
+
+**Why:** Live dual-scan is boxes, not pixel identity.
+
+**How:** `wire_read.py` fill vs empty style oval; 10% threshold; vote-for-1 argmax; tie epsilon half threshold.
+
+**Hash:** pending
+
 ## 2026-12-15 — AirPrint, AirScan, lab hopper
 
 **What:** IPP/AirPrint print of issued letter PDFs. eSCL pull-scan to PNG. Lab hopper shuffles PNG pages before `ScanNext`.

@@ -20,6 +20,7 @@ for p in (_HERE, _BALLOT):
 from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, utc_now
 from object_store import MemoryObjectStore, sha256_hex
+from wire_read import DEFAULT_FILL, png_to_wire, wires_agree
 
 SPEC_PATH = (
     Path(__file__).resolve().parents[2] / "docs" / "contracts" / "openapi" / "zte-cqrs.yaml"
@@ -52,6 +53,8 @@ def create_app(
     app.state.hopper = hopper
     app.state.escl = escl
     app.state.captures: list[dict] = []
+    app.state.commitments: list[dict] = []
+    app.state.disagreements: list[dict] = []
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -66,6 +69,7 @@ def create_app(
             "imaging": imaging,
             "hopper_remaining": hopper.remaining(),
             "captures": len(app.state.captures),
+            "commitments": len(app.state.commitments),
         }
 
     @app.put("/objects")
@@ -163,6 +167,75 @@ def create_app(
             }
             app.state.captures.append(cap)
             return {"accepted": True, "status": "accepted", "body": cap}
+        if name == "CommitImagePair":
+            sha_a = body.get("png_sha256_a")
+            sha_b = body.get("png_sha256_b")
+            book = body.get("book")
+            if not sha_a or not sha_b:
+                return _err("missing_png", "body.png_sha256_a and png_sha256_b required", 400)
+            if not isinstance(book, dict) or not (book.get("faces") or []):
+                return _err("missing_book", "body.book (ZTE.BallotBook) required", 400)
+            try:
+                png_a = store.get(sha_a)
+                png_b = store.get(sha_b)
+            except KeyError as e:
+                return _err("missing_object", str(e), 404)
+            printed = (body.get("printed_code") or book.get("printed_code") or "").strip()
+            knobs = body.get("knobs") or {}
+            threshold = float(knobs.get("mark_fill_threshold") or DEFAULT_FILL)
+            vote_for = body.get("vote_for") or {}
+            try:
+                wire_a = png_to_wire(
+                    png_a,
+                    book,
+                    printed_code=printed,
+                    vote_for=vote_for,
+                    mark_fill_threshold=threshold,
+                )
+                wire_b = png_to_wire(
+                    png_b,
+                    book,
+                    printed_code=printed,
+                    vote_for=vote_for,
+                    mark_fill_threshold=threshold,
+                )
+            except ValueError as e:
+                return _err("wire_read_failed", str(e), 400)
+            pair_id = body.get("pair_id") or utc_now()
+            if not wires_agree(wire_a, wire_b):
+                rec = {
+                    "@type": "ZTE.ScanDisagreement",
+                    "pair_id": pair_id,
+                    "png_sha256_a": sha_a,
+                    "png_sha256_b": sha_b,
+                    "wire_a": wire_a,
+                    "wire_b": wire_b,
+                    "detected_at": utc_now(),
+                }
+                app.state.disagreements.append(rec)
+                return JSONResponse(
+                    status_code=409,
+                    content={
+                        "@type": "ZTE.Error",
+                        "code": "dual_scan_mismatch",
+                        "message": "cameras disagree on vote boxes",
+                        "body": rec,
+                    },
+                )
+            commit = {
+                "@type": "ZTE.ImageCommitment",
+                "png_sha256": sha_a,
+                "png_sha256_b": sha_b,
+                "pair_id": pair_id,
+                "committed_at": utc_now(),
+                "wire": wire_a,
+            }
+            app.state.commitments.append(commit)
+            return {
+                "accepted": True,
+                "status": "accepted",
+                "body": commit,
+            }
         return _err("unknown_command", f"no handler for {name}", 404)
 
     @app.get("/queries/{name}")
@@ -192,6 +265,14 @@ def create_app(
                     }
                 }
             return {"body": escl.capabilities()}
+        if name == "ImageSet":
+            return {
+                "body": {
+                    "@type": "ZTE.ImageSet",
+                    "commitments": list(app.state.commitments),
+                    "disagreements": list(app.state.disagreements),
+                }
+            }
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app
