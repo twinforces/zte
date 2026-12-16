@@ -85,6 +85,29 @@ def test_observed_imaging_error_count_omits_device() -> None:
         assert "id" not in c["tags"]
 
 
+def test_observed_imaging_capabilities_error_omits_device() -> None:
+    class _Boom:
+        device_id = "secret-device"
+
+        def capabilities(self) -> dict:
+            raise RuntimeError("escl down")
+
+    obs = MemoryObservabilityDriver()
+    hop = observe_imaging(_Boom(), obs)
+    try:
+        hop.capabilities()
+        raise AssertionError("expected boom")
+    except RuntimeError:
+        pass
+    names = [c["name"] for c in obs.counts]
+    assert "capabilities.ImagingDriver" in names
+    assert "capabilities.ImagingDriver.error" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "secret-device" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+
+
 def test_capture_scan_next_times_imaging_without_ids() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(_capture_create_app()(observability=obs))

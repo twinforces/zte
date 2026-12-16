@@ -104,8 +104,12 @@ class ObservedImagingDriver:
             raise
 
     def capabilities(self) -> dict:
-        with self.obs.time("capabilities.ImagingDriver"):
-            return self.inner.capabilities()
+        try:
+            with self.obs.time("capabilities.ImagingDriver"):
+                return self.inner.capabilities()
+        except Exception:
+            self.obs.count("capabilities.ImagingDriver.error", 1)
+            raise
 
 
 def observe_imaging(inner: Any, obs: Any) -> Any:

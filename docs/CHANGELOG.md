@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ImagingDriver capabilities error omits device
+
+**What:** A failed `capabilities` counts `capabilities.ImagingDriver.error`. Device id is not a tag.
+
+**Why:** Scanner capability faults are a rate, not a per-device series.
+
+**How:** `ObservedImagingDriver`; `pytest tests/harness/test_lab_hopper.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — BulletinBoardDriver publish error omits doc id
 
 **What:** A failed `publish` counts `publish.BulletinBoardDriver.error`. Document ids are not tags.

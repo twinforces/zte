@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ImagingDriver capabilities error omits device (active)
+
+**What:** Imaging capabilities failures are a count without device ids.
+
+**Why:** One broken box must not explode cardinality.
+
+**How:** `capabilities.ImagingDriver.error`; `pytest tests/harness/test_lab_hopper.py`.
+
+**Hash:** pending
+
 ## BulletinBoardDriver publish error omits doc id (active)
 
 **What:** Bulletin publish failures are a count without document ids.
