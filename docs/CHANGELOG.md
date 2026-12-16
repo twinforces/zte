@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `precinct_close` in `close.py`; capture CQRS; `pytest tests/harness/test_precinct_close.py`.
 
-**Hash:** pending
+**Hash:** `90ef2ba3bb8cd8ef61adc8e958584e490c213404`
 
 ## 2026-12-16 — Capture DETECTED fixtures vs people identity
 

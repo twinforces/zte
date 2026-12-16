@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/PrecinctClose`; `RecordSheetVoid` reasons spoil / void / fleeing.
 
-**Hash:** pending
+**Hash:** `90ef2ba3bb8cd8ef61adc8e958584e490c213404`
 
 ## Capture DETECTED fixtures (active)
 
