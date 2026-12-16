@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — HTTP 5xx logs GELF without path
+
+**What:** `observe_http` logs `{meter} {status}` at GELF level 3 on 5xx. 4xx is still only `{name}.error`. Path and ids stay off the line.
+
+**Why:** Graylog should see crashes, not every missing query id.
+
+**How:** `observe_http(..., log=)`; `pytest tests/harness/test_gelf.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — GELF LogDriver UDP to Graylog
 
 **What:** `LogDriver.log` emits GELF 1.1 UDP. Default is Null. `ZTE_GELF_UDP=host:port` selects `GelfLogDriver`. Ids are not fields.

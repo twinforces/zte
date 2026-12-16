@@ -46,6 +46,7 @@ from opensearch_board import OpenSearchBulletinBoard
 _OBS = Path(__file__).resolve().parents[1] / "observability"
 if str(_OBS) not in sys.path:
     sys.path.insert(0, str(_OBS))
+from gelf import from_env as log_from_env
 from observability import from_env as obs_from_env, observe_http
 from layout import (
     layout_ballot,
@@ -119,9 +120,11 @@ def create_app(
     print_driver: MemoryPrintDriver | None = None,
     bulletin: MemoryBulletinBoard | OpenSearchBulletinBoard | None = None,
     observability: Any | None = None,
+    log: Any | None = None,
 ) -> FastAPI:
     """Harness passes db_path only (DuckDB fake). Uvicorn uses runtime_app()."""
     obs = observability if observability is not None else obs_from_env()
+    logsink = log if log is not None else log_from_env()
     ledger = Ledger(db_path)
     driver = fabric_driver
     if driver is None and fabric_gateway:
@@ -142,6 +145,7 @@ def create_app(
     app.state.print_driver = printer
     app.state.bulletin = board
     app.state.observability = obs
+    app.state.log = logsink
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -152,7 +156,7 @@ def create_app(
     @app.middleware("http")
     async def no_store_gets(request, call_next):
         # Browser GET cache of ListPending/ListContests would hide new 3-of-5 rows.
-        response = await observe_http(obs, request, call_next)
+        response = await observe_http(obs, request, call_next, log=logsink)
         if request.method == "GET":
             response.headers["Cache-Control"] = "no-store"
         return response

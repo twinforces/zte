@@ -45,14 +45,23 @@ async def observe_http(
     obs: Any,
     request: Any,
     call_next: Callable[..., Awaitable[Any]],
+    log: Any | None = None,
 ) -> Any:
-    """One CQRS HTTP timer. Errors also increment `{name}.error`."""
+    """One CQRS HTTP timer. Errors also increment `{name}.error`. 5xx also GELF."""
     name = cqrs_meter(request.url.path, request.method)
-    with obs.time(name):
-        response = await call_next(request)
+    try:
+        with obs.time(name):
+            response = await call_next(request)
+    except Exception:
+        obs.count(f"{name}.error", 1, status="500")
+        if log is not None:
+            log.log(f"{name} 500", level=3)
+        raise
     status = getattr(response, "status_code", None)
     if status is not None and int(status) >= 400:
         obs.count(f"{name}.error", 1, status=str(status))
+    if status is not None and int(status) >= 500 and log is not None:
+        log.log(f"{name} {status}", level=3)
     return response
 
 

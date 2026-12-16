@@ -7,7 +7,14 @@ import os
 import re
 from pathlib import Path
 
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from fastapi.testclient import TestClient
+
+from app import create_app
 from gelf import GelfLogDriver, MemoryLogDriver, NullLogDriver, from_env
+from http_helpers import cmd
+from observability import MemoryObservabilityDriver, observe_http
 
 
 def test_null_log_swallows() -> None:
@@ -40,6 +47,58 @@ def test_gelf_udp_packet_omits_ids() -> None:
     mem.log("scan hopper empty", level=4)
     assert mem.lines[0]["level"] == 4
     assert mem.lines[0]["short_message"] == "scan hopper empty"
+
+
+def test_http_5xx_logs_meter_name_without_path() -> None:
+    obs = MemoryObservabilityDriver()
+    log = MemoryLogDriver()
+    app = FastAPI()
+
+    @app.middleware("http")
+    async def mw(request, call_next):
+        return await observe_http(obs, request, call_next, log=log)
+
+    @app.get("/queries/PersonalStatus")
+    def boom():
+        return JSONResponse({"ok": False}, status_code=500)
+
+    client = TestClient(app)
+    r = client.get("/queries/PersonalStatus", params={"id": "voter-secret"})
+    assert r.status_code == 500
+    assert log.lines[0]["short_message"] == "query.PersonalStatus 500"
+    assert log.lines[0]["level"] == 3
+    blob = json.dumps(log.lines)
+    assert "voter-secret" not in blob
+    assert "/queries/PersonalStatus" not in blob
+
+
+def test_http_5xx_exception_logs_without_path() -> None:
+    obs = MemoryObservabilityDriver()
+    log = MemoryLogDriver()
+    app = FastAPI()
+
+    @app.middleware("http")
+    async def mw(request, call_next):
+        return await observe_http(obs, request, call_next, log=log)
+
+    @app.get("/queries/PublicAggregates")
+    def crash():
+        raise RuntimeError("boom")
+
+    client = TestClient(app, raise_server_exceptions=False)
+    r = client.get("/queries/PublicAggregates")
+    assert r.status_code == 500
+    assert log.lines[0]["short_message"] == "query.PublicAggregates 500"
+    names = [c["name"] for c in obs.counts]
+    assert "query.PublicAggregates.error" in names
+
+
+def test_http_4xx_does_not_gelf() -> None:
+    log = MemoryLogDriver()
+    client = TestClient(create_app(":memory:", log=log))
+    bad = cmd(client, "HardDeleteVoter", "gov", {"record_id": "x"})
+    assert bad.status_code == 400
+    assert log.lines == []
 
 
 def test_gelf_send_failure_does_not_raise() -> None:

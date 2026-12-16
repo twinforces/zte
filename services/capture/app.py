@@ -23,6 +23,7 @@ from publish import published_image_set, substitution_for
 _OBS = Path(__file__).resolve().parents[1] / "observability"
 if str(_OBS) not in sys.path:
     sys.path.insert(0, str(_OBS))
+from gelf import from_env as log_from_env
 from observability import from_env as obs_from_env, observe_http
 _BB = Path(__file__).resolve().parents[1] / "bulletin-board"
 if str(_BB) not in sys.path:
@@ -167,8 +168,10 @@ def create_app(
     note_commitment: NoteFn | None = None,
     observability: Any | None = None,
     bulletin: Any | None = None,
+    log: Any | None = None,
 ) -> FastAPI:
     obs = observability if observability is not None else obs_from_env()
+    logsink = log if log is not None else log_from_env()
     store = store or MemoryObjectStore()
     store = observe_store(store, obs)
     hopper = hopper or LabHopperImagingDriver(store=store)
@@ -186,6 +189,7 @@ def create_app(
     app.state.escl = escl
     app.state.note_commitment = note_commitment
     app.state.observability = obs
+    app.state.log = logsink
     app.state.bulletin = board
     app.state.captures: list[dict] = []
     app.state.commitments: list[dict] = []
@@ -223,7 +227,7 @@ def create_app(
 
     @app.middleware("http")
     async def observe_cqrs(request, call_next):
-        response = await observe_http(obs, request, call_next)
+        response = await observe_http(obs, request, call_next, log=logsink)
         if request.method == "GET":
             response.headers["Cache-Control"] = "no-store"
         return response

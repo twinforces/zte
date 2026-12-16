@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## HTTP 5xx logs GELF without path (active)
+
+**What:** Server faults GELF as the CQRS meter name plus status.
+
+**Why:** 404 volume is not an ops log.
+
+**How:** `observe_http` + `LogDriver`; `pytest tests/harness/test_gelf.py`.
+
+**Hash:** pending
+
 ## GELF LogDriver UDP to Graylog (active)
 
 **What:** Ops logs go GELF when `ZTE_GELF_UDP` is set. Pytest stays Null.

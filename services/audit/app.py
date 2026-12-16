@@ -24,6 +24,7 @@ for p in (_HERE, _REG, _OBS, _BB, _COUNT):
         sys.path.insert(0, str(p))
 
 from board import MemoryBulletinBoard, observe_board
+from gelf import from_env as log_from_env
 from observability import from_env as obs_from_env, observe_http
 from occupancy import (
     from_env as occupancy_from_env,
@@ -56,14 +57,17 @@ def create_app(
     observability: Any | None = None,
     bulletin: Any | None = None,
     occupancy: Any | None = None,
+    log: Any | None = None,
 ) -> FastAPI:
     obs = observability if observability is not None else obs_from_env()
+    logsink = log if log is not None else log_from_env()
     board = bulletin if bulletin is not None else MemoryBulletinBoard()
     board = observe_board(board, obs)
     occ = occupancy if occupancy is not None else occupancy_from_env(obs)
     occ = observe_occupancy(occ, obs)
     app = FastAPI(title="ZTE audit")
     app.state.observability = obs
+    app.state.log = logsink
     app.state.bulletin = board
     app.state.occupancy = occ
     app.state.reports: list[dict] = []
@@ -109,7 +113,7 @@ def create_app(
         ctype = (request.headers.get("content-type") or "").lower()
         if "xml" in ctype:
             return _err("xml_forbidden", "CQRS is JSON. No XML on this wire.", 400)
-        response = await observe_http(obs, request, call_next)
+        response = await observe_http(obs, request, call_next, log=logsink)
         if request.method == "GET":
             response.headers["Cache-Control"] = "no-store"
         return response

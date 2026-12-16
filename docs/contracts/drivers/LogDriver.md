@@ -7,6 +7,7 @@ Ops logs are not the bulletin and not the ledger. Graylog will change. CQRS hand
 ## Contract
 
 - `log(short_message, level=6)` — one GELF 1.1 UDP datagram (`version`, `host`, `short_message`, `level`, `_facility=zte`).
+- `observe_http` logs `{meter} {status}` at level 3 on **5xx** (including unhandled exceptions). 4xx is a metric only.
 - Ids, paths, and voter keys never enter the payload.
 - Export failure is swallowed. Paper still commits.
 
