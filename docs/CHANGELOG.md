@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ExpandRLASample command meter omits ids
+
+**What:** `POST /commands/ExpandRLASample` records `command.ExpandRLASample`. Sample and set ids are not tags.
+
+**Why:** Expansions must not fan out per sample.
+
+**How:** `observe_http`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — SubmitObserverReport command meter omits precinct
 
 **What:** `POST /commands/SubmitObserverReport` records `command.SubmitObserverReport`. Precinct and party ids are not tags.

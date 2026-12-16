@@ -65,6 +65,35 @@ def test_rla_seed_does_not_match_count_shuffle() -> None:
     assert permute_ids(IDS, "seed-1") != permute_committed(IDS, "seed-1")
 
 
+def test_expand_rla_sample_command_meter_omits_ids() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    rec = _cmd(
+        client,
+        "DrawRLASample",
+        {
+            "seed": "beacon-3",
+            "alpha": ALPHA,
+            "diluted_margin": MARGIN,
+            "image_set_id": "set-exp",
+            "ids": IDS,
+        },
+    ).json()["body"]
+    sid = rec["id"]
+    exp = _cmd(
+        client,
+        "ExpandRLASample",
+        {"id": sid, "ids": IDS, "extra": 10},
+    )
+    assert exp.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "command.ExpandRLASample" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert sid not in blob
+    assert "set-exp" not in blob
+    assert "U-1" not in blob
+
+
 def test_draw_rla_sample_command_meter_omits_ids() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(_create_app()(observability=obs))

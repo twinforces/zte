@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ExpandRLASample command meter omits ids (active)
+
+**What:** ExpandRLASample command timers omit sample and set ids.
+
+**Why:** A series per expansion hides the office-wide rate.
+
+**How:** `command.ExpandRLASample`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## SubmitObserverReport command meter omits precinct (active)
 
 **What:** SubmitObserverReport command timers omit precinct and party ids.
