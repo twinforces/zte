@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observability.cqrs_meter`; four services share it; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `aef9cae62bec6ed058786c3dc5508585c4cc1bf0`
 
 ## 2026-12-16 — PartitionedLedgerDriver wraps Fabric
 

@@ -8,7 +8,7 @@
 
 **How:** `observe_http`; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `aef9cae62bec6ed058786c3dc5508585c4cc1bf0`
 
 ## PartitionedLedgerDriver wraps Fabric (active)
 
