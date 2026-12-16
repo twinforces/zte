@@ -1,0 +1,19 @@
+{
+  "ada": "01a27cfe-825a-730b-8c89-895013586874",
+  "hopper": "01a27cfe-825f-715f-8015-b7935a8c7509",
+  "turing": "01a27cfe-8264-7f6c-8984-a6b159234fae",
+  "babbage_soft_deleted": "01a27cfe-8269-756e-ab86-d4c9cc6320c1",
+  "pending_proposal_id": "01a27cfe-8270-7f39-a039-39f12073df8c",
+  "mayor_id": "01a27cfe-8271-7ea2-bcc8-816d4e768db7",
+  "parks_id": "01a27cfe-8276-75a3-9938-3c1112d23065",
+  "definition_id": "01a27cfe-82a7-7005-9fb9-68a7fb2f2472",
+  "printed_code": "3bb46adc-7c24-47ae-a196-c4c60cc18344",
+  "issue_id": "01a27cfe-82ad-7ccd-aaaf-05a88b23d92a",
+  "payloads": [
+    "3bb46adc-7c24-47ae-a196-c4c60cc18344/p1.Xh-U5CLdVVDbcp64p3k7HoickfhUbI1wo73luMcGQZu5NvNu5O2gqeCb7HPktOgkOcoFgIUjEFExrPDAJmlOCg"
+  ],
+  "cutoff": {
+    "accepted": true,
+    "ledger_tx_id": "01a27cfe-82af-74b8-9ca3-94fa5e9069d7"
+  }
+}

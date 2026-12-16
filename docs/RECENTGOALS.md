@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Screenshot demo gallery (active)
+
+**What:** Captured stills of `/`, `/official`, `/docs`, plus one issued letter.
+
+**Why:** A browseable demo of current functionality. Not a live hosted poll.
+
+**How:** [docs/demo/index.html](demo/index.html); seed with `python3 scripts/seed_demo.py`.
+
+**Hash:** pending
+
 ## Hand-count milestone at paper generation (active)
 
 **What:** Official paper ballots are a complete count path. Digital scan/count is not a gate.

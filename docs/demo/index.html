@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ZTE demo — captured surfaces</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #020617;
+        --card: #0f172a;
+        --line: #1e293b;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #34d399;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+      main { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+      h1 { font-size: 2rem; margin: 0.25rem 0 0; }
+      h2 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+      .kicker {
+        font-size: 0.7rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      a { color: var(--accent); }
+      .lede { color: var(--muted); max-width: 46rem; }
+      section {
+        margin-top: 2.5rem;
+        padding: 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: var(--card);
+      }
+      figure { margin: 1rem 0 0; }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 0.5rem;
+        background: #fff;
+      }
+      figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 0.6rem; }
+      .sheet { max-width: 28rem; margin-inline: auto; }
+      nav { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin-top: 1rem; }
+      code { font-size: 0.85em; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="kicker">ZTE web demo</p>
+      <h1>Captured functionality</h1>
+      <p class="lede">
+        Paper is ground truth. These stills are the live React surfaces (<code>/</code>,
+        <code>/official</code>, OpenAPI) plus a 300 dpi issued sheet. Native Swift/Kotlin
+        phones wait. Scan and software counters are not required for a hand count.
+        Recapture: run registration + Vite, then <code>python3 scripts/seed_demo.py</code>.
+      </p>
+      <nav>
+        <a href="#public">Public board</a>
+        <a href="#ack">ACK</a>
+        <a href="#official">Official console</a>
+        <a href="#sheet">Issued sheet</a>
+        <a href="#api">CQRS API</a>
+        <a href="https://github.com/twinforces/zte">Repository</a>
+      </nav>
+
+      <section id="public">
+        <h2>Public board</h2>
+        <p class="lede">
+          Aggregates and name frequencies only. No marks, no voter names as a roll,
+          no <code>E</code>/<code>U</code>. Soft-delete of Babbage shows as removed = 1.
+        </p>
+        <figure>
+          <img src="shots/01-public-board.png" alt="ZTE public board with aggregates and name frequencies" />
+          <figcaption>Active 3, removed 1, freeze cutoff published. Counts-only first and last names.</figcaption>
+        </figure>
+      </section>
+
+      <section id="ack">
+        <h2>Ordinary personal view</h2>
+        <p class="lede">
+          Look up a record id. The ViewModel may only say you voted (or provisional).
+          It refuses PII and contest lists.
+        </p>
+        <figure>
+          <img src="shots/02-public-ack.png" alt="ACK screen: You voted. We got it." />
+          <figcaption>“You voted. We got it.” Timestamp only.</figcaption>
+        </figure>
+      </section>
+
+      <section id="official">
+        <h2>Official console</h2>
+        <p class="lede">
+          Seat id stands in for PIV. Passkeys are a labeled PLACEHOLDER. Roll mutations
+          are 3-of-5. Election definition is a government clerk task.
+        </p>
+        <figure>
+          <img src="shots/03-official-passkey.png" alt="Passkey placeholder and pending 3-of-5 registration" />
+          <figcaption>Passkey disclaimer. One RegisterVoter still pending 1/3 (Hedy Lamarr).</figcaption>
+        </figure>
+        <figure>
+          <img src="shots/09-official-ballot-viewport.png" alt="Ballot definition list beside live letter face" />
+          <figcaption>
+            Mayor (write-in) and a parks proposition on precinct p1. Issued U overlay.
+            YAML forest and Publish definition sit on the same loop.
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="shots/06-official-roll.png" alt="Full official console including lookup and precinct mirror" />
+          <figcaption>
+            Full clerk page: propose, soft-delete, freeze cutoff, official PII lookup,
+            precinct mirror (4 rows after cutoff).
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="shots/05-official-propose.png" alt="Propose registration and freeze cutoff forms" />
+          <figcaption>Propose registration / soft-delete / cutoff. There is no hard-delete control.</figcaption>
+        </figure>
+      </section>
+
+      <section id="sheet">
+        <h2>Issued paper</h2>
+        <p class="lede">
+          Cached style plus overlay. QR is signed UUIDv4, not a timestamped UUIDv7.
+          This raster is enough for a hand count. Fiducials: square UL, circle LR.
+        </p>
+        <figure class="sheet">
+          <img src="shots/ballot-sheet-web.png" alt="Letter ballot: Mayor, write-in, parks measure, signed QR" />
+          <figcaption>
+            Web-sized copy of the 300 dpi PNG. Full raster:
+            <a href="shots/ballot-sheet.png">ballot-sheet.png</a>.
+            Published YAML:
+            <a href="shots/ballot-definition.yaml">ballot-definition.yaml</a>.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="api">
+        <h2>CQRS OpenAPI</h2>
+        <p class="lede">
+          REST + JSON only. <code>/docs</code> is generated from
+          <code>docs/contracts/openapi/zte-cqrs.yaml</code>, not an autogen dialect.
+        </p>
+        <figure>
+          <img src="shots/07-api-docs.png" alt="Swagger UI for ZTE CQRS commands and queries" />
+          <figcaption>Commands, queries, preview PNG, YAML export.</figcaption>
+        </figure>
+      </section>
+    </main>
+  </body>
+</html>

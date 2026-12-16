@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Screenshot demo gallery
+
+**What:** Static gallery of the web demo: public board, ACK, official console, issued sheet, OpenAPI. Seed script fills a live ledger for recapture.
+
+**Why:** Show every current surface without claiming a hosted election. Paper generation is already the hand-count milestone.
+
+**How:** [docs/demo/](demo/); `scripts/seed_demo.py`. Public board clears a stale fetch error on success.
+
+**Hash:** pending
+
 ## 2026-12-15 — Hand count is the milestone at paper generation
 
 **What:** Once official ballots can be generated, a jurisdiction can canvass by hand. Scan and triple software counters are not required for that path.

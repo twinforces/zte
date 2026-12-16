@@ -27,6 +27,7 @@ export default function App() {
           getQuery("LastNameFrequencies"),
           getQuery("FirstNameFrequencies"),
         ]);
+        setBoardErr(null);
         setBoard(publicBoard(agg, last.rows || [], first.rows || []));
       } catch (e) {
         setBoardErr(String(e.message || e));

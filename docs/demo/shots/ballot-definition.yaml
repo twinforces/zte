@@ -1,0 +1,141 @@
+---
+!ZTE.BallotBook {
+  ballot_style_id: p1,
+  printed_code: p1,
+  page_count: 1,
+  faces: [
+    !ZTE.BallotFace {
+      ballot_style_id: p1,
+      page: 1,
+      page_count: 1,
+      dpi: 300,
+      width: 2550,
+      height: 3300,
+      unit: px,
+      printed_code: p1,
+      fiducials: [
+        {shape: square, corner: ul, x: 150, y: 150, width: 90, height: 90},
+        {shape: circle, corner: lr, x: 2310, y: 3060, width: 90, height: 90}
+      ],
+      barcode: {symbology: qr, payload: p1/p1, x: 285, y: 150, width: 210, height: 210},
+      selection_regions: [
+        !ZTE.SelectionRegion {
+          ballot_style_id: p1,
+          contest_id: 01a27cfe-8271-7ea2-bcc8-816d4e768db7,
+          option_id: 01a27cfe-8273-7cab-ad26-fb072847e6b2,
+          page: 1,
+          x: 150,
+          y: 504,
+          width: 84,
+          height: 54,
+          unit: px
+        },
+        !ZTE.SelectionRegion {
+          ballot_style_id: p1,
+          contest_id: 01a27cfe-8271-7ea2-bcc8-816d4e768db7,
+          option_id: 01a27cfe-8275-7b41-bc1d-ced785085f8b,
+          page: 1,
+          x: 150,
+          y: 630,
+          width: 84,
+          height: 54,
+          unit: px
+        },
+        !ZTE.SelectionRegion {
+          ballot_style_id: p1,
+          contest_id: 01a27cfe-8271-7ea2-bcc8-816d4e768db7,
+          option_id: "01a27cfe-8271-7ea2-bcc8-816d4e768db7:write-in",
+          page: 1,
+          x: 150,
+          y: 756,
+          width: 84,
+          height: 54,
+          unit: px
+        },
+        !ZTE.SelectionRegion {
+          ballot_style_id: p1,
+          contest_id: 01a27cfe-8276-75a3-9938-3c1112d23065,
+          option_id: 01a27cfe-8278-7ca0-b1dc-9bef7be6c138,
+          page: 1,
+          x: 150,
+          y: 1098,
+          width: 84,
+          height: 54,
+          unit: px
+        },
+        !ZTE.SelectionRegion {
+          ballot_style_id: p1,
+          contest_id: 01a27cfe-8276-75a3-9938-3c1112d23065,
+          option_id: 01a27cfe-8279-724c-a826-ac22ccfe1ce1,
+          page: 1,
+          x: 150,
+          y: 1224,
+          width: 84,
+          height: 54,
+          unit: px
+        }
+      ],
+      write_in_boxes: [
+        !ZTE.WriteInBox {
+          contest_id: 01a27cfe-8271-7ea2-bcc8-816d4e768db7,
+          option_id: "01a27cfe-8271-7ea2-bcc8-816d4e768db7:write-in",
+          page: 1,
+          x: 252,
+          y: 816,
+          width: 2148,
+          height: 58,
+          unit: px
+        }
+      ],
+      rules: [{x: 150, y: 1365, x2: 2400}],
+      labels: [
+        {kind: title, text: Official preview · p1 · p. 1 / 1, x: 515, y: 160},
+        {kind: u_note, text: U p1, x: 515, y: 200},
+        {kind: contest, text: Mayor  ·  Vote for 1, x: 150, y: 420},
+        {
+          kind: option,
+          option_id: 01a27cfe-8273-7cab-ad26-fb072847e6b2,
+          text: Dan Sullivan  🦊💀,
+          x: 252,
+          y: 504
+        },
+        {
+          kind: option,
+          option_id: 01a27cfe-8275-7b41-bc1d-ced785085f8b,
+          text: Ada Lovelace  🦊🎃,
+          x: 252,
+          y: 630
+        },
+        {
+          kind: option,
+          option_id: "01a27cfe-8271-7ea2-bcc8-816d4e768db7:write-in",
+          text: Write-in,
+          x: 252,
+          y: 756
+        },
+        {
+          kind: contest,
+          text: Shall the city keep the parks in trust?  ·  Vote for 1,
+          x: 150,
+          y: 1014
+        },
+        {
+          kind: option,
+          option_id: 01a27cfe-8278-7ca0-b1dc-9bef7be6c138,
+          text: Yes  🔑🏁,
+          x: 252,
+          y: 1098
+        },
+        {
+          kind: option,
+          option_id: 01a27cfe-8279-724c-a826-ac22ccfe1ce1,
+          text: No  🔑🚂,
+          x: 252,
+          y: 1224
+        }
+      ],
+      template: true
+    }
+  ],
+  template: true
+}
