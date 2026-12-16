@@ -8,7 +8,7 @@
 
 **How:** `query.WriteInDisagreement`; `pytest tests/harness/test_writein_http.py`.
 
-**Hash:** pending
+**Hash:** `c0980e2b8a4b5df62fab45b8fae492955f754463`
 
 ## WriteInMarks query meter omits crop id (active)
 

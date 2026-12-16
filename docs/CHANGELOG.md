@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_writein_http.py`.
 
-**Hash:** pending
+**Hash:** `c0980e2b8a4b5df62fab45b8fae492955f754463`
 
 ## 2026-12-16 — WriteInMarks query meter omits crop id
 
