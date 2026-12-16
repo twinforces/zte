@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** audit `app.py`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `5e428d0dba24c422e555e48c04f665312ffce739`
 
 ## 2026-12-16 — RLADiscrepancy query
 
