@@ -364,6 +364,29 @@ def test_mulligan_records_decision_does_not_void() -> None:
     assert missing.status_code == 400
 
 
+def test_record_virtual_shuffle_command_meter_omits_ids() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    items = ["U-1", "U-2", "U-3", "U-4", "U-5"]
+    r = _cmd(
+        client,
+        "RecordVirtualShuffle",
+        {
+            "seed": "set-1:cpp",
+            "counter_id": "cpp",
+            "image_set_id": "set-1",
+            "items": items,
+        },
+    )
+    assert r.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "command.RecordVirtualShuffle" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-1" not in blob
+    assert "set-1:cpp" not in blob
+    assert "U-1" not in blob
+
+
 def test_virtual_shuffle_query_meter_omits_ids() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(_create_app()(observability=obs))

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RecordVirtualShuffle command meter omits ids (active)
+
+**What:** RecordVirtualShuffle command timers omit set and counter ids.
+
+**Why:** Same rule as the query meter.
+
+**How:** `command.RecordVirtualShuffle`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## RLADiscrepancy query meter omits ids (active)
 
 **What:** RLADiscrepancy query timers omit sample and ballot ids.

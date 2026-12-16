@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RecordVirtualShuffle command meter omits ids
+
+**What:** `POST /commands/RecordVirtualShuffle` records `command.RecordVirtualShuffle`. Set and counter ids are not tags.
+
+**Why:** Shuffle attestations must not fan out per counter.
+
+**How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RLADiscrepancy query meter omits ids
 
 **What:** `GET /queries/RLADiscrepancy?id=` records `query.RLADiscrepancy`. Sample and ballot ids are not tags.
