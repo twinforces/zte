@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_print`; `pytest tests/harness/test_print_ipp.py`.
 
-**Hash:** pending
+**Hash:** `38a8fc65cce412e3a0cb4ff2e6fa96c07b173f42`
 
 ## 2026-12-16 — PrintDriver time() meters
 
