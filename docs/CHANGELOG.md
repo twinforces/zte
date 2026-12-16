@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `gelf.py`; `pytest tests/harness/test_gelf.py`.
 
-**Hash:** pending
+**Hash:** `880ed1f0e2e6c50da68687df08a881965c72afdd`
 
 ## 2026-12-16 — LoadLabHopper command meter omits digest
 

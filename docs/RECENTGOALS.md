@@ -8,7 +8,7 @@
 
 **How:** `LogDriver`; `pytest tests/harness/test_gelf.py`.
 
-**Hash:** pending
+**Hash:** `880ed1f0e2e6c50da68687df08a881965c72afdd`
 
 ## LoadLabHopper command meter omits digest (active)
 
