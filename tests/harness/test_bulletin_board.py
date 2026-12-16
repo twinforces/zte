@@ -24,6 +24,32 @@ def test_observe_board_is_idempotent() -> None:
     assert observe_board(once, obs) is once
 
 
+def test_observed_bulletin_publish_error_omits_doc_id() -> None:
+    class _Boom:
+        def publish(self, doc: dict) -> None:
+            raise RuntimeError("opensearch down")
+
+    obs = MemoryObservabilityDriver()
+    bb = ObservedBulletinBoard(_Boom(), obs)
+    try:
+        bb.publish(
+            {
+                "@type": "ZTE.PublishedImageSet",
+                "image_set_id": "set-secret",
+            }
+        )
+        raise AssertionError("expected boom")
+    except RuntimeError:
+        pass
+    names = [c["name"] for c in obs.counts]
+    assert "publish.BulletinBoardDriver" in names
+    assert "publish.BulletinBoardDriver.error" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-secret" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+
+
 def test_observed_bulletin_meters_without_ids() -> None:
     obs = MemoryObservabilityDriver()
     inner = MemoryBulletinBoard()

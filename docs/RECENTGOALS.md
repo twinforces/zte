@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## BulletinBoardDriver publish error omits doc id (active)
+
+**What:** Bulletin publish failures are a count without document ids.
+
+**Why:** One down index must not explode cardinality.
+
+**How:** `publish.BulletinBoardDriver.error`; `pytest tests/harness/test_bulletin_board.py`.
+
+**Hash:** pending
+
 ## OccupancyDriver agreed_wire error omits ids (active)
 
 **What:** agreed_wire failures are a count without set or ballot ids.

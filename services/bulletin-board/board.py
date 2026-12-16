@@ -24,8 +24,12 @@ class ObservedBulletinBoard:
 
     def _call(self, method: str, fn):
         name = f"{method}.BulletinBoardDriver"
-        with self.obs.time(name):
-            return fn()
+        try:
+            with self.obs.time(name):
+                return fn()
+        except Exception:
+            self.obs.count(f"{name}.error", 1)
+            raise
 
     def publish(self, doc: dict) -> None:
         self._call("publish", lambda: self.inner.publish(doc))

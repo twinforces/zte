@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — BulletinBoardDriver publish error omits doc id
+
+**What:** A failed `publish` counts `publish.BulletinBoardDriver.error`. Document ids are not tags.
+
+**Why:** OpenSearch faults are a rate, not a series per public copy.
+
+**How:** `ObservedBulletinBoard`; `pytest tests/harness/test_bulletin_board.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OccupancyDriver agreed_wire error omits ids
 
 **What:** A failed `agreed_wire` counts `agreed_wire.OccupancyDriver.error`. Set and ballot ids are not tags.
