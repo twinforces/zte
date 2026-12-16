@@ -8,7 +8,7 @@
 
 **How:** `command.LoadLabHopper`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `f7619a7a255337f9137f81ebb0ffb1635a532ad3`
 
 ## ImagingDriver capabilities error omits device (active)
 
