@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — DuplicateSheetEvent query meter omits U
+
+**What:** `GET /queries/DuplicateSheetEvent?id=` records `query.DuplicateSheetEvent`. Sheet `U` is not a tag.
+
+**Why:** Duplicate paper must not fan out per printed code.
+
+**How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — StrayMarkEvent query meter omits sha
 
 **What:** `GET /queries/StrayMarkEvent?id=` records `query.StrayMarkEvent`. The PNG sha is not a tag.

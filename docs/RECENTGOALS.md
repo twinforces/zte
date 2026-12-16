@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## DuplicateSheetEvent query meter omits U (active)
+
+**What:** DuplicateSheetEvent query timers omit sheet `U`.
+
+**Why:** A series per duplicate hides the office-wide rate.
+
+**How:** `query.DuplicateSheetEvent`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## StrayMarkEvent query meter omits sha (active)
 
 **What:** StrayMarkEvent query timers omit the PNG sha.

@@ -69,6 +69,20 @@ def test_published_image_set_query_meter_omits_set_id() -> None:
         assert "id" not in c["tags"]
 
 
+def test_duplicate_sheet_event_query_meter_omits_u() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_capture_create_app()(observability=obs))
+    u = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+    client.get("/queries/DuplicateSheetEvent", params={"id": u})
+    names = [c["name"] for c in obs.counts]
+    assert "query.DuplicateSheetEvent" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert u not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+
+
 def test_stray_mark_event_query_meter_omits_sha() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(_capture_create_app()(observability=obs))
