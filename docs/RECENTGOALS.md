@@ -8,7 +8,7 @@
 
 **How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
 
-**Hash:** pending
+**Hash:** `8124836d16b74822210c7519a4c59716fa464044`
 
 ## VirtualShuffle query meter omits ids (active)
 
