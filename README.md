@@ -39,6 +39,6 @@ Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_par
 
 Public repo: https://github.com/twinforces/zte
 
-Run registration + tests: `pip install -r requirements.txt && pytest`. ACK web: `uvicorn app:app --app-dir services/registration` then `npm install && npm run dev` in `clients/web`.
+Run registration + tests: `pip install -r requirements.txt && pytest`. ACK web: `uvicorn app:app --app-dir services/registration` then `npm install && npm run dev` in `clients/web`. **Demo is web-only** (`/` and `/official`); native Swift/Kotlin wait.
 
 Hygiene: [docs/RECENTGOALS.md](docs/RECENTGOALS.md), [docs/CHANGELOG.md](docs/CHANGELOG.md).

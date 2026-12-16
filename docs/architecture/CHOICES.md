@@ -52,7 +52,7 @@ If this list and a later commit disagree, the later architecture note plus git h
 | Preference: **C++ LCD, Go, Rust, Python, JavaScript**; Swift/Kotlin clients | First copies on a Mac. More implementations of each driver are a feature. Python for harness. | One language everywhere | [17](17-languages.md) |
 | Triple counters: **C++, Go, Rust** (that order) | Independent codebases on the same published image set. | Sharing a mark classifier | [17](17-languages.md) |
 | Web: **React + Tailwind** | Matches the View layer we will test via ViewModels, not via CSS frameworks as business logic. | Electron wrapping RN | [11](11-clients-mvvm.md) |
-| Mobile: **native Swift iOS, native Kotlin Android** | AI assist makes two native UIs cheaper than fighting a cross-compiled toolkit. Shared **contracts** and Python VM vectors, not a shared UI codebase. | React Native, Flutter | [17](17-languages.md) |
+| Mobile: **native Swift iOS, native Kotlin Android** (product). **Demo is web-only** until asked. | AI assist makes two native UIs cheaper than fighting a cross-compiled toolkit. Shared **contracts** and Python VM vectors, not a shared UI codebase. Phone apps wait; `/` and `/official` are the demo. | React Native, Flutter; shipping RN “just for the demo” | [17](17-languages.md), [11](11-clients-mvvm.md) |
 | M-V-VM; heavy Model and ViewModel tests | Election rules do not live in widgets. | Fat Views; RN "one codebase" | [11](11-clients-mvvm.md) |
 | Ordinary personal view: **ACK only** | Marks confirmable only with **ballot id**. Ordinary voters never get the id. Canaries do (after commit). | Handing ballot id or checksum to everyone; voter-record id as checksum key; audio souvenir | [11](11-clients-mvvm.md), [23](23-canary-oracle.md) |
 

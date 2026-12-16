@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Demo is web-only
+
+**What:** Working demo stays React+Tailwind (`/` ACK, `/official`). Native Swift/Kotlin remain the phone product lock; they are not this demo.
+
+**Why:** One surface to show the roll, 3-of-5, ACK, and passkey PLACEHOLDER. Do not start iOS/Android stubs yet.
+
+**How:** [11-clients-mvvm.md](architecture/11-clients-mvvm.md); [clients/mobile/README.md](../clients/mobile/README.md).
+
+**Hash:** pending
+
 ## 2026-12-15 — Passkey placeholder stub
 
 **What:** Implement WebAuthn passkey PLACEHOLDER: bind `credential_id` to an enrolled seat. Signatures are not verified. JSON and `/official` repeat disclaimers. Not voter login. Not PIV.

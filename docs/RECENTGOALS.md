@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Demo is web-only (active)
+
+**What:** Demo clients are `/` and `/official`. No native ACK stubs this slice.
+
+**Why:** Web is enough to show the roll. Native remains the phone lock, not the demo.
+
+**How:** [11-clients-mvvm.md](architecture/11-clients-mvvm.md).
+
+**Hash:** pending
+
 ## Passkey placeholder stub (active)
 
 **What:** Bind a platform passkey `credential_id` to an enrolled seat. Signatures not verified. Disclaimers on every response and on `/official`.

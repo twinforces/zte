@@ -8,7 +8,7 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md). External citations
 
 - Endorsement: 3-of-5, `m`/`n` as ledger data, gov is a permanent seat, withholding is an attack. [15-endorsement.md](15-endorsement.md)
 - Counters: many implementations; first copies C++, Go, Rust. C++ LCD for hash + geometry only. [17-languages.md](17-languages.md)
-- Mobile: native Swift / native Android. No RN, no Flutter.
+- Mobile: native Swift / native Android. No RN, no Flutter. **Demo is web-only** until a later native slice.
 - Hash: [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of stored file bytes.
 - Cleaning: never destroy; public sees canonical filled-bubble images; originals permissioned; substitution recorded.
 - Stray marks: outside selection regions, none allowed.
@@ -41,6 +41,8 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md). External citations
 4. **Platform passkeys** (phone/browser keys sites push): placeholder **stub** binds `credential_id` to an enrolled seat. Signatures are **not** verified. [25-auth-piv.md](25-auth-piv.md). Not voter login. Does not replace PIV for writers. `/official` still has a seat-id dropdown plus a disclaimer banner.
 
 Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-governance-knobs.md)).
+
+**Later slice (not this demo):** native Swift/Kotlin ACK apps. Demo is web-only (`/` and `/official`).
 
 **Later slice (capture, not registration):** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan `ImagingDriver`. [TWAIN Direct](https://twaindirect.org/) and IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) are optional twins. [08](08-capture.md).
 

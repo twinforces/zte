@@ -28,8 +28,8 @@ Canary app (after commit + reveal): canary types or scans `E` from the slip and 
 
 ## Views
 
-- Smartphone: fully native iOS (Swift) and Android. Shared contracts and Python ViewModel test vectors, not a shared UI toolkit.
+- Smartphone: fully native iOS (Swift) and Android. Shared contracts and Python ViewModel test vectors, not a shared UI toolkit. **Not the current demo.**
 - Web (React + Tailwind): `/public` shows aggregates and both name-frequency tables.
 - Official/auditor console (PIV gated). Auditors can fetch original marked images plus canonical substitutions; voters cannot.
 
-Web ACK + public board: [clients/web](../../clients/web/README.md). Official registration console: `/official` (PIV stand-in = enrolled `actor_key_id`). Python ViewModel vectors: `services/personal-view/viewmodel.py`. Native Swift/Kotlin still stubs. API HTML is generated from the OpenAPI YAML on every CI run.
+Web ACK + public board: [clients/web](../../clients/web/README.md). Official registration console: `/official` (PIV stand-in = enrolled `actor_key_id`). Python ViewModel vectors: `services/personal-view/viewmodel.py`. **Demo is web-only for now.** Native Swift/Kotlin remain the product lock for phones; they are not this demo. API HTML is generated from the OpenAPI YAML on every CI run.
