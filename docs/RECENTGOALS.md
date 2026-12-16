@@ -8,7 +8,7 @@
 
 **How:** `MemoryOccupancy` shared by counting and audit; `OccupancyWires`; `clerk_cvr_forbidden`.
 
-**Hash:** pending
+**Hash:** `2dde74c9e7af562baf7267318cdeca0c43badf4f`
 
 ## RLA paper vs CVR comparison (active)
 

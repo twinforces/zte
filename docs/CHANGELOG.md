@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/counting/occupancy.py`; counting and audit `app.py`; `pytest tests/harness/test_rla_sample.py tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `2dde74c9e7af562baf7267318cdeca0c43badf4f`
 
 ## 2026-12-16 — RLA paper vs CVR comparison
 
