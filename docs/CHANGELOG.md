@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [election-infrastructure gist](sources/election-infrastructure-gist.md); snapshot [raw](sources/election-infrastructure-gist-raw.md). Page https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
 
-**Hash:** pending
+**Hash:** `a5a5ba8fbcdd816e47b8b21ffca025b9fc69f62f`
 
 ## 2026-12-16 — Canary slip is one QR; claim stores bind hash
 

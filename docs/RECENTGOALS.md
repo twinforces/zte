@@ -8,7 +8,7 @@
 
 **How:** Public `Elections.md`; local snapshot in `docs/sources/`.
 
-**Hash:** pending
+**Hash:** `a5a5ba8fbcdd816e47b8b21ffca025b9fc69f62f`
 
 ## Canary slip QR and bind hash (active)
 
