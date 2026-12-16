@@ -111,6 +111,7 @@ def create_app(
     app.state.shuffles: dict[str, dict] = {}
     app.state.writein_crops: dict[str, dict] = {}
     app.state.writein_marks: dict[str, dict] = {}
+    app.state.writein_disagreements: dict[str, dict] = {}
     app.state.tampers: dict[str, dict] = {}
 
     def _openapi() -> dict:
@@ -345,6 +346,7 @@ def create_app(
                 )
             app.state.writein_marks[crop_id] = out
             if out["disagreement"] is not None:
+                app.state.writein_disagreements[crop_id] = out["disagreement"]
                 board.publish(out["disagreement"])
                 return _err(
                     "writein_disagreement",
@@ -421,6 +423,14 @@ def create_app(
             rec = app.state.tampers.get(set_id)
             if rec is None:
                 return _err("unknown_tamper", set_id, 404)
+            return {"body": rec}
+        if name == "WriteInDisagreement":
+            crop_id = (id or "").strip()
+            if not crop_id:
+                return _err("missing_id", "query id is the crop_id", 400)
+            rec = app.state.writein_disagreements.get(crop_id)
+            if rec is None:
+                return _err("unknown_writein_disagreement", crop_id, 404)
             return {"body": rec}
         if name == "VirtualShuffle":
             key = (id or "").strip()

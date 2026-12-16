@@ -30,7 +30,7 @@ ZTE will **not** solve reading people’s handwriting. Most elections write-ins 
 
 1. Catch occupied write-in ovals.
 2. Present the `WriteInBox` crop from the **camera** PNG (`writein.crop_occupied_writeins`).
-3. Collect at least two people marking against the pre-registered list (and residual `not_on_list`). Agreement records the choice. Disagreement is `ZTE.WriteInDisagreement` (DETECTED). No silent majority.
+3. Collect at least two people marking against the pre-registered list (and residual `not_on_list`). Agreement records the choice. Disagreement is `ZTE.WriteInDisagreement` (DETECTED), readable at `GET /queries/WriteInDisagreement`. No silent majority.
 
 `pytest tests/harness/test_writein_humans.py tests/harness/test_writein_http.py`. `POST /commands/CropOccupiedWriteIns` then `RecordWriteInMarks`. Split → 409. Crop GET is permissioned. Do not put optical character recognition in a counter.
 

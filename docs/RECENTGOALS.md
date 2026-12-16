@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## WriteInDisagreement query (active)
+
+**What:** CQRS read for split write-in humans.
+
+**Why:** Publish without query left the detection on the bulletin only.
+
+**How:** `GET /queries/WriteInDisagreement`; `pytest tests/harness/test_writein_http.py`.
+
+**Hash:** pending
+
 ## RLASampleBias query (active)
 
 **What:** CQRS read for a clerk-picked RLA order.

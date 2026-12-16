@@ -190,3 +190,8 @@ def test_human_split_is_detected() -> None:
     listed = bb.latest("ZTE.WriteInDisagreement")
     assert listed is not None
     assert listed["crop_id"] == cid
+    q = client.get("/queries/WriteInDisagreement", params={"id": cid})
+    assert q.status_code == 200
+    assert q.json()["body"]["crop_id"] == cid
+    missing = client.get("/queries/WriteInDisagreement", params={"id": "no-such"})
+    assert missing.status_code == 404

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — WriteInDisagreement query
+
+**What:** `GET /queries/WriteInDisagreement?id=` returns the stored human split. Id is the crop id.
+
+**Why:** A 409 without a query is a private shout.
+
+**How:** counting `app.py`; `pytest tests/harness/test_writein_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RLASampleBias query
 
 **What:** `GET /queries/RLASampleBias?id=` returns the stored biased-sample detection.
