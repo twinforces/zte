@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `dab8ebbd7533f06b67d0f5e408135425a29c81aa`
 
 ## 2026-12-16 — PublishedImageSet query meter omits set id
 

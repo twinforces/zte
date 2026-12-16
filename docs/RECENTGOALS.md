@@ -8,7 +8,7 @@
 
 **How:** `query.StrayMarkEvent`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `dab8ebbd7533f06b67d0f5e408135425a29c81aa`
 
 ## PublishedImageSet query meter omits set id (active)
 
