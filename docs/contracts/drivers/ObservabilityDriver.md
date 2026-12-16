@@ -14,7 +14,7 @@ A toxic office can lie in the product UI. Metrics and traces are how everyone el
 
 **Harness:** `MemoryObservabilityDriver` records the same names in lists.
 
-**Live later:** `OtlpObservabilityDriver` when `ZTE_OTLP_URL` is set (Tempo OTLP HTTP, often `:4318`). Export failure must not unwind a command.
+**Live later:** `OtlpObservabilityDriver` when `ZTE_OTLP_URL` is set (Tempo OTLP HTTP, often `:4318`). `count` POSTs `{name, n, tags}` to `/v1/metrics`. Export failure must not unwind a command. No OpenTelemetry SDK.
 
 **Grafana:** Compose image **or native** `grafana server` with [infra/grafana/native](../../infra/grafana/native/). Same dashboard JSON. Datasources on localhost vs Compose DNS.
 

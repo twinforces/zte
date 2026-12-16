@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import os
 import re
+
+import httpx
 from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
 from typing import Any, Protocol
@@ -96,11 +98,19 @@ class OtlpObservabilityDriver:
     stays Null. This slice does not pull an OpenTelemetry SDK.
     """
 
-    def __init__(self, base_url: str) -> None:
+    def __init__(self, base_url: str, client: httpx.Client | None = None) -> None:
         self.base_url = base_url.rstrip("/")
+        self._client = client or httpx.Client()
 
     def count(self, name: str, n: int = 1, **tags: str) -> None:
-        del name, n, tags
+        try:
+            self._client.post(
+                f"{self.base_url}/v1/metrics",
+                json={"name": name, "n": n, "tags": dict(tags)},
+                timeout=0.5,
+            )
+        except Exception:
+            return
 
     @contextmanager
     def span(self, name: str, **tags: str) -> Iterator[None]:

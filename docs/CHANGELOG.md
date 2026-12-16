@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OTLP posts method.op meter names
+
+**What:** `OtlpObservabilityDriver.count` POSTs `{name, n, tags}` to `/v1/metrics`. Failures do not unwind paper.
+
+**Why:** A Null live sink is theater once `ZTE_OTLP_URL` is set.
+
+**How:** httpx POST, no OTel SDK; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ObservedBulletinBoard method.op meters
 
 **What:** Bulletin publish/latest meter as `publish.BulletinBoardDriver`. Document ids are not tags.

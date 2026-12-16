@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OTLP posts method.op meter names (active)
+
+**What:** Live OTLP count export is the meter name, not a path tag.
+
+**Why:** Grafana/Tempo cannot chart a stub.
+
+**How:** `OtlpObservabilityDriver`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## ObservedBulletinBoard method.op meters (active)
 
 **What:** BulletinBoardDriver meters are method.op without document ids.

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+
+import httpx
 from fastapi.testclient import TestClient
 
 from app import create_app
@@ -9,6 +12,7 @@ from http_helpers import commit_register
 from observability import (
     MemoryObservabilityDriver,
     NullObservabilityDriver,
+    OtlpObservabilityDriver,
     cqrs_meter,
     from_env,
 )
@@ -56,3 +60,29 @@ def test_register_records_on_memory_driver() -> None:
     health = client.get("/health").json()
     assert health["observability"] == "MemoryObservabilityDriver"
     assert "get.health" in [c["name"] for c in obs.counts]
+
+
+def test_otlp_posts_meter_name_without_ids() -> None:
+    class _Sink(httpx.BaseTransport):
+        def __init__(self) -> None:
+            self.bodies: list[dict] = []
+
+        def handle_request(self, request: httpx.Request) -> httpx.Response:
+            self.bodies.append(json.loads(request.content.decode()))
+            return httpx.Response(200, json={})
+
+    sink = _Sink()
+    client = httpx.Client(transport=sink, base_url="http://otlp.test")
+    obs = OtlpObservabilityDriver("http://otlp.test", client=client)
+    obs.count("command.RegisterVoter", 1, status="200")
+    assert sink.bodies[0]["name"] == "command.RegisterVoter"
+    assert "id" not in sink.bodies[0]["tags"]
+    assert "path" not in sink.bodies[0]["tags"]
+    dead = OtlpObservabilityDriver(
+        "http://otlp.test",
+        client=httpx.Client(
+            transport=httpx.MockTransport(lambda r: (_ for _ in ()).throw(httpx.ConnectError("down"))),
+            base_url="http://otlp.test",
+        ),
+    )
+    dead.count("command.RegisterVoter", 1)
