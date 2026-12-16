@@ -8,7 +8,7 @@
 
 **How:** `occupancy_wires_doc`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `a6d68bbbc9efb048d30a6cc371e06ac21ddc9f7e`
 
 ## Occupancy wires_sha256 tamper (active)
 

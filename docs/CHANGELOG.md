@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `occupancy_wires_doc`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `a6d68bbbc9efb048d30a6cc371e06ac21ddc9f7e`
 
 ## 2026-12-16 — Occupancy wires_sha256 tamper
 
