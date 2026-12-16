@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Virtual shuffle CQRS HTTP
+
+**What:** `RecordVirtualShuffle` attests a per-counter Fisher–Yates order. Same seed retries. A different seed for the same counter is 409. Domain `zte-count:` so lab hopper seeds cannot collide.
+
+**Why:** Scan order is a side channel. The module existed; counters still needed the public command.
+
+**How:** `services/counting/app.py`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Ledger ink, not brand
 
 **What:** Fabric stays first `LedgerDriver`. Any crypto ledger could implement the port. Public-chain tally, zk-hidden election facts, and Hedera council/HBAR as 3-of-5 are refused.

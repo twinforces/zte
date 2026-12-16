@@ -151,3 +151,49 @@ def test_mulligan_records_decision_does_not_void() -> None:
     assert q.json()["body"]["status"] == "agreed"
     missing = _cmd(client, "TriggerMulligan", {})
     assert missing.status_code == 400
+
+
+def test_virtual_shuffle_http_is_attested_and_idempotent() -> None:
+    client = TestClient(_create_app()())
+    items = ["U-1", "U-2", "U-3", "U-4", "U-5"]
+    body = {
+        "seed": "set-1:cpp",
+        "counter_id": "cpp",
+        "image_set_id": "set-1",
+        "items": items,
+    }
+    first = _cmd(client, "RecordVirtualShuffle", body)
+    assert first.status_code == 200, first.text
+    rec = first.json()["body"]
+    assert rec["@type"] == "ZTE.VirtualShuffle"
+    assert rec["counter_id"] == "cpp"
+    assert rec["seed"] == "set-1:cpp"
+    assert sorted(rec["order"]) == sorted(items)
+    assert rec["order"] != items
+    retry = _cmd(client, "RecordVirtualShuffle", body)
+    assert retry.status_code == 200
+    assert retry.json()["body"]["order_sha256"] == rec["order_sha256"]
+    other = _cmd(
+        client,
+        "RecordVirtualShuffle",
+        {
+            "seed": "set-1:go",
+            "counter_id": "go",
+            "image_set_id": "set-1",
+            "items": items,
+        },
+    )
+    assert other.status_code == 200
+    assert other.json()["body"]["order"] != rec["order"]
+    clash = _cmd(
+        client,
+        "RecordVirtualShuffle",
+        {
+            "seed": "set-1:cpp-other",
+            "counter_id": "cpp",
+            "image_set_id": "set-1",
+            "items": items,
+        },
+    )
+    assert clash.status_code == 409
+    assert clash.json()["code"] == "duplicate_shuffle"

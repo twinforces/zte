@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Virtual shuffle CQRS HTTP (active)
+
+**What:** `POST /commands/RecordVirtualShuffle` records `ZTE.VirtualShuffle` for one counter and one image set.
+
+**Why:** Attested order belongs on the CQRS wire, not only in a Python helper.
+
+**How:** `virtual_shuffle.virtual_shuffle`; counting `app.py`.
+
+**Hash:** pending
+
 ## Ledger ink, not brand (active)
 
 **What:** `LedgerDriver` is the ink. Fabric is first because it exists. Hashgraph/Hedera is not a swap.

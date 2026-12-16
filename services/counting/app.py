@@ -25,6 +25,7 @@ for p in (_HERE, _REG, _OBS):
 from agree import compare_occupancy, utc_now
 from nist_out import compare_counter_reports
 from observability import from_env as obs_from_env
+from virtual_shuffle import virtual_shuffle
 
 SPEC_PATH = (
     Path(__file__).resolve().parents[2] / "docs" / "contracts" / "openapi" / "zte-cqrs.yaml"
@@ -92,6 +93,7 @@ def create_app(*, observability: Any | None = None) -> FastAPI:
     app.state.agreements: dict[str, dict] = {}
     app.state.disagreements: dict[str, dict] = {}
     app.state.mulligans: list[dict] = []
+    app.state.shuffles: dict[str, dict] = {}
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -208,6 +210,44 @@ def create_app(*, observability: Any | None = None) -> FastAPI:
             }
             app.state.mulligans.append(rec)
             return {"accepted": True, "status": "accepted", "body": rec}
+        if name == "RecordVirtualShuffle":
+            seed = (body.get("seed") or "").strip()
+            counter_id = (body.get("counter_id") or "").strip()
+            set_id = (body.get("image_set_id") or "").strip()
+            items = body.get("items")
+            if not seed or not counter_id or not set_id:
+                return _err(
+                    "missing_field",
+                    "body.seed, counter_id, and image_set_id required",
+                    400,
+                )
+            if not isinstance(items, list) or not items:
+                return _err("missing_items", "body.items is the committed set", 400)
+            key = f"{set_id}:{counter_id}"
+            out = virtual_shuffle(
+                items,
+                seed=seed,
+                counter_id=counter_id,
+                image_set_id=set_id,
+                shuffled_at=body.get("shuffled_at"),
+            )
+            rec = out["record"]
+            existing = app.state.shuffles.get(key)
+            if existing is not None:
+                if existing.get("order_sha256") == rec["order_sha256"] and existing.get("seed") == seed:
+                    return {"accepted": True, "status": "accepted", "body": existing}
+                return _err(
+                    "duplicate_shuffle",
+                    "that counter already shuffled this set differently",
+                    409,
+                )
+            app.state.shuffles[key] = rec
+            return {
+                "accepted": True,
+                "status": "accepted",
+                "body": rec,
+                "items": out["items"],
+            }
         return _err("unknown_command", f"no handler for {name}", 404)
 
     @app.get("/queries/{name}")

@@ -20,7 +20,7 @@ Independent stacks: **C++**, **Go**, **Rust**. Shared C++ LCD is allowed for [SH
 
 **NIST hashes:** `nist_out.py` builds `CVR.CastVoteRecordReport` and ERR-shaped contest totals from occupancy bits, then SHA-256 of canonical JSON. Frozen `GeneratedDate`. No voter ids on ordinary CVRs. `pytest tests/harness/test_nist_cvr.py`.
 
-Before each counter runs, a **virtual shuffler** permutes the committed set so scan order is not a side channel. `virtual_shuffle.py`; `pytest tests/harness/test_virtual_shuffle.py`. Physical hoppers stay in the precinct. [26-shufflers.md](26-shufflers.md).
+Before each counter runs, a **virtual shuffler** permutes the committed set so scan order is not a side channel. `virtual_shuffle.py`; `POST /commands/RecordVirtualShuffle`; `pytest tests/harness/test_virtual_shuffle.py tests/harness/test_counting_http.py`. Physical hoppers stay in the precinct. [26-shufflers.md](26-shufflers.md).
 
 ## Write-ins
 

@@ -188,6 +188,7 @@ paths:
               - RecordImageSubstitution
               - PublishImages
               - RecordCounterReport
+              - RecordVirtualShuffle
               - TriggerMulligan
               - SubmitObserverReport
       requestBody:
