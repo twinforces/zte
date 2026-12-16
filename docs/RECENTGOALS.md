@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Style ink as registration (active)
+
+**What:** Cached style page is a registration field. Overlay, oval interiors, and write-in crops are the mask.
+
+**Why:** We produce the style, then overlay `U`. That invariant ink is already on every sheet of the style.
+
+**How:** Architecture lock in 07/08/CHOICES/14. Two-point fiducial warp remains the live path.
+
+**Hash:** pending
+
 ## Fine affine from two fiducials (active)
 
 **What:** Canonicalize pins UL square and LR circle onto published centers after 0/180.

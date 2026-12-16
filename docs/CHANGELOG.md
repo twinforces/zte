@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Style ink is a registration field
+
+**What:** Architecture lock: the cached style raster (names, headers, oval strokes, emoji, rules, fiducials) is known paint and may be used to register a scan.
+
+**Why:** We already split style from overlay. Extra dedicated marks are optional; the face we typeset is already a dense target. Mask what changes per sheet: `overlay_rects`, oval interiors, write-in crops.
+
+**How:** Notes in 07, 08, CHOICES, 14. Live canonicalize is still two-point fiducials; style correlation is the next warp, not a reprint.
+
+**Hash:** pending
+
 ## 2026-12-15 — Fine affine from two fiducials
 
 **What:** After 0/180, pin the UL square and LR circle onto published letter centers with a two-point similarity (scale, rotate, translate).
