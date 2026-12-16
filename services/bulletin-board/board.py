@@ -50,6 +50,7 @@ PUBLIC_TYPES = frozenset(
         "ZTE.WriteInDisagreement",
         "ZTE.VirtualShuffle",
         "ZTE.Mulligan",
+        "ZTE.RLASampleBias",
     }
 )
 
@@ -68,6 +69,7 @@ DOC_IDS = {
     "ZTE.WriteInDisagreement": "writein-disagreement",
     "ZTE.VirtualShuffle": "virtual-shuffle",
     "ZTE.Mulligan": "mulligan",
+    "ZTE.RLASampleBias": "rla-sample-bias",
 }
 
 

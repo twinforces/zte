@@ -161,17 +161,19 @@ def create_app(
             claimed = body.get("order")
             if claimed is not None:
                 if not order_matches(rec, [str(x) for x in claimed]):
+                    bias = {
+                        "@type": "ZTE.RLASampleBias",
+                        "image_set_id": set_id,
+                        "seed": seed,
+                    }
+                    board.publish(bias)
                     return JSONResponse(
                         status_code=409,
                         content={
                             "@type": "ZTE.Error",
                             "code": "biased_sample",
                             "message": "claimed order does not match public seed",
-                            "body": {
-                                "@type": "ZTE.RLASampleBias",
-                                "image_set_id": set_id,
-                                "seed": seed,
-                            },
+                            "body": bias,
                         },
                     )
             existing = next(

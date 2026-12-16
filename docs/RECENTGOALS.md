@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Publish biased RLA sample (active)
+
+**What:** Clerk-picked sample order is a public detection.
+
+**Why:** The biased-RLA attack must show up on the bulletin.
+
+**How:** `ZTE.RLASampleBias`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## Audit OccupancyWires query (active)
 
 **What:** Audit serves OccupancyWires through OccupancyDriver.

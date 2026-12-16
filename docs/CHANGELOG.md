@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Publish biased RLA sample
+
+**What:** A claimed sample order that does not match the seed publishes `ZTE.RLASampleBias`.
+
+**Why:** Biased-RLA that only returns 409 is a private shout.
+
+**How:** `DrawRLASample`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Audit OccupancyWires query
 
 **What:** Audit `GET /queries/OccupancyWires` reads `OccupancyDriver` and returns the same digest counting published.

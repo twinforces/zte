@@ -91,7 +91,8 @@ def test_draw_sample_is_public_and_deterministic() -> None:
 
 
 def test_claimed_order_mismatch_is_detected() -> None:
-    client = TestClient(_create_app()())
+    bb = MemoryBulletinBoard()
+    client = TestClient(_create_app()(bulletin=bb))
     cherry = list(reversed(IDS))[:29]
     r = _cmd(
         client,
@@ -108,6 +109,9 @@ def test_claimed_order_mismatch_is_detected() -> None:
     assert r.status_code == 409
     assert r.json()["code"] == "biased_sample"
     assert r.json()["body"]["@type"] == "ZTE.RLASampleBias"
+    listed = bb.latest("ZTE.RLASampleBias")
+    assert listed is not None
+    assert listed["seed"] == "beacon-2"
 
 
 def test_under_sample_and_expand() -> None:
