@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RLA bulletin ids per sheet (active)
+
+**What:** Public RLA detections key by sample and sheet `U`.
+
+**Why:** `rla-discrepancy:samp-1` hid the previous ballot.
+
+**How:** `bulletin_doc_id`; `pytest tests/harness/test_bulletin_board.py`.
+
+**Hash:** pending
+
 ## ObserverReportIndex query (active)
 
 **What:** CQRS read for public observer counts.

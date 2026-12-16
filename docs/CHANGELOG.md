@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RLA bulletin ids per sheet
+
+**What:** Bulletin `_id` for RLA discrepancy and paper split includes `ballot_id`. Two sheets in one sample do not overwrite.
+
+**Why:** Sample-only keys hid the first mismatch.
+
+**How:** `bulletin_doc_id`; `pytest tests/harness/test_bulletin_board.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ObserverReportIndex query
 
 **What:** `GET /queries/ObserverReportIndex` returns precinct/party counts. Optional id is precinct. Never returns `text`.

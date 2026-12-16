@@ -29,6 +29,8 @@ def bulletin_doc_id(doc: dict) -> str:
     )
     if t == "ZTE.VirtualShuffle" and doc.get("counter_id"):
         extra = f"{extra}:{doc['counter_id']}" if extra else str(doc["counter_id"])
+    if t in ("ZTE.RLADiscrepancy", "ZTE.RLAPaperDisagreement") and doc.get("ballot_id"):
+        extra = f"{extra}:{doc['ballot_id']}" if extra else str(doc["ballot_id"])
     if extra:
         return f"{base}:{extra}"
     return base

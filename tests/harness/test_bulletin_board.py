@@ -74,6 +74,28 @@ def test_two_virtual_shuffles_do_not_clobber() -> None:
     assert bb.get(bulletin_doc_id(cpp))["counter_id"] == "cpp"
 
 
+def test_two_rla_discrepancies_do_not_clobber() -> None:
+    bb = MemoryBulletinBoard()
+    for u in ("U-1", "U-2"):
+        bb.publish(
+            {
+                "@type": "ZTE.RLADiscrepancy",
+                "sample_id": "samp-1",
+                "ballot_id": u,
+                "summary": u,
+                "detected_at": "2026-12-16T00:00:00Z",
+            }
+        )
+    assert bb.latest("ZTE.RLADiscrepancy")["ballot_id"] == "U-2"
+    first = {
+        "@type": "ZTE.RLADiscrepancy",
+        "sample_id": "samp-1",
+        "ballot_id": "U-1",
+    }
+    assert bulletin_doc_id(first) == "rla-discrepancy:samp-1:U-1"
+    assert bb.get(bulletin_doc_id(first))["ballot_id"] == "U-1"
+
+
 def test_register_publishes_name_frequencies() -> None:
     bb = MemoryBulletinBoard()
     client = TestClient(create_app(":memory:", bulletin=bb))
