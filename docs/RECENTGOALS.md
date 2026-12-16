@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## eSCL capabilities.ImagingDriver omits device id (active)
+
+**What:** eSCL capabilities is a timer without device ids.
+
+**Why:** One box is not one series.
+
+**How:** `capabilities.ImagingDriver`; `pytest tests/harness/test_capture_escl.py`.
+
+**Hash:** pending
+
 ## PrintDriver submit error count omits printer id (active)
 
 **What:** Print submit failures are a count without printer ids.

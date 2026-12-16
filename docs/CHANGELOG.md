@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — eSCL capabilities.ImagingDriver omits device id
+
+**What:** `capabilities.ImagingDriver` times the eSCL capabilities GET. Device id is not a tag.
+
+**Why:** Scanner make/model must not become a metric series.
+
+**How:** `observe_imaging`; `pytest tests/harness/test_capture_escl.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — PrintDriver submit error count omits printer id
 
 **What:** Unknown printer / `lp` fail counts `submit_pdf.PrintDriver.error`. Printer id is not a tag.

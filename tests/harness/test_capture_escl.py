@@ -21,6 +21,8 @@ from escl import (
     scan_settings_xml,
     to_png,
 )
+from hopper import observe_imaging
+from observability import MemoryObservabilityDriver
 
 
 CAPS_XML = b"""<?xml version="1.0"?>
@@ -134,6 +136,24 @@ def _base_escl_opener(png: bytes, extra=None):
         raise AssertionError((method, url))
 
     return opener
+
+
+def test_escl_capabilities_meter_omits_device_id() -> None:
+    obs = MemoryObservabilityDriver()
+    inner = EsclImagingDriver(
+        "http://scanner.test",
+        device_id="airscan-secret",
+        opener=_base_escl_opener(_png()),
+    )
+    drv = observe_imaging(inner, obs)
+    caps = drv.capabilities()
+    assert caps["has_totals"] is False
+    names = [c["name"] for c in obs.counts]
+    assert names == ["capabilities.ImagingDriver"]
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "airscan-secret" not in blob
+    assert "scanner.test" not in blob
+    assert "Example MFP" not in blob
 
 
 def test_jpeg_becomes_png() -> None:
