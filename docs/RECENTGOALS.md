@@ -8,7 +8,7 @@
 
 **How:** `HttpOccupancyDriver`; `ZTE_COUNTING_URL`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `5a178b2574573fab2a1a419550b0730603a1e38b`
 
 ## RLA occupancy from CounterAgreement (active)
 
