@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `_gov_clerk` in registration; `/official` Add contest / Add option.
 
-**Hash:** pending
+**Hash:** `bed747456620df6c1c9cc2560574d647f66920a3`
 
 ## 2026-12-15 — Ballot face in contest admin
 

@@ -8,7 +8,7 @@
 
 **How:** `_gov_clerk`; `gov_required` for other seats.
 
-**Hash:** pending
+**Hash:** `bed747456620df6c1c9cc2560574d647f66920a3`
 
 ## Ballot face in contest admin (active)
 
