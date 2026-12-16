@@ -126,6 +126,8 @@ def test_otlp_time_posts_p95_without_ids() -> None:
     assert body["name"] == "command.RegisterVoter"
     assert "p95" in body
     assert "m1_rate" in body
+    assert "m5_rate" in body
+    assert "m15_rate" in body
     assert "duration_ns" in body
     assert "id" not in body["tags"]
     assert "path" not in body["tags"]

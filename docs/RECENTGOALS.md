@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OTLP timer POST includes m5_rate and m15_rate (active)
+
+**What:** Live OTLP timer export includes the 5- and 15-minute EWMA.
+
+**Why:** A 1-minute-only POST is a truncated Timer.
+
+**How:** `m5_rate` / `m15_rate`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## ImagingDriver emit error count omits device id (active)
 
 **What:** Imaging emit failures are a count without device ids.

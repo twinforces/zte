@@ -159,6 +159,8 @@ class OtlpObservabilityDriver:
                         "count": snap.count,
                         "p95": snap.p95,
                         "m1_rate": snap.m1_rate,
+                        "m5_rate": snap.m5_rate,
+                        "m15_rate": snap.m15_rate,
                         "tags": dict(tags),
                     },
                     timeout=0.5,

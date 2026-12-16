@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OTLP timer POST includes m5_rate and m15_rate
+
+**What:** `OtlpObservabilityDriver.time` POSTs `m5_rate` and `m15_rate` with `p95` and `m1_rate`.
+
+**Why:** Dropwizard Timers export the 1/5/15 load averages, not only the 1-minute rate.
+
+**How:** `OtlpObservabilityDriver`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ImagingDriver emit error count omits device id
 
 **What:** A failed `emit_image` counts `emit_image.ImagingDriver.error`. Device id is not a tag.
