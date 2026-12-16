@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## registration wraps PrintDriver (active)
+
+**What:** Live PrintIssuedSheet times `submit_pdf.PrintDriver`.
+
+**Why:** Spool meters must fire on the registration path.
+
+**How:** `observe_print`; `pytest tests/harness/test_print_ipp.py`.
+
+**Hash:** pending
+
 ## PrintDriver time() meters (active)
 
 **What:** Print port timers omit job and PDF ids.

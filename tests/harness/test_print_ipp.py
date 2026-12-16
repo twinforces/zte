@@ -68,6 +68,26 @@ def test_cups_unknown_printer(monkeypatch) -> None:
         assert "unknown" in str(e)
 
 
+def test_registration_wraps_print_driver() -> None:
+    obs = MemoryObservabilityDriver()
+    printer = MemoryPrintDriver()
+    client = TestClient(
+        create_app(":memory:", print_driver=printer, observability=obs)
+    )
+    issued = commit_cmd(client, "IssueBallotSheet", {"precinct_id": "p1"})
+    out = commit_cmd(
+        client,
+        "PrintIssuedSheet",
+        {"printed_code": issued["printed_code"], "printer_id": "memory"},
+    )
+    names = [c["name"] for c in obs.counts]
+    assert "submit_pdf.PrintDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert issued["printed_code"] not in blob
+    assert out["pdf_sha256"] not in blob
+    assert client.get("/health").json()["print"] == "MemoryPrintDriver"
+
+
 def test_print_issued_sheet_http() -> None:
     printer = MemoryPrintDriver()
     client = TestClient(create_app(":memory:", print_driver=printer))

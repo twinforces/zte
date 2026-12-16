@@ -57,7 +57,7 @@ from layout import (
     style_page_png,
 )
 from poison import DEFAULT_KINDS, poison_pack
-from print_ipp import MemoryPrintDriver, default_print_driver, pdf_sha256
+from print_ipp import MemoryPrintDriver, default_print_driver, observe_print, pdf_sha256
 from sheet_sign import (
     ISSUE_KEY_ALG,
     ISSUE_KEY_PLACEHOLDER,
@@ -134,6 +134,7 @@ def create_app(
         ledger.rebuild_from_fabric()
     ledger.ballot_issue_key = new_issue_key()
     printer = print_driver or MemoryPrintDriver()
+    printer = observe_print(printer, obs)
     board = bulletin or MemoryBulletinBoard()
     board = observe_board(board, obs)
     app = FastAPI(title="ZTE registration")
@@ -168,7 +169,7 @@ def create_app(
             "service": "registration",
             "ledger": "fabric" if ledger.fabric is not None else "duckdb",
             "fabric_version": FABRIC_VERSION if ledger.fabric is not None else None,
-            "print": type(printer).__name__,
+            "print": type(getattr(printer, "inner", printer)).__name__,
             "bulletin": type(board).__name__,
             "observability": type(obs).__name__,
         }
