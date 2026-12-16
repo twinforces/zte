@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Issue and AirPrint ten ballots for the kitchen-table test.
+"""Issue and AirPrint kitchen ballots, then ingest platen scans into the test set.
 
-Marking, shuffling, and the two platen passes are human. Pairing is
-PairScanPasses after both scan lists exist. Poison stock is extra paper
-(duplicate U, bad QR signature), not issued inventory.
+Twelve sheets is the pile: ten issued plus the poison pack. Marking and the
+two platen passes are human. After both ScanNext passes, ingest copies the
+camera PNGs into tests/harness/kitchen/ (capture test set, not occupancy
+fixtures).
 
   python3 scripts/ten_ballot.py print
   python3 scripts/ten_ballot.py poison
+  python3 scripts/ten_ballot.py ingest
 """
 
 from __future__ import annotations
@@ -21,7 +23,17 @@ import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
 REG = os.environ.get("ZTE_REG", "http://127.0.0.1:8000")
+CAPTURE = os.environ.get("ZTE_CAPTURE", "http://127.0.0.1:8001")
 PRINTER = os.environ.get("ZTE_PRINTER", "EPSON_ET_2750_Series")
+KITCHEN = ROOT / "tests" / "harness" / "kitchen"
+
+for _p in (
+    ROOT / "tests" / "harness",
+    ROOT / "services" / "capture",
+    ROOT / "services" / "ballot-production",
+):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 
 def _meta() -> dict:
@@ -35,7 +47,7 @@ def _meta() -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("step", choices=["print", "poison"])
+    parser.add_argument("step", choices=["print", "poison", "ingest"])
     parser.add_argument("--count", type=int, default=10)
     parser.add_argument("--precinct", default="p1")
     args = parser.parse_args()
@@ -81,6 +93,57 @@ def main() -> int:
         out.write_text(json.dumps(r.json(), indent=2) + "\n")
         print("wrote", out)
         print("Poison is extra paper. Mix into the pile. Not issued inventory.")
+        print("Scan all 12 (pass A, shuffle, pass B), then: python3 scripts/ten_ballot.py ingest")
+        return 0
+    if args.step == "ingest":
+        from kitchen_set import write_kitchen_set
+
+        caps = httpx.get(f"{CAPTURE}/queries/ListCaptures", timeout=30.0)
+        if caps.status_code != 200:
+            print(caps.status_code, caps.text[:2000])
+            return 1
+        captures = caps.json()["body"].get("captures") or []
+        if not captures:
+            print("no captures yet; ScanNext both passes first")
+            return 1
+        png_by_sha = {}
+        for cap in captures:
+            sha = cap["png_sha256"]
+            blob = httpx.get(f"{CAPTURE}/objects/{sha}", timeout=60.0)
+            if blob.status_code != 200:
+                print("missing", sha, blob.status_code)
+                return 1
+            png_by_sha[sha] = blob.content
+        image_set = None
+        listed = httpx.get(f"{CAPTURE}/queries/ImageSet", timeout=30.0)
+        if listed.status_code == 200:
+            image_set = listed.json().get("body")
+        book = None
+        preview = httpx.get(
+            f"{REG}/queries/PublishedBallotDefinition",
+            params={"precinct_id": args.precinct},
+            headers={"X-ZTE-Actor-Key-Id": "gov"},
+            timeout=30.0,
+        )
+        if preview.status_code == 200:
+            book = (preview.json().get("body") or {}).get("book")
+        else:
+            face = httpx.get(
+                f"{REG}/queries/BallotFacePreview",
+                params={"precinct_id": args.precinct},
+                headers={"X-ZTE-Actor-Key-Id": "gov"},
+                timeout=30.0,
+            )
+            if face.status_code == 200:
+                book = face.json().get("body")
+        man = write_kitchen_set(
+            KITCHEN,
+            captures=captures,
+            png_by_sha=png_by_sha,
+            image_set=image_set,
+            book=book,
+        )
+        print("wrote", KITCHEN, "count", man["count"])
         return 0
     return 2
 

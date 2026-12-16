@@ -8,3 +8,5 @@
 - `test_fabric_ledger.py` — Fabric 2.5.16 pin and no `hard_delete` method (mock gateway).
 
 Run `pytest` from the repo root (`pyproject.toml` sets `pythonpath`).
+
+Kitchen platen scans: `tests/harness/kitchen/` (`ten_ballot.py ingest`). Empty until the 12-sheet Epson run. Replay test skips when `count` is 0. Not the occupancy suite.

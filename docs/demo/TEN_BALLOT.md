@@ -36,6 +36,8 @@ POST /commands/PrintPoisonBatch
 { "meta": { "actor_key_id": "gov", ... }, "body": { "precinct_id": "p1", "printer_id": "EPSON_ET_2750_Series" } }
 ```
 
-Capture (`ZTE_ESCL_URL=https://192.168.7.43`): ten times `ScanNext` `source=escl` for pass A, ten times for pass B, then `PairScanPasses` with the two SHA lists and the published `book`.
+Capture (`ZTE_ESCL_URL=https://192.168.7.43`): **twelve** times `ScanNext` `source=escl` for pass A (10 issued + 2 poison), twelve times for pass B, then `PairScanPasses` with the two SHA lists and the published `book`.
 
 Helper: `python3 scripts/ten_ballot.py print` then `python3 scripts/ten_ballot.py poison` (does not mark or scan for you). Pass `issue_public_key_hex` from `BallotIssuePublicKey` when pairing so forged QRs are visible.
+
+After both passes: `python3 scripts/ten_ballot.py ingest` writes the camera PNGs into `tests/harness/kitchen/` (capture test set). That is **not** the occupancy fixture suite (`wire_fixtures`). Those 24 images (12 sheets × 2 passes) are the kitchen regression set.

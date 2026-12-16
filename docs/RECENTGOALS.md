@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Kitchen camera test set (active)
+
+**What:** The 12 printed sheets (10 issued + poison), scanned twice, ingest into `tests/harness/kitchen/` as camera PNGs.
+
+**Why:** Occupancy fixtures are synthetic bubbles. Capture regression needs the Epson bytes.
+
+**How:** `kitchen_set.write_kitchen_set`; `python3 scripts/ten_ballot.py ingest`; pytest skips until PNGs exist.
+
+**Hash:** pending
+
 ## Canonical scrub on commit (active)
 
 **What:** Every successful dual-scan commit stores a `scrub_from_wire` PNG and `ZTE.ImageSubstitution`. Stray ink stays on the original.

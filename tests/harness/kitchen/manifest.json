@@ -1,0 +1,6 @@
+{
+  "@type": "ZTE.KitchenScanSet",
+  "note": "Camera PNGs from the kitchen platen. Not the occupancy fixture suite. Fill by: python3 scripts/ten_ballot.py ingest",
+  "captures": [],
+  "count": 0
+}

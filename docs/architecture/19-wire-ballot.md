@@ -51,6 +51,8 @@ For each ballot style, the designer knows the selection regions. The subsystem e
 
 Counters must match the wire ballot for every fixture. If a style has too many boxes for a naive `2^n` in one job, shard by contest; do not skip a region. Write-in regions are boxes too (`mark` means "write-in occupied"; the text itself is not on the public wire ballot). Handwriting is a `ZTE.WriteInBox` crop for later humans; counters do not read it.
 
+**Kitchen camera set** is a different pile: the 12 printed sheets (10 issued + poison pack) scanned twice on the platen live in `tests/harness/kitchen/`. Those are Epson bytes, mixed sharpie, stray, and forged QR. Occupancy fixtures stay synthetic filled bubbles. Ingest: `python3 scripts/ten_ballot.py ingest`. [TEN_BALLOT.md](../demo/TEN_BALLOT.md).
+
 ## Sources
 
 [^vvsg]: U.S. Election Assistance Commission, [*Voluntary Voting System Guidelines Version 2.0*](https://www.eac.gov/sites/default/files/TestingCertification/Voluntary_Voting_System_Guidelines_Version_2_0.pdf) (Feb. 10, 2021), requirements 1.1.6-G (published mark-detection thresholds) and 1.1.6-H (1 mm centered #2-pencil line). Landing page: <https://www.eac.gov/voting-equipment/voluntary-voting-system-guidelines>.

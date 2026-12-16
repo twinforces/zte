@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Kitchen scans land in the capture test set
+
+**What:** `ten_ballot.py ingest` writes platen PNGs and a manifest to `tests/harness/kitchen/`. Twelve sheets × two passes. Distinct from occupancy fixtures.
+
+**Why:** The kitchen pile is the capture regression corpus. Synthetic filled bubbles do not replace Epson bytes.
+
+**How:** `tests/harness/kitchen_set.py`; replay test skips while `count` is 0.
+
+**Hash:** pending
+
 ## 2026-12-15 — Canonical substitution on dual-scan commit
 
 **What:** `CommitImagePair` writes `scrub_from_wire` as a new PNG and `ZTE.ImageSubstitution`. Stray-mark sheets keep the camera original; public occupancy has no margin ink.
