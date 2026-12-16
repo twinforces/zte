@@ -8,7 +8,7 @@
 
 **How:** CHOICES + 00 + 05.
 
-**Hash:** pending
+**Hash:** `169bb41c62b0428de7840ce6133d89001e8b614e`
 
 ## Observer report intake (active)
 

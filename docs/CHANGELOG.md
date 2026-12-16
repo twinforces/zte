@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [CHOICES.md](architecture/CHOICES.md), [00-invariants.md](architecture/00-invariants.md), [05-drivers.md](architecture/05-drivers.md).
 
-**Hash:** pending
+**Hash:** `169bb41c62b0428de7840ce6133d89001e8b614e`
 
 ## 2026-12-16 — Observer report intake
 
