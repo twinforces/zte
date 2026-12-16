@@ -179,6 +179,7 @@ paths:
               - ListBallotStyles
               - NextCloneName
               - NextMeasureLine
+              - NextPrintedCode
               - BallotFacePreview
               - PublishedBallotDefinition
               - ImageSet
@@ -204,7 +205,7 @@ paths:
           name: printed_code
           schema:
             type: string
-          description: Paper unique U for BallotFacePreview
+          description: Paper unique U (minted as random UUIDv4; UUIDv7 is timestamped_u)
         - in: header
           name: X-ZTE-Actor-Key-Id
           schema:

@@ -59,7 +59,7 @@ def test_two_named_plus_write_in_is_full_shard() -> None:
         wire = fx["wire"]
         assert wire["@type"] == "ZTE.WireBallot"
         assert wire["ballot_id"] == "U-FIX-1"
-        assert len(wire["id"]) == 36 and wire["id"][14] == "7"
+        assert len(wire["id"]) == 36 and wire["id"][14] == "4"
         states = tuple(m["state"] for m in wire["marks"])
         assert states not in seen
         seen.add(states)

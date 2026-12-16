@@ -35,7 +35,7 @@ On **disk**, tools emit **flow-style** YAML (`{}` and `[]`) the way people prett
 
 Read **any** legal YAML (block or flow, compact or pretty). Do not reject a block-style file someone hand-edited.
 
-Identity: every persisted node has a **[UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7)** `id`. Class + UUID is the unique pointer in the data space. In-file aliases may use that id as the anchor. See [22-identity.md](22-identity.md).
+Identity: ledger and definition nodes have a **[UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7)** `id`. Ballot sheet `U` is **[UUIDv4](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-4)** (random). Class + UUID is the unique pointer in the data space. In-file aliases may use that id as the anchor. See [22-identity.md](22-identity.md).
 
 Still refuse **language-runtime tags** (`!!python/object`, `!!java`). Those are code, not data.
 

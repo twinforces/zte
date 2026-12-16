@@ -12,7 +12,12 @@
     "ZTE.UuidV7": {
       "type": "string",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-      "description": "RFC 9562 UUID version 7, lowercase. With @type, the unique pointer in the data space."
+      "description": "RFC 9562 UUID version 7, lowercase. Ledger facts, contests, voters. Not a printed ballot U."
+    },
+    "ZTE.UuidV4": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "RFC 9562 UUID version 4, lowercase. Random ballot sheet U. Version 7 is forbidden on paper because it embeds a timestamp."
     },
     "ZTE.Sha256Hex": {
       "type": "string",
@@ -444,7 +449,7 @@
         "ballot_style_id": { "type": "string" },
         "printed_code": {
           "type": "string",
-          "description": "Booklet U on a printed sheet. On a published template this is the style id, not a souvenir voter U."
+          "description": "Booklet U. Random UUIDv4 when minted. Never UUIDv7 (timestamp). Templates use style id, not a souvenir U."
         },
         "template": {
           "type": "boolean",
@@ -471,7 +476,7 @@
         "width": { "type": "integer" },
         "height": { "type": "integer" },
         "unit": { "enum": ["px"] },
-        "printed_code": { "type": "string", "description": "Booklet U. QR payload is U/p{page} so sheets differ. Template books use style_id until stamp." },
+        "printed_code": { "type": "string", "description": "Booklet U. QR payload is U/p{page}. Minted U is random UUIDv4, never UUIDv7. Templates use style_id until stamp." },
         "template": { "type": "boolean" },
         "fiducials": { "type": "array" },
         "barcode": { "type": "object" },
@@ -527,8 +532,8 @@
       "required": ["@type", "id", "ballot_id", "marks"],
       "properties": {
         "@type": { "const": "ZTE.WireBallot" },
-        "id": { "$ref": "#/definitions/ZTE.UuidV7" },
-        "ballot_id": { "type": "string", "description": "Printed/scanner sheet code; not a substitute for id" },
+        "id": { "$ref": "#/definitions/ZTE.UuidV4" },
+        "ballot_id": { "type": "string", "description": "Printed/scanner sheet U. Random (UUIDv4) when UUID-shaped; never UUIDv7." },
         "marks": {
           "type": "array",
           "items": { "$ref": "#/definitions/ZTE.BoxMark" }

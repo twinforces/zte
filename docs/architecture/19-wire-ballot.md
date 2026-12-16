@@ -27,7 +27,8 @@ This `WireBallot` language is also the counter test suite. The ballot subsystem 
 
 `ZTE.WireBallot`:
 
-- `ballot_id` (style + sheet identity printed in registration marks)
+- `id`: random UUIDv4 (ballot-shaped object; not a time-ordered ledger v7)
+- `ballot_id` (printed sheet `U`; minted as random UUIDv4, never UUIDv7)
 - `marks[]`: `{ option_id, state }` where `state` is `mark` or `no_mark`
 
 No contest totals. No voter id on ordinary ballots. Canary/test wrappers may add `ZTE.OracleLink` after reveal.

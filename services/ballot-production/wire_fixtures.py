@@ -12,7 +12,7 @@ from itertools import combinations
 
 from clone_names import next_clone_name
 from layout import paint_book_png
-from uuidv7 import uuidv7
+from uuidv7 import uuidv4
 
 FULL_SHARD_MAX = 8
 
@@ -67,7 +67,7 @@ def fixture_suite(book: dict, vote_for: dict[str, int] | None = None) -> list[di
             digest = hashlib.sha256(png).hexdigest()
             wire = {
                 "@type": "ZTE.WireBallot",
-                "id": uuidv7(),
+                "id": uuidv4(),
                 "ballot_id": ballot_id,
                 "marks": marks,
             }

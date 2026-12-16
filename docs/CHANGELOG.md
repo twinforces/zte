@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Ballot sheet U is random, not UUIDv7
+
+**What:** Minted printed codes are RFC 9562 version 4. UUID-shaped UUIDv7 is `timestamped_u`. `ZTE.WireBallot.id` is v4. Ledger facts stay v7. `/official` Random U.
+
+**Why:** UUIDv7 carries a Unix timestamp. Paper and QR must not say when the sheet was minted.
+
+**How:** `uuidv4`; `NextPrintedCode`; `printed_u_error` in `layout.py`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Publish ballot definition; cache style then overlay U
 
 **What:** Style rasters (fiducials, contests, empty ovals) are generated once and cached. Print overlays QR `{U}/p{page}` and the U note. Gov clerk `PublishBallotDefinition` freezes a template `ZTE.BallotBook` (barcode is `style_id/p{page}`, not a souvenir U). Query `PublishedBallotDefinition`. YAML forest export wrap 100.

@@ -1,4 +1,9 @@
-"""RFC 9562 UUIDv7 (lowercase). Architecture forbids UUIDv4 as the default PK."""
+"""RFC 9562 identifiers (lowercase).
+
+Ledger facts, contests, voters: UUIDv7 (time-ordered, mint before persist).
+Ballot sheet U: UUIDv4 (random). Version 7 embeds a Unix timestamp; a printed
+or QR'd v7 would leak when the sheet was minted.
+"""
 
 from __future__ import annotations
 
@@ -19,3 +24,15 @@ def uuidv7() -> str:
     b[6] = (b[6] & 0x0F) | 0x70
     b[8] = (b[8] & 0x3F) | 0x80
     return str(uuid.UUID(bytes=bytes(b)))
+
+
+def uuidv4() -> str:
+    """Random sheet U. Not a ledger primary key."""
+    return str(uuid.uuid4())
+
+
+def uuid_version(value: str) -> int | None:
+    try:
+        return uuid.UUID(value).version
+    except ValueError:
+        return None

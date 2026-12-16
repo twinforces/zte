@@ -11,6 +11,8 @@ from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST
 from http_helpers import cmd
 from itertools import permutations
 
+from uuidv7 import uuidv4, uuidv7
+
 from layout import (
     HEIGHT,
     WIDTH,
@@ -113,6 +115,20 @@ def test_missing_u_rejected() -> None:
     book, errors = layout_ballot(_spec(printed_code=""))
     assert book is None
     assert any(e["code"] == "missing_u" for e in errors)
+
+
+def test_uuidv7_is_rejected_as_printed_u() -> None:
+    book, errors = layout_ballot(_spec(printed_code=uuidv7()))
+    assert book is None
+    assert any(e["code"] == "timestamped_u" for e in errors)
+
+
+def test_uuidv4_is_accepted_as_printed_u() -> None:
+    code = uuidv4()
+    book, errors = layout_ballot(_spec(printed_code=code))
+    assert errors == []
+    assert book["printed_code"] == code
+    assert book["faces"][0]["barcode"]["payload"] == f"{code}/p1"
 
 
 def test_layout_packs_races_then_paginates() -> None:

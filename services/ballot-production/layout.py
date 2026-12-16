@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import uuid as uuidlib
 from copy import deepcopy
 from io import BytesIO
 from pathlib import Path
@@ -387,6 +388,9 @@ def layout_ballot(spec: dict) -> tuple[dict | None, list[dict]]:
     printed = spec.get("printed_code") or ""
     if not printed:
         return None, [{"code": "missing_u", "message": "printed_code (U) required"}]
+    timed = printed_u_error(printed)
+    if timed:
+        return None, [timed]
 
     packed = _pack_pages(contests)
     page_count = len(packed)
@@ -417,10 +421,32 @@ def layout_style(spec: dict) -> tuple[dict | None, list[dict]]:
     return book, []
 
 
+def printed_u_error(printed: str) -> dict | None:
+    """UUID-shaped U must be random (v4). Version 7 would timestamp the sheet."""
+    try:
+        parsed = uuidlib.UUID(printed)
+    except ValueError:
+        return None
+    if parsed.version == 7:
+        return {
+            "code": "timestamped_u",
+            "message": "ballot U must be random, not UUIDv7",
+        }
+    if parsed.version != 4:
+        return {
+            "code": "bad_u_version",
+            "message": "UUID-shaped ballot U must be version 4",
+        }
+    return None
+
+
 def stamp_book(book: dict, printed: str) -> dict:
     """Layer a sheet U onto a style book. Geometry stays; QR and U label change."""
     if not printed:
         raise ValueError("printed_code (U) required to stamp a sheet")
+    timed = printed_u_error(printed)
+    if timed:
+        raise ValueError(timed["message"])
     out = deepcopy(book)
     out["printed_code"] = printed
     out["template"] = False

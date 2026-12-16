@@ -21,7 +21,7 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md). External citations
 - Personal view: ordinary ACK only; canaries get the linkable view.
 - Android UI: Kotlin.
 - YAML: forests + aliases as relationships. Tools write pretty **flow** `{}` `[]` (2-space, wrap at 100); read all legal YAML. [20-yaml.md](20-yaml.md)
-- Identity: [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7) PKs; class + UUID is the pointer. Optional checksum `E`+`U` (default off). [22-identity.md](22-identity.md)
+- Identity: [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7) ledger PKs; class + UUID is the pointer. Ballot sheet `U` is random [UUIDv4](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-4) (v7 timestamps the paper). Optional checksum `E`+`U` (default off). [22-identity.md](22-identity.md)
 - Government decision list: [27-government-decisions.md](27-government-decisions.md).
 - RLA `alpha`, endorsement SLA, mark-fill threshold: **governance knobs**. Start mark threshold at 10%; vote-for-1 uses most-filled box; tie epsilon is half the threshold. [21-governance-knobs.md](21-governance-knobs.md)
 - Canaries: walk-up; staff envelope; page-id after commit; paper wins spoilers. [23-canary-oracle.md](23-canary-oracle.md)

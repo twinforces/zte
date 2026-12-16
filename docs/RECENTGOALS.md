@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Ballot U is random (active)
+
+**What:** Printed sheet identity is UUIDv4. Layout rejects UUIDv7 as `U`.
+
+**Why:** Version 7 embeds a timestamp. A photo of the QR would leak mint time.
+
+**How:** `uuidv4`; `NextPrintedCode`; `printed_u_error`.
+
+**Hash:** pending
+
 ## Publish ballot definition and overlay print (active)
 
 **What:** Cache the style page; layer QR and `U` at print. `PublishBallotDefinition` snapshots template geometry plus a YAML forest.

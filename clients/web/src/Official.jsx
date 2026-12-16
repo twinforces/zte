@@ -523,11 +523,25 @@ export default function Official() {
         )}
         <div className="flex flex-wrap items-end gap-2">
           <input
-            className="w-40 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
-            placeholder="printed U"
+            className="w-72 rounded-md bg-slate-950 px-2 py-1 font-mono text-sm ring-1 ring-slate-700"
+            placeholder="printed U (random, not time-ordered)"
             value={printCode}
             onChange={(e) => setPrintCode(e.target.value)}
           />
+          <button
+            type="button"
+            className="rounded-md bg-slate-800 px-3 py-1 text-xs text-slate-200"
+            onClick={async () => {
+              try {
+                const body = await getQuery("NextPrintedCode", {}, actor);
+                setPrintCode(body.printed_code);
+              } catch (e) {
+                note(e.message);
+              }
+            }}
+          >
+            Random U
+          </button>
           <button
             type="button"
             className="rounded-md bg-slate-100 px-3 py-1 text-sm text-slate-900"

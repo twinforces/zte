@@ -27,7 +27,7 @@ from passkey_placeholder import (
     unlock_credential,
     _client_data,
 )
-from uuidv7 import uuidv7
+from uuidv7 import uuidv4, uuidv7
 from clone_names import CLONE_NAMES, next_clone_name
 from measure_lines import MEASURE_LINES, next_measure_line
 
@@ -500,6 +500,18 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
                     "name": next_measure_line(used),
                     "catalog_size": len(MEASURE_LINES),
                     "used": len(used),
+                },
+            }
+        if name == "NextPrintedCode":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            code = uuidv4()
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.PrintedCode",
+                    "printed_code": code,
+                    "uuid_version": 4,
                 },
             }
         if name == "NextCloneName":

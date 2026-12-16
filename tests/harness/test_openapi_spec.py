@@ -39,6 +39,7 @@ IMPLEMENTED_QUERIES = {
     "ListBallotStyles",
     "NextCloneName",
     "NextMeasureLine",
+    "NextPrintedCode",
     "BallotFacePreview",
     "PublishedBallotDefinition",
 }
