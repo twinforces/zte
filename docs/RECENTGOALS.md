@@ -8,7 +8,7 @@
 
 **How:** `services/audit/`; `pytest tests/harness/test_observer_report.py`.
 
-**Hash:** pending
+**Hash:** `ea0f1380260a2892b76fa76b6ef973982aa61f07`
 
 ## Publish canonical images (active)
 
