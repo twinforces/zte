@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** counting `app.py`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `f452fbd0d59fd61f486106b5bd8677b00896ff16`
 
 ## 2026-12-16 — Publish virtual shuffle
 

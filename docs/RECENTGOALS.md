@@ -8,7 +8,7 @@
 
 **How:** `ZTE.Mulligan` on BulletinBoardDriver.
 
-**Hash:** pending
+**Hash:** `f452fbd0d59fd61f486106b5bd8677b00896ff16`
 
 ## Publish virtual shuffle (active)
 
