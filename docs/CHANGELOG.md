@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `ccb09baa59b0019b07f16e4e71581032885691a8`
 
 ## 2026-12-16 — OTLP timer POST includes m5_rate and m15_rate
 
