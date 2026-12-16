@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** counting `app.py`; `pytest tests/harness/test_writein_http.py`.
 
-**Hash:** pending
+**Hash:** `af85fb0020eb1475b4b091ee0b66a9cf88699c59`
 
 ## 2026-12-16 — Virtual shuffle CQRS HTTP
 
