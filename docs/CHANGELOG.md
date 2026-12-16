@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `PartitionedLedgerDriver.soft_delete`; `pytest tests/harness/test_jepsen_ledger.py`.
 
-**Hash:** pending
+**Hash:** `8ba9423ca21e5d27d0d0de43ac849e44b347a0f0`
 
 ## 2026-12-16 — handlers do not import Grafana
 
