@@ -8,7 +8,7 @@
 
 **How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
 
-**Hash:** pending
+**Hash:** `9e27d7a449108448ef107f18d88bc8f4c1338b10`
 
 ## Grafana OccupancyTamper panel (active)
 
