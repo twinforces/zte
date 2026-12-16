@@ -1,8 +1,9 @@
-"""Prime-step collator shuffle for a physical ballot stack.
+"""2- or 3-bin random riffle for a physical ballot stack.
 
-Software does not spin the precinct hopper. This module simulates the
-mechanical procedure so an operator can print a log (primes and cuts)
-and so we can check mixing. It is not a cryptographic shuffle.
+Commercial collators are 6–12 bins; we only need two or three. Each sheet
+is assigned to a random bin (equal probability). Restack the piles, optional
+hand cut. Software does not spin the precinct hopper. Final order is the
+printed `U`s. Not a cryptographic shuffle.
 """
 
 from __future__ import annotations
@@ -11,28 +12,8 @@ import random
 from dataclasses import dataclass
 
 DEFAULT_N = 100
-DEFAULT_PASSES = 5
-DEFAULT_PRIME_MAX = 40
-PRIMES_LE_40 = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
-
-
-def primes_at_most(limit: int) -> tuple[int, ...]:
-    if limit < 2:
-        return ()
-    s = [True] * (limit + 1)
-    s[0] = s[1] = False
-    for i in range(2, int(limit**0.5) + 1):
-        if s[i]:
-            step = i
-            start = i * i
-            s[start : limit + 1 : step] = [False] * (((limit - start) // step) + 1)
-    return tuple(i for i, ok in enumerate(s) if ok)
-
-
-def usable_primes(n: int, prime_max: int = DEFAULT_PRIME_MAX) -> tuple[int, ...]:
-    """Piles need 2 ≤ p ≤ min(n, prime_max). One pile is not a shuffle."""
-    cap = min(n, prime_max)
-    return tuple(p for p in primes_at_most(cap) if p >= 2)
+DEFAULT_PASSES = 6
+DEFAULT_BINS = 2
 
 
 def rising_sequences(order: list[int]) -> int:
@@ -50,21 +31,44 @@ def rising_sequences(order: list[int]) -> int:
     return rs
 
 
-def deal_round_robin(stack: list[int], p: int) -> list[int]:
-    """Index 0 is top. Deal top-to-bottom into p piles; restack pile 0 on top.
+def adjacent_preserved(order: list[int]) -> int:
+    """How many original neighbors (i, i+1) are still next to each other."""
+    n = len(order)
+    if n <= 1:
+        return 0
+    pos = [0] * n
+    for i, card in enumerate(order):
+        pos[card] = i
+    keep = 0
+    for card in range(n - 1):
+        if abs(pos[card] - pos[card + 1]) == 1:
+            keep += 1
+    return keep
 
-    Gathering last-bin-first is the same modular interleave reversed. The
-    published mixing table (one pass ≈ 14 rising sequences at N=100) is this
-    convention: first pile is the top packet.
-    """
-    if p < 2:
-        raise ValueError("need at least two piles")
-    piles: list[list[int]] = [[] for _ in range(p)]
-    for i, sheet in enumerate(stack):
-        piles[i % p].append(sheet)
+
+def deal_random_bins(
+    stack: list[int],
+    bins: int,
+    choices: list[int],
+) -> list[list[int]]:
+    """Index 0 is top. Assign each sheet to a pile; preserve order inside a pile."""
+    if bins not in (2, 3):
+        raise ValueError("collators in this recipe use 2 or 3 bins")
+    if len(choices) != len(stack):
+        raise ValueError("one bin choice per sheet")
+    piles: list[list[int]] = [[] for _ in range(bins)]
+    for sheet, which in zip(stack, choices):
+        if not 0 <= which < bins:
+            raise ValueError("bin choice out of range")
+        piles[which].append(sheet)
+    return piles
+
+
+def restack(piles: list[list[int]], pile_order: list[int]) -> list[int]:
+    """Concatenate piles. pile_order[0] becomes the top packet."""
     out: list[int] = []
-    for pile in piles:
-        out.extend(pile)
+    for i in pile_order:
+        out.extend(piles[i])
     return out
 
 
@@ -79,83 +83,79 @@ def cut(stack: list[int], k: int) -> list[int]:
 
 
 @dataclass(frozen=True)
-class PassLog:
-    prime: int
-    cut: int
-    rising_sequences: int
-
-
-@dataclass(frozen=True)
-class ShuffleLog:
+class ShuffleResult:
     n: int
     passes: int
+    bins: int
     seed: int | None
-    primes: tuple[int, ...]
     order: tuple[int, ...]
-    pass_logs: tuple[PassLog, ...]
+    rising_after_pass: tuple[int, ...]
 
     @property
     def rising_sequences(self) -> int:
         return rising_sequences(list(self.order))
+
+    @property
+    def adjacent_preserved(self) -> int:
+        return adjacent_preserved(list(self.order))
 
 
 def shuffle_stack(
     n: int = DEFAULT_N,
     passes: int = DEFAULT_PASSES,
     *,
+    bins: int = DEFAULT_BINS,
     seed: int | None = None,
-    prime_max: int = DEFAULT_PRIME_MAX,
     rng: random.Random | None = None,
-    cuts: list[int] | None = None,
-    primes: list[int] | None = None,
-) -> ShuffleLog:
+    cut_each_pass: bool = True,
+) -> ShuffleResult:
     if n < 2:
         raise ValueError("need at least two sheets")
     if passes < 1:
         raise ValueError("need at least one pass")
-    pool = usable_primes(n, prime_max)
-    if not pool:
-        raise ValueError("no usable primes for this N")
+    if bins not in (2, 3):
+        raise ValueError("use 2 or 3 bins")
     rnd = rng or random.Random(seed)
     stack = list(range(n))
-    logs: list[PassLog] = []
-    for i in range(passes):
-        p = primes[i] if primes is not None else rnd.choice(pool)
-        if p not in pool:
-            raise ValueError(f"prime {p} is not usable for n={n}")
-        stack = deal_round_robin(stack, p)
-        if cuts is not None:
-            k = cuts[i]
-        else:
-            k = rnd.randrange(1, n)
-        stack = cut(stack, k)
-        logs.append(PassLog(prime=p, cut=k, rising_sequences=rising_sequences(stack)))
-    return ShuffleLog(
+    rising: list[int] = []
+    for _ in range(passes):
+        choices = [rnd.randrange(bins) for _ in stack]
+        piles = deal_random_bins(stack, bins, choices)
+        pile_order = list(range(bins))
+        rnd.shuffle(pile_order)
+        stack = restack(piles, pile_order)
+        if cut_each_pass and len(stack) > 1:
+            stack = cut(stack, rnd.randrange(1, n))
+        rising.append(rising_sequences(stack))
+    return ShuffleResult(
         n=n,
         passes=passes,
+        bins=bins,
         seed=seed,
-        primes=pool,
         order=tuple(stack),
-        pass_logs=tuple(logs),
+        rising_after_pass=tuple(rising),
     )
 
 
-def format_operator_log(log: ShuffleLog) -> str:
+def apply_to_ids(ids: list[str], order: tuple[int, ...]) -> list[str]:
+    if len(ids) != len(order):
+        raise ValueError("id list must match permutation length")
+    return [ids[i] for i in order]
+
+
+def format_result(result: ShuffleResult, ids: list[str] | None = None) -> str:
+    expect = (result.n + 1) / 2
     lines = [
-        f"Collator prime-step shuffle  N={log.n}  passes={log.passes}"
-        + (f"  seed={log.seed}" if log.seed is not None else ""),
-        f"Usable primes (≤ {max(log.primes)}): {', '.join(str(p) for p in log.primes)}",
-        "Jog the stack. Then for each pass: deal round-robin into p piles,",
-        "restack pile 0 on top (first bin is the top packet), cut once",
-        "(top packet to the bottom).",
+        f"2–3 bin random riffle  N={result.n}  bins={result.bins}  passes={result.passes}"
+        + (f"  seed={result.seed}" if result.seed is not None else ""),
+        "Final order is the printed sheet IDs. No bin/cut log.",
+        f"Rising sequences: {result.rising_sequences} (random ~{expect:.1f}).",
+        f"Original adjacent pairs still touching: {result.adjacent_preserved} / {result.n - 1}.",
         "",
+        "Final order (top first):",
     ]
-    for i, p in enumerate(log.pass_logs, start=1):
-        lines.append(
-            f"Pass {i}: p={p.prime} piles. Cut {p.cut} from the top to the bottom. "
-            f"Rising sequences now {p.rising_sequences}."
-        )
-    lines.append("")
-    lines.append(f"Final rising sequences: {log.rising_sequences} (random ~{(log.n + 1) / 2:.1f}).")
-    lines.append("This is not a cryptographic shuffle. Observers watch the collator and the cuts.")
+    if ids is not None:
+        lines.append(" ".join(apply_to_ids(ids, result.order)))
+    else:
+        lines.append(" ".join(str(x) for x in result.order))
     return "\n".join(lines)

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — 2–3 bin random riffle (replaces prime-step)
+
+**What:** Physical hopper is a 2- or 3-bin random riffle, default 6 passes. Final order is printed `U`s. Prime-step / large-prime collator recipe withdrawn.
+
+**Why:** Commercial collators are 6–12 bins. Round-robin into 37 piles is not hardware that exists.
+
+**How:** [26](architecture/26-shufflers.md); `collator_shuffle.py`; `python3 scripts/collator_shuffle.py --bins 2 --passes 6`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Collator prime-step physical shuffle
 
 **What:** Physical hopper recipe: commercial multi-bin collator (or hand piles), random prime \(p\), reverse restack, human cut. Default 5 passes. Simulator prints an operator log.

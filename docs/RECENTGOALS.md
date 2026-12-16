@@ -1,14 +1,14 @@
 # RECENTGOALS
 
-## Collator prime-step shuffle (active)
+## 2–3 bin random riffle (active)
 
-**What:** 5-pass prime-step mix on a mechanical collator. Simulator + operator log. Not a crypto shuffle.
+**What:** 6-pass random assignment into 2 or 3 collator bins. No bin/cut log. IDs on the paper are the permutation.
 
-**Why:** Pierce is looking at commercial collators. Capture still needs an observable physical mix.
+**Why:** IRL collators are 6–12 bins. Prime-step needed primes we do not have.
 
-**How:** [26](architecture/26-shufflers.md); `python3 scripts/collator_shuffle.py --n 100 --passes 5`.
+**How:** [26](architecture/26-shufflers.md); `python3 scripts/collator_shuffle.py --n 100 --passes 6 --bins 2`.
 
-**Hash:** `4d3b5252666fa44a3eb89834b85412c6e0813d15`
+**Hash:** pending
 
 ## Canary claim/reveal HTTP (active)
 
