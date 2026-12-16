@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OTLP time() posts p95 and m1_rate
+
+**What:** `OtlpObservabilityDriver.time` keeps a Timer and POSTs `p95`, `m1_rate`, `duration_ns`. Tags still have no ids.
+
+**Why:** A duration without the histogram is a stopwatch, not a Timer.
+
+**How:** per-name `Timer`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Dropwizard 1/5/15 EWMA rates
 
 **What:** Timer snapshots include `m1_rate` / `m5_rate` / `m15_rate`. One 5s tick, UNIX-load-average alphas. Pytest calls `tick()` instead of sleeping.

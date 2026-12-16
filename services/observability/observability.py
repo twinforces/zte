@@ -122,6 +122,7 @@ class OtlpObservabilityDriver:
     def __init__(self, base_url: str, client: httpx.Client | None = None) -> None:
         self.base_url = base_url.rstrip("/")
         self._client = client or httpx.Client()
+        self.timers: dict[str, Timer] = {}
 
     def count(self, name: str, n: int = 1, **tags: str) -> None:
         try:
@@ -145,6 +146,9 @@ class OtlpObservabilityDriver:
             yield
         finally:
             dur = time.perf_counter_ns() - started
+            timer = self.timers.setdefault(name, Timer())
+            timer.update(dur)
+            snap = timer.snapshot()
             try:
                 self._client.post(
                     f"{self.base_url}/v1/metrics",
@@ -152,6 +156,9 @@ class OtlpObservabilityDriver:
                         "name": name,
                         "n": 1,
                         "duration_ns": dur,
+                        "count": snap.count,
+                        "p95": snap.p95,
+                        "m1_rate": snap.m1_rate,
                         "tags": dict(tags),
                     },
                     timeout=0.5,

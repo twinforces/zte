@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OTLP time() posts p95 and m1_rate (active)
+
+**What:** Live OTLP timer export includes p95.
+
+**Why:** Grafana cannot chart a duration-only POST as a histogram.
+
+**How:** `OtlpObservabilityDriver.time`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## Dropwizard 1/5/15 EWMA rates (active)
 
 **What:** Timer rates are EWMA, not only count/elapsed.

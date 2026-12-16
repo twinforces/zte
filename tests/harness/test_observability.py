@@ -106,3 +106,26 @@ def test_otlp_posts_meter_name_without_ids() -> None:
         ),
     )
     dead.count("command.RegisterVoter", 1)
+
+
+def test_otlp_time_posts_p95_without_ids() -> None:
+    class _Sink(httpx.BaseTransport):
+        def __init__(self) -> None:
+            self.bodies: list[dict] = []
+
+        def handle_request(self, request: httpx.Request) -> httpx.Response:
+            self.bodies.append(json.loads(request.content.decode()))
+            return httpx.Response(200, json={})
+
+    sink = _Sink()
+    client = httpx.Client(transport=sink, base_url="http://otlp.test")
+    obs = OtlpObservabilityDriver("http://otlp.test", client=client)
+    with obs.time("command.RegisterVoter"):
+        pass
+    body = sink.bodies[0]
+    assert body["name"] == "command.RegisterVoter"
+    assert "p95" in body
+    assert "m1_rate" in body
+    assert "duration_ns" in body
+    assert "id" not in body["tags"]
+    assert "path" not in body["tags"]
