@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Occupancy put meters (active)
+
+**What:** Occupancy writes meter without `U` or set ids.
+
+**Why:** The wrapper has to be the object counting actually calls.
+
+**How:** `put_agreed.OccupancyDriver`; `pytest tests/harness/test_observed_occupancy.py`.
+
+**Hash:** pending
+
 ## ScanDisagreement query meter omits pair id (active)
 
 **What:** Capture disagreement queries meter the op, not the pair.

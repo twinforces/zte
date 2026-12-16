@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Occupancy put meters
+
+**What:** `ObservedOccupancyDriver` forwards `put_agreed` / `put_disagreed` as `put_agreed.OccupancyDriver`. Image-set ids are not tags.
+
+**Why:** Counting writes occupancy; a read-only wrapper cannot wrap the live port.
+
+**How:** `occupancy.py`; `pytest tests/harness/test_observed_occupancy.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ScanDisagreement query meter omits pair id
 
 **What:** `GET /queries/ScanDisagreement?id=` records `query.ScanDisagreement`. The pair id is not a tag.

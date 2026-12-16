@@ -61,6 +61,18 @@ class ObservedOccupancyDriver:
     def agreed_wires(self, image_set_id: str) -> list[dict] | None:
         return self._call("agreed_wires", lambda: self.inner.agreed_wires(image_set_id))
 
+    def put_agreed(self, image_set_id: str, wires: list[dict]) -> None:
+        put = getattr(self.inner, "put_agreed", None)
+        if put is None:
+            raise AttributeError("put_agreed")
+        self._call("put_agreed", lambda: put(image_set_id, wires))
+
+    def put_disagreed(self, image_set_id: str) -> None:
+        put = getattr(self.inner, "put_disagreed", None)
+        if put is None:
+            raise AttributeError("put_disagreed")
+        self._call("put_disagreed", lambda: put(image_set_id))
+
 
 class MemoryOccupancy:
     """Harness and in-process counting. Status is agreed / disagreed / missing."""
