@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [26](architecture/26-shufflers.md); `collator_shuffle.py`; `python3 scripts/collator_shuffle.py --bins 2 --passes 6`.
 
-**Hash:** pending
+**Hash:** `f5cd425f1469b2a1ed9b7ba701e51f3947b288d5`
 
 ## 2026-12-16 — Collator prime-step physical shuffle
 
