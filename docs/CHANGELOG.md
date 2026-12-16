@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `lcd.cpp`; `pytest tests/harness/test_lcd_sha256.py`.
 
-**Hash:** pending
+**Hash:** `bdb634569f35fd8933866884dae90cebe6d15f51`
 
 ## 2026-12-16 — OccupancyTamper query error omits set id
 
