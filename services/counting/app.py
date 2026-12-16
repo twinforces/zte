@@ -278,6 +278,7 @@ def create_app(
                     409,
                 )
             app.state.shuffles[key] = rec
+            board.publish(rec)
             return {
                 "accepted": True,
                 "status": "accepted",

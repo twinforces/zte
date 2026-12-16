@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Publish virtual shuffle
+
+**What:** `RecordVirtualShuffle` publishes `ZTE.VirtualShuffle` on the bulletin.
+
+**Why:** Attested count order that stays in counting is a side channel the public cannot see.
+
+**How:** counting `app.py`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Publish write-in disagreement
 
 **What:** Split human write-in marks publish `ZTE.WriteInDisagreement` on the bulletin.

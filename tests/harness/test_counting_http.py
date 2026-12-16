@@ -224,7 +224,8 @@ def test_mulligan_records_decision_does_not_void() -> None:
 
 
 def test_virtual_shuffle_http_is_attested_and_idempotent() -> None:
-    client = TestClient(_create_app()())
+    bb = MemoryBulletinBoard()
+    client = TestClient(_create_app()(bulletin=bb))
     items = ["U-1", "U-2", "U-3", "U-4", "U-5"]
     body = {
         "seed": "set-1:cpp",
@@ -240,6 +241,9 @@ def test_virtual_shuffle_http_is_attested_and_idempotent() -> None:
     assert rec["seed"] == "set-1:cpp"
     assert sorted(rec["order"]) == sorted(items)
     assert rec["order"] != items
+    listed = bb.latest("ZTE.VirtualShuffle")
+    assert listed is not None
+    assert listed["order_sha256"] == rec["order_sha256"]
     retry = _cmd(client, "RecordVirtualShuffle", body)
     assert retry.status_code == 200
     assert retry.json()["body"]["order_sha256"] == rec["order_sha256"]

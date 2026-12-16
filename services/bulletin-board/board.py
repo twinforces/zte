@@ -48,6 +48,7 @@ PUBLIC_TYPES = frozenset(
         "ZTE.RLADiscrepancy",
         "ZTE.RLAPaperDisagreement",
         "ZTE.WriteInDisagreement",
+        "ZTE.VirtualShuffle",
     }
 )
 
@@ -64,6 +65,7 @@ DOC_IDS = {
     "ZTE.RLADiscrepancy": "rla-discrepancy",
     "ZTE.RLAPaperDisagreement": "rla-paper-disagreement",
     "ZTE.WriteInDisagreement": "writein-disagreement",
+    "ZTE.VirtualShuffle": "virtual-shuffle",
 }
 
 

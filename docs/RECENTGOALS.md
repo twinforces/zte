@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Publish virtual shuffle (active)
+
+**What:** Per-counter virtual shuffle order is public.
+
+**Why:** Scan-order hiding must be attested, not private.
+
+**How:** `ZTE.VirtualShuffle` on BulletinBoardDriver.
+
+**Hash:** pending
+
 ## Publish write-in disagreement (active)
 
 **What:** Write-in reader split lands on the bulletin.
