@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `e60abfe3ba1f6001c898be7116060c54a6f6c39a`
 
 ## 2026-12-16 — LCD does not decode JPEG
 
