@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OccupancyWires as_of
+
+**What:** `ZTE.OccupancyWires` carries `as_of` like other bulletin documents.
+
+**Why:** A public occupancy copy without a clock cannot be compared to a later rewrite.
+
+**How:** `occupancy_wires_doc`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Occupancy wires_sha256 tamper
 
 **What:** `HttpOccupancyDriver` treats a `wires_sha256` that does not match the wires as `tampered`. RLA comparison is 409 `occupancy_tamper`.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OccupancyWires as_of (active)
+
+**What:** OccupancyWires documents stamp `as_of`.
+
+**Why:** Bulletin documents need a clock.
+
+**How:** `occupancy_wires_doc`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## Occupancy wires_sha256 tamper (active)
 
 **What:** Rewritten occupancy wires with a stale digest are DETECTED.

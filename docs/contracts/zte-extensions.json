@@ -242,7 +242,7 @@
     "ZTE.OccupancyWires": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["@type", "image_set_id", "wires", "wires_sha256"],
+      "required": ["@type", "image_set_id", "wires", "wires_sha256", "as_of"],
       "properties": {
         "@type": { "const": "ZTE.OccupancyWires" },
         "image_set_id": { "type": "string" },
@@ -254,7 +254,8 @@
         "wires_sha256": {
           "$ref": "#/definitions/ZTE.Sha256Hex",
           "description": "SHA-256 of canonical JSON of wires sorted by ballot_id. A bulletin rewrite is visible."
-        }
+        },
+        "as_of": { "$ref": "#/definitions/ZTE.UtcInstant" }
       }
     },
     "ZTE.VirtualShuffle": {

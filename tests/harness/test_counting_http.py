@@ -124,6 +124,7 @@ def test_agreement_publishes_occupancy_on_bulletin() -> None:
     assert occ["wires"][0]["ballot_id"] == "U-FIX-1"
     assert occ["wires_sha256"] == occupancy_wires_doc("set-1", occ["wires"])["wires_sha256"]
     assert agr["occupancy_sha256"] == occ["wires_sha256"]
+    assert occ["as_of"].endswith("Z")
     assert bb.latest("ZTE.CounterDisagreement") is None
 
 

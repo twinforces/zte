@@ -5,10 +5,13 @@ from __future__ import annotations
 import os
 from typing import Any, Protocol
 
+from agree import utc_now
 from nist_out import canonical_sha256
 
 
-def occupancy_wires_doc(image_set_id: str, wires: list[dict]) -> dict:
+def occupancy_wires_doc(
+    image_set_id: str, wires: list[dict], *, as_of: str | None = None
+) -> dict:
     """Public occupancy copy. Hash is order-independent so a restack is not DETECTED."""
     canonical = sorted(
         wires, key=lambda w: (w.get("ballot_id") or "", w.get("id") or "")
@@ -18,6 +21,7 @@ def occupancy_wires_doc(image_set_id: str, wires: list[dict]) -> dict:
         "image_set_id": image_set_id,
         "wires": list(wires),
         "wires_sha256": canonical_sha256(canonical),
+        "as_of": as_of or utc_now(),
     }
 
 
