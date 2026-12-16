@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `zte-lcd --copy-rect`; `pytest tests/harness/test_lcd_sha256.py`.
 
-**Hash:** pending
+**Hash:** `355f40fa7b47f27c7e98ac757c95122690fccb2d`
 
 ## 2026-12-16 — OccupancyTamper query
 
