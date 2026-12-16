@@ -8,7 +8,7 @@
 
 **How:** `append.PartitionedLedgerDriver`; `pytest tests/harness/test_jepsen_ledger.py`.
 
-**Hash:** pending
+**Hash:** `4f9d6b200db1b0ce770488d6ceaeec24018a18cd`
 
 ## TriggerMulligan command meter omits set id (active)
 

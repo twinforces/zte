@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ledger_driver.py`; `pytest tests/harness/test_jepsen_ledger.py`.
 
-**Hash:** pending
+**Hash:** `4f9d6b200db1b0ce770488d6ceaeec24018a18cd`
 
 ## 2026-12-16 — TriggerMulligan command meter omits set id
 
