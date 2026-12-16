@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Grafana RLAPaperDisagreement panel
+
+**What:** Public bulletin dashboard counts `ZTE.RLAPaperDisagreement` from OpenSearch.
+
+**Why:** Naming split paper readers in markdown is not a query.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Grafana WriteInDisagreement panel
 
 **What:** Public bulletin dashboard counts `ZTE.WriteInDisagreement` from OpenSearch.

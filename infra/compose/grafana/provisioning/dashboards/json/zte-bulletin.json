@@ -185,6 +185,24 @@
           "timeField": "detected_at"
         }
       ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "zte-opensearch" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 27 },
+      "id": 12,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "orientation": "auto", "textMode": "auto", "colorMode": "value", "graphMode": "none", "justifyMode": "auto" },
+      "title": "RLA paper disagreement (public copy)",
+      "type": "stat",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "@type:ZTE.RLAPaperDisagreement",
+          "metrics": [{ "type": "count", "id": "1" }],
+          "bucketAggs": [],
+          "timeField": "detected_at"
+        }
+      ]
     }
   ],
   "schemaVersion": 39,
