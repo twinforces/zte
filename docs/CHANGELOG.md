@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Ballot header: U below title, emoji glyphs
+
+**What:** Sheet `U` sits under the measured title line. Option sequences paint with a color-emoji face, then flatten to gray for print.
+
+**Why:** Live paper had the UUID running through “Ballot” and empty boxes where fox/skull should be. Arial has no emoji glyphs.
+
+**How:** `layout.py` header y from font bbox; Apple Color Emoji (Noto fallback) with `embedded_color`; style page RGB then `L`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Kitchen scans land in the capture test set
 
 **What:** `ten_ballot.py ingest` writes platen PNGs and a manifest to `tests/harness/kitchen/`. Twelve sheets × two passes. Distinct from occupancy fixtures.

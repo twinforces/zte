@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Ballot face header and emoji (active)
+
+**What:** `U` is a second line under the title. Official sequences are real glyphs, not tofu boxes.
+
+**Why:** Kitchen print showed overlap and empty squares. Identifiers have to be readable in ink.
+
+**How:** `layout._paint_chunks` stacks title then `u_note`; `render_style_page` uses Apple Color Emoji / Noto.
+
+**Hash:** pending
+
 ## Kitchen camera test set (active)
 
 **What:** The 12 printed sheets (10 issued + poison), scanned twice, ingest into `tests/harness/kitchen/` as camera PNGs.

@@ -46,6 +46,13 @@ WRITE_LINE_H = int(0.22 * DPI)
 CONTENT_TOP = MARGIN + BARCODE_H + int(0.2 * DPI)
 CONTENT_BOTTOM = HEIGHT - MARGIN - FIDUCIAL
 USABLE = CONTENT_BOTTOM - CONTENT_TOP
+TITLE_FONT_PX = 48
+BODY_FONT_PX = 36
+U_FONT_PX = 28
+EMOJI_FONT_PX = 40
+U_NOTE_W = 900
+U_NOTE_H = 40
+_APPLE_EMOJI_STRIKES = (20, 32, 40, 48, 64, 96, 160)
 
 
 def _font(size: int) -> ImageFont.ImageFont:
@@ -57,6 +64,27 @@ def _font(size: int) -> ImageFont.ImageFont:
         if Path(path).is_file():
             return ImageFont.truetype(path, size=size)
     return ImageFont.load_default()
+
+
+def _emoji_font(size: int) -> ImageFont.ImageFont | None:
+    """Color-emoji face for official sequences. Arial has no glyphs — tofu boxes."""
+    apple = min(_APPLE_EMOJI_STRIKES, key=lambda s: abs(s - size))
+    for path, px in (
+        ("/System/Library/Fonts/Apple Color Emoji.ttc", apple),
+        ("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", size),
+        ("/usr/share/fonts/truetype/noto/NotoEmoji-Regular.ttf", size),
+    ):
+        if Path(path).is_file():
+            try:
+                return ImageFont.truetype(path, size=px)
+            except OSError:
+                continue
+    return None
+
+
+def _text_bottom(font: ImageFont.ImageFont, text: str) -> int:
+    box = font.getbbox(text or "Ag")
+    return int(box[3])
 
 
 def _fiducials() -> list[dict]:
@@ -244,18 +272,22 @@ def _paint_chunks(
     regions = []
     write_in_boxes = []
     rules = []
+    header_x = barcode["x"] + BARCODE_H + 20
+    title_text = f"{title} · p. {page} / {page_count}"
+    title_y = MARGIN + 10
+    u_y = title_y + _text_bottom(_font(TITLE_FONT_PX), title_text) + 8
     labels = [
         {
             "kind": "title",
-            "text": f"{title} · p. {page} / {page_count}",
-            "x": barcode["x"] + BARCODE_H + 20,
-            "y": MARGIN + 10,
+            "text": title_text,
+            "x": header_x,
+            "y": title_y,
         },
         {
             "kind": "u_note",
             "text": f"U {printed}",
-            "x": barcode["x"] + BARCODE_H + 20,
-            "y": MARGIN + 50,
+            "x": header_x,
+            "y": u_y,
         },
     ]
     for i, chunk in enumerate(chunks):
@@ -330,7 +362,8 @@ def _paint_chunks(
                     {
                         "kind": "option",
                         "option_id": opt["id"],
-                        "text": f"{opt.get('name') or opt['id']}  {seq}",
+                        "text": opt.get("name") or opt["id"],
+                        "sequence": seq,
                         "x": MARGIN + OVAL_W + 18,
                         "y": y,
                     }
@@ -522,7 +555,9 @@ def overlay_rects(face: dict) -> list[tuple[int, int, int, int]]:
         )
     for lab in face.get("labels") or []:
         if lab.get("kind") == "u_note":
-            rects.append((lab["x"], lab["y"], lab["x"] + 900, lab["y"] + 44))
+            rects.append(
+                (lab["x"], lab["y"], lab["x"] + U_NOTE_W, lab["y"] + U_NOTE_H)
+            )
     return rects
 
 
@@ -532,34 +567,45 @@ def clear_style_page_cache() -> None:
 
 def render_style_page(face: dict) -> Image.Image:
     """Fiducials, contests, empty ovals. No QR, no U label."""
-    im = Image.new("L", (face["width"], face["height"]), 255)
+    # RGB so Apple Color Emoji SBIX can paint; convert to L for the cache.
+    im = Image.new("RGB", (face["width"], face["height"]), (255, 255, 255))
     d = ImageDraw.Draw(im)
-    title_font = _font(48)
-    body_font = _font(36)
+    title_font = _font(TITLE_FONT_PX)
+    body_font = _font(BODY_FONT_PX)
+    emoji_font = _emoji_font(EMOJI_FONT_PX)
+    ink = (0, 0, 0)
 
     for f in face["fiducials"]:
         box = [f["x"], f["y"], f["x"] + f["width"], f["y"] + f["height"]]
         if f["shape"] == "square":
-            d.rectangle(box, fill=0)
+            d.rectangle(box, fill=ink)
         else:
-            d.ellipse(box, fill=0)
+            d.ellipse(box, fill=ink)
 
     for lab in face["labels"]:
         if lab["kind"] == "u_note":
             continue
         font = title_font if lab["kind"] in ("title", "group") else body_font
-        d.text((lab["x"], lab["y"]), lab["text"], fill=0, font=font)
+        d.text((lab["x"], lab["y"]), lab["text"], fill=ink, font=font)
+        seq = lab.get("sequence") or ""
+        if not seq:
+            continue
+        gap = d.textbbox((lab["x"], lab["y"]), lab["text"] + "  ", font=font)
+        if emoji_font is not None:
+            d.text((gap[2], lab["y"]), seq, font=emoji_font, embedded_color=True)
+        else:
+            d.text((gap[2], lab["y"]), seq, fill=ink, font=font)
 
     for rule in face.get("rules") or []:
         d.line(
             [(rule["x"], rule["y"]), (rule["x2"], rule["y"])],
-            fill=0,
+            fill=ink,
             width=3,
         )
 
     for r in face["selection_regions"]:
         box = [r["x"], r["y"], r["x"] + r["width"], r["y"] + r["height"]]
-        d.ellipse(box, outline=0, width=4)
+        d.ellipse(box, outline=ink, width=4)
 
     for box in face.get("write_in_boxes") or []:
         d.rectangle(
@@ -569,10 +615,10 @@ def render_style_page(face: dict) -> Image.Image:
                 box["x"] + box["width"],
                 box["y"] + box["height"],
             ],
-            outline=0,
+            outline=ink,
             width=2,
         )
-    return im
+    return im.convert("L")
 
 
 def cached_style_page(face: dict) -> Image.Image:
@@ -600,7 +646,7 @@ def overlay_sheet_ids(im: Image.Image, face: dict) -> Image.Image:
             Image.Resampling.NEAREST,
         )
         out.paste(qr_im, (barcode["x"], barcode["y"]))
-    small_font = _font(28)
+    small_font = _font(U_FONT_PX)
     for lab in face.get("labels") or []:
         if lab.get("kind") == "u_note":
             d.text((lab["x"], lab["y"]), lab["text"], fill=0, font=small_font)

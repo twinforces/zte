@@ -15,8 +15,10 @@ from uuidv7 import uuidv4, uuidv7
 
 from layout import (
     HEIGHT,
+    TITLE_FONT_PX,
     WIDTH,
     _STYLE_PAGE_CACHE,
+    _font,
     clear_style_page_cache,
     layout_ballot,
     layout_style,
@@ -296,6 +298,33 @@ def test_style_page_cache_then_overlay_u() -> None:
     assert outside == 0
     assert inside > 0
     assert len(_STYLE_PAGE_CACHE) == 1
+
+
+def test_u_note_sits_below_title() -> None:
+    book, errors = layout_ballot(_spec())
+    assert errors == []
+    face = book["faces"][0]
+    title = next(lab for lab in face["labels"] if lab["kind"] == "title")
+    u_note = next(lab for lab in face["labels"] if lab["kind"] == "u_note")
+    title_bottom = title["y"] + _font(TITLE_FONT_PX).getbbox(title["text"])[3]
+    assert u_note["y"] >= title_bottom + 4
+    assert u_note["x"] == title["x"]
+
+
+def test_option_emoji_paint_as_glyphs_not_empty_boxes() -> None:
+    book, errors = layout_ballot(_spec())
+    assert errors == []
+    face = book["faces"][0]
+    lab = next(l for l in face["labels"] if l.get("option_id") == "dan")
+    assert "🦊" in (lab.get("sequence") or "")
+    im = Image.open(BytesIO(paint_png(face)))
+    name_w = _font(36).getbbox(lab["text"] + "  ")[2]
+    crop = im.crop(
+        (lab["x"] + name_w, lab["y"], lab["x"] + name_w + 96, lab["y"] + 52)
+    )
+    ink = sum(1 for p in crop.getdata() if p < 200)
+    # Arial tofu for two missing glyphs is ~160 dark pixels. Real glyphs are more.
+    assert ink > 400
 
 
 def test_registration_does_not_record_candidates(client: TestClient) -> None:
