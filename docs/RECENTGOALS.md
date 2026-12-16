@@ -8,7 +8,7 @@
 
 **How:** `query.PrecinctMirror`; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `0a9f7a55f250dbd59a2894442af3a24245c7d595`
 
 ## RecordCanaryClaim command meter omits bind (active)
 
