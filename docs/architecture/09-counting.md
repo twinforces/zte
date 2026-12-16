@@ -22,17 +22,17 @@ Independent stacks: **C++**, **Go**, **Rust**. Shared C++ LCD is allowed for [SH
 
 Before each counter runs, a **virtual shuffler** permutes the committed set so scan order is not a side channel. `virtual_shuffle.py`; `pytest tests/harness/test_virtual_shuffle.py`. Physical hoppers stay in the precinct. [26-shufflers.md](26-shufflers.md).
 
-## Write-ins (deferred)
+## Write-ins
 
 Layout already emits a write-in **oval** (occupancy on `ZTE.WireBallot`) and a `ZTE.WriteInBox` crop. Public ordinary images stay filled/empty bubbles; the handwriting is **not** on the public wire ballot. [19-wire-ballot.md](19-wire-ballot.md).
 
-ZTE will **not** solve reading people’s handwriting. Most elections write-ins are irrelevant and can stay occupancy-only. When a jurisdiction insists on a pre-registered write-in list, counting will:
+ZTE will **not** solve reading people’s handwriting. Most elections write-ins are irrelevant and can stay occupancy-only. When a jurisdiction insists on a pre-registered write-in list:
 
 1. Catch occupied write-in ovals.
-2. Present the `WriteInBox` image from those ballots.
-3. Collect multiple people in parallel marking against the pre-registered list (and a residual “not on list”).
+2. Present the `WriteInBox` crop from the **camera** PNG (`writein.crop_occupied_writeins`).
+3. Collect at least two people marking against the pre-registered list (and residual `not_on_list`). Agreement records the choice. Disagreement is `ZTE.WriteInDisagreement` (DETECTED). No silent majority.
 
-That path is tedious, human, and a **later counting slice**. Do not put optical character recognition in a counter.
+`pytest tests/harness/test_writein_humans.py`. Do not put optical character recognition in a counter.
 
 Counters tally **successful votes** (counted commitments). VOID / spoiled / provisional-held sheets are not in that total; they stay on the close logs in [29](29-ballot-reconciliation.md).
 

@@ -24,3 +24,5 @@ NIST CVR/ERR hashes: `test_nist_cvr.py` — occupancy bits to CastVoteRecordRepo
 Vote-for-1: `test_vote_for_one.py` — equal full ovals stay overvote bits; a 25% stray loses to a full oval. Each binary applies the knob on its own fill.
 
 Virtual shuffle: `test_virtual_shuffle.py` — per-counter seed, not lab hopper, NIST hashes still agree.
+
+Write-in humans: `test_writein_humans.py` — occupied oval crops `WriteInBox`; two people; disagreement DETECTED; no OCR.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Write-in crops for humans (active)
+
+**What:** Occupied write-in ovals crop `WriteInBox` from the camera PNG. Two people mark a pre-registered list or `not_on_list`. Disagreement DETECTED.
+
+**Why:** Software must not read handwriting. Occupancy bits are not a name.
+
+**How:** `writein.py`; `pytest tests/harness/test_writein_humans.py`.
+
+**Hash:** pending
+
 ## Virtual shuffle at count (active)
 
 **What:** Each CounterDriver sees a permutation of the committed set. Attested seed. Totals still agree.

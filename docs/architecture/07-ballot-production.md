@@ -26,7 +26,7 @@ Default placement is a **standard grid**. No butterfly, no stagger. The packer i
 
 **Layout hints** are clerk knobs, not a second geometry engine: `break_before` starts a sheet; `keep_together` (default true) will not split a race across leftover space ([Voluntary Voting System Guidelines 2.0](https://www.eac.gov/sites/default/files/TestingCertification/Voluntary_Voting_System_Guidelines_Version_2_0.pdf) 7.3-B); `group` prints a section header when the label changes; `divider_after` draws a rule after the race. Catalog `DefineContest` stores **defaults**. `AssignStyleContest` puts a race on a precinct and may override those hints. A precinct with no assignments still previews the full catalog so clerks can typeset before attaching locals.
 
-**Write-ins** are optional per contest (`write_in`). The public wire ballot only sees occupancy: the oval is a `ZTE.SelectionRegion` (`mark` = occupied). Handwriting lives in `ZTE.WriteInBox` for a later counting crop. ZTE does **not** read handwriting. Most elections the write-ins are irrelevant; when they matter, a pre-registered write-in list plus parallel human marking is a counting slice, not layout. [09-counting.md](09-counting.md).
+**Write-ins** are optional per contest (`write_in`). The public wire ballot only sees occupancy: the oval is a `ZTE.SelectionRegion` (`mark` = occupied). Handwriting lives in `ZTE.WriteInBox`. Occupied ovals crop that box for humans on a pre-registered list. ZTE does **not** read handwriting. [09-counting.md](09-counting.md).
 
 **Legible and decent-looking** is human factors: high contrast, large type, generous oval vs text, emoji as identifiers not decoration. Pretty is a constraint on the layout function, not an excuse for a second geometry.
 

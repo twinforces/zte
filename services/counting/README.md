@@ -8,4 +8,6 @@ NIST slice: `nist_out.counter_report` maps occupancy bits to `CVR.CastVoteRecord
 
 Virtual shuffle: `virtual_shuffle.permute_committed` before each counter. Attested seed per stack. Not the collator. Not the lab hopper.
 
-Harness: `pytest tests/harness/test_count_triple.py tests/harness/test_nist_cvr.py tests/harness/test_virtual_shuffle.py`.
+Write-ins: `writein.crop_occupied_writeins` from the camera PNG. Humans mark a pre-registered list. No optical character recognition.
+
+Harness: `pytest tests/harness/test_count_triple.py tests/harness/test_nist_cvr.py tests/harness/test_virtual_shuffle.py tests/harness/test_writein_humans.py`.

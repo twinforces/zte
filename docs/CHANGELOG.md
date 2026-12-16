@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Write-in crops for parallel humans
+
+**What:** Occupied write-in oval → `WriteInBox` crop. Empty oval → no crop. Humans pick a pre-registered id or `not_on_list`. Split marks → `ZTE.WriteInDisagreement`. No OCR.
+
+**Why:** Names are not on the public wire ballot. A majority of two invented readings would be a cheat.
+
+**How:** `services/counting/writein.py`; `pytest tests/harness/test_writein_humans.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Virtual shuffle before each counter
 
 **What:** Fisher–Yates on committed sheet ids with `SHA-256(zte-count:{seed}:{i})`. One public seed per C++/Go/Rust stack. `ZTE.VirtualShuffle` records order. NIST hashes still agree.

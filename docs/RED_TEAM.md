@@ -29,6 +29,7 @@ Outcome labels match the gist: **FAILURE** (no independent signal), **DETECTED**
 | Selective scanner under-count | DETECTED | Scanner drops or under-counts one candidate |
 | One of three counters flips occupancy | DETECTED | A single `WireBallot` disagrees; no silent average |
 | One of three counters diverges CVR/ERR hashes | DETECTED | Occupancy mapper SHA-256 triples disagree; no hash mix |
+| Parallel humans disagree on a write-in crop | DETECTED | No silent majority; residual `not_on_list` is a listed choice |
 | Single corrupt official bulk ledger write | DETECTED | One identity tries multi-party write |
 | Single operator controls paper custody | **FAILURE (IRL)** | Dystopia: same office produces, issues, and holds paper. Blocked by real-world dual-control / observers / seals, not by a software patch. If those IRL controls are also defeated, no technical design can save the election. |
 | Lookalike emoji shirt (Fake Dan Sullivan) | **FAILURE (IRL shirt)** / **DETECTED (designer)** | Ballot creator rejects colliding or lookalike **official** sequences (party + candidate + uniqueness). A decoy shirt is statute. |
