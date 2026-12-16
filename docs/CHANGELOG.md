@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `tests/harness/kitchen_set.py`; replay test skips while `count` is 0.
 
-**Hash:** pending
+**Hash:** `23658ca1fe01e681bba937d645c6f05b76f4acb9`
 
 ## 2026-12-15 — Canonical substitution on dual-scan commit
 

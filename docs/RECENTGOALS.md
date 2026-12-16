@@ -8,7 +8,7 @@
 
 **How:** `kitchen_set.write_kitchen_set`; `python3 scripts/ten_ballot.py ingest`; pytest skips until PNGs exist.
 
-**Hash:** pending
+**Hash:** `23658ca1fe01e681bba937d645c6f05b76f4acb9`
 
 ## Canonical scrub on commit (active)
 
