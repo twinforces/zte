@@ -334,6 +334,39 @@
         "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
       }
     },
+    "ZTE.RLASample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "id", "image_set_id", "seed", "alpha", "diluted_margin", "n", "order", "order_sha256", "as_of"],
+      "properties": {
+        "@type": { "const": "ZTE.RLASample" },
+        "id": { "$ref": "#/definitions/ZTE.UuidV7" },
+        "image_set_id": { "type": "string" },
+        "contest_id": { "type": "string" },
+        "seed": { "type": "string", "minLength": 1, "description": "Public attested seed. Not a precinct secret." },
+        "alpha": { "type": "number", "minimum": 0, "maximum": 1, "description": "Risk limit; governance knob, not compiled." },
+        "diluted_margin": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "n": { "type": "integer", "minimum": 1 },
+        "order": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Committed sheet ids in draw order. Public."
+        },
+        "order_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "as_of": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "expanded": { "type": "boolean" }
+      }
+    },
+    "ZTE.RLASampleBias": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "image_set_id", "seed"],
+      "properties": {
+        "@type": { "const": "ZTE.RLASampleBias" },
+        "image_set_id": { "type": "string" },
+        "seed": { "type": "string" }
+      }
+    },
     "ZTE.MulliganTrigger": {
       "type": "object",
       "additionalProperties": false,

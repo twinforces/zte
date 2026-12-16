@@ -8,7 +8,7 @@ Python harness examples (`alpha` 0.05) are **not** production values. Production
 
 ## RLA risk limit
 
-Ballot-comparison RLA (paper vs committed images / wire ballots). The risk limit `alpha` is settable per election (or per contest if governance wants that). Default can be a documented example (for tests: `0.05`) but production values are governance. Stratification (by precinct, by batch) is also a parameter list, not architecture.
+Ballot-comparison RLA (paper vs committed images / wire ballots). The risk limit `alpha` is settable per election (or per contest if governance wants that). Default can be a documented example (for tests: `0.05`) but production values are governance. Stratification (by precinct, by batch) is also a parameter list, not architecture. Live draw: `DrawRLASample` takes `alpha` on the command body. `rla.py` does not compile `0.05`.
 
 ## Endorsement SLA
 

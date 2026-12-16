@@ -12,7 +12,7 @@ Aggregates (ERR), reconciliation (**1 person = 1 successful vote**; door ≈ pap
 
 ## RLA
 
-Sampler/expander over committed image ids (ballot comparison against paper). **Risk limit `alpha` is a governance knob**, not an architecture constant. Stratification lists too. See [21-governance-knobs.md](21-governance-knobs.md). Expansion is a command with an audit trail (EEL + ledger). Auditors also compare original marked PNG vs canonical substitution vs paper. Public cannot fetch originals.
+Sampler/expander over committed image ids (ballot comparison against paper). **Risk limit `alpha` is a governance knob**, not an architecture constant. Stratification lists too. See [21-governance-knobs.md](21-governance-knobs.md). Slice: `services/audit/rla.py`. `POST /commands/DrawRLASample`, `ExpandRLASample`, `GET /queries/RLASample`. Seed and sample list are public. A clerk-picked list that does not match the seed is DETECTED. Expansion is a command with an audit trail (EEL + ledger). Auditors also compare original marked PNG vs canonical substitution vs paper. Public cannot fetch originals. `pytest tests/harness/test_rla_sample.py`.
 
 ## Early public commitment
 

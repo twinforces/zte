@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RLA sample on a public seed
+
+**What:** Comparison RLA draw over committed sheet ids. `alpha` is a command knob. Seed and sample list publish. A claimed order that does not match the seed is 409 `biased_sample`. Expand continues the same permutation.
+
+**Why:** A clerk-picked sample is the biased-RLA attack. The risk limit must not hide in a header.
+
+**How:** `services/audit/rla.py`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Write-in human marks HTTP
 
 **What:** `CropOccupiedWriteIns` from the camera PNG. `RecordWriteInMarks` needs two people on a pre-registered list or `not_on_list`. Split → 409 `ZTE.WriteInDisagreement`. No OCR.

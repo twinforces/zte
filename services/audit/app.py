@@ -1,7 +1,7 @@
-"""Audit CQRS HTTP: observer intake. Not a tally. Not a veto.
+"""Audit CQRS HTTP: observer intake and RLA sample. Not a tally. Not a veto.
 
-Full narrative stays permissioned. The bulletin gets counts only.
-Do not invent a second observer-body type. No XML.
+Full observer narrative stays permissioned. RLA seed and sample list are public.
+Alpha is a knob. Do not invent a second observer-body type. No XML.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from fastapi import FastAPI, Header, Request
+from fastapi import FastAPI, Header, Query, Request
 from fastapi.responses import JSONResponse
 
 _HERE = Path(__file__).resolve().parent
@@ -25,6 +25,7 @@ for p in (_HERE, _REG, _OBS, _BB):
 from board import MemoryBulletinBoard
 from observability import from_env as obs_from_env
 from observer import observer_report, public_index, utc_now
+from rla import draw_sample, expand_sample, order_matches
 
 SPEC_PATH = (
     Path(__file__).resolve().parents[2] / "docs" / "contracts" / "openapi" / "zte-cqrs.yaml"
@@ -51,6 +52,7 @@ def create_app(*, observability: Any | None = None, bulletin: Any | None = None)
     app.state.observability = obs
     app.state.bulletin = board
     app.state.reports: list[dict] = []
+    app.state.samples: dict[str, dict] = {}
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -63,6 +65,7 @@ def create_app(*, observability: Any | None = None, bulletin: Any | None = None)
             "ok": True,
             "service": "audit",
             "reports": len(app.state.reports),
+            "rla_samples": len(app.state.samples),
             "observability": type(obs).__name__,
             "bulletin": type(board).__name__,
         }
@@ -110,14 +113,114 @@ def create_app(*, observability: Any | None = None, bulletin: Any | None = None)
             index = public_index(app.state.reports, as_of=rec["submitted_at"])
             board.publish(index)
             return {"accepted": True, "status": "accepted", "body": rec}
+        if name == "DrawRLASample":
+            seed = (body.get("seed") or "").strip()
+            set_id = (body.get("image_set_id") or "").strip()
+            ids = body.get("ids") or []
+            try:
+                alpha = float(body.get("alpha"))
+                margin = float(body.get("diluted_margin"))
+            except (TypeError, ValueError):
+                return _err("missing_knob", "body.alpha and diluted_margin required", 400)
+            if not seed or not set_id or not isinstance(ids, list) or not ids:
+                return _err(
+                    "missing_field",
+                    "body.seed, image_set_id, and ids required",
+                    400,
+                )
+            n = body.get("n")
+            if n is not None:
+                try:
+                    n = int(n)
+                except (TypeError, ValueError):
+                    return _err("bad_n", "body.n must be an integer", 400)
+            try:
+                rec = draw_sample(
+                    [str(x) for x in ids],
+                    seed=seed,
+                    alpha=alpha,
+                    diluted_margin=margin,
+                    image_set_id=set_id,
+                    as_of=utc_now(),
+                    contest_id=(body.get("contest_id") or "").strip() or None,
+                    n=n,
+                )
+            except ValueError as e:
+                code = str(e)
+                return _err(code, code, 400)
+            claimed = body.get("order")
+            if claimed is not None:
+                if not order_matches(rec, [str(x) for x in claimed]):
+                    return JSONResponse(
+                        status_code=409,
+                        content={
+                            "@type": "ZTE.Error",
+                            "code": "biased_sample",
+                            "message": "claimed order does not match public seed",
+                            "body": {
+                                "@type": "ZTE.RLASampleBias",
+                                "image_set_id": set_id,
+                                "seed": seed,
+                            },
+                        },
+                    )
+            existing = next(
+                (
+                    s
+                    for s in app.state.samples.values()
+                    if s.get("image_set_id") == set_id and s.get("seed") == seed
+                ),
+                None,
+            )
+            if existing is not None:
+                if existing.get("order_sha256") == rec["order_sha256"]:
+                    return {"accepted": True, "status": "accepted", "body": existing}
+                return _err("duplicate_sample", "that seed already drew this set", 409)
+            app.state.samples[rec["id"]] = rec
+            board.publish(rec)
+            return {"accepted": True, "status": "accepted", "body": rec}
+        if name == "ExpandRLASample":
+            sid = (body.get("id") or "").strip()
+            ids = body.get("ids") or []
+            try:
+                extra = int(body.get("extra"))
+            except (TypeError, ValueError):
+                return _err("bad_n", "body.extra required", 400)
+            rec = app.state.samples.get(sid)
+            if rec is None:
+                return _err("unknown_sample", sid, 404)
+            if not isinstance(ids, list) or not ids:
+                return _err("missing_field", "body.ids is the committed universe", 400)
+            try:
+                out = expand_sample(rec, [str(x) for x in ids], extra=extra)
+            except ValueError as e:
+                return _err(str(e), str(e), 400)
+            out["as_of"] = utc_now()
+            app.state.samples[sid] = out
+            board.publish(out)
+            return {"accepted": True, "status": "accepted", "body": out}
         return _err("unknown_command", f"no handler for {name}", 404)
 
     @app.get("/queries/{name}")
     def get_query(
         name: str,
+        id: str | None = Query(default=None),
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
         del x_zte_actor_key_id
+        if name == "RLASample":
+            key = (id or "").strip()
+            if not key:
+                return _err("missing_id", "query id is the sample or image_set_id", 400)
+            rec = app.state.samples.get(key)
+            if rec is None:
+                rec = next(
+                    (s for s in app.state.samples.values() if s.get("image_set_id") == key),
+                    None,
+                )
+            if rec is None:
+                return _err("unknown_sample", key, 404)
+            return {"body": rec}
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app

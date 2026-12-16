@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RLA sample on a public seed (active)
+
+**What:** `DrawRLASample` / `GET /queries/RLASample`. Public seed. Alpha is a knob. Biased claimed order DETECTED.
+
+**Why:** OpenAPI already named the query. A sample without an attested seed is a cheat.
+
+**How:** `rla.py`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## Write-in human marks HTTP (active)
 
 **What:** Crop occupied write-in boxes, then two humans mark a list. Disagreement DETECTED. Handwriting is not on the bulletin.
