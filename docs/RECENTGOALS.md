@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## One person, one successful vote (active)
+
+**What:** Public count is unique persons with one counted commitment. Voids and the rest are logs. Laptop Jepsen, not a folder cluster.
+
+**Why:** People vs VOID math is the close. Extra Fabric/DuckDB directories are not partitions.
+
+**How:** `pytest tests/harness/test_close.py`; [29](architecture/29-ballot-reconciliation.md); [13](architecture/13-jepsen-ledger.md).
+
+**Hash:** pending
+
 ## Variable-count 6–12 bin riffle (active)
 
 **What:** \(n\) bins on the collator (6–12, default 10). \(k \sim U\{2..n\}\) riffles. No process log.

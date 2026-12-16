@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — One person, one successful vote
+
+**What:** People identity `checked_in = successful_votes + logged_nonvotes`. Sheet inventory stays EAC. Jepsen first slice is a laptop nemesis, not extra folders.
+
+**Why:** VOID/spoil/walk-away/provisional must not count as a second vote. Two DuckDB or Fabric trees on one kernel are not a partition.
+
+**How:** `PeopleClose` / `SheetClose` in `services/capture/close.py`; [29](architecture/29-ballot-reconciliation.md); [13](architecture/13-jepsen-ledger.md).
+
+**Hash:** pending
+
 ## 2026-12-16 — Variable-count riffle on 6–12 bin collators
 
 **What:** Use every tray on a 6–12 bin machine. Draw \(k\) uniformly from \(2..n\), then \(k\) random riffles into \(n\) bins. Final order is printed `U`s.

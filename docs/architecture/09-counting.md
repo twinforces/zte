@@ -30,6 +30,8 @@ ZTE will **not** solve reading people’s handwriting. Most elections write-ins 
 
 That path is tedious, human, and a **later counting slice**. Do not put optical character recognition in a counter.
 
+Counters tally **successful votes** (counted commitments). VOID / spoiled / provisional-held sheets are not in that total; they stay on the close logs in [29](29-ballot-reconciliation.md).
+
 ## Agreement handler
 
 Compares contest totals and, where required, CVR-level interpretation. Agreement -> dashboard shows a single public aggregate with three attestations. Disagreement -> `ZTE.CounterDisagreement` (detection). RLA expansion is an audit command. Mulligan is government. No silent average.

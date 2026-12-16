@@ -69,17 +69,33 @@ Do keep the parts that are actually inventory:
 | Mail / UOCAVA / FWAB | Same buckets, later slice. Still not scanner contest totals. |
 | Lab poison (clone `U`, bad sig) | `ZTE.PoisonSheet` (`lab: true`). Detection on capture. Not inventory. |
 
-## ZTE three-way close
+## People identity (1 person = 1 successful vote)
 
-Locked in [00](00-invariants.md) and [08](08-capture.md):
+Inventory above is **sheets**. The election is **people**. ZTE’s counted total is:
 
 ```
-door / check-ins / ballots issued
+unique_persons_checked_in
+  = successful_votes
+  + logged_nonvotes
+```
+
+**Successful vote** = that person has **one** counted commitment: unique issued `U`, dual-scan agreed `ZTE.WireBallot`, `ImageCommitment`, not spoiled/voided, not a held provisional. That is the 1.
+
+**Logged nonvotes** (attributed facts, not a second vote): walk-away after check-in; spoil / void / fleeing with **no counted replacement**; HAVA provisional still held; rejected provisional. A spoil-then-replacement is still **one** successful vote; the voided sheet lives in the inventory identity, not as a second person.
+
+A stuffed extra sheet (`ZTE.DuplicateSheetEvent`) is a sheet remainder, not another person. Software does not auto-void the *race*. Government labels the *sheet*. Queries: `PeopleClose` / `SheetClose` in `services/capture/close.py`.
+
+## ZTE three-way close
+
+Locked in [00](00-invariants.md) and [08](08-capture.md). Paper still has to exist:
+
+```
+door / unique check-ins
   ≈  physical paper in the hopper or sealed container
   ≈  processed sheet count (committed ImageCommitment / agreed WireBallot, unique U)
 ```
 
-Acceptable documented deltas are the same as today’s poll books: walk-away after check-in, spoiled replacement, provisional not yet counted. A second commitment with the same `U` is stuffing (`ZTE.DuplicateSheetEvent`), not a rounding error. A forged QR is not issued stock (`ZTE.BadSheetSignature`).
+The **public count** is `successful_votes`, not processed sheets and not a scanner tape. Processed unique `U` includes every committed camera pair; voids pulled before commit never enter it. Acceptable documented people deltas: walk-away, spoil with replacement, provisional not yet counted. A second commitment with the same `U` is stuffing (`ZTE.DuplicateSheetEvent`), not a rounding error. A forged QR is not issued stock (`ZTE.BadSheetSignature`).
 
 VVSG 1.1.9-style **reports** still exist: they are queries over issued sheets, commitments, disagreements, poison, and (later) provisionals — **not** a scanner totals tape. [NIST ERR v2](https://doi.org/10.6028/NIST.SP.1500-100r2) can carry geography and sheet counts; it must not be filled from an ImagingDriver tally.
 

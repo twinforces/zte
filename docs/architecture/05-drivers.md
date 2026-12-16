@@ -10,7 +10,7 @@ Details: [docs/contracts/drivers/](../contracts/drivers/).
 
 - **ImagingDriver:** `emit_image` -> PNG bytes + `device_id` + `captured_at`. No totals. Dual physical scanners are two instances; agreement compares `ZTE.WireBallot` values, not this port. Live: [eSCL](https://mopria.org/mopria-escl-specification)/AirScan; lab hopper for tests.
 - **PrintDriver:** `submit_pdf` of the cached-style letter book. IPP/AirPrint via CUPS. Not a typesetter.
-- **LedgerDriver:** append facts; `soft_delete` with attribution; 3-of-5 endorsement; withholding events. No hard delete method exists.
+- **LedgerDriver:** append facts; `soft_delete` with attribution; 3-of-5 endorsement; withholding events. No hard delete method exists. Jepsen hits this port on one laptop first ([13](13-jepsen-ledger.md)).
 - **OracleDriver:** eligibility, aliveness, canary `1*party*hour` per precinct, test-ballot commit/reveal of a `ZTE.WireBallot`. Reveal after shuffle and image commitment.
 - **CounterDriver:** image set id in; NIST [CVR](https://doi.org/10.6028/NIST.SP.1500-103) report + [ERR](https://doi.org/10.6028/NIST.SP.1500-100r2)-shaped contest results + interpretation log hash out. Implementations: C++, Go, Rust.
 - **BulletinBoardDriver:** public ERR aggregates, last-name and first-name frequencies, image-set index, substitution metadata (not original marked images). Backed by OpenSearch. Not the ledger.

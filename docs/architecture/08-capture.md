@@ -30,11 +30,13 @@ None of these protocols return contest totals. If a vendor box adds a tally endp
 
 The three-way audit is **physical vs electronic reality**, not contest totals from a scanner. How ES&S/Hart/Dominion and the EAC already account for stock, spoils, and poll books — and which part ZTE refuses — is [29-ballot-reconciliation.md](29-ballot-reconciliation.md).
 
-1. Bodies through the door: check-ins / ballots issued.
+1. Bodies through the door: unique check-ins.
 2. Physical paper ballots in the hopper or sealed container.
 3. Count of **sheets processed** (committed image sets / agreed wire ballots, unique `U`).
 
-Example failure from last election: "1000 people came through the door, the machine reported 1005 votes." That mismatch is the signal. Scanners must not emit contest totals that could be compared instead of sheet counts.
+**1 person = 1 successful vote.** The public count is persons with one counted commitment. Spoils, voids, walk-aways, and held provisionals are **logs**. They do not add a vote. A spoil-then-replacement is still one person. Extra committed `U`s without extra people are stuffing. [29-ballot-reconciliation.md](29-ballot-reconciliation.md).
+
+Example failure from last election: "1000 people came through the door, the machine reported 1005 votes." That mismatch is the signal. Scanners must not emit contest totals that could be compared instead of people and sheets.
 
 ## Sources
 

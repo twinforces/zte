@@ -32,7 +32,8 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md). External citations
 - Mulligan is government; detection still publishes; bad actors pay. [10-audit-ops.md](10-audit-ops.md)
 - Physical shuffler at capture; lab PNG feeder for tests; virtual shuffler at count. [26-shufflers.md](26-shufflers.md)
 - Emoji sequences: party slot, candidate slot, uniqueness slots; **official distinctive allow-list**; designer rejects lookalikes. [28-emoji-sequences.md](28-emoji-sequences.md)
-- Ballot reconciliation: EAC inventory identity; ZTE three-way close does not use scanner public count. [29-ballot-reconciliation.md](29-ballot-reconciliation.md)
+- Ballot reconciliation: EAC sheet inventory; **1 person = 1 successful vote** with logs for voids/spoils/walk-aways/provisionals; three-way close does not use scanner public count. [29-ballot-reconciliation.md](29-ballot-reconciliation.md)
+- Jepsen first slice: laptop nemesis against `LedgerDriver`. Extra Fabric/DuckDB folders are not partitions. [13-jepsen-ledger.md](13-jepsen-ledger.md)
 
 ## Still owed (must not be silent service defaults)
 

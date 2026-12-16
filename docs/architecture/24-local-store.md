@@ -24,4 +24,4 @@ Registration HTTP: `ZTE_LEDGER=fabric` (uvicorn default) dual-writes every `appe
 
 ## Driver
 
-A `LocalStoreDriver` (or the existing services' private files) talks DuckDB. Tests can swap an in-memory DuckDB. A Fabric-backed `LedgerDriver` fake for Jepsen is still JSON over the ledger port, not "DuckDB is Fabric."
+A `LocalStoreDriver` (or the existing services' private files) talks DuckDB. Tests can swap an in-memory DuckDB. A Fabric-backed `LedgerDriver` fake for Jepsen is still JSON over the ledger port, not "DuckDB is Fabric." Two DuckDB folders are not a Jepsen cluster. [13-jepsen-ledger.md](13-jepsen-ledger.md).

@@ -16,4 +16,10 @@ A ledger that loses a soft-delete, dual-writes a voter, or heals a partition by 
 
 ## Harness
 
-Python test harness later. The suite talks only to `LedgerDriver` JSON, so a fake ledger can fail the same tests as Fabric.
+Python tests talk only to `LedgerDriver` JSON, so a fake can fail the same tests as Fabric.
+
+**One laptop is enough for the first slice.** Classic Jepsen is processes plus a nemesis (kill, `SIGSTOP`, refuse a localhost port), not a second physical computer. Do that against the DuckDB fake *and* the native Fabric gateway.
+
+**What extra folders are not.** Two DuckDB files in two directories test a cache, not ink. Two Fabric crypto trees on one kernel without a partition nemesis are the same dual-control theater as one peer. One clock, one disk, one `iptables` story.
+
+**What still waits on more machines (or honest VMs with independent clocks).** Real WAN partitions, quorum loss across sites, clock skew that is not `libfaketime`. Do not block the port suite on that fleet.
