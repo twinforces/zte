@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Jepsen partition refuses soft-delete (active)
+
+**What:** Soft-delete during a partition is explicit failure, then one history after heal.
+
+**Why:** Append-only nemesis left a second door.
+
+**How:** `PartitionedLedgerDriver.soft_delete`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## Mulligan bulletin ids per stamp (active)
 
 **What:** Public mulligan docs key by image set and recorded time.

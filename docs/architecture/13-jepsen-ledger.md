@@ -9,7 +9,7 @@ A ledger that loses a soft-delete, dual-writes a voter, or heals a partition by 
 ## Suite (minimum)
 
 - Concurrent `soft_delete` on the same voter record id: exactly one surviving `valid=true` chain, all attempts attributed, no lost facts.
-- Partition between peers/orderers: no silent split-brain roll; clients see explicit failure or a single endorsed history after heal.
+- Partition between peers/orderers: no silent split-brain roll; clients see explicit failure or a single endorsed history after heal. Soft-delete is refused the same way as append.
 - Process crash during endorsement: no phantom registration; retries are idempotent.
 - Clock skew on endorsing peers: facts still order by ledger sequence, not by wall clocks and not by UUIDv7. Wire timestamps remain UTC [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) as claims, not as the ordering key.
 - Forbidden API: any hard-delete, compact-with-drop, or "privacy purge" that removes bytes of a previously endorsed fact. Presence of that method fails the suite. A presidential / act-of-Congress purge is not modeled as a driver call.

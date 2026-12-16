@@ -100,6 +100,41 @@ def test_order_is_ledger_sequence_not_issued_at() -> None:
     assert [f["id"] for f in by_claim] == [second, first]
 
 
+def test_partition_refuses_soft_delete() -> None:
+    inner = DuckLedgerDriver()
+    drv = PartitionedLedgerDriver(inner)
+    kept = drv.append(
+        {"@type": "ZTE.RegisterVoter", "voter_id": "v-part", "valid": True}
+    )
+    drv.partition()
+    with pytest.raises(PartitionError):
+        drv.soft_delete(
+            {
+                "record_id": "v-part",
+                "valid": False,
+                "reason": "during-partition",
+                "actor_key_id": "gov",
+            }
+        )
+    drv.heal()
+    tx = drv.soft_delete(
+        {
+            "record_id": "v-part",
+            "valid": False,
+            "reason": "after-heal",
+            "actor_key_id": "gov",
+        }
+    )
+    assert drv.query(kept)["valid"] is True
+    assert drv.query(tx)["valid"] is False
+    reasons = [
+        f["reason"]
+        for f in drv.list_facts()
+        if f.get("@type") == "ZTE.SoftDeleteAttribution"
+    ]
+    assert reasons == ["after-heal"]
+
+
 def test_partition_is_explicit_failure_history_not_rewritten() -> None:
     inner = DuckLedgerDriver()
     drv = PartitionedLedgerDriver(inner)

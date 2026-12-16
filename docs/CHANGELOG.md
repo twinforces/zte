@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Jepsen partition refuses soft-delete
+
+**What:** `PartitionedLedgerDriver` raises `PartitionError` on `soft_delete` until heal. History is not rewritten.
+
+**Why:** A partition that only blocked append could still hide a roll change.
+
+**How:** `ledger_driver.py`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Mulligan bulletin ids per stamp
 
 **What:** Bulletin `_id` for `ZTE.Mulligan` includes `recorded_at`. Two decisions on one set do not overwrite.
