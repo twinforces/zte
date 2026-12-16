@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## handlers do not import Grafana (active)
+
+**What:** Service Python must not import Grafana, including for timers.
+
+**Why:** A dashboard JSON is not a handler dependency.
+
+**How:** `test_handlers_do_not_import_grafana`; `pytest tests/harness/test_grafana_timers.py`.
+
+**Hash:** pending
+
 ## OccupancyTamper query 200 omits set id (active)
 
 **What:** OccupancyTamper 200 timers omit the set id.

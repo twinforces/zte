@@ -6,6 +6,7 @@ Handlers never import Grafana.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 JSON_DIR = (
@@ -49,3 +50,17 @@ def test_timer_dashboard_is_otlp_not_opensearch() -> None:
     bulletin = json.loads(BULLETIN.read_text(encoding="utf-8"))
     assert bulletin["uid"] == "zte-bulletin"
     assert bulletin["uid"] != doc["uid"]
+
+
+_GRAFANA_IMPORT = re.compile(r"^(?:from|import)\s+grafana\b", re.M)
+
+
+def test_handlers_do_not_import_grafana() -> None:
+    root = Path(__file__).resolve().parents[2] / "services"
+    hits: list[str] = []
+    for path in root.rglob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        if _GRAFANA_IMPORT.search(text):
+            hits.append(str(path.relative_to(root.parent)))
+    assert hits == []
+    assert TIMERS.is_file()

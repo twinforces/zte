@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — handlers do not import Grafana
+
+**What:** Pytest walks `services/` and forbids `import grafana`. Timer dashboard JSON is still allowed under `infra/`.
+
+**Why:** Handlers talk ObservabilityDriver. Grafana is a viewer.
+
+**How:** `test_grafana_timers.py`; `pytest tests/harness/test_grafana_timers.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OccupancyTamper query 200 omits set id
 
 **What:** A found tamper still records `query.OccupancyTamper` without the set id.
