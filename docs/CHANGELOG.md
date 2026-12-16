@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ObservedBulletinBoard`; `pytest tests/harness/test_bulletin_board.py`.
 
-**Hash:** pending
+**Hash:** `0d2b4f59c35962d0f26bb24fd482e145ca336d70`
 
 ## 2026-12-16 — ObservedOccupancyDriver method.op meters
 
