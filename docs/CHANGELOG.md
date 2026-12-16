@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** vendored `emoji-test.txt` 16.0; `emoji_designer.py`; `test_emoji_designer.py`.
 
-**Hash:** pending
+**Hash:** `25d7345a437ddd89cf7796b68f8f69906a2f8b5b`
 
 ## 2026-12-15 — Punt designer emoji tests
 

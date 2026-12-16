@@ -8,7 +8,7 @@
 
 **How:** `services/ballot-production/emoji_designer.py`; [28](architecture/28-emoji-sequences.md).
 
-**Hash:** pending
+**Hash:** `25d7345a437ddd89cf7796b68f8f69906a2f8b5b`
 
 ## Punt designer emoji tests (superseded)
 
