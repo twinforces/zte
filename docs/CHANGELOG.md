@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `585565b9d9fc1de8106aa36e594280d7ebe1cbbe`
 
 ## 2026-12-16 — FirstNameFrequencies query meter omits id
 

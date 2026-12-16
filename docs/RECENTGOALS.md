@@ -8,7 +8,7 @@
 
 **How:** `query.PublicAggregates`; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `585565b9d9fc1de8106aa36e594280d7ebe1cbbe`
 
 ## FirstNameFrequencies query meter omits id (active)
 
