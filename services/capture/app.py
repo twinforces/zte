@@ -638,6 +638,24 @@ def create_app(
                 unused=app.state.unused_stock,
             )
             return {"body": close_json(people, sheets)}
+        if name == "BadSheetSignature":
+            key = (id or "").strip()
+            rows = list(app.state.bad_sigs)
+            if not rows:
+                return _err("unknown_bad_signature", key or "none", 404)
+            if not key:
+                return {"body": rows[-1]}
+            rec = next(
+                (
+                    s
+                    for s in reversed(rows)
+                    if s.get("png_sha256") == key or s.get("printed_code") == key
+                ),
+                None,
+            )
+            if rec is None:
+                return _err("unknown_bad_signature", key, 404)
+            return {"body": rec}
         if name == "DuplicateSheetEvent":
             key = (id or "").strip()
             rows = list(app.state.duplicates)

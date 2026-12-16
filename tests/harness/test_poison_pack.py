@@ -123,6 +123,9 @@ def test_capture_shouts_duplicate_and_bad_sig_without_failing_boxes() -> None:
     fake = commit(forged_png)
     assert fake["bad_signatures"]
     assert fake["bad_signatures"][0]["@type"] == "ZTE.BadSheetSignature"
+    sig = client.get("/queries/BadSheetSignature")
+    assert sig.status_code == 200
+    assert sig.json()["body"]["@type"] == "ZTE.BadSheetSignature"
     listed = client.get("/queries/ImageSet").json()["body"]
     assert listed["duplicate_sheets"]
     assert listed["bad_signatures"]

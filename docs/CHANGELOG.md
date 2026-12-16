@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — BadSheetSignature query
+
+**What:** `GET /queries/BadSheetSignature?id=` returns a forged issue QR. Id is PNG SHA-256 or printed `U`.
+
+**Why:** Poison signatures lived only on ImageSet.
+
+**How:** capture `app.py`; `pytest tests/harness/test_poison_pack.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — DuplicateSheetEvent query
 
 **What:** `GET /queries/DuplicateSheetEvent?id=` returns a stuffed second sheet. Id is printed `U`.

@@ -250,6 +250,7 @@ paths:
               - ScanDisagreement
               - StrayMarkEvent
               - DuplicateSheetEvent
+              - BadSheetSignature
               - PrecinctClose
               - CounterAgreement
               - CounterDisagreement

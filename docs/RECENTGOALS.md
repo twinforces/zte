@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## BadSheetSignature query (active)
+
+**What:** CQRS read for a QR that does not verify.
+
+**Why:** ImageSet listed forgeries; the named query was missing.
+
+**How:** `GET /queries/BadSheetSignature`; `pytest tests/harness/test_poison_pack.py`.
+
+**Hash:** pending
+
 ## DuplicateSheetEvent query (active)
 
 **What:** CQRS read for a second sheet with an already-committed `U`.
