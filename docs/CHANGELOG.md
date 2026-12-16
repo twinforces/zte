@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — NotificationDriver ACK stub omits channel
+
+**What:** `send` accepts `ZTE.PersonalViewAck` and `ZTE.OfficialAlert` only. Meters are `send.NotificationDriver`. Channel and voter ids are not tags. Ballot images and marks are rejected.
+
+**Why:** A push that carries contest choices is a receipt and a coercion tool. The OS notification API will change.
+
+**How:** `services/notification/notify.py`; `pytest tests/harness/test_notification.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Live Fabric peer harness (skip if down)
 
 **What:** `test_fabric_live.py` appends and queries through `http://127.0.0.1:7474` when the native lab is up. Connection refused skips.

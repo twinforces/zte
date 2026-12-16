@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## NotificationDriver ACK stub omits channel (active)
+
+**What:** Out-of-band ACKs go through a Null/Memory port. Observed meters omit the channel.
+
+**Why:** Ballot content in a push is coercion. Pytest must not boot APNs.
+
+**How:** `NotificationDriver`; `pytest tests/harness/test_notification.py`.
+
+**Hash:** pending
+
 ## Live Fabric peer harness (skip if down) (active)
 
 **What:** Pytest talks to the native gateway when it is listening.

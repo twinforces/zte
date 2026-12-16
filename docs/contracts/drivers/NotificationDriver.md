@@ -7,6 +7,11 @@ Voters and officials need out-of-band ACKs. Every mobile OS already has a notifi
 ## Contract
 
 - Send `ZTE.PersonalViewAck` kinds only for voters (`participation`, `provisional`).
-- Officials may receive EEL-derived alerts (disagreement, mulligan).
+- Officials may receive EEL-derived alerts (`ZTE.OfficialAlert`: `disagreement`, `mulligan`).
+- `send(channel, payload)` — channel is the OS/web push address. Payload keys are `@type`, `kind`, `at`, `note` only.
+
+**Default:** `NullNotificationDriver`. Pytest uses `MemoryNotificationDriver`. Live mobile OS wrap is later.
+
+Meters wrap the port as `send.NotificationDriver` (`ObservedNotificationDriver`). Send failures also `count(send.NotificationDriver.error)`. Channel, voter ids, and kinds are not tags.
 
 **Forbidden:** ordinary ballot images or mark interpretations in any payload.
