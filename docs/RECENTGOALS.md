@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## AirPrint + AirScan + lab hopper (active)
+
+**What:** Letter PDF to IPP/AirPrint. eSCL ImagingDriver. Lab hopper permutes PNG feed order.
+
+**Why:** Paper has to leave the laptop. Cameras are image-only. There is no precinct motor, so tests shuffle files.
+
+**How:** `PrintIssuedSheet` / `ListPrinters`; `services/capture/` eSCL + `ShuffleLabHopper` / `ScanNext`. `ZTE_PRINT=cups`, `ZTE_ESCL_URL`.
+
+**Hash:** pending
+
 ## Rebuild DuckDB from Fabric (active)
 
 **What:** Boot projects a Fabric JSON export into voters, contests, proposals, published books, issued sheets.
@@ -56,7 +66,7 @@
 
 **Why:** Paper is ground truth. Once stock exists, humans can canvass.
 
-**How:** Locked in CHOICES and [09](architecture/09-counting.md). Physical CUPS and PIV issue key still later.
+**How:** Locked in CHOICES and [09](architecture/09-counting.md). PIV issue key still later. CUPS is `ZTE_PRINT=cups`.
 
 **Hash:** `f6e23a5bbfceabfc791f04bebd8c46f0ee4e478c`
 
@@ -286,13 +296,9 @@
 
 **Hash:** `c13c951bd43bdeb4e7c391ce7a9bfcc6f3bcd984`
 
-## AirScan / eSCL (later capture)
+## AirScan / eSCL (moved)
 
-**What:** First live ImagingDriver is eSCL (AirScan). Not this slice.
-
-**Why:** Public network scan APIs already return images, not tallies.
-
-**How:** [08-capture.md](architecture/08-capture.md).
+See **AirPrint + AirScan + lab hopper** above. Dual-scan WireBallot agreement still later.
 
 ## Tie epsilon + distinctive emoji allow-list (active)
 

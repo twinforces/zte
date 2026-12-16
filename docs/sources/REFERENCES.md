@@ -66,12 +66,13 @@ ZTE’s freeze-cutoff **seven-day** example is a design trade-off that *relies o
 | Digital Credentials API | W3C presentations (mDL-class). **Not** passkeys. Do not mix. | [W3C](https://www.w3.org/TR/digital-credentials/) |
 | Unicode Emoji 16.0 | `emoji-test.txt` group names (UTS #51). Categories for the sloppy one-per-group allow-list. Not a ballot catalog. | [emoji-test.txt](https://www.unicode.org/Public/emoji/16.0/emoji-test.txt), [UTS #51](https://www.unicode.org/reports/tr51/), [terms](https://www.unicode.org/terms_of_use.html) |
 
-## Scanner network APIs (later ImagingDriver)
+## Scanner network APIs (ImagingDriver)
 
 None of these return contest totals. Do not call a vendor tally endpoint. See [08-capture.md](../architecture/08-capture.md).
 
 | Short | Instrument | Official |
 | --- | --- | --- |
+| IPP / AirPrint | PWG 5100.12 IPP Everywhere; Apple **AirPrint** is the common Mac queue. CUPS `lp` submits the letter PDF. | [PWG 5100.12](https://ftp.pwg.org/pub/pwg/candidates/cs-ippeve11-20131009-5100.12.pdf), [PWG standards](https://www.pwg.org/standards.html) |
 | eSCL / AirScan | Mopria eSCL (Apple **AirScan**). HTTP(+XML on the device) to drive a scanner engine. | [Mopria eSCL specification](https://mopria.org/mopria-escl-specification) |
 | IPP Scan | PWG 5100.17-2014, *IPP Scan Service (SCAN)* (Sep 18, 2014). | [PWG standards index](https://www.pwg.org/standards.html), [candidate PDF](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf) |
 | TWAIN Direct | TWAIN Direct (HTTPS JSON scanner protocol). | [twaindirect.org](https://twaindirect.org/), [TWAIN Working Group](https://twain.org/) |

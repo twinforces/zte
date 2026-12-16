@@ -6,7 +6,7 @@ A scanner that tallies is an unauditable computer. ZTE scanners are cameras with
 
 ## Flow
 
-1. **Physical** shuffler mixes ordinary, canary, and test paper (not implemented in software). [26-shufflers.md](26-shufflers.md).
+1. **Physical** shuffler mixes ordinary, canary, and test paper (hands into the ADF). Lab tests use a PNG hopper that permutes feed order. Neither is the counting-slice virtual shuffler. [26-shufflers.md](26-shufflers.md).
 2. Two image-only scanners emit `ZTE.ImageCapture` (PNG, device id, UTC timestamp).
 3. Each PNG is identified by **[SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of its file bytes**. Dual-scan agreement is **not** those hashes and **not** pixels.
 4. Each scan is reduced to `ZTE.WireBallot` (ballot id + Mark/No-Mark per vote box). Agreement service compares the two wire ballots. Mismatch -> EEL event, no commit.
@@ -17,9 +17,11 @@ A scanner that tallies is an unauditable computer. ZTE scanners are cameras with
 
 Scanners never receive "this sheet is a test" in band.
 
-## Network ingest (later; not registration)
+## Network ingest
 
-When we implement capture, prefer **[eSCL](https://mopria.org/mopria-escl-specification)** (Mopria; Apple **AirScan**) as the first live `ImagingDriver`: HTTP to a sheet-fed scanner, pull PNG (or lossless, then store PNG), stamp `device_id` + UTC. Also acceptable: [TWAIN Direct](https://twaindirect.org/) (HTTPS JSON) or IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)). Classic TWAIN/ISIS/WIA stay USB/local adapters behind the same port.
+First live `ImagingDriver` is **[eSCL](https://mopria.org/mopria-escl-specification)** (Mopria; Apple **AirScan**): HTTP to a sheet-fed scanner, pull PNG (JPEG is transcoded to PNG), stamp `device_id` + UTC. Set `ZTE_ESCL_URL` (example `http://printer.local/eSCL`). Device tickets are XML; CQRS stays JSON. Also acceptable: [TWAIN Direct](https://twaindirect.org/) (HTTPS JSON) or IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)). Classic TWAIN/ISIS/WIA stay USB/local adapters behind the same port.
+
+Slice: `services/capture/` (`EsclImagingDriver`, `LabHopperImagingDriver`). Commands `ScanNext`, `RecordImageCapture`. Dual-scan WireBallot agreement and `CommitImagePair` still wait.
 
 None of these protocols return contest totals. If a vendor box adds a tally endpoint, do not call it. See [ImagingDriver.md](../contracts/drivers/ImagingDriver.md).
 

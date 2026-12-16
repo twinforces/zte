@@ -2,7 +2,7 @@
 
 Paper is ground truth. The election office is a potentially toxic actor by default. Ordinary ballots stay secret. Scanners produce images only. Counting is separate and triple. Detection is enough: software names the cheat and the actors; a mulligan is a government decision; bad actors still pay.
 
-Registration slice is in motion: CQRS HTTP, DuckDB ledger fake, public ACK web view, Fabric 2.5.16 pin. Capture (scanners) is later. Read the docs and contracts before extending the roll.
+Registration slice is in motion: CQRS HTTP, DuckDB ledger fake, public ACK web view, Fabric 2.5.16 pin. Print is IPP/AirPrint. Capture is eSCL/AirScan plus a lab PNG hopper. Dual-scan agreement and software counters wait. Read the docs and contracts before extending the roll.
 
 ## How to read this repo
 
@@ -40,6 +40,6 @@ Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_par
 
 Public repo: https://github.com/twinforces/zte
 
-Run registration + tests: `pip install -r requirements.txt && pytest`. Native Fabric lab then ACK web: `./infra/fabric/native/up.sh` then `uvicorn app:app --app-dir services/registration` (defaults `ZTE_LEDGER=fabric`) then `npm install && npm run dev` in `clients/web`. Harness stays DuckDB. **Demo is web-only** (`/` and `/official`); native Swift/Kotlin wait. Screenshot gallery: [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/) ([docs/demo/](docs/demo/)).
+Run registration + tests: `pip install -r requirements.txt && pytest`. Native Fabric lab then ACK web: `./infra/fabric/native/up.sh` then `uvicorn app:app --app-dir services/registration` (defaults `ZTE_LEDGER=fabric`) then `npm install && npm run dev` in `clients/web`. Harness stays DuckDB. Print paper: `ZTE_PRINT=cups`. Scan: `uvicorn app:app --app-dir services/capture --port 8001` with `ZTE_ESCL_URL`. **Demo is web-only** (`/` and `/official`); native Swift/Kotlin wait. Screenshot gallery: [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/) ([docs/demo/](docs/demo/)).
 
 Hygiene: [docs/RECENTGOALS.md](docs/RECENTGOALS.md), [docs/CHANGELOG.md](docs/CHANGELOG.md).

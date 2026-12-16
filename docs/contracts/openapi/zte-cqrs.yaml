@@ -11,7 +11,8 @@ info:
     PLACEHOLDERS: not PIV, signatures not verified, not voter login.
     Generated docs: docs/api/index.html (from this file, in CI).
     GET /preview/ballot.png is a clerk raster of the current definition, not a
-    CQRS command. Geometry still comes from BallotFacePreview / layout_ballot.
+    CQRS command. GET /preview/ballot.pdf is the AirPrint-ready letter book.
+    Geometry still comes from BallotFacePreview / layout_ballot.
     Style pages are cached; printed_code (U) and QR are layered on top.
     Preview stacks every paginated letter face. Layout packs races to save paper.
     PublishBallotDefinition snapshots the style (template barcode, not a souvenir U).
@@ -64,6 +65,41 @@ paths:
           description: Letter PNG at 300 dpi
           content:
             image/png:
+              schema:
+                type: string
+                format: binary
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+  /preview/ballot.pdf:
+    get:
+      tags: [preview]
+      summary: Raster the current contest list as a letter PDF
+      description: >
+        One PDF page per face for IPP/AirPrint. Actor header required.
+        Not a second CQRS dialect. Same geometry as BallotFacePreview.
+      operationId: previewBallotPdf
+      parameters:
+        - in: query
+          name: printed_code
+          schema:
+            type: string
+            default: U-PREVIEW
+        - in: query
+          name: precinct_id
+          schema:
+            type: string
+        - in: header
+          name: X-ZTE-Actor-Key-Id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Letter PDF at 300 dpi
+          content:
+            application/pdf:
               schema:
                 type: string
                 format: binary
@@ -128,6 +164,11 @@ paths:
               - SoftDeleteStyleContest
               - PublishBallotDefinition
               - IssueBallotSheet
+              - PrintIssuedSheet
+              - ShuffleLabHopper
+              - LoadLabHopper
+              - ScanNext
+              - RecordImageCapture
               - RecordCanaryClaim
               - RevealCanary
               - CommitTestBallot
@@ -184,6 +225,9 @@ paths:
               - BallotIssuePublicKey
               - BallotFacePreview
               - PublishedBallotDefinition
+              - ListPrinters
+              - ListCaptures
+              - ScannerCapabilities
               - ImageSet
               - CounterAgreement
               - CanaryPage

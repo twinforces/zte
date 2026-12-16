@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — AirPrint, AirScan, lab hopper
+
+**What:** IPP/AirPrint print of issued letter PDFs. eSCL pull-scan to PNG. Lab hopper shuffles PNG pages before `ScanNext`.
+
+**Why:** Generate was not print. Capture needed a camera port without tallies. Hands still shuffle live paper.
+
+**How:** `print_ipp.py`, `paint_book_pdf`, capture `escl.py` / `hopper.py`. Device XML stays on the box.
+
+**Hash:** pending
+
 ## 2026-12-15 — Rebuild DuckDB from Fabric facts
 
 **What:** Empty DuckDB working tables are projected from a Fabric JSON export at boot. Published definitions and issued sheets carry YAML/book and payloads on the fact so they can rebuild.

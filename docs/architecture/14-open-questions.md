@@ -30,7 +30,7 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md). External citations
 - Public first-name and last-name frequencies (loose sex / ethnicity proxies).
 - CQRS: REST+JSON required; gRPC optional second binding. [04-cqrs.md](04-cqrs.md)
 - Mulligan is government; detection still publishes; bad actors pay. [10-audit-ops.md](10-audit-ops.md)
-- Physical shuffler at capture; virtual shuffler at count. [26-shufflers.md](26-shufflers.md)
+- Physical shuffler at capture; lab PNG feeder for tests; virtual shuffler at count. [26-shufflers.md](26-shufflers.md)
 - Emoji sequences: party slot, candidate slot, uniqueness slots; **official distinctive allow-list**; designer rejects lookalikes. [28-emoji-sequences.md](28-emoji-sequences.md)
 
 ## Still owed (must not be silent service defaults)
@@ -46,7 +46,7 @@ Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-gover
 
 **Ballot layout:** list → standard grid is locked ([07](07-ballot-production.md)). **Always paginate:** pack races onto each letter sheet, then continue. Contest membership and layout hints are **per precinct style**. Exact mm and typeface remain public knobs, not a silent Chromium pick. A later slice may let several precincts share one style id.
 
-**Later slice (capture, not registration):** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan `ImagingDriver`. [TWAIN Direct](https://twaindirect.org/) and IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) are optional twins. [08](08-capture.md). Physical CUPS/printer drivers are also later; this repo already caches style PNGs, overlays `U`, and **scrubs** public images from that style (`scrub_from_wire`). Dual-scan ingest and `RecordImageSubstitution` HTTP wait.
+**Capture slice (this repo):** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan `ImagingDriver` plus IPP/AirPrint `PrintDriver`. [TWAIN Direct](https://twaindirect.org/) and IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) remain optional twins. Dual-scan WireBallot agreement, `CommitImagePair`, and `RecordImageSubstitution` HTTP still wait. [08](08-capture.md).
 
 **Later slice (counting):** occupied write-in crops + pre-registered list + parallel human marking. Layout already emits the oval and `ZTE.WriteInBox`. Do not read handwriting in software. [09](09-counting.md). The occupancy PNG suite (`wire_fixtures.fixture_suite`) is the public box test; C++/Go/Rust copies consume it later.
 

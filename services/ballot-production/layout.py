@@ -640,6 +640,28 @@ def paint_png(face: dict, marked_option_ids: set[str] | None = None) -> bytes:
     return buf.getvalue()
 
 
+def paint_book_pdf(
+    book: dict, marked_option_ids: set[str] | None = None
+) -> bytes:
+    """One PDF page per letter face for IPP/AirPrint. Not the stacked PNG."""
+    faces = book.get("faces") or []
+    rasters = [
+        _render_face(f, marked_option_ids).convert("RGB") for f in faces
+    ]
+    if not rasters:
+        blank = Image.new("RGB", (WIDTH, HEIGHT), (255, 255, 255))
+        rasters = [blank]
+    buf = BytesIO()
+    rasters[0].save(
+        buf,
+        format="PDF",
+        resolution=float(DPI),
+        save_all=True,
+        append_images=rasters[1:],
+    )
+    return buf.getvalue()
+
+
 def paint_book_png(
     book: dict, marked_option_ids: set[str] | None = None
 ) -> bytes:

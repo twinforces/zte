@@ -14,7 +14,7 @@ Human API docs are generated from [openapi/zte-cqrs.yaml](openapi/zte-cqrs.yaml)
 
 ## Rules
 
-- No XML on the wire.
+- No XML on the CQRS wire. Device eSCL/IPP tickets may be XML.
 - ImagingDriver never accepts or returns NIST [CVR](https://doi.org/10.6028/NIST.SP.1500-103).
 - LedgerDriver has no hard-delete operation.
 - Times are UTC [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html).

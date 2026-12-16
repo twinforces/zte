@@ -14,5 +14,5 @@ Election definition (**not** VRI): `DefineContest` / `DefineOption` / `AssignSty
 
 Unnamed `DefineOption` (blank name) and query `NextCloneName` pick a line from the Elasticsearch 2.x comic-book `names.txt` (demo clone labels, not legal ballot names). `/official` has a Clone name button. Blank initiative/proposition titles and query `NextMeasureLine` pick a public-domain Shakespeare or poem line. `/official` has a Poem line button. `arbitrary_test_ballot` builds mixed office-and-measure specs.
 
-Not this slice: AirScan, canaries, scanners, live Fabric peers, real WebAuthn signature verify.
+Print: `PrintIssuedSheet` / `ListPrinters` / `GET /preview/ballot.pdf`. Capture (eSCL, hopper) is a separate service. Not this slice: canaries, dual-scan agreement, real WebAuthn signature verify.
 

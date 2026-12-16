@@ -39,11 +39,13 @@ if str(_BALLOT_PROD) not in sys.path:
 from layout import (
     layout_ballot,
     layout_style,
+    paint_book_pdf,
     paint_book_png,
     stamp_book,
     style_page_hash,
     style_page_png,
 )
+from print_ipp import MemoryPrintDriver, default_print_driver, pdf_sha256
 from sheet_sign import (
     ISSUE_KEY_ALG,
     ISSUE_KEY_PLACEHOLDER,
@@ -102,6 +104,7 @@ def create_app(
     *,
     fabric_gateway: str | None = None,
     fabric_driver: FabricLedgerDriver | None = None,
+    print_driver: MemoryPrintDriver | None = None,
 ) -> FastAPI:
     """Harness passes db_path only (DuckDB fake). Uvicorn uses runtime_app()."""
     ledger = Ledger(db_path)
@@ -112,8 +115,10 @@ def create_app(
         ledger.attach_fabric(driver)
         ledger.rebuild_from_fabric()
     ledger.ballot_issue_key = new_issue_key()
+    printer = print_driver or MemoryPrintDriver()
     app = FastAPI(title="ZTE registration")
     app.state.ledger = ledger
+    app.state.print_driver = printer
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -141,6 +146,7 @@ def create_app(
             "service": "registration",
             "ledger": "fabric" if ledger.fabric is not None else "duckdb",
             "fabric_version": FABRIC_VERSION if ledger.fabric is not None else None,
+            "print": type(printer).__name__,
         }
 
     @app.get("/preview/ballot.png")
@@ -162,6 +168,26 @@ def create_app(
             )
         book = _maybe_sign_book(ledger, book, printed_code or "U-PREVIEW")
         return Response(content=paint_book_png(book), media_type="image/png")
+
+    @app.get("/preview/ballot.pdf")
+    def preview_ballot_pdf(
+        printed_code: str | None = Query(default="U-PREVIEW"),
+        precinct_id: str | None = Query(default=None),
+        x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
+    ) -> Any:
+        """Print-ready letter PDF (one page per face). Not a CQRS command."""
+        if not ledger.seat_for_key(x_zte_actor_key_id):
+            return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+        spec = _ballot_spec(ledger, printed_code or "U-PREVIEW", precinct_id)
+        book, errors = layout_ballot(spec)
+        if errors:
+            return _err(
+                "layout_rejected",
+                "; ".join(e.get("code", "error") for e in errors),
+                400,
+            )
+        book = _maybe_sign_book(ledger, book, printed_code or "U-PREVIEW")
+        return Response(content=paint_book_pdf(book), media_type="application/pdf")
 
     @app.get("/export/ballot-definition.yaml")
     def export_ballot_definition_yaml(
@@ -209,6 +235,7 @@ def create_app(
             "SoftDeleteStyleContest",
             "PublishBallotDefinition",
             "IssueBallotSheet",
+            "PrintIssuedSheet",
         ):
             if not seat:
                 return _err("unknown_actor", "actor_key_id is not an enrolled seat", 401)
@@ -344,6 +371,29 @@ def create_app(
 
         if name in ELECTION_DEF_COMMANDS:
             return _gov_clerk(ledger, name, body, seat, idem)
+
+        if name == "PrintIssuedSheet":
+            if seat != GOV_SEAT:
+                return _err(
+                    "gov_required",
+                    "election definition needs the government seat",
+                    403,
+                )
+            printed = (body.get("printed_code") or "").strip()
+            if not printed:
+                return _err("missing_field", "body.printed_code required", 400)
+            printer_id = (body.get("printer_id") or "").strip() or "memory"
+            try:
+                rec = _print_issued(ledger, printer, printed, printer_id)
+            except KeyError:
+                return _err("unknown_sheet", "IssueBallotSheet first", 404)
+            except ValueError as e:
+                return _err("print_rejected", str(e), 400)
+            except RuntimeError as e:
+                return _err("print_failed", str(e), 409)
+            if idem:
+                ledger.remember_idempotency(idem, rec["ledger_tx_id"])
+            return _ok_cmd(rec["ledger_tx_id"], {"status": "accepted", **rec})
 
         return _err("unknown_command", f"no handler for {name}", 404)
 
@@ -608,6 +658,16 @@ def create_app(
             if not row:
                 return _err("not_published", "PublishBallotDefinition first", 404)
             return {"as_of": as_of, "body": row}
+        if name == "ListPrinters":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.PrinterList",
+                    "printers": printer.list_printers(),
+                },
+            }
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app
@@ -1128,6 +1188,51 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
     raise RuntimeError(f"cannot apply {command_name}")
 
 
+def _stamped_issued(ledger: Ledger, printed: str) -> dict:
+    row = ledger.con.execute(
+        """
+        SELECT precinct_id FROM issued_sheets WHERE printed_code = ?
+        """,
+        [printed],
+    ).fetchone()
+    if not row:
+        raise KeyError(printed)
+    precinct_id = row[0]
+    spec_pid = precinct_id if precinct_id != "official-preview" else None
+    spec = _ballot_spec(ledger, printed, spec_pid)
+    book, errors = layout_style(spec)
+    if errors:
+        raise RuntimeError("; ".join(e.get("code", "error") for e in errors))
+    assert book is not None
+    key = ledger.ballot_issue_key
+    if key is None:
+        raise RuntimeError("no ballot issue key")
+    return stamp_book(book, printed, issue_key=key)
+
+
+def _print_issued(
+    ledger: Ledger, printer: MemoryPrintDriver, printed: str, printer_id: str
+) -> dict:
+    stamped = _stamped_issued(ledger, printed)
+    pdf = paint_book_pdf(stamped)
+    rec = printer.submit_pdf(printer_id, pdf, job_name=f"zte-{printed[:8]}")
+    tx = ledger.append_fact(
+        "ZTE.PrintJob",
+        {
+            "@type": "ZTE.PrintJob",
+            "printed_code": printed,
+            "printer_id": rec["printer_id"],
+            "pdf_sha256": rec["pdf_sha256"],
+            "pages": rec["pages"],
+            "job_id": rec["job_id"],
+        },
+    )
+    rec["ledger_tx_id"] = tx
+    rec["printed_code"] = printed
+    rec["pdf_sha256"] = rec.get("pdf_sha256") or pdf_sha256(pdf)
+    return rec
+
+
 def _list_contests(ledger: Ledger) -> list[dict]:
     contests = []
     rows = ledger.con.execute(
@@ -1373,8 +1478,10 @@ def runtime_app() -> FastAPI:
     backend = os.environ.get("ZTE_LEDGER", "fabric")
     if backend == "fabric":
         gw = os.environ.get("ZTE_FABRIC_GATEWAY", "http://127.0.0.1:7474")
-        return create_app(db_path, fabric_gateway=gw)
-    return create_app(db_path)
+        return create_app(
+            db_path, fabric_gateway=gw, print_driver=default_print_driver()
+        )
+    return create_app(db_path, print_driver=default_print_driver())
 
 
 app = runtime_app()
