@@ -8,7 +8,7 @@
 
 **How:** `NotificationDriver`; `pytest tests/harness/test_notification.py`.
 
-**Hash:** pending
+**Hash:** `82055c68694e5d42a31232003c64e9ad745f2101`
 
 ## Live Fabric peer harness (skip if down) (active)
 

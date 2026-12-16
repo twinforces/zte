@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/notification/notify.py`; `pytest tests/harness/test_notification.py`.
 
-**Hash:** pending
+**Hash:** `82055c68694e5d42a31232003c64e9ad745f2101`
 
 ## 2026-12-16 — Live Fabric peer harness (skip if down)
 
