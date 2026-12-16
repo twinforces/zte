@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Contest fields `write_in`, `break_before`, `keep_together`, `group`, `divider_after`; `ZTE.WriteInBox`; `/official` checkboxes. Counting UI deferred.
 
-**Hash:** pending
+**Hash:** `fb6d1c84f57074c3e3dd03578347ec699bf798c5`
 
 ## 2026-12-15 — Always paginate the ballot face
 

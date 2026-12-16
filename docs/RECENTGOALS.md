@@ -8,7 +8,7 @@
 
 **How:** `layout.py` `_with_write_ins` / `_pack_pages`; `/official` Allow write-in and sheet hints.
 
-**Hash:** pending
+**Hash:** `fb6d1c84f57074c3e3dd03578347ec699bf798c5`
 
 ## Always paginate ballot faces (active)
 
