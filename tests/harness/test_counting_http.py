@@ -286,6 +286,22 @@ def test_flipped_occupancy_is_detected_no_average() -> None:
     assert occ.json()["code"] == "counter_disagreement"
 
 
+def test_counter_disagreement_query_meter_omits_set_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    _cmd(client, "RecordCounterReport", _report("cpp"))
+    _cmd(client, "RecordCounterReport", _report("go"))
+    third = _cmd(client, "RecordCounterReport", _report("rust", flip=True))
+    assert third.status_code == 409
+    listed = client.get("/queries/CounterDisagreement", params={"id": "set-1"})
+    assert listed.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "query.CounterDisagreement" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-1" not in blob
+    assert "U-FIX-1" not in blob
+
+
 def test_disagreement_publishes_detection_not_wires() -> None:
     bb = MemoryBulletinBoard()
     client = TestClient(_create_app()(bulletin=bb))

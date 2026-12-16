@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — CounterDisagreement query meter omits set id
+
+**What:** `GET /queries/CounterDisagreement?id=` records `query.CounterDisagreement`. The set id is not a tag.
+
+**Why:** Triple splits must not fan out per image set.
+
+**How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RLAPaperDisagreement query meter omits ids
 
 **What:** `GET /queries/RLAPaperDisagreement?id=` records `query.RLAPaperDisagreement`. Sample and ballot ids are not tags.

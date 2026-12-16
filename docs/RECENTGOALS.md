@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## CounterDisagreement query meter omits set id (active)
+
+**What:** CounterDisagreement query timers omit the set id.
+
+**Why:** A series per split set hides the office-wide rate.
+
+**How:** `query.CounterDisagreement`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## RLAPaperDisagreement query meter omits ids (active)
 
 **What:** RLAPaperDisagreement query timers omit sample and ballot ids.
