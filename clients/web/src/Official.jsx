@@ -74,6 +74,7 @@ export default function Official() {
   const [contests, setContests] = useState([]);
   const [preview, setPreview] = useState(null);
   const [ballotPng, setBallotPng] = useState(null);
+  const [ballotPrecinct, setBallotPrecinct] = useState("p1");
 
   const note = (msg) => setLog(String(msg));
 
@@ -97,12 +98,16 @@ export default function Official() {
 
   const refreshBallot = useCallback(async () => {
     try {
-      const face = await getQuery("BallotFacePreview", { printed_code: "U-PREVIEW" }, actor);
+      const q = { printed_code: "U-PREVIEW", precinct_id: ballotPrecinct };
+      const face = await getQuery("BallotFacePreview", q, actor);
       setPreview(face);
-      const r = await fetch("/preview/ballot.png?printed_code=U-PREVIEW", {
+      const r = await fetch(
+        `/preview/ballot.png?printed_code=U-PREVIEW&precinct_id=${encodeURIComponent(ballotPrecinct)}`,
+        {
         cache: "no-store",
         headers: { "X-ZTE-Actor-Key-Id": actor },
-      });
+      },
+      );
       if (!r.ok) {
         setBallotPng((prev) => {
           if (prev) URL.revokeObjectURL(prev);
@@ -125,7 +130,7 @@ export default function Official() {
       });
       note(e.message);
     }
-  }, [actor]);
+  }, [actor, ballotPrecinct]);
 
   useEffect(() => {
     refreshPending();
@@ -218,6 +223,23 @@ export default function Official() {
       });
       note(`option ${r.status} ${r.option_id}`);
       await refreshContests();
+    } catch (e) {
+      note(e.message);
+    }
+  }
+
+  async function onAssignStyle(contestId) {
+    try {
+      const r = await postCommand("AssignStyleContest", actor, {
+        precinct_id: ballotPrecinct,
+        contest_id: contestId,
+        break_before: contestBreakBefore,
+        keep_together: contestKeepTogether,
+        group: contestGroup || undefined,
+        divider_after: contestDividerAfter,
+      });
+      note(`style ${r.status} ${ballotPrecinct} ${r.assignment_id}`);
+      await refreshBallot();
     } catch (e) {
       note(e.message);
     }
@@ -418,14 +440,24 @@ export default function Official() {
       <section className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-medium">Ballot definition</h2>
-          <button type="button" className="text-sm text-slate-400" onClick={refreshBallot}>
-            Refresh face
-          </button>
+          <div className="flex items-center gap-2">
+            <input
+              className="w-28 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
+              placeholder="precinct"
+              value={ballotPrecinct}
+              onChange={(e) => setBallotPrecinct(e.target.value)}
+            />
+            <button type="button" className="text-sm text-slate-400" onClick={refreshBallot}>
+              Refresh face
+            </button>
+          </div>
         </div>
         <p className="text-sm text-slate-400">
           Not the voter roll. Government seat only. Layout packs as many races as will fit on
-          each letter sheet, then paginates. Write-in ovals are occupancy; handwriting is a
-          later count crop, not optical character recognition. Other seats get 403.
+          each letter sheet, then paginates. Local measures belong on some precincts only, so
+          hints and pagination are per precinct style. Write-in ovals are occupancy;
+          handwriting is a later count crop, not optical character recognition. Other seats get
+          403.
         </p>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-3">
@@ -445,6 +477,15 @@ export default function Official() {
                 </span>
                 <span className="block font-mono text-xs text-slate-500">{c.id}</span>
               </button>
+              {c.valid && (
+                <button
+                  type="button"
+                  className="mt-2 text-xs text-emerald-400"
+                  onClick={() => onAssignStyle(c.id)}
+                >
+                  Put on {ballotPrecinct}
+                </button>
+              )}
               <ul className="mt-1 text-slate-300">
                 {(c.options || []).map((o) => (
                   <li key={o.id}>

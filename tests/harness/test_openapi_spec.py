@@ -23,6 +23,8 @@ IMPLEMENTED_COMMANDS = {
     "DefineOption",
     "SoftDeleteContest",
     "SoftDeleteOption",
+    "AssignStyleContest",
+    "SoftDeleteStyleContest",
 }
 IMPLEMENTED_QUERIES = {
     "PersonalStatus",
@@ -33,6 +35,7 @@ IMPLEMENTED_QUERIES = {
     "FirstNameFrequencies",
     "ListPendingProposals",
     "ListContests",
+    "ListBallotStyles",
     "BallotFacePreview",
 }
 FORBIDDEN_IN_SPEC = {"HardDelete", "HardDeleteVoter", "PurgeVoter", "EraseVoter"}

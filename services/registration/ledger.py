@@ -114,6 +114,17 @@ class Ledger:
               valid BOOLEAN NOT NULL,
               created_at VARCHAR NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS style_contests (
+              id VARCHAR PRIMARY KEY,
+              precinct_id VARCHAR NOT NULL,
+              contest_id VARCHAR NOT NULL,
+              break_before BOOLEAN,
+              keep_together BOOLEAN,
+              group_label VARCHAR,
+              divider_after BOOLEAN,
+              valid BOOLEAN NOT NULL,
+              created_at VARCHAR NOT NULL
+            );
             """
         )
         for seat_id, label in BOOTSTRAP_SEATS:

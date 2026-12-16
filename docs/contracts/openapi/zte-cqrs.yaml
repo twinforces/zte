@@ -13,8 +13,10 @@ info:
     GET /preview/ballot.png is a clerk raster of the current definition, not a
     CQRS command. Geometry still comes from BallotFacePreview / layout_ballot.
     Preview stacks every paginated letter face. Layout packs races to save paper.
-    DefineContest / DefineOption / SoftDeleteContest / SoftDeleteOption are
-    government clerk commands (gov seat only), not 3-of-5.
+    DefineContest / DefineOption / SoftDeleteContest / SoftDeleteOption /
+    AssignStyleContest / SoftDeleteStyleContest are government clerk commands
+    (gov seat only), not 3-of-5. Layout hints and contest membership are per
+    precinct ballot style; catalog contests hold defaults.
   contact:
     name: twinforces/zte
 servers:
@@ -34,6 +36,7 @@ paths:
       description: >
         Clerk-facing human artifact. Actor header required. Empty definition
         still paints fiducials and QR of printed_code. Not a second CQRS dialect.
+        Optional precinct_id selects that precinct's contest list and hints.
       operationId: previewBallotPng
       parameters:
         - in: query
@@ -42,6 +45,11 @@ paths:
             type: string
             default: U-PREVIEW
           description: Paper unique U encoded in the QR
+        - in: query
+          name: precinct_id
+          schema:
+            type: string
+          description: Ballot style key. Local measures live on some precincts only.
         - in: header
           name: X-ZTE-Actor-Key-Id
           required: true
@@ -83,6 +91,8 @@ paths:
               - DefineOption
               - SoftDeleteContest
               - SoftDeleteOption
+              - AssignStyleContest
+              - SoftDeleteStyleContest
               - RecordCanaryClaim
               - RevealCanary
               - CommitTestBallot
@@ -132,6 +142,7 @@ paths:
               - FirstNameFrequencies
               - ListPendingProposals
               - ListContests
+              - ListBallotStyles
               - BallotFacePreview
               - ImageSet
               - CounterAgreement

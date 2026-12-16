@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Layout hints per precinct style
+
+**What:** `AssignStyleContest` puts a catalog race on a precinct. Local measures need not appear everywhere. Hint overrides live on that assignment.
+
+**Why:** A city levy changes pagination. One county-wide page-break list cannot typeset every ballot.
+
+**How:** `style_contests`; preview and PNG take `precinct_id`; `/official` Put on precinct.
+
+**Hash:** pending
+
 ## 2026-12-15 — Write-ins and layout hints
 
 **What:** Optional write-in oval plus handwriting crop. Clerk hints: start on a new sheet, keep contest together, group header, divider after.

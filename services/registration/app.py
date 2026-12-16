@@ -44,7 +44,14 @@ SPEC_PATH = (
 M = 3
 GOV_SEAT = "gov"
 ELECTION_DEF_COMMANDS = frozenset(
-    {"DefineContest", "DefineOption", "SoftDeleteContest", "SoftDeleteOption"}
+    {
+        "DefineContest",
+        "DefineOption",
+        "SoftDeleteContest",
+        "SoftDeleteOption",
+        "AssignStyleContest",
+        "SoftDeleteStyleContest",
+    }
 )
 HARD_DELETE_NAMES = {
     "HardDelete",
@@ -99,12 +106,13 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
     @app.get("/preview/ballot.png")
     def preview_ballot_png(
         printed_code: str | None = Query(default="U-PREVIEW"),
+        precinct_id: str | None = Query(default=None),
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
         """Clerk raster of the current election definition. Not a CQRS command."""
         if not ledger.seat_for_key(x_zte_actor_key_id):
             return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
-        spec = _ballot_spec(ledger, printed_code or "U-PREVIEW")
+        spec = _ballot_spec(ledger, printed_code or "U-PREVIEW", precinct_id)
         book, errors = layout_ballot(spec)
         if errors:
             return _err(
@@ -143,6 +151,8 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
             "DefineOption",
             "SoftDeleteContest",
             "SoftDeleteOption",
+            "AssignStyleContest",
+            "SoftDeleteStyleContest",
         ):
             if not seat:
                 return _err("unknown_actor", "actor_key_id is not an enrolled seat", 401)
@@ -459,10 +469,20 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
                     "contests": _list_contests(ledger),
                 },
             }
+        if name == "ListBallotStyles":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.BallotStyleList",
+                    "styles": _list_ballot_styles(ledger, precinct_id),
+                },
+            }
         if name == "BallotFacePreview":
             if not ledger.seat_for_key(x_zte_actor_key_id):
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
-            spec = _ballot_spec(ledger, printed_code or "U-PREVIEW")
+            spec = _ballot_spec(ledger, printed_code or "U-PREVIEW", precinct_id)
             book, errors = layout_ballot(spec)
             if errors:
                 return _err(
@@ -535,9 +555,22 @@ def _validate_election_def(ledger: Ledger, command_name: str, body: dict) -> Any
         ).fetchone()
         if not exists:
             return _err("no_contest", "contest_id is not an accepted contest", 400)
-    if command_name in ("SoftDeleteContest", "SoftDeleteOption") and not body.get(
-        "record_id"
-    ):
+    if command_name == "AssignStyleContest":
+        if not body.get("precinct_id"):
+            return _err("missing_field", "body.precinct_id required", 400)
+        if not body.get("contest_id"):
+            return _err("missing_field", "body.contest_id required", 400)
+        exists = ledger.con.execute(
+            "SELECT id FROM contests WHERE id = ? AND valid = TRUE",
+            [body["contest_id"]],
+        ).fetchone()
+        if not exists:
+            return _err("no_contest", "contest_id is not an accepted contest", 400)
+    if command_name in (
+        "SoftDeleteContest",
+        "SoftDeleteOption",
+        "SoftDeleteStyleContest",
+    ) and not body.get("record_id"):
         return _err("missing_field", "body.record_id required", 400)
     return None
 
@@ -773,6 +806,71 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             },
         )
         return tx, {"record_id": rid}
+    if command_name == "AssignStyleContest":
+        precinct_id = body["precinct_id"]
+        contest_id = body["contest_id"]
+        hints = (
+            _optional_bool(body, "break_before"),
+            _optional_bool(body, "keep_together"),
+            body.get("group") if "group" in body else None,
+            _optional_bool(body, "divider_after"),
+        )
+        existing = ledger.con.execute(
+            """
+            SELECT id FROM style_contests
+            WHERE precinct_id = ? AND contest_id = ? AND valid = TRUE
+            """,
+            [precinct_id, contest_id],
+        ).fetchone()
+        now = utc_now()
+        if existing:
+            sid = existing[0]
+            ledger.con.execute(
+                """
+                UPDATE style_contests
+                SET break_before = ?, keep_together = ?, group_label = ?,
+                    divider_after = ?
+                WHERE id = ?
+                """,
+                [*hints, sid],
+            )
+        else:
+            sid = uuidv7()
+            ledger.con.execute(
+                """
+                INSERT INTO style_contests (
+                  id, precinct_id, contest_id, break_before, keep_together,
+                  group_label, divider_after, valid, created_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, TRUE, ?)
+                """,
+                [sid, precinct_id, contest_id, *hints, now],
+            )
+        tx = ledger.append_fact(
+            "ZTE.AssignStyleContest",
+            {
+                "@type": "ZTE.AssignStyleContest",
+                "assignment_id": sid,
+                **body,
+            },
+        )
+        return tx, {"assignment_id": sid, "precinct_id": precinct_id}
+    if command_name == "SoftDeleteStyleContest":
+        rid = body["record_id"]
+        ledger.con.execute(
+            "UPDATE style_contests SET valid = FALSE WHERE id = ?", [rid]
+        )
+        tx = ledger.append_fact(
+            "ZTE.SoftDeleteAttribution",
+            {
+                "@type": "ZTE.SoftDeleteAttribution",
+                "record_id": rid,
+                "kind": "style_contest",
+                "valid": False,
+                "at": utc_now(),
+            },
+        )
+        return tx, {"record_id": rid}
     raise RuntimeError(f"cannot apply {command_name}")
 
 
@@ -821,46 +919,131 @@ def _list_contests(ledger: Ledger) -> list[dict]:
     return contests
 
 
-def _ballot_spec(ledger: Ledger, printed_code: str) -> dict:
-    contests = []
-    party_glyph: dict[str, str] = {}
-    for c in _list_contests(ledger):
-        if not c["valid"]:
+def _optional_bool(body: dict, key: str) -> bool | None:
+    if key not in body:
+        return None
+    return bool(body[key])
+
+
+def _merged_hint(override, catalog):
+    if override is None:
+        return catalog
+    return override
+
+
+def _layout_contest(c: dict, over: dict | None = None) -> dict | None:
+    options = []
+    for o in c["options"]:
+        if not o["valid"]:
             continue
-        options = []
-        for o in c["options"]:
-            if not o["valid"]:
+        options.append(
+            {
+                "id": o["id"],
+                "name": o["name"],
+                "party_id": o["party_id"],
+                "sequence": o["sequence"],
+            }
+        )
+    if not options and not c.get("write_in"):
+        return None
+    over = over or {}
+    return {
+        "id": c["id"],
+        "name": c["name"],
+        "kind": c["kind"],
+        "vote_for": c.get("vote_for") or 1,
+        "write_in": c.get("write_in"),
+        "break_before": _merged_hint(over.get("break_before"), c.get("break_before")),
+        "keep_together": _merged_hint(
+            over.get("keep_together"), c.get("keep_together")
+        ),
+        "group": _merged_hint(over.get("group"), c.get("group")),
+        "divider_after": _merged_hint(over.get("divider_after"), c.get("divider_after")),
+        "options": options,
+    }
+
+
+def _style_assignments(ledger: Ledger, precinct_id: str) -> list[dict]:
+    rows = ledger.con.execute(
+        """
+        SELECT id, contest_id, break_before, keep_together, group_label,
+               divider_after
+        FROM style_contests
+        WHERE precinct_id = ? AND valid = TRUE
+        ORDER BY created_at
+        """,
+        [precinct_id],
+    ).fetchall()
+    return [
+        {
+            "id": r[0],
+            "contest_id": r[1],
+            "break_before": r[2],
+            "keep_together": r[3],
+            "group": r[4],
+            "divider_after": r[5],
+        }
+        for r in rows
+    ]
+
+
+def _list_ballot_styles(ledger: Ledger, precinct_id: str | None) -> list[dict]:
+    if precinct_id:
+        precincts = [precinct_id]
+    else:
+        rows = ledger.con.execute(
+            """
+            SELECT DISTINCT precinct_id FROM style_contests
+            WHERE valid = TRUE ORDER BY precinct_id
+            """
+        ).fetchall()
+        precincts = [r[0] for r in rows]
+    return [
+        {
+            "precinct_id": pid,
+            "ballot_style_id": pid,
+            "assignments": _style_assignments(ledger, pid),
+        }
+        for pid in precincts
+    ]
+
+
+def _ballot_spec(
+    ledger: Ledger, printed_code: str, precinct_id: str | None = None
+) -> dict:
+    catalog = [c for c in _list_contests(ledger) if c["valid"]]
+    by_id = {c["id"]: c for c in catalog}
+    party_glyph: dict[str, str] = {}
+    contests: list[dict] = []
+    assigned = _style_assignments(ledger, precinct_id) if precinct_id else []
+    if assigned:
+        source = []
+        for row in assigned:
+            c = by_id.get(row["contest_id"])
+            if not c:
                 continue
-            options.append(
-                {
-                    "id": o["id"],
-                    "name": o["name"],
-                    "party_id": o["party_id"],
-                    "sequence": o["sequence"],
-                }
-            )
+            laid = _layout_contest(c, row)
+            if laid:
+                source.append(laid)
+        contests = source
+        style_id = precinct_id
+        title = f"Official preview · {precinct_id}"
+    else:
+        for c in catalog:
+            laid = _layout_contest(c)
+            if laid:
+                contests.append(laid)
+        style_id = precinct_id or "official-preview"
+        title = "Official preview" if not precinct_id else f"Official preview · {precinct_id}"
+    for laid in contests:
+        for o in laid["options"]:
             seq = o["sequence"]
             if o["party_id"] and seq:
                 party_glyph.setdefault(o["party_id"], seq[0])
-        if options or c.get("write_in"):
-            contests.append(
-                {
-                    "id": c["id"],
-                    "name": c["name"],
-                    "kind": c["kind"],
-                    "vote_for": c.get("vote_for") or 1,
-                    "write_in": c.get("write_in"),
-                    "break_before": c.get("break_before"),
-                    "keep_together": c.get("keep_together"),
-                    "group": c.get("group"),
-                    "divider_after": c.get("divider_after"),
-                    "options": options,
-                }
-            )
     return {
-        "ballot_style_id": "official-preview",
+        "ballot_style_id": style_id,
         "printed_code": printed_code,
-        "title": "Official preview",
+        "title": title,
         "party_glyph": party_glyph,
         "contests": contests,
     }

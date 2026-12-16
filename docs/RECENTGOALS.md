@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Layout hints per precinct (active)
+
+**What:** Ballot style keyed by precinct. Catalog contests plus per-style membership and hint overrides.
+
+**Why:** Local initiatives change what fits on a sheet.
+
+**How:** `AssignStyleContest`; `ListBallotStyles`; preview `precinct_id`.
+
+**Hash:** pending
+
 ## Write-ins and layout hints (active)
 
 **What:** Write-in occupancy oval and handwriting crop. Layout hints on the contest list.

@@ -156,6 +156,120 @@ def test_write_in_contest_previews_without_named_options(client: TestClient) -> 
     assert len(boxes) == 1
 
 
+def test_local_measure_and_hints_are_per_precinct(client: TestClient) -> None:
+    mayor = commit_cmd(
+        client,
+        "DefineContest",
+        {"name": "Mayor", "kind": "candidate_office", "vote_for": 1},
+    )["contest_id"]
+    commit_cmd(
+        client,
+        "DefineOption",
+        {
+            "contest_id": mayor,
+            "name": "Dan Sullivan",
+            "party_id": "a",
+            "sequence": ["🦊", "💀"],
+        },
+    )
+    commit_cmd(
+        client,
+        "DefineOption",
+        {
+            "contest_id": mayor,
+            "name": "Ada Lovelace",
+            "party_id": "a",
+            "sequence": ["🦊", "🎃"],
+        },
+    )
+    parks = commit_cmd(
+        client,
+        "DefineContest",
+        {"name": "Parks levy", "kind": "initiative", "vote_for": 1},
+    )["contest_id"]
+    commit_cmd(
+        client,
+        "DefineOption",
+        {
+            "contest_id": parks,
+            "name": "Yes",
+            "party_id": "measure",
+            "sequence": ["🔑", "🏁"],
+        },
+    )
+    commit_cmd(
+        client,
+        "DefineOption",
+        {
+            "contest_id": parks,
+            "name": "No",
+            "party_id": "measure",
+            "sequence": ["🔑", "🚂"],
+        },
+    )
+    denied = cmd(
+        client,
+        "AssignStyleContest",
+        "party-a",
+        {"precinct_id": "p-city", "contest_id": mayor},
+    )
+    assert denied.status_code == 403
+    commit_cmd(
+        client,
+        "AssignStyleContest",
+        {"precinct_id": "p-city", "contest_id": mayor},
+    )
+    commit_cmd(
+        client,
+        "AssignStyleContest",
+        {
+            "precinct_id": "p-city",
+            "contest_id": parks,
+            "break_before": True,
+        },
+    )
+    commit_cmd(
+        client,
+        "AssignStyleContest",
+        {"precinct_id": "p-rural", "contest_id": mayor},
+    )
+    city = client.get(
+        "/queries/BallotFacePreview",
+        params={"printed_code": "U-CITY", "precinct_id": "p-city"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    rural = client.get(
+        "/queries/BallotFacePreview",
+        params={"printed_code": "U-RURAL", "precinct_id": "p-rural"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert city.status_code == 200, city.text
+    assert rural.status_code == 200, rural.text
+    city_book = city.json()["body"]
+    rural_book = rural.json()["body"]
+    city_ids = {
+        r["contest_id"]
+        for f in city_book["faces"]
+        for r in f["selection_regions"]
+    }
+    rural_ids = {
+        r["contest_id"]
+        for f in rural_book["faces"]
+        for r in f["selection_regions"]
+    }
+    assert city_ids == {mayor, parks}
+    assert rural_ids == {mayor}
+    assert city_book["page_count"] == 2
+    assert rural_book["page_count"] == 1
+    assert city_book["ballot_style_id"] == "p-city"
+    styles = client.get(
+        "/queries/ListBallotStyles",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    ).json()["body"]["styles"]
+    precincts = {s["precinct_id"] for s in styles}
+    assert precincts == {"p-city", "p-rural"}
+
+
 def test_option_requires_accepted_contest(client: TestClient) -> None:
     r = cmd(
         client,
