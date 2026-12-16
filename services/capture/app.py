@@ -21,6 +21,7 @@ from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, utc_now
 from object_store import MemoryObjectStore, sha256_hex
 from qr_read import read_printed_code
+from stray import detect_stray
 from wire_read import DEFAULT_FILL, png_to_wire, wires_agree
 
 SPEC_PATH = (
@@ -38,6 +39,7 @@ def try_commit_pair(
     store: MemoryObjectStore,
     commitments: list,
     disagreements: list,
+    strays: list | None = None,
     *,
     sha_a: str,
     sha_b: str,
@@ -89,7 +91,14 @@ def try_commit_pair(
         "wire": wire_a,
     }
     commitments.append(commit)
-    return {"ok": True, "body": commit}
+    found = []
+    for sha, png in ((sha_a, png_a), (sha_b, png_b)):
+        ev = detect_stray(png, book, ua, png_sha256=sha)
+        if ev:
+            found.append(ev)
+            if strays is not None:
+                strays.append(ev)
+    return {"ok": True, "body": commit, "stray_marks": found}
 
 
 def _err(code: str, message: str, status: int) -> JSONResponse:
@@ -114,6 +123,7 @@ def create_app(
     app.state.captures: list[dict] = []
     app.state.commitments: list[dict] = []
     app.state.disagreements: list[dict] = []
+    app.state.strays: list[dict] = []
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -241,6 +251,7 @@ def create_app(
                     store,
                     app.state.commitments,
                     app.state.disagreements,
+                    app.state.strays,
                     sha_a=sha_a,
                     sha_b=sha_b,
                     book=book,
@@ -262,7 +273,12 @@ def create_app(
                         "body": out["body"],
                     },
                 )
-            return {"accepted": True, "status": "accepted", "body": out["body"]}
+            return {
+                "accepted": True,
+                "status": "accepted",
+                "body": out["body"],
+                "stray_marks": out.get("stray_marks") or [],
+            }
         if name == "PairScanPasses":
             book = body.get("book")
             a_list = body.get("png_sha256s_a") or []
@@ -296,6 +312,7 @@ def create_app(
                     store,
                     app.state.commitments,
                     app.state.disagreements,
+                    app.state.strays,
                     sha_a=sha,
                     sha_b=sha_b,
                     book=book,
@@ -346,6 +363,7 @@ def create_app(
                     "@type": "ZTE.ImageSet",
                     "commitments": list(app.state.commitments),
                     "disagreements": list(app.state.disagreements),
+                    "stray_marks": list(app.state.strays),
                 }
             }
         return _err("unknown_query", f"no handler for {name}", 404)

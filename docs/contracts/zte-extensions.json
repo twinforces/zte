@@ -567,6 +567,7 @@
         "@type": { "const": "ZTE.StrayMarkEvent" },
         "png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
         "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "extra_pixels": { "type": "integer", "minimum": 0, "description": "Dark pixels outside ovals/write-in crops versus the empty style page. Below 144 (~1 mm² at 300 dpi) is dust, not an event." },
         "note": { "type": "string", "description": "Ink outside selection regions; none allowed" }
       }
     },

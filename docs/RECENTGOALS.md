@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Stray marks (active)
+
+**What:** Ink outside ovals, write-in crops, and the QR strip is `ZTE.StrayMarkEvent`. Dual-scan still commits boxes.
+
+**Why:** Kitchen test includes a margin sharpie. Dust is not an election. Cropping the camera PNG is forbidden.
+
+**How:** `services/capture/stray.py`; `CommitImagePair` / `ImageSet`; `tests/harness/test_stray_marks.py`. Floor 144 px.
+
+**Hash:** pending
+
 ## Sharpie occupancy (active)
 
 **What:** An X or a light blob in the oval is `mark` at the 10% fill knob.

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Stray ink is an event, not a crop
+
+**What:** Extra ink outside selection regions records `ZTE.StrayMarkEvent`. Boxes still commit. Sub-millimeter dust is ignored.
+
+**Why:** The kitchen pile will have a margin scribble. Software must shout, not erase the original PNG.
+
+**How:** `stray.detect_stray` vs empty style with ovals/write-in/QR masked; `STRAY_MIN_PIXELS` 144.
+
+**Hash:** pending
+
 ## 2026-12-15 — X and light blob count as marks
 
 **What:** Wire read treats a cross or a small ink blob in the oval as `mark` at 10% fill.

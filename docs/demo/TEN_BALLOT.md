@@ -7,7 +7,7 @@ This is not a live election. Paper is still ground truth. Software only records 
 ## What you do
 
 1. Stand up an election definition (or the demo seed) and **print ten issued sheets**.
-2. Mark them with a sharpie. Mix it: empty, light tick, heavy fill, X, scribble in the oval, one stray mark outside if you want a detection later.
+2. Mark them with a sharpie. Mix it: empty, light tick, heavy fill, X, scribble **in the oval**, and at least **one stray mark outside** ovals and write-in crops (margin scribble). Write-in crop ink is a write-in, not a stray.
 3. Scan pass A: each sheet **right way up** (square fiducial upper-left).
 4. Shuffle the ten by hand.
 5. Scan pass B: each sheet **the wrong way** (upside down on the glass is the main case).
@@ -20,6 +20,7 @@ This is not a live election. Paper is still ground truth. Software only records 
 - Read `U` from the QR, not from a typed field.
 - `PairScanPasses` matches pass A to pass B by `U`.
 - Dual-scan commits boxes, not pixels. Light sharpie vs heavy sharpie on the same oval should still be `mark` at the 10% fill knob.
+- Ink outside ovals, write-in crops, and the QR strip is `ZTE.StrayMarkEvent`. Sensor dust below ~1 mm² is ignored. Stray does **not** 409 the pair; the boxes still commit. Mulligan is a government decision.
 
 ## Commands
 
