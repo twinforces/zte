@@ -25,6 +25,10 @@ if str(_OBS) not in sys.path:
     sys.path.insert(0, str(_OBS))
 from gelf import from_env as log_from_env
 from observability import from_env as obs_from_env, observe_http
+_NOTIFY = Path(__file__).resolve().parents[1] / "notification"
+if str(_NOTIFY) not in sys.path:
+    sys.path.insert(0, str(_NOTIFY))
+from notify import NullNotificationDriver, observe_notify
 _BB = Path(__file__).resolve().parents[1] / "bulletin-board"
 if str(_BB) not in sys.path:
     sys.path.insert(0, str(_BB))
@@ -47,6 +51,16 @@ HARD_DELETE_NAMES = {
     "PurgeVoter",
     "EraseVoter",
 }
+
+
+def _official_alert(notify: Any, kind: str) -> None:
+    try:
+        notify.send(
+            "official",
+            {"@type": "ZTE.OfficialAlert", "kind": kind, "at": utc_now()},
+        )
+    except Exception:
+        return
 
 
 def try_commit_pair(
@@ -169,6 +183,7 @@ def create_app(
     observability: Any | None = None,
     bulletin: Any | None = None,
     log: Any | None = None,
+    notification_driver: Any | None = None,
 ) -> FastAPI:
     obs = observability if observability is not None else obs_from_env()
     logsink = log if log is not None else log_from_env()
@@ -183,6 +198,8 @@ def create_app(
         note_commitment = from_env()
     board = bulletin if bulletin is not None else MemoryBulletinBoard()
     board = observe_board(board, obs)
+    notify = notification_driver or NullNotificationDriver()
+    notify = observe_notify(notify, obs)
     app = FastAPI(title="ZTE capture")
     app.state.store = store
     app.state.hopper = hopper
@@ -191,6 +208,7 @@ def create_app(
     app.state.observability = obs
     app.state.log = logsink
     app.state.bulletin = board
+    app.state.notification = notify
     app.state.captures: list[dict] = []
     app.state.commitments: list[dict] = []
     app.state.disagreements: list[dict] = []
@@ -223,6 +241,7 @@ def create_app(
             "commitments": len(app.state.commitments),
             "observability": type(obs).__name__,
             "bulletin": type(board).__name__,
+            "notification": type(getattr(notify, "inner", notify)).__name__,
         }
 
     @app.middleware("http")
@@ -387,6 +406,7 @@ def create_app(
                         if k in rec
                     }
                 )
+                _official_alert(notify, "disagreement")
                 return JSONResponse(
                     status_code=409,
                     content={
@@ -469,6 +489,8 @@ def create_app(
                     pair_id=u,
                     issue_public_key_hex=pub,
                 )
+                if not out["ok"]:
+                    _official_alert(notify, "disagreement")
                 apply_note(app.state.note_commitment, out)
                 committed.append(out)
             return {

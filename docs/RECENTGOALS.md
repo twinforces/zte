@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Scan disagreement alerts omit pair ids (active)
+
+**What:** Capture sends an official disagreement push without pair ids on the meter.
+
+**Why:** Dual-scan mismatch is EEL-derived, not a CVR in a notification.
+
+**How:** `create_app(notification_driver=)`; `pytest tests/harness/test_dual_scan.py`.
+
+**Hash:** pending
+
 ## Counting official alerts omit set ids (active)
 
 **What:** Counting sends official mulligan and disagreement pushes without set ids on the meter.

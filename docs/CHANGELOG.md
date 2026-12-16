@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Scan disagreement alerts omit pair ids
+
+**What:** Dual-scan mismatch sends `ZTE.OfficialAlert` `disagreement`. Payload has no pair id or PNG sha. Meters stay `send.NotificationDriver`. Push failure does not unwind.
+
+**Why:** Cameras that disagree must shout. A series per sheet hides the office-wide rate.
+
+**How:** `_official_alert` on `CommitImagePair` / `PairScanPasses`; `pytest tests/harness/test_dual_scan.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Counting official alerts omit set ids
 
 **What:** `TriggerMulligan` and counter disagreement send `ZTE.OfficialAlert` (`mulligan` / `disagreement`). Payload has no set or ballot ids. Meters stay `send.NotificationDriver`. Push failure does not unwind.

@@ -160,6 +160,44 @@ def test_commit_image_pair_http() -> None:
     assert listed["commitments"][0]["png_sha256"] != listed["commitments"][0]["png_sha256_b"]
 
 
+def test_scan_disagreement_official_alert_omits_pair_id() -> None:
+    from observability import MemoryObservabilityDriver
+    from notify import MemoryNotificationDriver
+
+    create_app = _capture_create_app()
+    obs = MemoryObservabilityDriver()
+    inner = MemoryNotificationDriver()
+    client = TestClient(create_app(observability=obs, notification_driver=inner))
+    book, marked = _book({"ada"})
+    other = _book({"dan"})[1]
+    a = client.put("/objects", content=marked).json()["png_sha256"]
+    c = client.put("/objects", content=other).json()["png_sha256"]
+    bad = client.post(
+        "/commands/CommitImagePair",
+        json={
+            "body": {
+                "pair_id": "pair-secret",
+                "png_sha256_a": a,
+                "png_sha256_b": c,
+                "book": book,
+                "vote_for": {"mayor": 1},
+            }
+        },
+    )
+    assert bad.status_code == 409
+    assert inner.sent[-1]["payload"]["kind"] == "disagreement"
+    assert "pair-secret" not in str(inner.sent[-1]["payload"])
+    names = [c["name"] for c in obs.counts]
+    assert "send.NotificationDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "pair-secret" not in blob
+    assert a not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+    h = TestClient(_capture_create_app()()).get("/health").json()
+    assert h["notification"] == "NullNotificationDriver"
+
+
 def test_pair_scan_passes_by_u_not_order() -> None:
     u1 = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
     u2 = "ffffffff-bbbb-4ccc-8ddd-eeeeeeeeeeee"
