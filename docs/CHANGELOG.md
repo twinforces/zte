@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — CanaryEnvelopeStatus query meter omits precinct
+
+**What:** `GET /queries/CanaryEnvelopeStatus` records `query.CanaryEnvelopeStatus`. Precinct id and hour are not tags.
+
+**Why:** Envelope counts must not fan out per precinct-hour.
+
+**How:** `observe_http`; `pytest tests/harness/test_canary_claim.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — PersonalStatus query meter omits voter id
 
 **What:** `GET /queries/PersonalStatus?id=` records `query.PersonalStatus`. The voter id is not a tag.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## CanaryEnvelopeStatus query meter omits precinct (active)
+
+**What:** CanaryEnvelopeStatus query timers omit precinct and hour.
+
+**Why:** A series per envelope hides the office-wide rate.
+
+**How:** `query.CanaryEnvelopeStatus`; `pytest tests/harness/test_canary_claim.py`.
+
+**Hash:** pending
+
 ## PersonalStatus query meter omits voter id (active)
 
 **What:** PersonalStatus query timers omit the voter id.

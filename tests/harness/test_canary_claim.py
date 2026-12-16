@@ -35,6 +35,26 @@ def _stuff(client: TestClient, n: int = 2) -> list[str]:
     return slips
 
 
+def test_canary_envelope_status_query_meter_omits_precinct() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(create_app(":memory:", observability=obs))
+    pid = "p-should-not-appear"
+    hour = "2026-12-16T14:00:00Z"
+    client.get(
+        "/queries/CanaryEnvelopeStatus",
+        params={"precinct_id": pid, "hour_window_start": hour},
+    )
+    names = [c["name"] for c in obs.counts]
+    assert "query.CanaryEnvelopeStatus" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert pid not in blob
+    assert hour not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+        assert "precinct_id" not in c["tags"]
+
+
 def test_canary_page_query_meter_omits_bind_id() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(create_app(":memory:", observability=obs))
