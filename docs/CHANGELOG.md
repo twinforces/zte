@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `064b31745f7ddf4b8d070260f8b69dae50235353`
 
 ## 2026-12-16 — DuplicateSheetEvent query meter omits U
 
