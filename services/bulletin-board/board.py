@@ -26,6 +26,7 @@ def bulletin_doc_id(doc: dict) -> str:
         or doc.get("id")
         or doc.get("sample_id")
         or doc.get("crop_id")
+        or doc.get("pair_id")
     )
     if t == "ZTE.VirtualShuffle" and doc.get("counter_id"):
         extra = f"{extra}:{doc['counter_id']}" if extra else str(doc["counter_id"])
@@ -82,6 +83,7 @@ PUBLIC_TYPES = frozenset(
         "ZTE.Mulligan",
         "ZTE.RLASampleBias",
         "ZTE.OccupancyTamper",
+        "ZTE.ScanDisagreement",
     }
 )
 
@@ -102,6 +104,7 @@ DOC_IDS = {
     "ZTE.Mulligan": "mulligan",
     "ZTE.RLASampleBias": "rla-sample-bias",
     "ZTE.OccupancyTamper": "occupancy-tamper",
+    "ZTE.ScanDisagreement": "scan-disagreement",
 }
 
 

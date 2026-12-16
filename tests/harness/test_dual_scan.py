@@ -103,8 +103,11 @@ def test_vote_for_one_argmax_and_tie() -> None:
 
 
 def test_commit_image_pair_http() -> None:
+    from board import MemoryBulletinBoard
+
     create_app = _capture_create_app()
-    client = TestClient(create_app())
+    bb = MemoryBulletinBoard()
+    client = TestClient(create_app(bulletin=bb))
     book, marked = _book({"ada"})
     dusty = _dust(marked)
     other = _book({"dan"})[1]
@@ -146,6 +149,11 @@ def test_commit_image_pair_http() -> None:
     assert q.json()["body"]["pair_id"] == "pair-2"
     missing = client.get("/queries/ScanDisagreement", params={"id": "no-such"})
     assert missing.status_code == 404
+    listed_bb = bb.latest("ZTE.ScanDisagreement")
+    assert listed_bb is not None
+    assert listed_bb["pair_id"] == "pair-2"
+    assert "wire_a" not in listed_bb
+    assert "wire_b" not in listed_bb
     listed = client.get("/queries/ImageSet").json()["body"]
     assert len(listed["commitments"]) == 1
     assert len(listed["disagreements"]) == 1

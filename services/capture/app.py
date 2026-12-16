@@ -365,13 +365,27 @@ def create_app(
             except ValueError as e:
                 return _err("wire_read_failed", str(e), 400)
             if not out["ok"]:
+                rec = out["body"]
+                board.publish(
+                    {
+                        k: rec[k]
+                        for k in (
+                            "@type",
+                            "pair_id",
+                            "png_sha256_a",
+                            "png_sha256_b",
+                            "detected_at",
+                        )
+                        if k in rec
+                    }
+                )
                 return JSONResponse(
                     status_code=409,
                     content={
                         "@type": "ZTE.Error",
                         "code": out["code"],
                         "message": "cameras disagree",
-                        "body": out["body"],
+                        "body": rec,
                     },
                 )
             apply_note(app.state.note_commitment, out)

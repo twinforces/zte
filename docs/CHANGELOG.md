@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Publish ScanDisagreement
+
+**What:** Dual-scan mismatch publishes `ZTE.ScanDisagreement` on the bulletin. Public copy is hashes and `pair_id`, not wires.
+
+**Why:** Camera disagreement that only 409s is a private shout.
+
+**How:** capture `CommitImagePair`; `pytest tests/harness/test_dual_scan.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ImageSubstitution query
 
 **What:** `GET /queries/ImageSubstitution?id=` returns the cleaned-hash record. Id is original or cleaned PNG SHA-256. Camera bytes stay off this query.

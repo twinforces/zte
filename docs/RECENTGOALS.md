@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Publish ScanDisagreement (active)
+
+**What:** Dual-scan mismatch lands on the bulletin without wire ballots.
+
+**Why:** The public must see cameras that disagree.
+
+**How:** `ZTE.ScanDisagreement`; `pytest tests/harness/test_dual_scan.py`.
+
+**Hash:** pending
+
 ## ImageSubstitution query (active)
 
 **What:** CQRS read for the cleaned public PNG hash.
