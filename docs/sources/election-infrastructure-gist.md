@@ -2,13 +2,13 @@
 
 The public gist is the **portable design baseline**. In theory anyone can implement the system from it. This repo's session stack (DuckDB, Redis, YAML-on-disk, Swift/Kotlin, gRPC binding, Fabric version pin) is **implementation detail**, not a gist requirement. The public jobs/paper offer and **Crypto Fairy** metaphor live at [zero-trust-elections.grok.me](https://zero-trust-elections.grok.me).
 
-**Current gist:** DESIGN BASELINE **2026-12-15 #15**. Snapshot: [election-infrastructure-gist-raw.md](election-infrastructure-gist-raw.md). Page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
+**Current gist:** DESIGN BASELINE **2026-12-16 #16**. Snapshot: [election-infrastructure-gist-raw.md](election-infrastructure-gist-raw.md). Page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
 
 Standards and statutes named in the gist (FIPS 201, HAVA, VRA §208, VVSG, SHA-256) are footnoted in [REFERENCES.md](REFERENCES.md). The snapshot body is not rewritten.
 
 Architecture notes in this repo still win on contracts (OpenAPI, JSON Schema) and on stack choices. If gist and notes disagree on **rules**, fix the gist.
 
-## In the gist as of #15 (moved from session notes)
+## In the gist as of #16 (moved from session notes)
 
 - Mark fill start 10%. Vote-for-1 most-filled box. Tie epsilon is **half the fill threshold**.
 - Official **distinctive emoji allow-list** (not frown vs smile). Off-list is a designer reject.
@@ -21,8 +21,8 @@ Architecture notes in this repo still win on contracts (OpenAPI, JSON Schema) an
 - Freeze cutoff is legislative (7-day possible vs time to notice a roll hack); [HAVA provisionals](https://www.law.cornell.edu/uscode/text/52/21082).
 - First- and last-name frequencies on the bulletin board and in client apps (loose ethnicity / sex proxies; counts only).
 - Live **dual-scan on vote boxes** (mark / no-mark per selection region), not pixels.
-- **Canary checksum branch:** implemented; government may offer it or not (default off). Key is envelope secret `E` plus paper unique `U`. Ordinary voters: ACK only.
-- Canaries: walk-up, hourly physical envelope, page-id **after** image commit. Paper wins spoiler speech.
+- **Canary two-part id:** always on. Slip is one QR (`C` = envelope secret `E`). Claim stores `SHA-256(C || U)`, not `U`. Reveal `C` and `U` after image commit. Ordinary voters: ACK only.
+- Canaries: walk-up, hourly physical envelope, scanners never read `C`, page-id **after** image commit. Paper wins spoiler speech.
 - **Mulligan:** detection is published; re-run is a government decision; bad actors still pay if they decline the re-run.
 
 ## Session-only (not required to implement from the gist)

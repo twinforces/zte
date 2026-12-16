@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Rules gist #16 canary bind (active)
+
+**What:** Gist baseline **#16** matches 23/22: slip QR `C`, bind hash on the claim, reveal after commit.
+
+**Why:** If gist and notes disagree on rules, fix the gist.
+
+**How:** Public `Elections.md`; local snapshot in `docs/sources/`.
+
+**Hash:** pending
+
 ## Canary slip QR and bind hash (active)
 
 **What:** Slip is one QR (`C`). Claim is the bind hash, not bare `U`. Reveal after commit.

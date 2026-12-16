@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Rules gist #16: canary slip QR and bind hash
+
+**What:** Public gist `Elections.md` DESIGN BASELINE **#16**. Canary id is always two-part. Slip is one QR (`C`). Claim stores `SHA-256(C || U)`. Reveal after commit.
+
+**Why:** Architecture already locked this. The portable red-team baseline still said optional `E`+`U` default off.
+
+**How:** [election-infrastructure gist](sources/election-infrastructure-gist.md); snapshot [raw](sources/election-infrastructure-gist-raw.md). Page https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
+
+**Hash:** pending
+
 ## 2026-12-16 — Canary slip is one QR; claim stores bind hash
 
 **What:** Envelope slip is coupon `C` as a single QR. Precinct claim stores `SHA-256(C || U)`, not `U`. Reveal after image commit submits `C` and `U`.
