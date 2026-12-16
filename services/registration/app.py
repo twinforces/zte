@@ -52,6 +52,10 @@ _NOTIFY = Path(__file__).resolve().parents[1] / "notification"
 if str(_NOTIFY) not in sys.path:
     sys.path.insert(0, str(_NOTIFY))
 from notify import NullNotificationDriver, observe_notify
+_ORACLE = Path(__file__).resolve().parents[1] / "oracle"
+if str(_ORACLE) not in sys.path:
+    sys.path.insert(0, str(_ORACLE))
+from oracle import NullOracleDriver, observe_oracle
 from layout import (
     layout_ballot,
     layout_style,
@@ -126,6 +130,7 @@ def create_app(
     observability: Any | None = None,
     log: Any | None = None,
     notification_driver: Any | None = None,
+    oracle_driver: Any | None = None,
 ) -> FastAPI:
     """Harness passes db_path only (DuckDB fake). Uvicorn uses runtime_app()."""
     obs = observability if observability is not None else obs_from_env()
@@ -147,11 +152,14 @@ def create_app(
     board = observe_board(board, obs)
     notify = notification_driver or NullNotificationDriver()
     notify = observe_notify(notify, obs)
+    oracle = oracle_driver or NullOracleDriver()
+    oracle = observe_oracle(oracle, obs)
     app = FastAPI(title="ZTE registration")
     app.state.ledger = ledger
     app.state.print_driver = printer
     app.state.bulletin = board
     app.state.notification = notify
+    app.state.oracle = oracle
     app.state.observability = obs
     app.state.log = logsink
     app.add_middleware(
@@ -184,6 +192,7 @@ def create_app(
             "print": type(getattr(printer, "inner", printer)).__name__,
             "bulletin": type(board).__name__,
             "notification": type(getattr(notify, "inner", notify)).__name__,
+            "oracle": type(getattr(oracle, "inner", oracle)).__name__,
             "observability": type(obs).__name__,
         }
 
@@ -660,6 +669,13 @@ def create_app(
                     "note": "registered" if row[0] else "soft-deleted",
                 },
             }
+        if name == "Eligibility":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            if not id:
+                return _err("missing_id", "id query required", 400)
+            rec = oracle.eligibility(id)
+            return {"as_of": as_of, "body": rec}
         if name == "OfficialVoterRecord":
             if not ledger.seat_for_key(x_zte_actor_key_id):
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)

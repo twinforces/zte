@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Eligibility query meters omit voter id (active)
+
+**What:** Official Eligibility lookups go through the oracle port. Observed meters omit the voter id.
+
+**Why:** Office-run oracles self-grade. Pytest must not boot SAVE.
+
+**How:** `GET /queries/Eligibility`; `pytest tests/harness/test_oracle.py`.
+
+**Hash:** pending
+
 ## Registration sends ACKs without voter meters (active)
 
 **What:** 3-of-5 roll mutations emit ACK-only pushes. Observed meters omit the voter id.

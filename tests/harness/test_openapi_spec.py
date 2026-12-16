@@ -37,6 +37,7 @@ IMPLEMENTED_COMMANDS = {
 }
 IMPLEMENTED_QUERIES = {
     "PersonalStatus",
+    "Eligibility",
     "OfficialVoterRecord",
     "PrecinctMirror",
     "PublicAggregates",

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from fastapi.testclient import TestClient
+
+from app import create_app
 from observability import MemoryObservabilityDriver
 from oracle import (
     MemoryOracleDriver,
@@ -100,5 +103,37 @@ def test_observed_early_reveal_error_omits_commit_id() -> None:
     assert "reveal_test_ballot.OracleDriver.error" in names
     blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
     assert rec["id"] not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+
+
+def test_registration_health_names_null_oracle() -> None:
+    h = TestClient(create_app(":memory:")).get("/health").json()
+    assert h["oracle"] == "NullOracleDriver"
+
+
+def test_eligibility_query_omits_voter_id() -> None:
+    obs = MemoryObservabilityDriver()
+    inner = MemoryOracleDriver()
+    inner.put_eligibility("voter-secret", eligible=True, alive=True)
+    client = TestClient(
+        create_app(":memory:", oracle_driver=inner, observability=obs)
+    )
+    denied = client.get("/queries/Eligibility", params={"id": "voter-secret"})
+    assert denied.status_code == 401
+    r = client.get(
+        "/queries/Eligibility",
+        params={"id": "voter-secret"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert r.status_code == 200
+    body = r.json()["body"]
+    assert body["eligible"] is True
+    assert "family_name" not in body
+    names = [c["name"] for c in obs.counts]
+    assert "query.Eligibility" in names
+    assert "eligibility.OracleDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "voter-secret" not in blob
     for c in obs.counts:
         assert "id" not in c["tags"]

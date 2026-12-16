@@ -13,7 +13,7 @@ Eligibility, aliveness, canaries, and test ballots must not be solely office-con
 - `commit_test_ballot` -> `ZTE.TestBallotCommit` of a `ZTE.WireBallot` intent before print.
 - `reveal_test_ballot` -> `ZTE.TestBallotReveal` only after `note_image_commitment`.
 
-**Default:** `NullOracleDriver` (denies, early-reveal on test ballots). Pytest uses `MemoryOracleDriver`.
+**Default:** `NullOracleDriver` (denies, early-reveal on test ballots). Pytest uses `MemoryOracleDriver`. Registration `create_app` installs the wrap. `GET /queries/Eligibility?id=` is official-only and returns that VRI-shaped body.
 
 Meters wrap the port as `eligibility.OracleDriver` / `alive.OracleDriver` / `commit_test_ballot.OracleDriver` / `note_image_commitment.OracleDriver` / `reveal_test_ballot.OracleDriver` (`ObservedOracleDriver`). Failures also `count({method}.OracleDriver.error)`. Voter ids, commit ids, and mark bits are not tags.
 

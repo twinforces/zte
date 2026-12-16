@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Eligibility query meters omit voter id
+
+**What:** `GET /queries/Eligibility` is official-only and returns a VRI-shaped body from `OracleDriver`. Meters are `query.Eligibility` and `eligibility.OracleDriver`. The voter id is not a tag.
+
+**Why:** SAVE/SSA will change. A series per voter hides the office-wide rate. Handlers must not import an eligibility SDK.
+
+**How:** `create_app(oracle_driver=)`; `pytest tests/harness/test_oracle.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Registration sends ACKs without voter meters
 
 **What:** After 3-of-5 `RegisterVoter` / `SoftDeleteVoter`, registration `send`s participation / provisional. Health names the inner driver. Push failure does not unwind. Meters stay `send.NotificationDriver`.
