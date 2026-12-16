@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `commitment_note.py`; `ZTE_REG`; inject `note_commitment` in tests. Down registration does not unwind the cameras.
 
-**Hash:** pending
+**Hash:** `4ed1a4b221ea4613eebcbc7feb3083901f767a80`
 
 ## 2026-12-16 — Rules gist #17: operational close and hardware
 

@@ -8,7 +8,7 @@
 
 **How:** `pytest tests/harness/test_canary_from_capture.py`; set `ZTE_REG` when capture and registration both run.
 
-**Hash:** pending
+**Hash:** `4ed1a4b221ea4613eebcbc7feb3083901f767a80`
 
 ## Rules gist #17 operational close (active)
 
