@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `occupancy.py`; `pytest tests/harness/test_observed_occupancy.py`.
 
-**Hash:** pending
+**Hash:** `c443c28b95852f524daaffe4e13d46076f6489dd`
 
 ## 2026-12-16 — ScanDisagreement query meter omits pair id
 

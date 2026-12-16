@@ -8,7 +8,7 @@
 
 **How:** `put_agreed.OccupancyDriver`; `pytest tests/harness/test_observed_occupancy.py`.
 
-**Hash:** pending
+**Hash:** `c443c28b95852f524daaffe4e13d46076f6489dd`
 
 ## ScanDisagreement query meter omits pair id (active)
 
