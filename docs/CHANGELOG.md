@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — CounterAgreement query meter omits set id
+
+**What:** `GET /queries/CounterAgreement?id=` records `query.CounterAgreement`. The image set id is not a tag.
+
+**Why:** Agreement volume must not fan out per set.
+
+**How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OccupancyWires query meter omits set id
 
 **What:** `GET /queries/OccupancyWires?id=` records `query.OccupancyWires`. The image set id is not a tag.

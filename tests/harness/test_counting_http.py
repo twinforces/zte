@@ -113,6 +113,21 @@ def test_occupancy_wires_query_meter_omits_set_id() -> None:
     assert "U-FIX-1" not in blob
 
 
+def test_counter_agreement_query_meter_omits_set_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    _cmd(client, "RecordCounterReport", _report("cpp"))
+    _cmd(client, "RecordCounterReport", _report("go"))
+    assert _cmd(client, "RecordCounterReport", _report("rust")).status_code == 200
+    r = client.get("/queries/CounterAgreement", params={"id": "set-1"})
+    assert r.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "query.CounterAgreement" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-1" not in blob
+    assert "U-FIX-1" not in blob
+
+
 def test_three_matching_occupancy_reports_agree() -> None:
     client = TestClient(_create_app()())
     assert _cmd(client, "RecordCounterReport", _report("cpp")).status_code == 200

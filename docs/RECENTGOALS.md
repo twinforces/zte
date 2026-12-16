@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## CounterAgreement query meter omits set id (active)
+
+**What:** CounterAgreement queries meter the op, not the set.
+
+**Why:** Ids are cardinality and a leak.
+
+**How:** `query.CounterAgreement`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## OccupancyWires query meter omits set id (active)
 
 **What:** OccupancyWires queries meter the op, not the set.
