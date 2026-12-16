@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [26](architecture/26-shufflers.md); `collator_shuffle.py`; `python3 scripts/collator_shuffle.py`.
 
-**Hash:** pending
+**Hash:** `4d3b5252666fa44a3eb89834b85412c6e0813d15`
 
 ## 2026-12-16 — Canary claim stores bind hash
 

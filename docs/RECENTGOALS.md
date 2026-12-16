@@ -8,7 +8,7 @@
 
 **How:** [26](architecture/26-shufflers.md); `python3 scripts/collator_shuffle.py --n 100 --passes 5`.
 
-**Hash:** pending
+**Hash:** `4d3b5252666fa44a3eb89834b85412c6e0813d15`
 
 ## Canary claim/reveal HTTP (active)
 
