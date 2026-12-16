@@ -8,7 +8,7 @@
 
 **How:** `command.RecordCanaryClaim`; `pytest tests/harness/test_canary_claim.py`.
 
-**Hash:** pending
+**Hash:** `ca2f2c05d18affc14e4ced44a70c6bfe8d9562a5`
 
 ## ExpandRLASample command meter omits ids (active)
 
