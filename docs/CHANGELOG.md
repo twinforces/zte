@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ImagingDriver emit error count omits device id
+
+**What:** A failed `emit_image` counts `emit_image.ImagingDriver.error`. Device id is not a tag.
+
+**Why:** Scanner faults are a rate, not a per-device series.
+
+**How:** `ObservedImagingDriver`; `pytest tests/harness/test_lab_hopper.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RecordVirtualShuffle command meter omits ids
 
 **What:** `POST /commands/RecordVirtualShuffle` records `command.RecordVirtualShuffle`. Set and counter ids are not tags.

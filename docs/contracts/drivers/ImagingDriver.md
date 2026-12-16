@@ -14,4 +14,4 @@ A scanner that returns totals cannot be audited against paper independently. Thi
 
 Red-team twin: wrong timestamp, JPEG labeled as PNG, extra interpretation fields.
 
-Meters wrap the port as `emit_image.ImagingDriver` / `capabilities.ImagingDriver` (`ObservedImagingDriver`). Capture `create_app` installs that wrap. Digests, device ids, and pair ids are not tags.
+Meters wrap the port as `emit_image.ImagingDriver` / `capabilities.ImagingDriver` (`ObservedImagingDriver`). Emit failures also `count(emit_image.ImagingDriver.error)`. Capture `create_app` installs that wrap. Digests, device ids, and pair ids are not tags.

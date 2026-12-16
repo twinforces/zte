@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ImagingDriver emit error count omits device id (active)
+
+**What:** Imaging emit failures are a count without device ids.
+
+**Why:** One broken box must not explode cardinality.
+
+**How:** `emit_image.ImagingDriver.error`; `pytest tests/harness/test_lab_hopper.py`.
+
+**Hash:** pending
+
 ## RecordVirtualShuffle command meter omits ids (active)
 
 **What:** RecordVirtualShuffle command timers omit set and counter ids.

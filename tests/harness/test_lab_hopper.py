@@ -65,6 +65,26 @@ def test_observed_imaging_omits_digest_and_device() -> None:
         assert "id" not in c["tags"]
 
 
+def test_observed_imaging_error_count_omits_device() -> None:
+    obs = MemoryObservabilityDriver()
+    hop = observe_imaging(
+        LabHopperImagingDriver([b"not-a-png"], device_id="secret-device"),
+        obs,
+    )
+    try:
+        hop.emit_image()
+        raise AssertionError("expected not png")
+    except ValueError as e:
+        assert "PNG" in str(e)
+    names = [c["name"] for c in obs.counts]
+    assert "emit_image.ImagingDriver" in names
+    assert "emit_image.ImagingDriver.error" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "secret-device" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+
+
 def test_capture_scan_next_times_imaging_without_ids() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(_capture_create_app()(observability=obs))

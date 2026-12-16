@@ -96,8 +96,12 @@ class ObservedImagingDriver:
         setattr(self.inner, name, value)
 
     def emit_image(self) -> dict | None:
-        with self.obs.time("emit_image.ImagingDriver"):
-            return self.inner.emit_image()
+        try:
+            with self.obs.time("emit_image.ImagingDriver"):
+                return self.inner.emit_image()
+        except Exception:
+            self.obs.count("emit_image.ImagingDriver.error", 1)
+            raise
 
     def capabilities(self) -> dict:
         with self.obs.time("capabilities.ImagingDriver"):
