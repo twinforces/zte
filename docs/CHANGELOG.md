@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — PublicAggregates query meter omits path
+
+**What:** `GET /queries/PublicAggregates` records `query.PublicAggregates`. The path is not a tag.
+
+**Why:** Public totals are one series.
+
+**How:** `observe_http`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — FirstNameFrequencies query meter omits id
 
 **What:** `GET /queries/FirstNameFrequencies?id=` records `query.FirstNameFrequencies`. The query id is not a tag.

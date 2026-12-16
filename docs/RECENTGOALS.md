@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## PublicAggregates query meter omits path (active)
+
+**What:** PublicAggregates query timers omit the path.
+
+**Why:** One public total, one series.
+
+**How:** `query.PublicAggregates`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## FirstNameFrequencies query meter omits id (active)
 
 **What:** FirstNameFrequencies query timers omit the query id.

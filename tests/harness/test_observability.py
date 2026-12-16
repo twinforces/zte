@@ -68,6 +68,20 @@ def test_register_records_on_memory_driver() -> None:
     assert snap.p95 >= 0
 
 
+def test_public_aggregates_query_meter_omits_path() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(create_app(":memory:", observability=obs))
+    r = client.get("/queries/PublicAggregates")
+    assert r.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "query.PublicAggregates" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "/queries/PublicAggregates" not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+
+
 def test_first_name_frequencies_query_meter_omits_id() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(create_app(":memory:", observability=obs))
