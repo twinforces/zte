@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Capture DETECTED fixtures (active)
+
+**What:** Stuffing vs 1 person = 1 vote. Dual-scan mark flip is DETECTED. No IRL shirt tests.
+
+**Why:** Registration already had attack fixtures. Capture close math had to shout on extra paper.
+
+**How:** `pytest tests/harness/test_capture_attacks.py`.
+
+**Hash:** pending
+
 ## ObservabilityDriver Null sink (active)
 
 **What:** Metrics/traces behind a driver. Default goes nowhere. Grafana may be native.

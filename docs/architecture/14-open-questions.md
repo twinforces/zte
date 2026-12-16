@@ -39,7 +39,7 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md). External citations
 ## Still owed (must not be silent service defaults)
 
 1. Fabric version pin: **2.5.16** (2.5 LTS). [infra/fabric/VERSION](../../infra/fabric/VERSION). Does not change `LedgerDriver`.
-2. **Red-team unit tests (registration rows):** [tests/harness/test_registration_attacks.py](../../tests/harness/test_registration_attacks.py). Remaining: capture/count DETECTED rows. Designer emoji reject uses the sloppy one-per-Unicode-group rule ([28](28-emoji-sequences.md)). IRL shirt / sole-office are not software tests.
+2. **Red-team unit tests:** registration [test_registration_attacks.py](../../tests/harness/test_registration_attacks.py); capture [test_capture_attacks.py](../../tests/harness/test_capture_attacks.py). Remaining: count-triple DETECTED rows. Designer emoji reject uses the sloppy one-per-Unicode-group rule ([28](28-emoji-sequences.md)). IRL shirt / sole-office are not software tests.
 3. Exact members of the official emoji allow-list: **jurisdiction publishes**. Sloppy default construction is **one glyph per Unicode emoji group**. Example list is not the law. A tighter lookalike **metric** can wait.
 4. **Platform passkeys** (phone/browser keys sites push): placeholder **stub** binds `credential_id` to an enrolled seat. Signatures are **not** verified. [25-auth-piv.md](25-auth-piv.md). Not voter login. Does not replace PIV for writers. `/official` still has a seat-id dropdown plus a disclaimer banner.
 

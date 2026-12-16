@@ -74,4 +74,4 @@ Build Python harness tests around these attacks. Each **DETECTED** and **FAILURE
 
 Do **not** encode IRL rows as failing unit tests. Operator uniqueness of emoji sequences *can* be a test (designer rejects lookalikes). Shirt policing and dystopian sole-office capture cannot.
 
-Registration DETECTED / patched rows: [tests/harness/test_registration_attacks.py](../tests/harness/test_registration_attacks.py). Capture/count rows later. Designer emoji reject: [tests/harness/test_emoji_designer.py](../tests/harness/test_emoji_designer.py) (one per Unicode group; example list is not the law). Do not encode IRL shirt / sole-office as failing tests.
+Registration DETECTED / patched rows: [tests/harness/test_registration_attacks.py](../tests/harness/test_registration_attacks.py). Capture DETECTED rows: [tests/harness/test_capture_attacks.py](../tests/harness/test_capture_attacks.py) (stuffing vs people identity, mark-flip disagreement). Designer emoji reject: [tests/harness/test_emoji_designer.py](../tests/harness/test_emoji_designer.py) (one per Unicode group; example list is not the law). Do not encode IRL shirt / sole-office as failing tests.

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Capture DETECTED fixtures vs people identity
+
+**What:** Extra sheet after check-in is `DuplicateSheetEvent`, not another person. Mark flip is disagreement, no commit. 1000 vs 1005 fails `PeopleClose`.
+
+**Why:** Catalog rows for stuffing and selective under-count needed a harness signal, not only poison-pack HTTP.
+
+**How:** [test_capture_attacks.py](../tests/harness/test_capture_attacks.py); `PeopleClose` / `SheetClose`. IRL shirt / sole-office stay out.
+
+**Hash:** pending
+
 ## 2026-12-16 — ObservabilityDriver Null sink; native Grafana
 
 **What:** `ObservabilityDriver` with default Null (nowhere). Memory fake for tests. CQRS HTTP counts/spans through the port. Native Grafana twin of Compose.
