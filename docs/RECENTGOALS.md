@@ -8,7 +8,7 @@
 
 **How:** `query.RLADiscrepancy`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `ff3c157ff437d49616e65584d738fbf58e31a788`
 
 ## RLASampleBias query meter omits set id (active)
 
