@@ -8,7 +8,7 @@
 
 **How:** counting `BulletinBoardDriver`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `b7045a4e589e2169e6cf8b8e0231a7f86fbe263d`
 
 ## OccupancyDriver HTTP (active)
 
