@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `_FabricGateway`; `pytest tests/harness/test_jepsen_ledger.py`.
 
-**Hash:** pending
+**Hash:** `03eaaea366273f94745d7f7596ebddaa8c98bb8d`
 
 ## 2026-12-16 — Fabric append idempotency key
 
