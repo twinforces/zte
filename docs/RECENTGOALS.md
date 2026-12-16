@@ -8,7 +8,7 @@
 
 **How:** `pytest tests/harness/test_close.py`; [29](architecture/29-ballot-reconciliation.md); [13](architecture/13-jepsen-ledger.md).
 
-**Hash:** pending
+**Hash:** `e5e10aca99d2033435393607eceaa03241458b36`
 
 ## Variable-count 6–12 bin riffle (active)
 

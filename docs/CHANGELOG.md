@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `PeopleClose` / `SheetClose` in `services/capture/close.py`; [29](architecture/29-ballot-reconciliation.md); [13](architecture/13-jepsen-ledger.md).
 
-**Hash:** pending
+**Hash:** `e5e10aca99d2033435393607eceaa03241458b36`
 
 ## 2026-12-16 — Variable-count riffle on 6–12 bin collators
 
