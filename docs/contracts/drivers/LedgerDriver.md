@@ -13,4 +13,6 @@ The roll and commitments need multi-party history that a single office cannot re
 
 **Forbidden:** hard delete, purge, compact-away, rewrite-in-place. Those methods are bugs.
 
+Meters wrap the port as `append.LedgerDriver` / `query.LedgerDriver` / `list_facts.LedgerDriver` / `soft_delete.LedgerDriver` (`ObservedLedgerDriver`). Fact ids are not tags.
+
 First impl pin: Hyperledger Fabric **2.5.16** ([infra/fabric/VERSION](../../../infra/fabric/VERSION)). Thin Python adapter: `services/registration/fabric_ledger.py`. Uvicorn dual-writes facts to the native gateway; DuckDB is the working set and the pytest fake (`DuckLedgerDriver`). Native laptop lab (no Docker): [infra/fabric/native](../../../infra/fabric/native/). Laptop Jepsen: [13-jepsen-ledger.md](../../architecture/13-jepsen-ledger.md) / `tests/harness/test_jepsen_ledger.py`. MSP/TLS is enrolled who/what/where (Crypto Fairy), not a substitute for paper or PIV.

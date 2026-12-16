@@ -39,6 +39,36 @@ class LedgerDriver(Protocol):
     def soft_delete(self, attribution: dict[str, Any]) -> str: ...
 
 
+class ObservedLedgerDriver:
+    """Meter identity is method.LedgerDriver. Fact ids are not tags."""
+
+    def __init__(self, inner: LedgerDriver, obs: Any) -> None:
+        self.inner = inner
+        self.obs = obs
+
+    def _call(self, method: str, fn: Any) -> Any:
+        name = f"{method}.LedgerDriver"
+        with self.obs.span(name):
+            out = fn()
+        self.obs.count(name, 1)
+        return out
+
+    def append(self, fact: dict[str, Any], idempotency_key: str | None = None) -> str:
+        return self._call(
+            "append",
+            lambda: self.inner.append(fact, idempotency_key=idempotency_key),
+        )
+
+    def query(self, fact_id: str) -> dict[str, Any]:
+        return self._call("query", lambda: self.inner.query(fact_id))
+
+    def list_facts(self) -> list[dict[str, Any]]:
+        return self._call("list_facts", lambda: self.inner.list_facts())
+
+    def soft_delete(self, attribution: dict[str, Any]) -> str:
+        return self._call("soft_delete", lambda: self.inner.soft_delete(attribution))
+
+
 class DuckLedgerDriver:
     """Pytest fake of the LedgerDriver JSON port."""
 

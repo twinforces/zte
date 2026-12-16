@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ObservedLedgerDriver method.op meters
+
+**What:** `ObservedLedgerDriver` names meters `append.LedgerDriver` and kin. Fact ids are not tags.
+
+**Why:** CQRS HTTP is not the only Micrometer boundary.
+
+**How:** wrap any `LedgerDriver`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Fabric list_facts is invoke order
 
 **What:** Fabric mock `list_facts` follows invoke sequence when `issued_at` clocks lie.

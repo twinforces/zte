@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ObservedLedgerDriver method.op meters (active)
+
+**What:** Ledger calls meter as `method.LedgerDriver`.
+
+**Why:** One wrapper, not a count in every Duck and Fabric method.
+
+**How:** `ObservedLedgerDriver`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## Fabric list_facts is invoke order (active)
 
 **What:** Fabric facts order by ink, not wall clocks.

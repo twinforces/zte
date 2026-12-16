@@ -14,9 +14,11 @@ from ledger import Ledger
 from ledger_driver import (
     FORBIDDEN_METHODS,
     DuckLedgerDriver,
+    ObservedLedgerDriver,
     PartitionError,
     PartitionedLedgerDriver,
 )
+from observability import MemoryObservabilityDriver
 
 
 class _FabricGateway(httpx.BaseTransport):
@@ -51,7 +53,13 @@ def _fabric_driver() -> FabricLedgerDriver:
 
 
 def test_forbidden_methods_are_absent() -> None:
-    for cls in (DuckLedgerDriver, FabricLedgerDriver, Ledger):
+    for cls in (
+        DuckLedgerDriver,
+        FabricLedgerDriver,
+        Ledger,
+        ObservedLedgerDriver,
+        PartitionedLedgerDriver,
+    ):
         for name in FORBIDDEN_METHODS:
             assert not hasattr(cls, name), f"{cls.__name__}.{name}"
 
@@ -284,3 +292,23 @@ def test_partition_is_explicit_failure_on_fabric_gateway_mock() -> None:
     ids = [f["id"] for f in drv.list_facts()]
     assert ids == [kept, after]
     assert drv.query(kept)["voter_id"] == "fab-before"
+
+
+def test_observed_ledger_meters_method_dot_op_without_ids() -> None:
+    obs = MemoryObservabilityDriver()
+    drv = ObservedLedgerDriver(DuckLedgerDriver(), obs)
+    tx = drv.append({"@type": "ZTE.RegisterVoter", "voter_id": "v-obs"})
+    drv.query(tx)
+    drv.list_facts()
+    names = [c["name"] for c in obs.counts]
+    assert names == [
+        "append.LedgerDriver",
+        "query.LedgerDriver",
+        "list_facts.LedgerDriver",
+    ]
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert tx not in blob
+    assert "v-obs" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+        assert "path" not in c["tags"]
