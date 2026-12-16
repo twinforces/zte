@@ -33,6 +33,35 @@ class OccupancyDriver(Protocol):
     def agreed_wires(self, image_set_id: str) -> list[dict] | None: ...
 
 
+class ObservedOccupancyDriver:
+    """Meter identity is method.OccupancyDriver. Ballot ids are not tags."""
+
+    def __init__(self, inner: OccupancyDriver, obs: Any) -> None:
+        self.inner = inner
+        self.obs = obs
+
+    def _call(self, method: str, fn: Any) -> Any:
+        name = f"{method}.OccupancyDriver"
+        with self.obs.span(name):
+            out = fn()
+        self.obs.count(name, 1)
+        return out
+
+    def agreement_status(self, image_set_id: str) -> str | None:
+        return self._call(
+            "agreement_status", lambda: self.inner.agreement_status(image_set_id)
+        )
+
+    def agreed_wire(self, image_set_id: str, ballot_id: str) -> dict | None:
+        return self._call(
+            "agreed_wire",
+            lambda: self.inner.agreed_wire(image_set_id, ballot_id),
+        )
+
+    def agreed_wires(self, image_set_id: str) -> list[dict] | None:
+        return self._call("agreed_wires", lambda: self.inner.agreed_wires(image_set_id))
+
+
 class MemoryOccupancy:
     """Harness and in-process counting. Status is agreed / disagreed / missing."""
 

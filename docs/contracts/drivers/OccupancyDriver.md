@@ -16,4 +16,6 @@ RLA judges paper against occupancy the three counters already agreed. A clerk bo
 
 `ZTE.OccupancyWires` carries `wires_sha256`: SHA-256 of canonical JSON of the wires sorted by `ballot_id`. A restack is not DETECTED. A mark rewrite is.
 
+Meters wrap the port as `agreement_status.OccupancyDriver` / `agreed_wire.OccupancyDriver` / `agreed_wires.OccupancyDriver` (`ObservedOccupancyDriver`). Ballot ids and image-set ids are not tags.
+
 **Forbidden:** accepting occupancy bits on the RLA command body; treating the bulletin as the only occupancy source; OCR of handwriting.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ObservedOccupancyDriver method.op meters (active)
+
+**What:** OccupancyDriver meters are method.op without ballot ids.
+
+**Why:** Cardinality of `U` would hide a hot path and leak paper ids.
+
+**How:** `ObservedOccupancyDriver`; `pytest tests/harness/test_observed_occupancy.py`.
+
+**Hash:** pending
+
 ## ObservedLedgerDriver method.op meters (active)
 
 **What:** Ledger calls meter as `method.LedgerDriver`.

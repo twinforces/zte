@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ObservedOccupancyDriver method.op meters
+
+**What:** Occupancy reads meter as `agreed_wire.OccupancyDriver`. Ballot ids are not tags.
+
+**Why:** RLA lookup volume must be countable without leaking `U`.
+
+**How:** `ObservedOccupancyDriver`; `pytest tests/harness/test_observed_occupancy.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ObservedLedgerDriver method.op meters
 
 **What:** `ObservedLedgerDriver` names meters `append.LedgerDriver` and kin. Fact ids are not tags.
