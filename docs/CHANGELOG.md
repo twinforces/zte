@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Comic-book clone names
+
+**What:** Unnamed options and wire-ballot fixtures pick a name from Elasticsearch 2.x `names.txt` (superheroes and villains). `/official` Clone name button. Query `NextCloneName`.
+
+**Why:** Distinctive labels for clones, the way unnamed Elasticsearch nodes used to work. Not legal candidate names.
+
+**How:** Vendored `third_party/elasticsearch-names/names.txt`; `clone_names.next_clone_name`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Wire-ballot occupancy fixture suite
 
 **What:** Enumerate mark/no-mark per contest, paint filled-bubble PNGs, hash the bytes. Overvotes are expected-fail. Write-in ovals are occupancy only.

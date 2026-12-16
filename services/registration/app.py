@@ -27,6 +27,7 @@ from passkey_placeholder import (
     _client_data,
 )
 from uuidv7 import uuidv7
+from clone_names import CLONE_NAMES, next_clone_name
 
 _BALLOT_PROD = Path(__file__).resolve().parents[1] / "ballot-production"
 if str(_BALLOT_PROD) not in sys.path:
@@ -469,6 +470,19 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
                     "contests": _list_contests(ledger),
                 },
             }
+        if name == "NextCloneName":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            used = _used_clone_names(ledger)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.CloneName",
+                    "name": next_clone_name(used),
+                    "catalog_size": len(CLONE_NAMES),
+                    "used": len(used),
+                },
+            }
         if name == "ListBallotStyles":
             if not ledger.seat_for_key(x_zte_actor_key_id):
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
@@ -538,8 +552,6 @@ def _validate_election_def(ledger: Ledger, command_name: str, body: dict) -> Any
     if command_name == "DefineOption":
         if not body.get("contest_id"):
             return _err("missing_field", "body.contest_id required", 400)
-        if not body.get("name"):
-            return _err("missing_field", "body.name required", 400)
         seq = body.get("sequence")
         if body.get("write_in"):
             if seq not in (None, []):
@@ -754,6 +766,10 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         ).fetchone()
         if not row:
             raise RuntimeError("no such contest")
+        name = (body.get("name") or "").strip()
+        if not name:
+            name = next_clone_name(_used_clone_names(ledger))
+            body = {**body, "name": name}
         oid = uuidv7()
         now = utc_now()
         ledger.con.execute(
@@ -765,7 +781,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             [
                 oid,
                 contest_id,
-                body["name"],
+                name,
                 body.get("party_id"),
                 json.dumps(body.get("sequence") or []),
                 now,
@@ -775,7 +791,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             "ZTE.DefineOption",
             {"@type": "ZTE.DefineOption", "option_id": oid, **body},
         )
-        return tx, {"option_id": oid}
+        return tx, {"option_id": oid, "name": name}
     if command_name == "SoftDeleteContest":
         rid = body["record_id"]
         ledger.con.execute("UPDATE contests SET valid = FALSE WHERE id = ?", [rid])
@@ -917,6 +933,13 @@ def _list_contests(ledger: Ledger) -> list[dict]:
             }
         )
     return contests
+
+
+def _used_clone_names(ledger: Ledger) -> set[str]:
+    rows = ledger.con.execute(
+        "SELECT name FROM contest_options WHERE valid = TRUE"
+    ).fetchall()
+    return {r[0] for r in rows if r[0]}
 
 
 def _optional_bool(body: dict, key: str) -> bool | None:

@@ -217,11 +217,11 @@ export default function Official() {
         .filter(Boolean);
       const r = await postCommand("DefineOption", actor, {
         contest_id: optionContestId,
-        name: optionName,
+        name: optionName.trim() || undefined,
         party_id: optionParty,
         sequence,
       });
-      note(`option ${r.status} ${r.option_id}`);
+      note(`option ${r.status} ${r.name || r.option_id}`);
       await refreshContests();
     } catch (e) {
       note(e.message);
@@ -572,12 +572,28 @@ export default function Official() {
               value={optionContestId}
               onChange={(e) => setOptionContestId(e.target.value)}
             />
-            <input
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              placeholder="option name (candidate or Yes/No)"
-              value={optionName}
-              onChange={(e) => setOptionName(e.target.value)}
-            />
+            <div className="flex gap-2">
+              <input
+                className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+                placeholder="option name, or blank for a clone name"
+                value={optionName}
+                onChange={(e) => setOptionName(e.target.value)}
+              />
+              <button
+                type="button"
+                className="shrink-0 rounded-md bg-slate-800 px-3 py-2 text-xs text-slate-200"
+                onClick={async () => {
+                  try {
+                    const body = await getQuery("NextCloneName", {}, actor);
+                    setOptionName(body.name);
+                  } catch (e) {
+                    note(e.message);
+                  }
+                }}
+              >
+                Clone name
+              </button>
+            </div>
             <input
               className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
               placeholder="party id"

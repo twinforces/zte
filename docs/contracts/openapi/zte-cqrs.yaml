@@ -143,6 +143,7 @@ paths:
               - ListPendingProposals
               - ListContests
               - ListBallotStyles
+              - NextCloneName
               - BallotFacePreview
               - ImageSet
               - CounterAgreement

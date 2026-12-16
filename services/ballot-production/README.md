@@ -6,4 +6,4 @@ Emoji designer (sloppy): `emoji_designer.py` — at most one fully-qualified gly
 
 Layout slice: `layout.py` — contest list → `ZTE.BallotBook` (letter faces). Pack races onto each sheet, then paginate. QR of `U/p{page}`. Fiducials square UL / circle LR. Candidates are election definition, not VRI.
 
-Counter fixtures: `wire_fixtures.py` — one shard per contest, filled-bubble PNG + `ZTE.WireBallot` + SHA-256. Write-in occupancy, no handwriting. Printer/JIT injector still later.
+Counter fixtures: `wire_fixtures.py` — one shard per contest, filled-bubble PNG + `ZTE.WireBallot` + SHA-256. Each fixture also wears an Elasticsearch-era comic-book `clone_name`. Write-in occupancy, no handwriting. Printer/JIT injector still later.

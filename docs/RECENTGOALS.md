@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Comic-book clone names (active)
+
+**What:** Elasticsearch-era superhero/villain list for unnamed clones.
+
+**Why:** Fun distinctive labels. Not VRI. Not the official candidate catalog.
+
+**How:** `clone_names.py`; `NextCloneName`; blank `DefineOption` name.
+
+**Hash:** pending
+
 ## Wire-ballot fixture suite (active)
 
 **What:** Occupancy PNGs for every shard of one style. Overvote expected-fail. No handwriting.

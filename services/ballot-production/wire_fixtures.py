@@ -10,6 +10,7 @@ import hashlib
 from collections import defaultdict
 from itertools import combinations
 
+from clone_names import next_clone_name
 from layout import paint_book_png
 from uuidv7 import uuidv7
 
@@ -48,6 +49,7 @@ def fixture_suite(book: dict, vote_for: dict[str, int] | None = None) -> list[di
     ballot_id = book.get("printed_code") or ""
     style_id = book.get("ballot_style_id") or ""
     fixtures = []
+    used_clones: set[str] = set()
     for contest_id, boxes in by_contest.items():
         vf = int(vote_for.get(contest_id) or 1)
         for idxs in _index_patterns(len(boxes)):
@@ -69,11 +71,14 @@ def fixture_suite(book: dict, vote_for: dict[str, int] | None = None) -> list[di
                 "ballot_id": ballot_id,
                 "marks": marks,
             }
+            label = next_clone_name(used_clones)
+            used_clones.add(label)
             fixtures.append(
                 {
                     "@type": "ZTE.WireBallotFixture",
                     "ballot_style_id": style_id,
                     "shard_contest_id": contest_id,
+                    "clone_name": label,
                     "expected_fail": n_mark > vf,
                     "undervote": n_mark < vf,
                     "wire": wire,

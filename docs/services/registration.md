@@ -12,5 +12,7 @@ Passkey PLACEHOLDER: `BeginPasskeyChallenge`, `FinishPasskeyRegister`, `FinishPa
 
 Election definition (**not** VRI): `DefineContest` / `DefineOption` / `AssignStyleContest` / soft-delete; kinds `candidate_office`, `initiative`, `proposition`. Optional `write_in`. Layout hints (`break_before`, `keep_together`, `group`, `divider_after`) default on the contest and may override per precinct. **Government clerk** — one `gov` key, immediately live; other seats `gov_required`. Queries `ListContests`, `ListBallotStyles`, `BallotFacePreview` (`ZTE.BallotBook`: pack that precinct's races, then paginate). Clerk raster `GET /preview/ballot.png` (actor header, `precinct_id`) stacks those letter faces beside the contest list on `/official`. PNG is a human artifact, not a CQRS command. Write-in names are a later counting crop, not this service. Candidates are not voters. Roll mutations stay 3-of-5.
 
+Unnamed `DefineOption` (blank name) and query `NextCloneName` pick a line from the Elasticsearch 2.x comic-book `names.txt` (demo clone labels, not legal ballot names). `/official` has a Clone name button.
+
 Not this slice: AirScan, canaries, scanners, live Fabric peers, real WebAuthn signature verify.
 
