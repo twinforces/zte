@@ -66,6 +66,7 @@ def create_app(
     app.state.tampers: dict[str, dict] = {}
     app.state.biases: dict[str, dict] = {}
     app.state.discrepancies: dict[str, dict] = {}
+    app.state.paper_splits: dict[str, dict] = {}
 
     def _occupancy_tamper(set_id: str, summary: str) -> dict:
         existing = app.state.tampers.get(set_id)
@@ -322,6 +323,7 @@ def create_app(
                     extra={"body": out["disagreement"]},
                 )
             if out["status"] == "paper_disagreed":
+                app.state.paper_splits[key] = out["disagreement"]
                 board.publish(out["disagreement"])
                 return _err(
                     "paper_disagreement",
@@ -413,6 +415,23 @@ def create_app(
                 )
             if rec is None:
                 return _err("unknown_discrepancy", key, 404)
+            return {"body": rec}
+        if name == "RLAPaperDisagreement":
+            key = (id or "").strip()
+            if not key:
+                return _err("missing_id", "query id is sample_id:ballot_id", 400)
+            rec = app.state.paper_splits.get(key)
+            if rec is None:
+                rec = next(
+                    (
+                        d
+                        for d in app.state.paper_splits.values()
+                        if d.get("ballot_id") == key
+                    ),
+                    None,
+                )
+            if rec is None:
+                return _err("unknown_paper_disagreement", key, 404)
             return {"body": rec}
         return _err("unknown_query", f"no handler for {name}", 404)
 

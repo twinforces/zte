@@ -246,6 +246,9 @@ def test_paper_matches_cvr_and_mismatch_is_detected() -> None:
     paper = bb.latest("ZTE.RLAPaperDisagreement")
     assert paper is not None
     assert paper["ballot_id"] == u3
+    pq = client.get("/queries/RLAPaperDisagreement", params={"id": f"{sid}:{u3}"})
+    assert pq.status_code == 200
+    assert pq.json()["body"]["ballot_id"] == u3
     outside = _cmd(
         client,
         "RecordRLAComparison",

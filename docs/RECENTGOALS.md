@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RLAPaperDisagreement query (active)
+
+**What:** CQRS read for split RLA paper readers.
+
+**Why:** Publish without query left the detection on the bulletin only.
+
+**How:** `GET /queries/RLAPaperDisagreement`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## RLADiscrepancy query (active)
 
 **What:** CQRS read for paper occupancy that differs from CVR.

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RLAPaperDisagreement query
+
+**What:** `GET /queries/RLAPaperDisagreement?id=` returns split paper readers. Id is `sample_id:ballot_id` or the sheet `U`.
+
+**Why:** A 409 without a query is a private shout.
+
+**How:** audit `app.py`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RLADiscrepancy query
 
 **What:** `GET /queries/RLADiscrepancy?id=` returns paper≠CVR. Id is `sample_id:ballot_id` or the sheet `U`.

@@ -257,6 +257,7 @@ paths:
               - WriteInDisagreement
               - RLASampleBias
               - RLADiscrepancy
+              - RLAPaperDisagreement
               - CanaryPage
               - CanaryEnvelopeStatus
               - RLASample
