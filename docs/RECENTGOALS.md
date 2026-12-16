@@ -8,7 +8,7 @@
 
 **How:** `query.RLAPaperDisagreement`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `7da1896eb4d30f740e5a0c576a2e66c0715aa3d0`
 
 ## healed soft_delete PartitionedLedgerDriver timer omits ids (active)
 
