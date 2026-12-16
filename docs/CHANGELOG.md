@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Grafana Mulligan panel
+
+**What:** Public bulletin dashboard counts `ZTE.Mulligan` from OpenSearch.
+
+**Why:** Naming a government decision in markdown is not a query.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Grafana CounterDisagreement panel
 
 **What:** Public bulletin dashboard counts `ZTE.CounterDisagreement` from OpenSearch.

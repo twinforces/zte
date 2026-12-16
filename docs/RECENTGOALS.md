@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Grafana Mulligan panel (active)
+
+**What:** Grafana queries recorded mulligans on the bulletin index.
+
+**Why:** A government decision nobody can count is theater.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## Grafana CounterDisagreement panel (active)
 
 **What:** Grafana queries three-counter splits on the bulletin index.
