@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `zte-timers.json`; `pytest tests/harness/test_grafana_timers.py`.
 
-**Hash:** pending
+**Hash:** `4afe02e447625c10612369e7d0a10a7bc767deda`
 
 ## 2026-12-16 — partitioned append times; refuse stays a count
 
