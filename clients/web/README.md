@@ -17,4 +17,4 @@ cd clients/web && npm install && npm run dev
 
 `npm test` runs the ViewModel node tests. Python harness also covers the same vectors.
 
-Captured stills of these surfaces: [docs/demo/](../../docs/demo/).
+Captured stills of these surfaces: [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/) ([docs/demo/](../../docs/demo/)).

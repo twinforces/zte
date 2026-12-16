@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Demo gallery on GitHub Pages
+
+**What:** Publish the screenshot gallery (and extensions schema) to [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/).
+
+**Why:** Browse the web-only demo without cloning. Schema `$id` already lived under that host.
+
+**How:** `.github/workflows/pages.yml`; Actions Pages source.
+
+**Hash:** pending
+
 ## 2026-12-15 — Screenshot demo gallery
 
 **What:** Static gallery of the web demo: public board, ACK, official console, issued sheet, OpenAPI. Seed script fills a live ledger for recapture.

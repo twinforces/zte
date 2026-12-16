@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## GitHub Pages demo (active)
+
+**What:** Gallery at [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/).
+
+**Why:** Same stills, public URL on the twinforces Pages host.
+
+**How:** `pages.yml` deploys `docs/demo` plus `zte-extensions.json` at `/schema/`.
+
+**Hash:** pending
+
 ## Screenshot demo gallery (active)
 
 **What:** Captured stills of `/`, `/official`, `/docs`, plus one issued letter.
