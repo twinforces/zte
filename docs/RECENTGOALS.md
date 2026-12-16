@@ -8,7 +8,7 @@
 
 **How:** `_pack_pages`; `ZTE.BallotBook`; stacked clerk PNG.
 
-**Hash:** pending
+**Hash:** `7626a8b682686f452b9bdcfee2d8c729cd885bf9`
 
 ## Election definition is gov clerk (active)
 

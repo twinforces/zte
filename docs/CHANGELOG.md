@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `_pack_pages` in `layout.py`; `paint_book_png`; `/preview/ballot.png`.
 
-**Hash:** pending
+**Hash:** `7626a8b682686f452b9bdcfee2d8c729cd885bf9`
 
 ## 2026-12-15 — Election definition is a gov clerk task
 
