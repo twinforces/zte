@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — DrawRLASample command meter omits ids
+
+**What:** `POST /commands/DrawRLASample` records `command.DrawRLASample`. Sample, set, and sheet ids are not tags.
+
+**Why:** Draws must not fan out per sample.
+
+**How:** `observe_http`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RecordCounterReport command meter omits ids
 
 **What:** `POST /commands/RecordCounterReport` records `command.RecordCounterReport`. Set and counter ids are not tags.

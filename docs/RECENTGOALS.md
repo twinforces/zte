@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## DrawRLASample command meter omits ids (active)
+
+**What:** DrawRLASample command timers omit sample and set ids.
+
+**Why:** A series per draw hides the office-wide rate.
+
+**How:** `command.DrawRLASample`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## RecordCounterReport command meter omits ids (active)
 
 **What:** RecordCounterReport command timers omit set and counter ids.
