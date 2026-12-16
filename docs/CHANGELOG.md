@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/audit/rla.py`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `c685db54cc6131ac75ab927b842d1a443303a904`
 
 ## 2026-12-16 — Write-in human marks HTTP
 
