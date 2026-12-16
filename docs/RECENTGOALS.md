@@ -8,7 +8,7 @@
 
 **How:** `ZTE.RLASampleBias`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `c22adf3b3f6f7fa6edaa577a2ee8e08124f79857`
 
 ## Audit OccupancyWires query (active)
 
