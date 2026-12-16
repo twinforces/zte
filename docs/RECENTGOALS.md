@@ -8,7 +8,7 @@
 
 **How:** `POST /commands/RecordRLAComparison`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `477c9eaa0835a8c2ee99fbc93a1c78c4b7ab3dda`
 
 ## RLA sample on a public seed (active)
 
