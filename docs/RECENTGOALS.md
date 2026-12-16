@@ -8,7 +8,7 @@
 
 **How:** `test_ballots.arbitrary_test_ballot`; blank `DefineContest` for measures.
 
-**Hash:** pending
+**Hash:** `fa622c5533c7b9427f45d25cfab414c277fdce5e`
 
 ## Comic-book clone names (active)
 

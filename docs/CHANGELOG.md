@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `arbitrary_test_ballot`; `measure_lines.py`; `NextMeasureLine`.
 
-**Hash:** pending
+**Hash:** `fa622c5533c7b9427f45d25cfab414c277fdce5e`
 
 ## 2026-12-15 — Comic-book clone names
 
