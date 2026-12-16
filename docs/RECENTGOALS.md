@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/OccupancyTamper`; `pytest tests/harness/test_rla_sample.py tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `85bf03b79ff563738d91fb627d31c243a124c69e`
 
 ## OccupancyWires vs agreement digest (active)
 

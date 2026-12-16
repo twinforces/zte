@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** audit and counting `app.py`; `pytest tests/harness/test_rla_sample.py tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `85bf03b79ff563738d91fb627d31c243a124c69e`
 
 ## 2026-12-16 — OccupancyWires vs agreement digest
 
