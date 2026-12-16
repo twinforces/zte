@@ -16,3 +16,5 @@ C++ occupancy counter: `test_cpp_counter.py` builds `zte-counter-cpp` (clang++ +
 Go occupancy counter: `test_go_counter.py` builds `zte-counter-go` (`go build`, stdlib `image/png`) against the same suite.
 
 Rust occupancy counter: `test_rust_counter.py` builds `zte-counter-rust` (`cargo build --release`) against the same suite.
+
+Count-triple occupancy: `test_count_triple.py` — three matching reports agree; a flipped third is DETECTED; live C++/Go/Rust on the mayor suite.

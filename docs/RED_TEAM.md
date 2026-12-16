@@ -27,6 +27,7 @@ Outcome labels match the gist: **FAILURE** (no independent signal), **DETECTED**
 | Biased RLA sample | DETECTED | Sample drawn or interpreted to favor one side |
 | Ghost / deceased voters left active | DETECTED | Tom Sawyer problem: dead-but-active records |
 | Selective scanner under-count | DETECTED | Scanner drops or under-counts one candidate |
+| One of three counters flips occupancy | DETECTED | A single `WireBallot` disagrees; no silent average |
 | Single corrupt official bulk ledger write | DETECTED | One identity tries multi-party write |
 | Single operator controls paper custody | **FAILURE (IRL)** | Dystopia: same office produces, issues, and holds paper. Blocked by real-world dual-control / observers / seals, not by a software patch. If those IRL controls are also defeated, no technical design can save the election. |
 | Lookalike emoji shirt (Fake Dan Sullivan) | **FAILURE (IRL shirt)** / **DETECTED (designer)** | Ballot creator rejects colliding or lookalike **official** sequences (party + candidate + uniqueness). A decoy shirt is statute. |

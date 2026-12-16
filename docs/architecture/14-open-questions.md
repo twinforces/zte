@@ -39,7 +39,7 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md). External citations
 ## Still owed (must not be silent service defaults)
 
 1. Fabric version pin: **2.5.16** (2.5 LTS). [infra/fabric/VERSION](../../infra/fabric/VERSION). Does not change `LedgerDriver`.
-2. **Red-team unit tests:** registration [test_registration_attacks.py](../../tests/harness/test_registration_attacks.py); capture [test_capture_attacks.py](../../tests/harness/test_capture_attacks.py). Remaining: count-triple DETECTED rows. Designer emoji reject uses the sloppy one-per-Unicode-group rule ([28](28-emoji-sequences.md)). IRL shirt / sole-office are not software tests.
+2. **Red-team unit tests:** registration [test_registration_attacks.py](../../tests/harness/test_registration_attacks.py); capture [test_capture_attacks.py](../../tests/harness/test_capture_attacks.py); count-triple occupancy [test_count_triple.py](../../tests/harness/test_count_triple.py). CVR/ERR-hash DETECTED waits on NIST output. Designer emoji reject uses the sloppy one-per-Unicode-group rule ([28](28-emoji-sequences.md)). IRL shirt / sole-office are not software tests.
 3. Exact members of the official emoji allow-list: **jurisdiction publishes**. Sloppy default construction is **one glyph per Unicode emoji group**. Example list is not the law. A tighter lookalike **metric** can wait.
 4. **Platform passkeys** (phone/browser keys sites push): placeholder **stub** binds `credential_id` to an enrolled seat. Signatures are **not** verified. [25-auth-piv.md](25-auth-piv.md). Not voter login. Does not replace PIV for writers. `/official` still has a seat-id dropdown plus a disclaimer banner.
 
@@ -51,7 +51,7 @@ Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-gover
 
 **Capture slice (this repo):** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan `ImagingDriver`, IPP/AirPrint `PrintDriver`, and `CommitImagePair` dual-scan on vote boxes. Canary reveal waits on that pair via `NoteImageCommitment` (`ZTE_REG`). [TWAIN Direct](https://twaindirect.org/) and IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) remain optional twins. Two-point fiducial similarity and style-page correlation are in `orient.canonicalize_png` (corners first, then text-patch + ECC against `cached_style_page`, overlay/ovals/write-ins/corners masked). A three-point full affine is not needed on a flat platen. `CommitImagePair` already stores `scrub_from_wire` as `ZTE.ImageSubstitution`. Kitchen-table ten-ballot protocol: [TEN_BALLOT.md](../demo/TEN_BALLOT.md). Ballot accounting vs vendor close tapes: [29](29-ballot-reconciliation.md). [08](08-capture.md).
 
-**Counting slice (this repo):** C++ / Go / Rust occupancy counters must match `fixture_suite` mark/no-mark bits with independent classifiers (not Python `wire_read`). Vote-for-1 most-filled, NIST CVR/ERR, and occupied write-in crops + pre-registered list + parallel human marking wait. Do not read handwriting in software. [09](09-counting.md).
+**Counting slice (this repo):** C++ / Go / Rust occupancy counters must match `fixture_suite` mark/no-mark bits with independent classifiers (not Python `wire_read`). Occupancy agreement is `compare_occupancy`; a flipped third report is DETECTED. Vote-for-1 most-filled, NIST CVR/ERR, and occupied write-in crops + pre-registered list + parallel human marking wait. Do not read handwriting in software. [09](09-counting.md).
 
 ## Not product work (answered)
 

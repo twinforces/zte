@@ -37,3 +37,5 @@ Counters tally **successful votes** (counted commitments). VOID / spoiled / prov
 ## Agreement handler
 
 Compares contest totals and, where required, CVR-level interpretation. Agreement -> dashboard shows a single public aggregate with three attestations. Disagreement -> `ZTE.CounterDisagreement` (detection). RLA expansion is an audit command. Mulligan is government. No silent average.
+
+**Occupancy slice:** `services/counting/agree.py` compares three occupancy `WireBallot` lists. Matching bits → `ZTE.CounterAgreement` `agreed`. A flipped box → `ZTE.CounterDisagreement`. No averaged marks. `pytest tests/harness/test_count_triple.py`. Contest-total / CVR-hash agreement waits on NIST output.

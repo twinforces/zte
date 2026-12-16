@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Count-triple occupancy DETECTED (active)
+
+**What:** Three occupancy `WireBallot` lists either agree or emit `ZTE.CounterDisagreement`. No averaged marks.
+
+**Why:** One cheating stack must shout. Averaging would hide it.
+
+**How:** `agree.compare_occupancy`; `pytest tests/harness/test_count_triple.py`.
+
+**Hash:** pending
+
 ## Rust occupancy counter (active)
 
 **What:** Rust `zte-counter-rust` reads the same fixture PNGs and emits occupancy `ZTE.WireBallot` bits.

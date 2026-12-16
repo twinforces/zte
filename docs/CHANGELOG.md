@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Count-triple occupancy DETECTED
+
+**What:** Agreement handler on occupancy bits. Matching C++/Go/Rust reports → `agreed`. One flipped box → `ZTE.CounterDisagreement`. Live mayor suite must match.
+
+**Why:** Count-triple DETECTED was still owed. A silent average is a cheat.
+
+**How:** `services/counting/agree.py`; `pytest tests/harness/test_count_triple.py`. CVR/ERR hashes wait.
+
+**Hash:** pending
+
 ## 2026-12-16 — Rust occupancy counter
 
 **What:** Independent Rust classifier on the mayor `fixture_suite` PNGs. Median darkness inside an oval shrunk 7 px versus the public fill threshold. Occupancy bits including overvotes.
