@@ -8,7 +8,7 @@
 
 **How:** `OracleDriver`; `pytest tests/harness/test_oracle.py`.
 
-**Hash:** pending
+**Hash:** `3fa80211b38a3c888001200206f8bcd93ca75154`
 
 ## NotificationDriver ACK stub omits channel (active)
 

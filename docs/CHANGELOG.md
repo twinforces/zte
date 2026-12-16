@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/oracle/oracle.py`; `pytest tests/harness/test_oracle.py`.
 
-**Hash:** pending
+**Hash:** `3fa80211b38a3c888001200206f8bcd93ca75154`
 
 ## 2026-12-16 — NotificationDriver ACK stub omits channel
 
