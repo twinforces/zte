@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — CommitImagePair command meter omits sha
+
+**What:** `POST /commands/CommitImagePair` records `command.CommitImagePair`. PNG shas are not tags.
+
+**Why:** Dual-scan commits must not fan out per camera file.
+
+**How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RecordRLAComparison command meter omits ids
 
 **What:** `POST /commands/RecordRLAComparison` records `command.RecordRLAComparison`. Sample and ballot ids are not tags.

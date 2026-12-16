@@ -27,6 +27,29 @@ def test_capture_get_is_no_store() -> None:
     assert r.headers.get("Cache-Control") == "no-store"
 
 
+def test_commit_image_pair_command_meter_omits_sha() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_capture_create_app()(observability=obs))
+    sha = "sha-should-not-appear"
+    client.post(
+        "/commands/CommitImagePair",
+        json={
+            "body": {
+                "png_sha256_a": sha,
+                "png_sha256_b": sha,
+                "book": {},
+            }
+        },
+    )
+    names = [c["name"] for c in obs.counts]
+    assert "command.CommitImagePair" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert sha not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+
+
 def test_scan_disagreement_query_meter_omits_pair_id() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(_capture_create_app()(observability=obs))

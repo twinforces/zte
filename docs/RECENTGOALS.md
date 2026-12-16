@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## CommitImagePair command meter omits sha (active)
+
+**What:** CommitImagePair command timers omit PNG shas.
+
+**Why:** A series per pair hides the office-wide rate.
+
+**How:** `command.CommitImagePair`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## RecordRLAComparison command meter omits ids (active)
 
 **What:** RecordRLAComparison command timers omit sample and ballot ids.
