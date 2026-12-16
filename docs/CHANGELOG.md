@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `bulletin_doc_id`; `pytest tests/harness/test_bulletin_board.py`.
 
-**Hash:** pending
+**Hash:** `9ac085b503e4579a9e58bec444629cca026cc89a`
 
 ## 2026-12-16 — Grafana VirtualShuffle panel
 
