@@ -8,7 +8,7 @@
 
 **How:** `wire_fixtures.fixture_suite`; filled ovals in `layout.py`.
 
-**Hash:** pending
+**Hash:** `3e000d30da4f9294c6c2c75707171db30c393472`
 
 ## Layout hints per precinct (active)
 

@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `fixture_suite` in `wire_fixtures.py`; shard cap eight ovals; larger contests empty/singles/pairs/all.
 
-**Hash:** pending
+**Hash:** `3e000d30da4f9294c6c2c75707171db30c393472`
 
 ## 2026-12-15 — Layout hints per precinct style
 
