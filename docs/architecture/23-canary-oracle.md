@@ -14,7 +14,7 @@ The meter can be **physical**: each precinct has an **envelope of canary slips a
 4. Ordinary shuffle, dual-scan, image commit. Nothing in-band tells a camera this sheet is a canary.
 5. **Then** reveal, at leisure: submit `C` and `U`. Hash must match the claim; `C` is single-use; that `U` must already have an image commitment. Public canary page (image, `WireBallot`) is keyed by `checksum_id = SHA-256(C || U)`. Early submit is an EEL event, no page. See [22-identity.md](22-identity.md).
 
-Slice: registration commands `LoadCanaryEnvelope`, `RecordCanaryClaim`, `RevealCanary`, lab `NoteImageCommitment`. Capture still owns live `CommitImagePair`; it should call the same commitment note later.
+Slice: registration commands `LoadCanaryEnvelope`, `RecordCanaryClaim`, `RevealCanary`. Capture `CommitImagePair` / `PairScanPasses` post `NoteImageCommitment` for that `U` (injectable in tests; live `ZTE_REG`). Lab `NoteImageCommitment` remains for registration-only fixtures. A down registration does not unwind the camera pair.
 
 Walk-up already tells staff **that this person asked**. That leak is the room, not the ledger. The bind hash is so the office does not get a list of canary `U`s to pull from the box. After reveal the **sheet** is linkable on purpose; the civil name still need not hit the billboard.
 

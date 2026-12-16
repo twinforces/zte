@@ -17,6 +17,7 @@ for p in (_HERE, _BALLOT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
+from commitment_note import NoteFn, apply_note, from_env
 from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, utc_now
 from object_store import MemoryObjectStore, sha256_hex
@@ -153,15 +154,19 @@ def create_app(
     hopper: LabHopperImagingDriver | None = None,
     escl: EsclImagingDriver | None = None,
     store: MemoryObjectStore | None = None,
+    note_commitment: NoteFn | None = None,
 ) -> FastAPI:
     store = store or MemoryObjectStore()
     hopper = hopper or LabHopperImagingDriver(store=store)
     if escl is not None:
         escl.store = store
+    if note_commitment is None:
+        note_commitment = from_env()
     app = FastAPI(title="ZTE capture")
     app.state.store = store
     app.state.hopper = hopper
     app.state.escl = escl
+    app.state.note_commitment = note_commitment
     app.state.captures: list[dict] = []
     app.state.commitments: list[dict] = []
     app.state.disagreements: list[dict] = []
@@ -326,6 +331,7 @@ def create_app(
                         "body": out["body"],
                     },
                 )
+            apply_note(app.state.note_commitment, out)
             return {
                 "accepted": True,
                 "status": "accepted",
@@ -334,6 +340,7 @@ def create_app(
                 "duplicate_sheets": out.get("duplicate_sheets") or [],
                 "bad_signatures": out.get("bad_signatures") or [],
                 "substitution": out.get("substitution"),
+                "commitment_note": out.get("commitment_note"),
             }
         if name == "PairScanPasses":
             book = body.get("book")
@@ -397,6 +404,7 @@ def create_app(
                     pair_id=u,
                     issue_public_key_hex=pub,
                 )
+                apply_note(app.state.note_commitment, out)
                 committed.append(out)
             return {
                 "accepted": True,

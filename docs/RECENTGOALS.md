@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Capture notes canary image commitment (active)
+
+**What:** Live dual-scan commit tells registration that `U` exists. Reveal after that hop, not a lab `NoteImageCommitment` only.
+
+**Why:** Envelope claim plus cameras were two islands. Public canary page must wait on paper that actually committed.
+
+**How:** `pytest tests/harness/test_canary_from_capture.py`; set `ZTE_REG` when capture and registration both run.
+
+**Hash:** pending
+
 ## Rules gist #17 operational close (active)
 
 **What:** Gist baseline **#17**: people identity, EAC inventory, 6–12 bin collator, one-camera dual-scan.
@@ -76,7 +86,7 @@
 
 **Why:** Coupon is single-sheet. Precinct should not store which QR to pull from the box.
 
-**How:** Registration HTTP in `canary.py` + `RecordCanaryClaim`. Capture commitment note is still a lab command.
+**How:** Registration HTTP in `canary.py` + `RecordCanaryClaim`. Live capture notes `U` on `CommitImagePair`.
 
 **Hash:** `8da4f8a4d2b2587018b736d559d7a129bf39b980`
 

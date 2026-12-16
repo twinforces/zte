@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Capture notes image commitment for canaries
+
+**What:** Successful `CommitImagePair` / `PairScanPasses` posts `NoteImageCommitment` for that `U`. Reveal stays 409 until the pair exists. Mismatch does not note.
+
+**Why:** Canary page-id after image commit was a lab stub. Gist #17 already required the live hop.
+
+**How:** `commitment_note.py`; `ZTE_REG`; inject `note_commitment` in tests. Down registration does not unwind the cameras.
+
+**Hash:** pending
+
 ## 2026-12-16 — Rules gist #17: operational close and hardware
 
 **What:** Public gist DESIGN BASELINE **#17**. 1 person = 1 successful vote; EAC sheet buckets; 6–12 bin collator; dual-scan may be one camera, two passes.
