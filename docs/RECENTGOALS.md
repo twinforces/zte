@@ -8,7 +8,7 @@
 
 **How:** `query.ListCaptures` / `query.ScannerCapabilities`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `c26a23c9b28e65b9f674c15ecd3eb3a02e8475ab`
 
 ## ObservedLedgerDriver soft_delete timer omits ids (active)
 

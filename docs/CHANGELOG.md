@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `c26a23c9b28e65b9f674c15ecd3eb3a02e8475ab`
 
 ## 2026-12-16 — ObservedLedgerDriver soft_delete timer omits ids
 
