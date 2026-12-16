@@ -638,6 +638,20 @@ def create_app(
                 unused=app.state.unused_stock,
             )
             return {"body": close_json(people, sheets)}
+        if name == "StrayMarkEvent":
+            key = (id or "").strip()
+            rows = list(app.state.strays)
+            if not rows:
+                return _err("unknown_stray", key or "none", 404)
+            if not key:
+                return {"body": rows[-1]}
+            rec = next(
+                (s for s in reversed(rows) if s.get("png_sha256") == key),
+                None,
+            )
+            if rec is None:
+                return _err("unknown_stray", key, 404)
+            return {"body": rec}
         if name == "ScanDisagreement":
             key = (id or "").strip()
             rows = list(app.state.disagreements)

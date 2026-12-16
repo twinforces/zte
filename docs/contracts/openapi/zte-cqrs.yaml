@@ -248,6 +248,7 @@ paths:
               - ImageSet
               - PublishedImageSet
               - ScanDisagreement
+              - StrayMarkEvent
               - PrecinctClose
               - CounterAgreement
               - CounterDisagreement

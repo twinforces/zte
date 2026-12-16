@@ -187,5 +187,10 @@ def test_commit_pair_records_stray_and_still_commits() -> None:
     assert detect_stray(cleaned.content, book, book["printed_code"]) is None
     listed = client.get("/queries/ImageSet").json()["body"]
     assert listed["stray_marks"]
+    sha = listed["stray_marks"][0]["png_sha256"]
+    q = client.get("/queries/StrayMarkEvent", params={"id": sha})
+    assert q.status_code == 200
+    assert q.json()["body"]["@type"] == "ZTE.StrayMarkEvent"
+    assert q.json()["body"]["png_sha256"] == sha
     assert listed["commitments"]
     assert listed["substitutions"]

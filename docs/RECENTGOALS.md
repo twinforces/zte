@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## StrayMarkEvent query (active)
+
+**What:** CQRS read for margin ink that is not dust.
+
+**Why:** ImageSet listed strays; the named query was missing.
+
+**How:** `GET /queries/StrayMarkEvent`; `pytest tests/harness/test_stray_marks.py`.
+
+**Hash:** pending
+
 ## ScanDisagreement query (active)
 
 **What:** CQRS read for cameras that disagree on occupancy bits.

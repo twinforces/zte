@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — StrayMarkEvent query
+
+**What:** `GET /queries/StrayMarkEvent?id=` returns ink outside selection regions. Id is the PNG SHA-256.
+
+**Why:** A stray listed only on ImageSet is not a named query.
+
+**How:** capture `app.py`; `pytest tests/harness/test_stray_marks.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ScanDisagreement query
 
 **What:** `GET /queries/ScanDisagreement?id=` returns a dual-scan mismatch. Id is `pair_id`. Omit id for the latest.
