@@ -27,6 +27,22 @@ def test_capture_get_is_no_store() -> None:
     assert r.headers.get("Cache-Control") == "no-store"
 
 
+def test_list_captures_and_capabilities_query_meters_omit_device() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_capture_create_app()(observability=obs))
+    device = "device-should-not-appear"
+    client.get("/queries/ListCaptures", params={"id": device})
+    client.get("/queries/ScannerCapabilities", params={"id": device})
+    names = [c["name"] for c in obs.counts]
+    assert "query.ListCaptures" in names
+    assert "query.ScannerCapabilities" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert device not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+
+
 def test_commit_image_pair_command_meter_omits_sha() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(_capture_create_app()(observability=obs))

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ListCaptures and ScannerCapabilities query meters omit device (active)
+
+**What:** ListCaptures and ScannerCapabilities query timers omit device ids.
+
+**Why:** One hopper, one series.
+
+**How:** `query.ListCaptures` / `query.ScannerCapabilities`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## ObservedLedgerDriver soft_delete timer omits ids (active)
 
 **What:** Observed ledger soft_delete timers omit record ids.

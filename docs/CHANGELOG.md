@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ListCaptures and ScannerCapabilities query meters omit device
+
+**What:** `GET /queries/ListCaptures` and `GET /queries/ScannerCapabilities` record `query.ListCaptures` / `query.ScannerCapabilities`. Device id is not a tag.
+
+**Why:** Hopper inventory is one series, not a box per device.
+
+**How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ObservedLedgerDriver soft_delete timer omits ids
 
 **What:** `ObservedLedgerDriver.soft_delete` times `soft_delete.LedgerDriver`. Record ids are not tags.
