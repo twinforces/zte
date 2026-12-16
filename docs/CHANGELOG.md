@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Collator prime-step physical shuffle
+
+**What:** Physical hopper recipe: commercial multi-bin collator (or hand piles), random prime \(p\), reverse restack, human cut. Default 5 passes. Simulator prints an operator log.
+
+**Why:** Hands-only riffle does not scale to ~100 sheets. Software still does not spin the precinct hopper. Mixing quality checked by rising sequences.
+
+**How:** [26](architecture/26-shufflers.md); `collator_shuffle.py`; `python3 scripts/collator_shuffle.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Canary claim stores bind hash
 
 **What:** `LoadCanaryEnvelope`, `RecordCanaryClaim`, `RevealCanary`. Claim persists `SHA-256(C || U)`, not `U` or `C`. Reveal after `NoteImageCommitment`. Envelope remaining is public.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Collator prime-step shuffle (active)
+
+**What:** 5-pass prime-step mix on a mechanical collator. Simulator + operator log. Not a crypto shuffle.
+
+**Why:** Pierce is looking at commercial collators. Capture still needs an observable physical mix.
+
+**How:** [26](architecture/26-shufflers.md); `python3 scripts/collator_shuffle.py --n 100 --passes 5`.
+
+**Hash:** pending
+
 ## Canary claim/reveal HTTP (active)
 
 **What:** Slip QR `C` plus paper `U` bind on the claim. Reveal after image commit. Envelope is physical remaining.
