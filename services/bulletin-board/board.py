@@ -42,6 +42,9 @@ PUBLIC_TYPES = frozenset(
         "ZTE.PublishedImageSet",
         "ZTE.ObserverReportIndex",
         "ZTE.RLASample",
+        "ZTE.CounterAgreement",
+        "ZTE.CounterDisagreement",
+        "ZTE.OccupancyWires",
     }
 )
 
@@ -52,6 +55,9 @@ DOC_IDS = {
     "ZTE.PublishedImageSet": "published-images",
     "ZTE.ObserverReportIndex": "observer-index",
     "ZTE.RLASample": "rla-sample",
+    "ZTE.CounterAgreement": "counter-agreement",
+    "ZTE.CounterDisagreement": "counter-disagreement",
+    "ZTE.OccupancyWires": "occupancy-wires",
 }
 
 

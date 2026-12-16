@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Publish occupancy on the bulletin
+
+**What:** Counting publishes `ZTE.CounterAgreement` and `ZTE.OccupancyWires` when the triple matches. A split publishes `ZTE.CounterDisagreement` and no wires.
+
+**Why:** The public copy of occupancy must not be a clerk file. OccupancyDriver still reads counting.
+
+**How:** counting `app.py`; `BulletinBoardDriver` public types; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OccupancyDriver HTTP
 
 **What:** `OccupancyDriver` port. Counting still writes `MemoryOccupancy`. Audit reads `HttpOccupancyDriver` `GET /queries/OccupancyWires`. `ZTE_COUNTING_URL` unset stays memory.

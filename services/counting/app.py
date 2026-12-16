@@ -20,11 +20,13 @@ from fastapi.responses import JSONResponse, Response
 _HERE = Path(__file__).resolve().parent
 _REG = _HERE.parent / "registration"
 _OBS = _HERE.parent / "observability"
-for p in (_HERE, _REG, _OBS):
+_BB = _HERE.parent / "bulletin-board"
+for p in (_HERE, _REG, _OBS, _BB):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
 from agree import compare_occupancy, utc_now
+from board import MemoryBulletinBoard
 from nist_out import compare_counter_reports
 from observability import from_env as obs_from_env
 from occupancy import MemoryOccupancy
@@ -89,12 +91,19 @@ def decide_agreement(rows: list[dict], image_set_id: str) -> dict:
     return out
 
 
-def create_app(*, observability: Any | None = None, occupancy: Any | None = None) -> FastAPI:
+def create_app(
+    *,
+    observability: Any | None = None,
+    occupancy: Any | None = None,
+    bulletin: Any | None = None,
+) -> FastAPI:
     obs = observability if observability is not None else obs_from_env()
     occ = occupancy if occupancy is not None else MemoryOccupancy()
+    board = bulletin if bulletin is not None else MemoryBulletinBoard()
     app = FastAPI(title="ZTE counting")
     app.state.observability = obs
     app.state.occupancy = occ
+    app.state.bulletin = board
     app.state.reports: dict[str, list[dict]] = {}
     app.state.agreements: dict[str, dict] = {}
     app.state.disagreements: dict[str, dict] = {}
@@ -117,6 +126,7 @@ def create_app(*, observability: Any | None = None, occupancy: Any | None = None
             "reports": n,
             "agreements": len(app.state.agreements),
             "observability": type(obs).__name__,
+            "bulletin": type(board).__name__,
         }
 
     @app.get("/writein-crops/{crop_id}")
@@ -198,9 +208,11 @@ def create_app(*, observability: Any | None = None, occupancy: Any | None = None
                 bucket.pop()
                 return _err("missing_payload", str(e), 400)
             app.state.agreements[set_id] = out["agreement"]
+            board.publish(out["agreement"])
             if out["disagreement"] is not None:
                 app.state.disagreements[set_id] = out["disagreement"]
                 occ.put_disagreed(set_id)
+                board.publish(out["disagreement"])
                 return _err(
                     "counter_disagreement",
                     "counters disagree; no silent average",
@@ -210,6 +222,13 @@ def create_app(*, observability: Any | None = None, occupancy: Any | None = None
             wires_agreed = bucket[0].get("wires")
             if wires_agreed:
                 occ.put_agreed(set_id, wires_agreed)
+                board.publish(
+                    {
+                        "@type": "ZTE.OccupancyWires",
+                        "image_set_id": set_id,
+                        "wires": wires_agreed,
+                    }
+                )
             return {
                 "accepted": True,
                 "status": "accepted",

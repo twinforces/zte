@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Publish occupancy on the bulletin (active)
+
+**What:** Agreed occupancy wires and disagreement events go on the bulletin.
+
+**Why:** RLA and observers need a public copy that is not a clerk export.
+
+**How:** counting `BulletinBoardDriver`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## OccupancyDriver HTTP (active)
 
 **What:** Audit fetches agreed occupancy from counting over HTTP. Memory stays the harness.

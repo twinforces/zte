@@ -11,6 +11,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from board import MemoryBulletinBoard
 from nist_out import canonical_sha256
 from observability import MemoryObservabilityDriver
 
@@ -100,6 +101,23 @@ def test_three_matching_occupancy_reports_agree() -> None:
     assert wires.json()["body"]["wires"][0]["ballot_id"] == "U-FIX-1"
 
 
+def test_agreement_publishes_occupancy_on_bulletin() -> None:
+    bb = MemoryBulletinBoard()
+    client = TestClient(_create_app()(bulletin=bb))
+    _cmd(client, "RecordCounterReport", _report("cpp"))
+    _cmd(client, "RecordCounterReport", _report("go"))
+    third = _cmd(client, "RecordCounterReport", _report("rust"))
+    assert third.status_code == 200, third.text
+    agr = bb.latest("ZTE.CounterAgreement")
+    assert agr is not None
+    assert agr["status"] == "agreed"
+    occ = bb.latest("ZTE.OccupancyWires")
+    assert occ is not None
+    assert occ["image_set_id"] == "set-1"
+    assert occ["wires"][0]["ballot_id"] == "U-FIX-1"
+    assert bb.latest("ZTE.CounterDisagreement") is None
+
+
 def test_flipped_occupancy_is_detected_no_average() -> None:
     client = TestClient(_create_app()())
     _cmd(client, "RecordCounterReport", _report("cpp"))
@@ -117,6 +135,22 @@ def test_flipped_occupancy_is_detected_no_average() -> None:
     occ = client.get("/queries/OccupancyWires", params={"id": "set-1"})
     assert occ.status_code == 409
     assert occ.json()["code"] == "counter_disagreement"
+
+
+def test_disagreement_publishes_detection_not_wires() -> None:
+    bb = MemoryBulletinBoard()
+    client = TestClient(_create_app()(bulletin=bb))
+    _cmd(client, "RecordCounterReport", _report("cpp"))
+    _cmd(client, "RecordCounterReport", _report("go"))
+    third = _cmd(client, "RecordCounterReport", _report("rust", flip=True))
+    assert third.status_code == 409
+    agr = bb.latest("ZTE.CounterAgreement")
+    assert agr is not None
+    assert agr["status"] == "disagreed"
+    dis = bb.latest("ZTE.CounterDisagreement")
+    assert dis is not None
+    assert dis["@type"] == "ZTE.CounterDisagreement"
+    assert bb.latest("ZTE.OccupancyWires") is None
 
 
 def test_nist_hash_mismatch_is_detected() -> None:
