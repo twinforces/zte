@@ -4,6 +4,8 @@
 
 Implementers should not invent request bodies. Public JSON Schema plus OpenAPI is the CQRS surface. NIST types are vendored; ZTE types live in `zte-extensions.json`. Publications: [REFERENCES.md](../sources/REFERENCES.md).
 
+Human API docs are generated from [openapi/zte-cqrs.yaml](openapi/zte-cqrs.yaml) on every CI run (`python3 scripts/generate_api_docs.py` → `docs/api/index.html`). FastAPI `/docs` loads that YAML; it must not autogen a private schema.
+
 ## Files
 
 - [openapi/zte-cqrs.yaml](openapi/zte-cqrs.yaml) — REST + JSON commands and queries.

@@ -6,11 +6,15 @@ info:
     REST + JSON only. Commands change facts or enqueue jobs. Queries never mutate.
     Bodies use ZTE extensions and NIST Voting CDF JSON types (see third_party/nist-cdf).
     Any implementation of this API is indistinguishable from any other.
+    Hard-delete is not a command. Soft-delete only.
+    Generated docs: docs/api/index.html (from this file, in CI).
   contact:
     name: twinforces/zte
 servers:
+  - url: http://127.0.0.1:8000
+    description: Local registration service
   - url: https://cqrs.example.invalid
-    description: Placeholder; no implementation in Architect pass
+    description: Placeholder public host
 tags:
   - name: commands
   - name: queries
@@ -79,6 +83,7 @@ paths:
               - PublicAggregates
               - LastNameFrequencies
               - FirstNameFrequencies
+              - ListPendingProposals
               - ImageSet
               - CounterAgreement
               - CanaryPage
@@ -94,6 +99,15 @@ paths:
           name: id
           schema:
             type: string
+        - in: query
+          name: precinct_id
+          schema:
+            type: string
+        - in: header
+          name: X-ZTE-Actor-Key-Id
+          schema:
+            type: string
+          description: Enrolled PIV key id for official queries (OfficialVoterRecord, ListPendingProposals)
       responses:
         "200":
           description: Query result
@@ -164,6 +178,18 @@ components:
         ledger_tx_id:
           type: string
         bulletin_board_id:
+          type: string
+        proposal_id:
+          type: string
+        status:
+          type: string
+        signatures:
+          type: integer
+        m:
+          type: integer
+        voter_id:
+          type: string
+        record_id:
           type: string
     QueryResult:
       type: object

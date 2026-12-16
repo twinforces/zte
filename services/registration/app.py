@@ -8,14 +8,22 @@ ledger mutation, not a clerk UPDATE.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
+import yaml
 from fastapi import FastAPI, Header, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from ledger import Ledger, utc_now
 from uuidv7 import uuidv7
+
+# Contract file is the public spec. FastAPI /docs and /redoc must not invent
+# a second dialect (no hard-delete, named commands only).
+SPEC_PATH = (
+    Path(__file__).resolve().parents[2] / "docs" / "contracts" / "openapi" / "zte-cqrs.yaml"
+)
 
 M = 3
 HARD_DELETE_NAMES = {
@@ -50,6 +58,11 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
+
+    def _openapi() -> dict:
+        return yaml.safe_load(SPEC_PATH.read_text())
+
+    app.openapi = _openapi
 
     @app.get("/health")
     def health() -> dict:
@@ -237,6 +250,44 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
                     "valid": row[4],
                     "created_at": row[5],
                 },
+            }
+        if name == "ListPendingProposals":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            rows = ledger.con.execute(
+                """
+                SELECT p.id, p.command_name, p.body_json, p.status, p.created_at,
+                       (SELECT COUNT(*)::INTEGER FROM proposal_sigs s
+                        WHERE s.proposal_id = p.id)
+                FROM proposals p
+                WHERE p.status = 'pending'
+                ORDER BY p.created_at
+                """
+            ).fetchall()
+            items = []
+            for r in rows:
+                seats = [
+                    x[0]
+                    for x in ledger.con.execute(
+                        "SELECT seat_id FROM proposal_sigs WHERE proposal_id = ?",
+                        [r[0]],
+                    ).fetchall()
+                ]
+                items.append(
+                    {
+                        "id": r[0],
+                        "command_name": r[1],
+                        "body": json.loads(r[2]),
+                        "status": r[3],
+                        "created_at": r[4],
+                        "signatures": r[5],
+                        "signed_seat_ids": seats,
+                        "m": M,
+                    }
+                )
+            return {
+                "as_of": as_of,
+                "body": {"@type": "ZTE.PendingProposalList", "proposals": items},
             }
         if name == "PrecinctMirror":
             if not precinct_id:

@@ -59,6 +59,15 @@ export default function App() {
         <p className="mt-2 text-slate-300">
           Ordinary personal view is an ACK. Counts and name frequencies are public. Marks are not.
         </p>
+        <p className="mt-2 text-sm">
+          <a className="text-emerald-400 underline" href="/official">
+            Official console
+          </a>
+          {" · "}
+          <a className="text-emerald-400 underline" href="/docs">
+            API docs
+          </a>
+        </p>
       </header>
 
       <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">

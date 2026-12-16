@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Official console + always-on OpenAPI docs
+
+**What:** `/official` registration admin (propose, pending inbox, endorse, cutoff, lookup, mirror). No hard-delete. Static API docs generated from `zte-cqrs.yaml` on every CI run; FastAPI `/docs` serves that YAML.
+
+**Why:** Clerks cannot live in curl. Specs that are not generated become a second dialect.
+
+**How:** `ListPendingProposals`; `clients/web/src/Official.jsx`; `scripts/generate_api_docs.py`; CI `openapi-docs`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Registration attacks, ACK web, Fabric 2.5.16 pin
 
 **What:** Toxic-office HTTP fixtures; React+Tailwind ACK/public board; Hyperledger Fabric 2.5.16 LTS pin plus thin JSON `LedgerDriver`.

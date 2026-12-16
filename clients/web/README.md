@@ -13,4 +13,6 @@ uvicorn app:app --app-dir services/registration
 cd clients/web && npm install && npm run dev
 ```
 
+`/official` is the registration admin console (3-of-5, soft-delete, cutoff, official lookup). `/docs` proxies to FastAPI Swagger built from `zte-cqrs.yaml`.
+
 `npm test` runs the ViewModel node tests. Python harness also covers the same vectors.

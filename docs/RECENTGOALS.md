@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Official console + OpenAPI docs (active)
+
+**What:** Admin View for registration CQRS. Generate API docs from the YAML on every CI push.
+
+**Why:** Tools for 3-of-5, not a clerk database. One spec.
+
+**How:** `/official`; `scripts/generate_api_docs.py`; FastAPI `app.openapi` loads the YAML.
+
+**Hash:** pending
+
 ## Registration slice 2 (active)
 
 **What:** Attack tests, public ACK web, Fabric 2.5.16 pin.
