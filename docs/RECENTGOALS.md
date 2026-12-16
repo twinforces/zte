@@ -8,7 +8,7 @@
 
 **How:** `query.PrecinctClose`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `1a7bd4fedc7b6545fe2b56dc342c970846105801`
 
 ## ImageSubstitution query meter omits sha (active)
 

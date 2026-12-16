@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `1a7bd4fedc7b6545fe2b56dc342c970846105801`
 
 ## 2026-12-16 — ImageSubstitution query meter omits sha
 
