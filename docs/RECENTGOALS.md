@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## healed soft_delete PartitionedLedgerDriver timer omits ids (active)
+
+**What:** Healed partitioned soft_delete is a Timer without record ids.
+
+**Why:** The refuse path is not the heal path.
+
+**How:** `soft_delete.PartitionedLedgerDriver`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## handlers do not import Grafana (active)
 
 **What:** Service Python must not import Grafana, including for timers.

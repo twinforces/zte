@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — healed soft_delete PartitionedLedgerDriver timer omits ids
+
+**What:** After `heal()`, `soft_delete` times `soft_delete.PartitionedLedgerDriver`. Refuse stays a count. Record ids are not tags.
+
+**Why:** Successful ink is latency. Partition is a rate. Cardinality still forbids ids.
+
+**How:** `PartitionedLedgerDriver.soft_delete`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — handlers do not import Grafana
 
 **What:** Pytest walks `services/` and forbids `import grafana`. Timer dashboard JSON is still allowed under `infra/`.
