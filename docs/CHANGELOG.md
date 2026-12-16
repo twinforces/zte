@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Publish RLA paper and CVR detections
+
+**What:** `RecordRLAComparison` publishes `ZTE.RLADiscrepancy` and `ZTE.RLAPaperDisagreement` on the bulletin. Paper split is no longer an HTTP-only shout.
+
+**Why:** Detection that never leaves the audit process is a private log. Observers need the same facts.
+
+**How:** audit `app.py`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Publish occupancy on the bulletin
 
 **What:** Counting publishes `ZTE.CounterAgreement` and `ZTE.OccupancyWires` when the triple matches. A split publishes `ZTE.CounterDisagreement` and no wires.

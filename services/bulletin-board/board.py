@@ -45,6 +45,8 @@ PUBLIC_TYPES = frozenset(
         "ZTE.CounterAgreement",
         "ZTE.CounterDisagreement",
         "ZTE.OccupancyWires",
+        "ZTE.RLADiscrepancy",
+        "ZTE.RLAPaperDisagreement",
     }
 )
 
@@ -58,6 +60,8 @@ DOC_IDS = {
     "ZTE.CounterAgreement": "counter-agreement",
     "ZTE.CounterDisagreement": "counter-disagreement",
     "ZTE.OccupancyWires": "occupancy-wires",
+    "ZTE.RLADiscrepancy": "rla-discrepancy",
+    "ZTE.RLAPaperDisagreement": "rla-paper-disagreement",
 }
 
 

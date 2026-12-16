@@ -280,6 +280,7 @@ def create_app(
                 rec["mismatched_ballot_ids"] = mismatched
                 rec["mismatch_count"] = len(mismatched)
                 board.publish(rec)
+                board.publish(out["disagreement"])
                 return _err(
                     "rla_discrepancy",
                     out["disagreement"]["summary"],
@@ -287,6 +288,7 @@ def create_app(
                     extra={"body": out["disagreement"]},
                 )
             if out["status"] == "paper_disagreed":
+                board.publish(out["disagreement"])
                 return _err(
                     "paper_disagreement",
                     out["disagreement"]["summary"],

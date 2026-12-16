@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Publish RLA paper and CVR detections (active)
+
+**What:** Paper split and paper≠CVR land on the bulletin, not only in the 409 body.
+
+**Why:** A DETECTED event that is not public is theater.
+
+**How:** `ZTE.RLADiscrepancy` / `ZTE.RLAPaperDisagreement`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## Publish occupancy on the bulletin (active)
 
 **What:** Agreed occupancy wires and disagreement events go on the bulletin.

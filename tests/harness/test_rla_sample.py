@@ -169,7 +169,8 @@ def _paper(u: str, marked: str) -> list[dict]:
 def test_paper_matches_cvr_and_mismatch_is_detected() -> None:
     occ = MemoryOccupancy()
     occ.put_agreed("set-cmp", [_wire(u, "dan") for u in IDS])
-    client = TestClient(_create_app()(occupancy=occ))
+    bb = MemoryBulletinBoard()
+    client = TestClient(_create_app()(occupancy=occ, bulletin=bb))
     drawn = _cmd(
         client,
         "DrawRLASample",
@@ -207,6 +208,9 @@ def test_paper_matches_cvr_and_mismatch_is_detected() -> None:
     assert bad.status_code == 409
     assert bad.json()["code"] == "rla_discrepancy"
     assert bad.json()["body"]["@type"] == "ZTE.RLADiscrepancy"
+    disc = bb.latest("ZTE.RLADiscrepancy")
+    assert disc is not None
+    assert disc["ballot_id"] == u2
     listed = client.get("/queries/RLASample", params={"id": sid}).json()["body"]
     assert listed["n"] == n0
     assert listed["mismatch_count"] == 1
@@ -226,6 +230,9 @@ def test_paper_matches_cvr_and_mismatch_is_detected() -> None:
     )
     assert split.status_code == 409
     assert split.json()["body"]["@type"] == "ZTE.RLAPaperDisagreement"
+    paper = bb.latest("ZTE.RLAPaperDisagreement")
+    assert paper is not None
+    assert paper["ballot_id"] == u3
     outside = _cmd(
         client,
         "RecordRLAComparison",
