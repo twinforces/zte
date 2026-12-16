@@ -24,7 +24,7 @@ A second implementation of the same driver in another language is a feature. It 
 
 Independent codebases, in order: **C++**, **Go**, **Rust**. They consume the same published image set and emit NIST CVR + ERR hashes. They may call a **shared C++ LCD** only for hashing files and rectangle math if that LCD contains **no mark classification**. Classification stays inside each counter. Additional counters in other languages are welcome if they pass the public suite.
 
-Occupancy CLIs: C++, Go, and Rust under `services/counters/`. They emit `ZTE.WireBallot` bits, not CVR yet.
+Occupancy CLIs: C++, Go, and Rust under `services/counters/`. They emit `ZTE.WireBallot` bits, not CVR yet. Shared LCD: `services/counters/lcd/` SHA-256 of stored file bytes. `pytest tests/harness/test_lcd_sha256.py`.
 
 ## Mobile
 

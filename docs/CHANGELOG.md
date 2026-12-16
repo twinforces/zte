@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — C++ LCD file SHA-256
+
+**What:** Shared C++ LCD prints SHA-256 of stored file bytes. No oval classification.
+
+**Why:** Counters may share hashing. They must not share mark decisions.
+
+**How:** `services/counters/lcd/`; `pytest tests/harness/test_lcd_sha256.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Bulletin ids per image set
 
 **What:** Bulletin `_id` includes `image_set_id` (or sample/crop id). Two occupancy sets no longer overwrite. `latest(type)` remains the last write.

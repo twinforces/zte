@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## C++ LCD file SHA-256 (active)
+
+**What:** LCD hashes stored bytes. Occupancy classifiers stay in each counter.
+
+**Why:** A shared mark library would be one bug in three costumes.
+
+**How:** `zte-lcd --sha256`; `pytest tests/harness/test_lcd_sha256.py`.
+
+**Hash:** pending
+
 ## Bulletin ids per image set (active)
 
 **What:** Public occupancy and RLA docs key by image set so they do not clobber.
