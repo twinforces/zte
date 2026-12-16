@@ -8,7 +8,7 @@
 
 **How:** `query.CounterDisagreement`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `849c19875da026e03bce57335d96a3364d270e26`
 
 ## RLAPaperDisagreement query meter omits ids (active)
 

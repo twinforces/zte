@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `849c19875da026e03bce57335d96a3364d270e26`
 
 ## 2026-12-16 — RLAPaperDisagreement query meter omits ids
 
