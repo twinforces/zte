@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `style_contests`; preview and PNG take `precinct_id`; `/official` Put on precinct.
 
-**Hash:** pending
+**Hash:** `89d87e09ddc1d1e28c1d9236aaae491b2892afbe`
 
 ## 2026-12-15 — Write-ins and layout hints
 

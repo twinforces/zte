@@ -8,7 +8,7 @@
 
 **How:** `AssignStyleContest`; `ListBallotStyles`; preview `precinct_id`.
 
-**Hash:** pending
+**Hash:** `89d87e09ddc1d1e28c1d9236aaae491b2892afbe`
 
 ## Write-ins and layout hints (active)
 
