@@ -11,9 +11,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import base64
+
 import yaml
 from fastapi import FastAPI, Header, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 _HERE = Path(__file__).resolve().parent
 _REG = _HERE.parent / "registration"
@@ -26,6 +28,7 @@ from agree import compare_occupancy, utc_now
 from nist_out import compare_counter_reports
 from observability import from_env as obs_from_env
 from virtual_shuffle import virtual_shuffle
+from writein import crop_occupied_writeins, resolve_writein_humans
 
 SPEC_PATH = (
     Path(__file__).resolve().parents[2] / "docs" / "contracts" / "openapi" / "zte-cqrs.yaml"
@@ -94,6 +97,8 @@ def create_app(*, observability: Any | None = None) -> FastAPI:
     app.state.disagreements: dict[str, dict] = {}
     app.state.mulligans: list[dict] = []
     app.state.shuffles: dict[str, dict] = {}
+    app.state.writein_crops: dict[str, dict] = {}
+    app.state.writein_marks: dict[str, dict] = {}
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -110,6 +115,13 @@ def create_app(*, observability: Any | None = None) -> FastAPI:
             "agreements": len(app.state.agreements),
             "observability": type(obs).__name__,
         }
+
+    @app.get("/writein-crops/{crop_id}")
+    def get_writein_crop(crop_id: str) -> Any:
+        crop = app.state.writein_crops.get(crop_id)
+        if crop is None:
+            return _err("unknown_crop", crop_id, 404)
+        return Response(content=crop["png"], media_type="image/png")
 
     @app.middleware("http")
     async def observe_http(request: Request, call_next):
@@ -248,6 +260,69 @@ def create_app(*, observability: Any | None = None) -> FastAPI:
                 "body": rec,
                 "items": out["items"],
             }
+        if name == "CropOccupiedWriteIns":
+            book = body.get("book")
+            wire = body.get("wire")
+            b64 = (body.get("png_base64") or "").strip()
+            if not isinstance(book, dict) or not isinstance(wire, dict) or not b64:
+                return _err(
+                    "missing_field",
+                    "body.book, wire, and png_base64 required",
+                    400,
+                )
+            try:
+                png = base64.b64decode(b64)
+            except Exception:
+                return _err("bad_png", "png_base64 is not base64", 400)
+            if not png.startswith(b"\x89PNG"):
+                return _err("not_png", "camera ingest is PNG", 400)
+            try:
+                crops = crop_occupied_writeins(book, wire, png)
+            except Exception as e:
+                return _err("crop_failed", str(e), 400)
+            listed = []
+            for crop in crops:
+                cid = crop["id"]
+                app.state.writein_crops[cid] = crop
+                listed.append({k: v for k, v in crop.items() if k != "png"})
+            return {"accepted": True, "status": "accepted", "crops": listed}
+        if name == "RecordWriteInMarks":
+            crop_id = (body.get("crop_id") or "").strip()
+            registered = body.get("registered") or []
+            marks = body.get("marks") or []
+            if not crop_id:
+                return _err("missing_field", "body.crop_id required", 400)
+            if crop_id not in app.state.writein_crops:
+                return _err("unknown_crop", crop_id, 404)
+            if not isinstance(registered, list) or not isinstance(marks, list):
+                return _err("bad_marks", "registered and marks are lists", 400)
+            try:
+                out = resolve_writein_humans(
+                    marks,
+                    list(registered),
+                    crop_id=crop_id,
+                    decided_at=body.get("decided_at"),
+                )
+            except ValueError as e:
+                return _err("bad_marks", str(e), 400)
+            existing = app.state.writein_marks.get(crop_id)
+            if existing is not None:
+                if existing.get("status") == out["status"] and existing.get("choice") == out.get("choice"):
+                    return {"accepted": True, "status": "accepted", "body": existing}
+                return _err(
+                    "duplicate_marks",
+                    "that crop already has a different human resolution",
+                    409,
+                )
+            app.state.writein_marks[crop_id] = out
+            if out["disagreement"] is not None:
+                return _err(
+                    "writein_disagreement",
+                    "human write-in marks differ; no silent majority",
+                    409,
+                    extra={"body": out["disagreement"]},
+                )
+            return {"accepted": True, "status": "accepted", "body": out}
         return _err("unknown_command", f"no handler for {name}", 404)
 
     @app.get("/queries/{name}")

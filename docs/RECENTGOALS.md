@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Write-in human marks HTTP (active)
+
+**What:** Crop occupied write-in boxes, then two humans mark a list. Disagreement DETECTED. Handwriting is not on the bulletin.
+
+**Why:** The crop helper was not a command. Software must not read the ink.
+
+**How:** `CropOccupiedWriteIns` / `RecordWriteInMarks`; `pytest tests/harness/test_writein_http.py`.
+
+**Hash:** pending
+
 ## Virtual shuffle CQRS HTTP (active)
 
 **What:** `POST /commands/RecordVirtualShuffle` records `ZTE.VirtualShuffle` for one counter and one image set.

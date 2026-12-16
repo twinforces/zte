@@ -1,0 +1,187 @@
+"""Write-in CQRS: crop camera PNG, humans mark a list. No OCR. No silent majority."""
+
+from __future__ import annotations
+
+import base64
+import importlib.util
+from io import BytesIO
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+from PIL import Image, ImageDraw
+
+from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST
+from layout import layout_ballot, paint_book_png
+from writein import NOT_ON_LIST
+
+_APP = Path(__file__).resolve().parents[2] / "services" / "counting" / "app.py"
+
+
+def _create_app():
+    spec = importlib.util.spec_from_file_location("zte_counting_app_writein", _APP)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.create_app
+
+
+def _cmd(client: TestClient, name: str, body: dict):
+    return client.post(f"/commands/{name}", json={"body": body})
+
+
+def _mayor():
+    spec = {
+        "ballot_style_id": "style-fixtures",
+        "printed_code": "U-FIX-1",
+        "title": "Fixture Municipal 2026",
+        "allow_list": SLOPPY_EXAMPLE_ALLOW_LIST,
+        "party_glyph": {"a": "🦊"},
+        "contests": [
+            {
+                "id": "mayor",
+                "name": "Mayor",
+                "vote_for": 1,
+                "write_in": True,
+                "options": [
+                    {
+                        "id": "dan",
+                        "name": "Dan Sullivan",
+                        "party_id": "a",
+                        "sequence": ["🦊", "💀"],
+                    },
+                    {
+                        "id": "ada",
+                        "name": "Ada Lovelace",
+                        "party_id": "a",
+                        "sequence": ["🦊", "🎃"],
+                    },
+                ],
+            }
+        ],
+    }
+    book, errors = layout_ballot(spec)
+    assert errors == []
+    return book
+
+
+def _wire(*marked: str) -> dict:
+    ids = ["ada", "dan", "mayor:write-in"]
+    return {
+        "@type": "ZTE.WireBallot",
+        "ballot_id": "U-FIX-1",
+        "marks": [
+            {"option_id": oid, "state": "mark" if oid in marked else "no_mark"}
+            for oid in ids
+        ],
+    }
+
+
+def _ink(book: dict) -> bytes:
+    png = paint_book_png(book, {"mayor:write-in"})
+    box = book["faces"][0]["write_in_boxes"][0]
+    im = Image.open(BytesIO(png)).convert("L")
+    d = ImageDraw.Draw(im)
+    d.line(
+        [
+            (box["x"] + 8, box["y"] + box["height"] // 2),
+            (box["x"] + box["width"] - 8, box["y"] + box["height"] // 2),
+        ],
+        fill=0,
+        width=3,
+    )
+    buf = BytesIO()
+    im.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_crop_then_humans_agree() -> None:
+    client = TestClient(_create_app()())
+    book = _mayor()
+    empty = _cmd(
+        client,
+        "CropOccupiedWriteIns",
+        {
+            "book": book,
+            "wire": _wire("dan"),
+            "png_base64": base64.b64encode(paint_book_png(book, {"dan"})).decode(),
+        },
+    )
+    assert empty.status_code == 200
+    assert empty.json()["crops"] == []
+    cropped = _cmd(
+        client,
+        "CropOccupiedWriteIns",
+        {
+            "book": book,
+            "wire": _wire("mayor:write-in"),
+            "png_base64": base64.b64encode(_ink(book)).decode(),
+        },
+    )
+    assert cropped.status_code == 200, cropped.text
+    rows = cropped.json()["crops"]
+    assert len(rows) == 1
+    assert rows[0]["@type"] == "ZTE.WriteInCrop"
+    assert "png" not in rows[0]
+    cid = rows[0]["id"]
+    png = client.get(f"/writein-crops/{cid}")
+    assert png.status_code == 200
+    assert png.headers["content-type"].startswith("image/png")
+    agree = _cmd(
+        client,
+        "RecordWriteInMarks",
+        {
+            "crop_id": cid,
+            "registered": ["write-in-pat", "write-in-lee"],
+            "marks": [
+                {"actor_id": "a", "choice": "write-in-pat"},
+                {"actor_id": "b", "choice": "write-in-pat"},
+            ],
+        },
+    )
+    assert agree.status_code == 200, agree.text
+    assert agree.json()["body"]["choice"] == "write-in-pat"
+    retry = _cmd(
+        client,
+        "RecordWriteInMarks",
+        {
+            "crop_id": cid,
+            "registered": ["write-in-pat", "write-in-lee"],
+            "marks": [
+                {"actor_id": "a", "choice": "write-in-pat"},
+                {"actor_id": "b", "choice": "write-in-pat"},
+            ],
+        },
+    )
+    assert retry.status_code == 200
+
+
+def test_human_split_is_detected() -> None:
+    client = TestClient(_create_app()())
+    book = _mayor()
+    cropped = _cmd(
+        client,
+        "CropOccupiedWriteIns",
+        {
+            "book": book,
+            "wire": _wire("mayor:write-in"),
+            "png_base64": base64.b64encode(_ink(book)).decode(),
+        },
+    )
+    cid = cropped.json()["crops"][0]["id"]
+    split = _cmd(
+        client,
+        "RecordWriteInMarks",
+        {
+            "crop_id": cid,
+            "registered": ["write-in-pat", "write-in-lee"],
+            "marks": [
+                {"actor_id": "a", "choice": "write-in-pat"},
+                {"actor_id": "b", "choice": NOT_ON_LIST},
+            ],
+        },
+    )
+    assert split.status_code == 409
+    ev = split.json()["body"]
+    assert ev["@type"] == "ZTE.WriteInDisagreement"
+    assert "no silent majority" in split.json()["message"]
+    assert ev.get("winner") is None

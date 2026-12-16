@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Write-in human marks HTTP
+
+**What:** `CropOccupiedWriteIns` from the camera PNG. `RecordWriteInMarks` needs two people on a pre-registered list or `not_on_list`. Split → 409 `ZTE.WriteInDisagreement`. No OCR.
+
+**Why:** Occupancy bits are not a name. A majority of two invented readings would be a cheat. The helper was not on the CQRS wire.
+
+**How:** counting `app.py`; `pytest tests/harness/test_writein_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Virtual shuffle CQRS HTTP
 
 **What:** `RecordVirtualShuffle` attests a per-counter Fisher–Yates order. Same seed retries. A different seed for the same counter is 409. Domain `zte-count:` so lab hopper seeds cannot collide.

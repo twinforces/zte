@@ -25,4 +25,4 @@ Vote-for-1: `test_vote_for_one.py` — equal full ovals stay overvote bits; a 25
 
 Virtual shuffle: `test_virtual_shuffle.py` — per-counter seed, not lab hopper, NIST hashes still agree.
 
-Write-in humans: `test_writein_humans.py` — occupied oval crops `WriteInBox`; two people; disagreement DETECTED; no OCR.
+Write-in humans: `test_writein_humans.py` / `test_writein_http.py` — occupied oval crops `WriteInBox`; two people; disagreement DETECTED; no OCR. CQRS `CropOccupiedWriteIns` / `RecordWriteInMarks`.

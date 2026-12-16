@@ -189,6 +189,8 @@ paths:
               - PublishImages
               - RecordCounterReport
               - RecordVirtualShuffle
+              - CropOccupiedWriteIns
+              - RecordWriteInMarks
               - TriggerMulligan
               - SubmitObserverReport
       requestBody:

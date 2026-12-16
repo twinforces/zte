@@ -31,7 +31,7 @@ Worth doing **later**, not instead:
 
 ## Command vs query ownership (sketch)
 
-Commands (examples): `EnrollHardwareKey`, `RegisterVoter`, `SoftDeleteVoter`, `BeginPasskeyChallenge` / `FinishPasskeyRegister` / `FinishPasskeyUnlock` (PLACEHOLDER; signatures not verified), `RecordCanaryClaim`, `RevealCanary`, `CommitTestBallot`, `CommitImagePair`, `RecordCheckIn`, `RecordBallotIssued`, `RecordWalkaway`, `RecordSheetVoid`, `RecordProvisionalHeld`, `RecordImageSubstitution`, `PublishImages`, `RecordCounterReport`, `RecordVirtualShuffle`, `TriggerMulligan`, `SubmitObserverReport`.
+Commands (examples): `EnrollHardwareKey`, `RegisterVoter`, `SoftDeleteVoter`, `BeginPasskeyChallenge` / `FinishPasskeyRegister` / `FinishPasskeyUnlock` (PLACEHOLDER; signatures not verified), `RecordCanaryClaim`, `RevealCanary`, `CommitTestBallot`, `CommitImagePair`, `RecordCheckIn`, `RecordBallotIssued`, `RecordWalkaway`, `RecordSheetVoid`, `RecordProvisionalHeld`, `RecordImageSubstitution`, `PublishImages`, `RecordCounterReport`, `RecordVirtualShuffle`, `CropOccupiedWriteIns`, `RecordWriteInMarks`, `TriggerMulligan`, `SubmitObserverReport`.
 
 Queries (examples): `PersonalStatus`, `PublicAggregates`, `LastNameFrequencies`, `FirstNameFrequencies`, `ImageSet`, `PrecinctClose`, `CounterAgreement`, `CanaryPage`, `CanaryEnvelopeStatus`, `RLASample`.
 

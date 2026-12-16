@@ -8,8 +8,8 @@ NIST slice: `nist_out.counter_report` maps occupancy bits to `CVR.CastVoteRecord
 
 Virtual shuffle: `virtual_shuffle.permute_committed` before each counter. Attested seed per stack. Not the collator. Not the lab hopper.
 
-Write-ins: `writein.crop_occupied_writeins` from the camera PNG. Humans mark a pre-registered list. No optical character recognition.
+Write-ins: `writein.crop_occupied_writeins` from the camera PNG. Humans mark a pre-registered list. No optical character recognition. HTTP: `CropOccupiedWriteIns` then `RecordWriteInMarks`. Split marks → 409 `ZTE.WriteInDisagreement`. Crop PNG is permissioned `GET /writein-crops/{id}`, not the bulletin.
 
 HTTP: `app.py` is FastAPI like capture. `POST /commands/RecordCounterReport` stores occupancy wires and/or NIST hashes. The third distinct counter runs `compare_occupancy` / `compare_counter_reports`. Match → `GET /queries/CounterAgreement` status `agreed`. Mismatch → 409 `ZTE.CounterDisagreement`. `POST /commands/RecordVirtualShuffle` attests a per-counter permutation (`zte-count:` seed). `POST /commands/TriggerMulligan` records a government decision; it does not void the contest. ObservabilityDriver default Null. No XML.
 
-Harness: `pytest tests/harness/test_count_triple.py tests/harness/test_nist_cvr.py tests/harness/test_virtual_shuffle.py tests/harness/test_writein_humans.py tests/harness/test_counting_http.py`.
+Harness: `pytest tests/harness/test_count_triple.py tests/harness/test_nist_cvr.py tests/harness/test_virtual_shuffle.py tests/harness/test_writein_humans.py tests/harness/test_writein_http.py tests/harness/test_counting_http.py`.
