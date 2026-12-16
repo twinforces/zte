@@ -8,7 +8,7 @@
 
 **How:** `observe_http` + `LogDriver`; `pytest tests/harness/test_gelf.py`.
 
-**Hash:** pending
+**Hash:** `fe361b914a015a2255e801767b59679d4a6c985c`
 
 ## GELF LogDriver UDP to Graylog (active)
 

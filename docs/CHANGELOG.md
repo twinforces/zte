@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http(..., log=)`; `pytest tests/harness/test_gelf.py`.
 
-**Hash:** pending
+**Hash:** `fe361b914a015a2255e801767b59679d4a6c985c`
 
 ## 2026-12-16 — GELF LogDriver UDP to Graylog
 
