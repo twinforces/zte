@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `occupancy.py`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `b668ec3cd3084b44e8e04d29a4ed2579d351ed5c`
 
 ## 2026-12-16 — CounterAgreement occupancy_sha256
 

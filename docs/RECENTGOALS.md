@@ -8,7 +8,7 @@
 
 **How:** `HttpOccupancyDriver` `tampered`; 409 `occupancy_tamper`.
 
-**Hash:** pending
+**Hash:** `b668ec3cd3084b44e8e04d29a4ed2579d351ed5c`
 
 ## CounterAgreement occupancy_sha256 (active)
 
