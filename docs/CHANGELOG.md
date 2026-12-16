@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/counting/app.py`; ObservabilityDriver Null; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `e63c6804a6b5f05a685d6bcb820e37decf297d9c`
 
 ## 2026-12-16 — Write-in crops for parallel humans
 

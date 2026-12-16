@@ -8,7 +8,7 @@
 
 **How:** `services/counting/app.py`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `e63c6804a6b5f05a685d6bcb820e37decf297d9c`
 
 ## Write-in crops for humans (active)
 
