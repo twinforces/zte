@@ -46,7 +46,7 @@
     {
       "gridPos": { "h": 4, "w": 24, "x": 0, "y": 6 },
       "id": 3,
-      "options": { "content": "OpenSearch index `zte-bulletin` is the public bulletin board: last-name and first-name frequencies, aggregates, occupancy agreement, RLA sample, and detections. Not the permissioned ledger. CQRS queries remain `/queries/LastNameFrequencies`, `/queries/OccupancyWires`, `/queries/RLASample`.\n\nGraylog is `docker compose --profile logs up` (needs Mongo).", "mode": "markdown" },
+      "options": { "content": "OpenSearch index `zte-bulletin` is the public bulletin board: last-name and first-name frequencies, aggregates, occupancy agreement, RLA sample, and detections. Not the permissioned ledger. CQRS queries remain `/queries/LastNameFrequencies`, `/queries/OccupancyWires`, `/queries/RLASample`.\n\np95 latency lives on ObservabilityDriver Timers (OTLP `m1_rate` / histogram), not this OpenSearch bulletin JSON. Grafana must not chart duration from a public copy document.\n\nGraylog is `docker compose --profile logs up` (needs Mongo).", "mode": "markdown" },
       "title": "Why this dashboard",
       "type": "text"
     },

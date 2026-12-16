@@ -60,3 +60,5 @@ def test_bulletin_dashboard_names_occupancy_and_rla_types() -> None:
     assert "@type:ZTE.ObserverReportIndex" in queries
     assert "@type:ZTE.VirtualShuffle" in queries
     assert "@type:ZTE.ScanDisagreement" in queries
+    assert "p95 latency lives on ObservabilityDriver" in blob
+    assert "not this OpenSearch bulletin JSON" in blob

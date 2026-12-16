@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Grafana notes p95 lives on ObservabilityDriver
+
+**What:** Bulletin dashboard text says p95/m1_rate are Timers on OTLP, not OpenSearch JSON.
+
+**Why:** Charting a public copy as latency hides the histogram.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — VirtualShuffle query meter omits ids
 
 **What:** `GET /queries/VirtualShuffle?id=` records `query.VirtualShuffle`. Set and counter ids are not tags.

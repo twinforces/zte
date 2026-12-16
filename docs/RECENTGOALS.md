@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Grafana notes p95 lives on ObservabilityDriver (active)
+
+**What:** Grafana bulletin copy disclaims p95.
+
+**Why:** Operators must not hunt histogram in OpenSearch documents.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## VirtualShuffle query meter omits ids (active)
 
 **What:** VirtualShuffle query timers omit set and counter ids.
