@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [11-clients-mvvm.md](architecture/11-clients-mvvm.md); [clients/mobile/README.md](../clients/mobile/README.md).
 
-**Hash:** pending
+**Hash:** `dac982c32a25f606098d4b4b288fb6f81510f0a0`
 
 ## 2026-12-15 — Passkey placeholder stub
 

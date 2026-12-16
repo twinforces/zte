@@ -8,7 +8,7 @@
 
 **How:** [11-clients-mvvm.md](architecture/11-clients-mvvm.md).
 
-**Hash:** pending
+**Hash:** `dac982c32a25f606098d4b4b288fb6f81510f0a0`
 
 ## Passkey placeholder stub (active)
 
