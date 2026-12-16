@@ -16,6 +16,18 @@ Independent stacks: **C++**, **Go**, **Rust**. Shared C++ LCD is allowed for [SH
 
 Before each counter runs, a **virtual shuffler** permutes the committed set so scan order is not a side channel. Physical hoppers stay in the precinct. [26-shufflers.md](26-shufflers.md).
 
+## Write-ins (deferred)
+
+Layout already emits a write-in **oval** (occupancy on `ZTE.WireBallot`) and a `ZTE.WriteInBox` crop. Public ordinary images stay filled/empty bubbles; the handwriting is **not** on the public wire ballot. [19-wire-ballot.md](19-wire-ballot.md).
+
+ZTE will **not** solve reading people’s handwriting. Most elections write-ins are irrelevant and can stay occupancy-only. When a jurisdiction insists on a pre-registered write-in list, counting will:
+
+1. Catch occupied write-in ovals.
+2. Present the `WriteInBox` image from those ballots.
+3. Collect multiple people in parallel marking against the pre-registered list (and a residual “not on list”).
+
+That path is tedious, human, and a **later counting slice**. Do not put optical character recognition in a counter.
+
 ## Agreement handler
 
 Compares contest totals and, where required, CVR-level interpretation. Agreement -> dashboard shows a single public aggregate with three attestations. Disagreement -> `ZTE.CounterDisagreement` (detection). RLA expansion is an audit command. Mulligan is government. No silent average.

@@ -22,8 +22,10 @@ If this list and a later commit disagree, the later architecture note plus git h
 | Physical shuffler at capture; virtual at count | Hopper is hardware. Counters get a permuted image set so order is not a side channel. | Software-fake paper shuffle; counters see scan order | [26](26-shufflers.md) |
 | Optional checksum **E + U** (default off) | Government may add digital inclusion proof for canaries. Envelope still meters. | Required checksum; `U` or voter-record id as the only key | [22](22-identity.md), [27](27-government-decisions.md) |
 | Test ballots via external oracles + physical shuffler | Scanners must not know which sheets are tests in advance. | Office-printed "test mode" | [07](07-ballot-production.md) |
-| Ballot face: **list → standard grid**; paint from Ballot Definition numbers | Contests in, fiducials / `U` barcode / names / ovals out. Legible and decent-looking is HF on that function. Tweaks republish coordinates. | Chromium/HTML as geometry; butterfly/stagger; oval that is not a `SelectionRegion` | [07](07-ballot-production.md) |
+| Ballot face: **list → standard grid**; paint from Ballot Definition numbers | Contests in, fiducials / `U` barcode / names / ovals out. Legible and decent-looking is human factors on that function. Tweaks republish coordinates. | Chromium/HTML as geometry; butterfly/stagger; oval that is not a `SelectionRegion` | [07](07-ballot-production.md) |
 | **Always paginate**; pack as many races as fit | Paper is expensive. Overflow is not an error; it is the next sheet. QR is `U/p{page}` so sheets differ. | One-page-or-reject; sparse pages; Chromium print pagination | [07](07-ballot-production.md) |
+| **Layout hints** on the contest list | Humans decide page breaks, grouping, and dividing lines. Software packs. Voluntary Voting System Guidelines 2.0 7.3-B is keep-contest-together as a capability, not a second layout app. | Silent split of a race to save a half-inch; designer drag-drop geometry | [07](07-ballot-production.md) |
+| Write-in = **occupancy oval** + handwriting crop | `mark` means the box was used. Text is not on the public wire ballot. Counting later: crop, pre-registered list, parallel humans. | Optical character recognition; putting names on the public wire ballot | [07](07-ballot-production.md), [09](09-counting.md) |
 | Contest admin **shows the resulting ballot section** | Definition and layout are one clerk loop. Add an option, see the oval on the same `/official` page. | Separate layout app; JSON-only preview with no face | [07](07-ballot-production.md) |
 | Emoji: **party + candidate + uniqueness**; allow-list **one glyph per Unicode group** (sloppy); designer rejects lookalikes | Same-name and shirt-confusion. Two smiles are the same category. Shirt remains IRL statute. Example list is not the law. | Unstructured decoration; Unicode free-for-all; two faces on the list | [28](28-emoji-sequences.md) |
 
@@ -88,6 +90,7 @@ If this list and a later commit disagree, the later architecture note plus git h
 - XML on the CQRS wire (NIST XSD is not an endpoint).
 - Scanner-side contest totals.
 - DRE as ground truth.
+- Optical character recognition of write-ins.
 - Hard-delete buttons.
 - React Native / Flutter.
 - Postgres as the local store.

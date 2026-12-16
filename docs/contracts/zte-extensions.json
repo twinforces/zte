@@ -451,7 +451,29 @@
           "type": "array",
           "items": { "$ref": "#/definitions/ZTE.SelectionRegion" }
         },
+        "write_in_boxes": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ZTE.WriteInBox" },
+          "description": "Handwriting crops for later human marking. Not OCR. Occupancy is the oval."
+        },
+        "rules": { "type": "array" },
         "labels": { "type": "array" }
+      }
+    },
+    "ZTE.WriteInBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "contest_id", "option_id", "x", "y", "width", "height"],
+      "properties": {
+        "@type": { "const": "ZTE.WriteInBox" },
+        "contest_id": { "type": "string" },
+        "option_id": { "type": "string" },
+        "page": { "type": "integer", "minimum": 1 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "unit": { "enum": ["px", "mm"], "default": "px" }
       }
     },
     "ZTE.SelectionRegion": {

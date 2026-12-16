@@ -62,6 +62,11 @@ export default function Official() {
   const [passkeyDisclaimers, setPasskeyDisclaimers] = useState(PASSKEY_DISCLAIMERS);
   const [contestName, setContestName] = useState("Mayor");
   const [contestKind, setContestKind] = useState("candidate_office");
+  const [contestWriteIn, setContestWriteIn] = useState(false);
+  const [contestBreakBefore, setContestBreakBefore] = useState(false);
+  const [contestKeepTogether, setContestKeepTogether] = useState(true);
+  const [contestGroup, setContestGroup] = useState("");
+  const [contestDividerAfter, setContestDividerAfter] = useState(false);
   const [optionContestId, setOptionContestId] = useState("");
   const [optionName, setOptionName] = useState("");
   const [optionParty, setOptionParty] = useState("a");
@@ -185,6 +190,11 @@ export default function Official() {
         name: contestName,
         kind: contestKind,
         vote_for: 1,
+        write_in: contestWriteIn,
+        break_before: contestBreakBefore,
+        keep_together: contestKeepTogether,
+        group: contestGroup || undefined,
+        divider_after: contestDividerAfter,
       });
       note(`contest ${r.status} ${r.contest_id}`);
       await refreshContests();
@@ -414,7 +424,8 @@ export default function Official() {
         </div>
         <p className="text-sm text-slate-400">
           Not the voter roll. Government seat only. Layout packs as many races as will fit on
-          each letter sheet, then paginates. Other seats get 403.
+          each letter sheet, then paginates. Write-in ovals are occupancy; handwriting is a
+          later count crop, not optical character recognition. Other seats get 403.
         </p>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-3">
@@ -429,6 +440,8 @@ export default function Official() {
               >
                 <span className={c.valid ? "" : "text-slate-500 line-through"}>
                   {c.kind} · {c.name}
+                  {c.write_in ? " · write-in" : ""}
+                  {c.group ? ` · ${c.group}` : ""}
                 </span>
                 <span className="block font-mono text-xs text-slate-500">{c.id}</span>
               </button>
@@ -469,6 +482,44 @@ export default function Official() {
               <option value="initiative">initiative</option>
               <option value="proposition">proposition</option>
             </select>
+            <input
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              placeholder="group label (optional)"
+              value={contestGroup}
+              onChange={(e) => setContestGroup(e.target.value)}
+            />
+            <label className="flex items-center gap-2 text-sm text-slate-300">
+              <input
+                type="checkbox"
+                checked={contestWriteIn}
+                onChange={(e) => setContestWriteIn(e.target.checked)}
+              />
+              Allow write-in
+            </label>
+            <label className="flex items-center gap-2 text-sm text-slate-300">
+              <input
+                type="checkbox"
+                checked={contestBreakBefore}
+                onChange={(e) => setContestBreakBefore(e.target.checked)}
+              />
+              Start on a new sheet
+            </label>
+            <label className="flex items-center gap-2 text-sm text-slate-300">
+              <input
+                type="checkbox"
+                checked={contestKeepTogether}
+                onChange={(e) => setContestKeepTogether(e.target.checked)}
+              />
+              Keep contest together
+            </label>
+            <label className="flex items-center gap-2 text-sm text-slate-300">
+              <input
+                type="checkbox"
+                checked={contestDividerAfter}
+                onChange={(e) => setContestDividerAfter(e.target.checked)}
+              />
+              Divider after
+            </label>
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
               Add contest
             </button>

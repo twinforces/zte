@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Write-ins and layout hints
+
+**What:** Optional write-in oval plus handwriting crop. Clerk hints: start on a new sheet, keep contest together, group header, divider after.
+
+**Why:** Occupancy is machine-readable. Names are humans at count, not optical character recognition. Pagination still packs paper; humans supply page breaks and grouping.
+
+**How:** Contest fields `write_in`, `break_before`, `keep_together`, `group`, `divider_after`; `ZTE.WriteInBox`; `/official` checkboxes. Counting UI deferred.
+
+**Hash:** pending
+
 ## 2026-12-15 — Always paginate the ballot face
 
 **What:** Layout packs as many races as fit on a letter sheet, then emits the next face. `ZTE.BallotBook`. Clerk PNG stacks pages. QR is `U/p{page}`.

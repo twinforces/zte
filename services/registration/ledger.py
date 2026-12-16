@@ -97,6 +97,11 @@ class Ledger:
               name VARCHAR NOT NULL,
               kind VARCHAR NOT NULL,
               vote_for INTEGER NOT NULL,
+              write_in BOOLEAN NOT NULL DEFAULT FALSE,
+              break_before BOOLEAN NOT NULL DEFAULT FALSE,
+              keep_together BOOLEAN NOT NULL DEFAULT TRUE,
+              group_label VARCHAR,
+              divider_after BOOLEAN NOT NULL DEFAULT FALSE,
               valid BOOLEAN NOT NULL,
               created_at VARCHAR NOT NULL
             );

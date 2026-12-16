@@ -22,7 +22,11 @@ Slice: `services/ballot-production/layout.py` (`layout_ballot`, `paint_png`, `pa
 
 Admin (same `/official` console): `DefineContest`, `DefineOption`, `SoftDeleteContest`, `SoftDeleteOption` are **government clerk** commands — one gov key, immediately live. Not 3-of-5 (that stays on the roll). Queries `ListContests`, `BallotFacePreview` still need an enrolled official. Clerk raster `GET /preview/ballot.png` (actor header) paints that definition beside the contest list. PNG preview is a human artifact, not a second CQRS dialect. Options are candidates **or** Yes/No on an initiative/proposition.
 
-Default placement is a **standard grid**, same physical layout for every precinct (only text and emoji sequences change). No butterfly, no stagger. Face, in order: fiducials (square upper-left, circle lower-right), 2D barcode of `U` in a reserved strip (not a souvenir billboard), contest headers, each option as oval + name + official emoji sequence.
+Default placement is a **standard grid**, same physical layout for every precinct (only text and emoji sequences change). No butterfly, no stagger. Face, in order: fiducials (square upper-left, circle lower-right), 2D barcode of `U` in a reserved strip (not a souvenir billboard), optional group headers, contest headers with vote-for, each option as oval + name + official emoji sequence, optional write-in oval plus handwriting crop, optional dividing rule.
+
+**Layout hints** are clerk knobs on `DefineContest`, not a second geometry engine: `break_before` starts a sheet; `keep_together` (default true) will not split a race across leftover space ([Voluntary Voting System Guidelines 2.0](https://www.eac.gov/sites/default/files/TestingCertification/Voluntary_Voting_System_Guidelines_Version_2_0.pdf) 7.3-B); `group` prints a section header when the label changes; `divider_after` draws a rule after the race.
+
+**Write-ins** are optional per contest (`write_in`). The public wire ballot only sees occupancy: the oval is a `ZTE.SelectionRegion` (`mark` = occupied). Handwriting lives in `ZTE.WriteInBox` for a later counting crop. ZTE does **not** read handwriting. Most elections the write-ins are irrelevant; when they matter, a pre-registered write-in list plus parallel human marking is a counting slice, not layout. [09-counting.md](09-counting.md).
 
 **Legible and decent-looking** is human factors: high contrast, large type, generous oval vs text, emoji as identifiers not decoration. Pretty is a constraint on the layout function, not an excuse for a second geometry.
 

@@ -132,6 +132,30 @@ def test_candidate_and_proposition_layout(client: TestClient) -> None:
     assert len(png.content) > 1000
 
 
+def test_write_in_contest_previews_without_named_options(client: TestClient) -> None:
+    cid = commit_cmd(
+        client,
+        "DefineContest",
+        {
+            "name": "Mayor",
+            "kind": "candidate_office",
+            "vote_for": 1,
+            "write_in": True,
+        },
+    )["contest_id"]
+    preview = client.get(
+        "/queries/BallotFacePreview",
+        params={"printed_code": "U-WRITEIN-1"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert preview.status_code == 200, preview.text
+    book = preview.json()["body"]
+    ids = {r["option_id"] for f in book["faces"] for r in f["selection_regions"]}
+    assert ids == {f"{cid}:write-in"}
+    boxes = [b for f in book["faces"] for b in f.get("write_in_boxes") or []]
+    assert len(boxes) == 1
+
+
 def test_option_requires_accepted_contest(client: TestClient) -> None:
     r = cmd(
         client,

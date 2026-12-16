@@ -521,7 +521,11 @@ def _validate_election_def(ledger: Ledger, command_name: str, body: dict) -> Any
         if not body.get("name"):
             return _err("missing_field", "body.name required", 400)
         seq = body.get("sequence")
-        if not isinstance(seq, list) or len(seq) < 2:
+        if body.get("write_in"):
+            if seq not in (None, []):
+                if not isinstance(seq, list):
+                    return _err("bad_sequence", "write-in sequence must be empty", 400)
+        elif not isinstance(seq, list) or len(seq) < 2:
             return _err(
                 "bad_sequence", "body.sequence needs party and candidate slots", 400
             )
@@ -681,12 +685,29 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         cid = uuidv7()
         now = utc_now()
         vote_for = int(body.get("vote_for") or 1)
+        keep = body.get("keep_together")
+        if keep is None:
+            keep = True
         ledger.con.execute(
             """
-            INSERT INTO contests (id, name, kind, vote_for, valid, created_at)
-            VALUES (?, ?, ?, ?, TRUE, ?)
+            INSERT INTO contests (
+              id, name, kind, vote_for, write_in, break_before, keep_together,
+              group_label, divider_after, valid, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?)
             """,
-            [cid, body["name"], body["kind"], vote_for, now],
+            [
+                cid,
+                body["name"],
+                body["kind"],
+                vote_for,
+                bool(body.get("write_in")),
+                bool(body.get("break_before")),
+                bool(keep),
+                body.get("group") or None,
+                bool(body.get("divider_after")),
+                now,
+            ],
         )
         tx = ledger.append_fact(
             "ZTE.DefineContest",
@@ -713,7 +734,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 contest_id,
                 body["name"],
                 body.get("party_id"),
-                json.dumps(body["sequence"]),
+                json.dumps(body.get("sequence") or []),
                 now,
             ],
         )
@@ -759,7 +780,8 @@ def _list_contests(ledger: Ledger) -> list[dict]:
     contests = []
     rows = ledger.con.execute(
         """
-        SELECT id, name, kind, vote_for, valid, created_at
+        SELECT id, name, kind, vote_for, write_in, break_before, keep_together,
+               group_label, divider_after, valid, created_at
         FROM contests ORDER BY created_at
         """
     ).fetchall()
@@ -777,8 +799,13 @@ def _list_contests(ledger: Ledger) -> list[dict]:
                 "name": r[1],
                 "kind": r[2],
                 "vote_for": r[3],
-                "valid": r[4],
-                "created_at": r[5],
+                "write_in": bool(r[4]),
+                "break_before": bool(r[5]),
+                "keep_together": bool(r[6]),
+                "group": r[7],
+                "divider_after": bool(r[8]),
+                "valid": r[9],
+                "created_at": r[10],
                 "options": [
                     {
                         "id": o[0],
@@ -815,9 +842,20 @@ def _ballot_spec(ledger: Ledger, printed_code: str) -> dict:
             seq = o["sequence"]
             if o["party_id"] and seq:
                 party_glyph.setdefault(o["party_id"], seq[0])
-        if options:
+        if options or c.get("write_in"):
             contests.append(
-                {"id": c["id"], "name": c["name"], "kind": c["kind"], "options": options}
+                {
+                    "id": c["id"],
+                    "name": c["name"],
+                    "kind": c["kind"],
+                    "vote_for": c.get("vote_for") or 1,
+                    "write_in": c.get("write_in"),
+                    "break_before": c.get("break_before"),
+                    "keep_together": c.get("keep_together"),
+                    "group": c.get("group"),
+                    "divider_after": c.get("divider_after"),
+                    "options": options,
+                }
             )
     return {
         "ballot_style_id": "official-preview",

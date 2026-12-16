@@ -31,6 +31,9 @@ ROW_H = int(0.42 * DPI)
 CONTEST_GAP = int(0.22 * DPI)
 BARCODE_H = int(0.7 * DPI)
 HEADER_H = int(0.28 * DPI)
+GROUP_H = int(0.36 * DPI)
+DIVIDER_H = int(0.1 * DPI)
+WRITE_LINE_H = int(0.22 * DPI)
 CONTENT_TOP = MARGIN + BARCODE_H + int(0.2 * DPI)
 CONTENT_BOTTOM = HEIGHT - MARGIN - FIDUCIAL
 USABLE = CONTENT_BOTTOM - CONTENT_TOP
@@ -68,10 +71,42 @@ def _fiducials() -> list[dict]:
     ]
 
 
+def _with_write_ins(contest: dict) -> dict:
+    cc = dict(contest)
+    opts = list(contest.get("options") or [])
+    if contest.get("write_in") and not any(o.get("write_in") for o in opts):
+        opts.append(
+            {
+                "id": f"{contest['id']}:write-in",
+                "name": "Write-in",
+                "write_in": True,
+                "sequence": [],
+            }
+        )
+    cc["options"] = opts
+    return cc
+
+
+def _option_h(opt: dict) -> int:
+    if opt.get("write_in"):
+        return ROW_H + WRITE_LINE_H
+    return ROW_H
+
+
+def _needs_group_header(current: list[dict], contest: dict) -> bool:
+    if not contest.get("group"):
+        return False
+    if not current:
+        return True
+    return current[-1]["contest"].get("group") != contest.get("group")
+
+
 def _pack_pages(contests: list[dict]) -> list[list[dict]]:
     """Greedy pack: as many whole races as fit, then the next sheet.
 
-    Chunk: contest, options (maybe a slice), continued (True if split).
+    Chunk: contest, options (maybe a slice), continued, group_header.
+    break_before starts a sheet. keep_together (default) will not split a race
+    across leftover space; Voluntary Voting System Guidelines 2.0 7.3-B.
     """
     pages: list[list[dict]] = []
     current: list[dict] = []
@@ -91,40 +126,84 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
     for contest in contests:
         remaining = list(contest.get("options") or [])
         continued = False
+        if contest.get("break_before") and current:
+            flush()
+        keep = contest.get("keep_together", True)
+        group_header = _needs_group_header(current, contest)
+        full_rows_h = HEADER_H + (GROUP_H if group_header else 0)
+        full_rows_h += sum(_option_h(o) for o in remaining)
+        if contest.get("divider_after"):
+            full_rows_h += DIVIDER_H
+        if keep and remaining and current and full_rows_h > space_left():
+            flush()
+            continued = False
+            group_header = _needs_group_header(current, contest)
         while True:
             sl = space_left()
+            extra = GROUP_H if (group_header and not continued) else 0
             if not remaining:
-                if sl >= HEADER_H:
+                need = HEADER_H + extra
+                if contest.get("divider_after"):
+                    need += DIVIDER_H
+                if sl >= need:
                     gap = CONTEST_GAP if current else 0
                     current.append(
-                        {"contest": contest, "options": [], "continued": continued}
+                        {
+                            "contest": contest,
+                            "options": [],
+                            "continued": continued,
+                            "group_header": group_header and not continued,
+                            "divider": bool(contest.get("divider_after")),
+                        }
                     )
-                    used += gap + HEADER_H
+                    used += gap + need
                     break
                 if current:
                     flush()
+                    group_header = _needs_group_header(current, contest)
                     continue
                 break
-            max_opts = (sl - HEADER_H) // ROW_H
-            if max_opts < 1:
+            overhead = HEADER_H + extra
+            room = sl - overhead
+            take = 0
+            acc = 0
+            for opt in remaining:
+                oh = _option_h(opt)
+                if acc + oh > room and take:
+                    break
+                if acc + oh > room and not take:
+                    if current:
+                        break
+                    take = 1
+                    acc = oh
+                    break
+                take += 1
+                acc += oh
+            if take < 1:
                 if current:
                     flush()
+                    group_header = _needs_group_header(current, contest)
                     continue
-                max_opts = max(1, (USABLE - HEADER_H) // ROW_H)
-            take = min(len(remaining), int(max_opts))
+                take = 1
             chunk_opts = remaining[:take]
             remaining = remaining[take:]
+            last = not remaining
             gap = CONTEST_GAP if current else 0
-            h = HEADER_H + take * ROW_H
+            h = overhead + sum(_option_h(o) for o in chunk_opts)
+            if last and contest.get("divider_after"):
+                h += DIVIDER_H
             current.append(
                 {
                     "contest": contest,
                     "options": chunk_opts,
                     "continued": continued,
+                    "group_header": group_header and not continued,
+                    "divider": last and bool(contest.get("divider_after")),
                 }
             )
             used += gap + h
             continued = True
+            group_header = False
             if remaining:
                 flush()
                 continue
@@ -154,6 +233,8 @@ def _paint_chunks(
     }
     y = CONTENT_TOP
     regions = []
+    write_in_boxes = []
+    rules = []
     labels = [
         {
             "kind": "title",
@@ -172,10 +253,28 @@ def _paint_chunks(
         if i:
             y += CONTEST_GAP
         contest = chunk["contest"]
+        if chunk.get("group_header") and contest.get("group"):
+            labels.append(
+                {
+                    "kind": "group",
+                    "text": contest["group"],
+                    "x": MARGIN,
+                    "y": y,
+                }
+            )
+            y += GROUP_H
         name = contest.get("name") or contest["id"]
         if chunk["continued"]:
             name = f"{name} (cont.)"
-        labels.append({"kind": "contest", "text": name, "x": MARGIN, "y": y})
+        vote_for = int(contest.get("vote_for") or 1)
+        labels.append(
+            {
+                "kind": "contest",
+                "text": f"{name}  ·  Vote for {vote_for}",
+                "x": MARGIN,
+                "y": y,
+            }
+        )
         y += HEADER_H
         for opt in chunk["options"]:
             regions.append(
@@ -192,17 +291,51 @@ def _paint_chunks(
                     "unit": "px",
                 }
             )
-            seq = "".join(opt.get("sequence") or [])
-            labels.append(
+            if opt.get("write_in"):
+                labels.append(
+                    {
+                        "kind": "option",
+                        "option_id": opt["id"],
+                        "text": "Write-in",
+                        "x": MARGIN + OVAL_W + 18,
+                        "y": y,
+                    }
+                )
+                write_in_boxes.append(
+                    {
+                        "@type": "ZTE.WriteInBox",
+                        "contest_id": contest["id"],
+                        "option_id": opt["id"],
+                        "page": page,
+                        "x": MARGIN + OVAL_W + 18,
+                        "y": y + OVAL_H + 6,
+                        "width": WIDTH - 2 * MARGIN - OVAL_W - 18,
+                        "height": WRITE_LINE_H - 8,
+                        "unit": "px",
+                    }
+                )
+                y += ROW_H + WRITE_LINE_H
+            else:
+                seq = "".join(opt.get("sequence") or [])
+                labels.append(
+                    {
+                        "kind": "option",
+                        "option_id": opt["id"],
+                        "text": f"{opt.get('name') or opt['id']}  {seq}",
+                        "x": MARGIN + OVAL_W + 18,
+                        "y": y,
+                    }
+                )
+                y += ROW_H
+        if chunk.get("divider"):
+            rules.append(
                 {
-                    "kind": "option",
-                    "option_id": opt["id"],
-                    "text": f"{opt.get('name') or opt['id']}  {seq}",
-                    "x": MARGIN + OVAL_W + 18,
-                    "y": y,
+                    "x": MARGIN,
+                    "y": y + DIVIDER_H // 2,
+                    "x2": WIDTH - MARGIN,
                 }
             )
-            y += ROW_H
+            y += DIVIDER_H
     return {
         "@type": "ZTE.BallotFace",
         "ballot_style_id": style_id,
@@ -216,6 +349,8 @@ def _paint_chunks(
         "fiducials": _fiducials(),
         "barcode": barcode,
         "selection_regions": regions,
+        "write_in_boxes": write_in_boxes,
+        "rules": rules,
         "labels": labels,
     }
 
@@ -224,9 +359,12 @@ def layout_ballot(spec: dict) -> tuple[dict | None, list[dict]]:
     """Turn a contest list into a ZTE.BallotBook (one or more letter faces)."""
     allow = spec.get("allow_list") or SLOPPY_EXAMPLE_ALLOW_LIST
     party_glyph = spec.get("party_glyph") or {}
+    contests = [_with_write_ins(c) for c in spec.get("contests") or []]
     rows = []
-    for contest in spec.get("contests") or []:
+    for contest in contests:
         for opt in contest.get("options") or []:
+            if opt.get("write_in"):
+                continue
             rows.append(
                 {
                     "candidate_id": opt["id"],
@@ -243,7 +381,7 @@ def layout_ballot(spec: dict) -> tuple[dict | None, list[dict]]:
     if not printed:
         return None, [{"code": "missing_u", "message": "printed_code (U) required"}]
 
-    packed = _pack_pages(list(spec.get("contests") or []))
+    packed = _pack_pages(contests)
     page_count = len(packed)
     title = spec.get("title") or "Ballot"
     faces = [
@@ -285,14 +423,33 @@ def _render_face(face: dict) -> Image.Image:
     im.paste(qr_im, (face["barcode"]["x"], face["barcode"]["y"]))
 
     for lab in face["labels"]:
-        font = title_font if lab["kind"] == "title" else body_font
+        font = title_font if lab["kind"] in ("title", "group") else body_font
         if lab["kind"] == "u_note":
             font = small_font
         d.text((lab["x"], lab["y"]), lab["text"], fill=0, font=font)
 
+    for rule in face.get("rules") or []:
+        d.line(
+            [(rule["x"], rule["y"]), (rule["x2"], rule["y"])],
+            fill=0,
+            width=3,
+        )
+
     for r in face["selection_regions"]:
         box = [r["x"], r["y"], r["x"] + r["width"], r["y"] + r["height"]]
         d.ellipse(box, outline=0, width=4)
+
+    for box in face.get("write_in_boxes") or []:
+        d.rectangle(
+            [
+                box["x"],
+                box["y"],
+                box["x"] + box["width"],
+                box["y"] + box["height"],
+            ],
+            outline=0,
+            width=2,
+        )
     return im
 
 

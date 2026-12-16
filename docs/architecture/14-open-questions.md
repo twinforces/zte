@@ -48,6 +48,8 @@ Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-gover
 
 **Later slice (capture, not registration):** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan `ImagingDriver`. [TWAIN Direct](https://twaindirect.org/) and IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) are optional twins. [08](08-capture.md).
 
+**Later slice (counting):** occupied write-in crops + pre-registered list + parallel human marking. Layout already emits the oval and `ZTE.WriteInBox`. Do not read handwriting in software. [09](09-counting.md).
+
 ## Not product work (answered)
 
 - **Endorsement:** co-signature of a ledger mutation. [15](15-endorsement.md).
@@ -66,4 +68,5 @@ Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-gover
 - XML interchange. Prefer pretty flow-style YAML on disk; compact JSON on the required CQRS binding.
 - Scanner-side contest totals.
 - Direct electronic voting as ground truth (violates paper-as-truth).
+- Optical character recognition of write-in names.
 - Hard-delete buttons. Hard erase is a bug. A real purge would be presidential / act-of-Congress class and is not a product feature.

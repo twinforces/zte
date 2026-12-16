@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Write-ins and layout hints (active)
+
+**What:** Write-in occupancy oval and handwriting crop. Layout hints on the contest list.
+
+**Why:** Do not read handwriting. Most write-ins wait for a later counting path. Humans hint page breaks and grouping.
+
+**How:** `layout.py` `_with_write_ins` / `_pack_pages`; `/official` Allow write-in and sheet hints.
+
+**Hash:** pending
+
 ## Always paginate ballot faces (active)
 
 **What:** Pack races onto each letter sheet, then continue. Book of faces, not one-page-or-reject.

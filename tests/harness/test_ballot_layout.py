@@ -132,6 +132,112 @@ def test_layout_packs_races_then_paginates() -> None:
     assert im.size == (WIDTH, HEIGHT * book["page_count"])
 
 
+def test_write_in_is_occupancy_plus_handwriting_crop() -> None:
+    spec = _spec()
+    spec["contests"][0]["write_in"] = True
+    book, errors = layout_ballot(spec)
+    assert errors == []
+    face = book["faces"][0]
+    ids = {r["option_id"] for r in face["selection_regions"]}
+    assert ids == {"dan", "ada", "mayor:write-in"}
+    assert len(face["write_in_boxes"]) == 1
+    box = face["write_in_boxes"][0]
+    assert box["@type"] == "ZTE.WriteInBox"
+    assert box["option_id"] == "mayor:write-in"
+    png = paint_png(face)
+    im = Image.open(BytesIO(png))
+    oval = next(
+        r for r in face["selection_regions"] if r["option_id"] == "mayor:write-in"
+    )
+    ox = oval["x"] + oval["width"] // 2
+    oy = oval["y"] + oval["height"] // 2
+    assert im.getpixel((ox, oy)) > 200
+    assert im.getpixel((oval["x"] + 2, oy)) < 80
+    assert im.getpixel((box["x"] + 1, box["y"] + box["height"] // 2)) < 80
+    assert im.getpixel((box["x"] + box["width"] // 2, box["y"] + box["height"] // 2)) > 200
+
+
+def test_break_before_starts_a_new_sheet() -> None:
+    spec = _spec()
+    spec["contests"].append(
+        {
+            "id": "clerk",
+            "name": "Clerk",
+            "break_before": True,
+            "options": [
+                {"id": "c1", "name": "Yes", "sequence": ["🔑", "🏁"]},
+                {"id": "c2", "name": "No", "sequence": ["🔑", "🚂"]},
+            ],
+        }
+    )
+    book, errors = layout_ballot(spec)
+    assert errors == []
+    assert book["page_count"] == 2
+    p1 = {r["contest_id"] for r in book["faces"][0]["selection_regions"]}
+    p2 = {r["contest_id"] for r in book["faces"][1]["selection_regions"]}
+    assert p1 == {"mayor"}
+    assert p2 == {"clerk"}
+
+
+def test_keep_together_will_not_split_leftover_space() -> None:
+    pairs = list(permutations(SLOPPY_EXAMPLE_ALLOW_LIST, 2))
+    mayor_opts = []
+    for i in range(18):
+        mayor_opts.append(
+            {
+                "id": f"m{i}",
+                "name": f"Cand {i}",
+                "sequence": list(pairs[i]),
+            }
+        )
+    contests = [
+        {"id": "mayor", "name": "Mayor", "options": mayor_opts},
+        {
+            "id": "clerk",
+            "name": "Clerk",
+            "keep_together": True,
+            "options": [
+                {"id": "c1", "name": "Yes", "sequence": list(pairs[18])},
+                {"id": "c2", "name": "No", "sequence": list(pairs[19])},
+            ],
+        },
+    ]
+    book, errors = layout_ballot(_spec(contests=contests, party_glyph={}))
+    assert errors == []
+    assert book["page_count"] == 2
+    p2 = {r["contest_id"] for r in book["faces"][1]["selection_regions"]}
+    assert p2 == {"clerk"}
+    p1 = {r["option_id"] for r in book["faces"][0]["selection_regions"]}
+    assert "c1" not in p1
+
+
+def test_group_header_and_divider() -> None:
+    spec = _spec()
+    spec["contests"][0]["group"] = "City offices"
+    spec["contests"][0]["divider_after"] = True
+    spec["contests"].append(
+        {
+            "id": "parks",
+            "name": "Measure A",
+            "group": "Measures",
+            "options": [
+                {"id": "y", "name": "Yes", "sequence": ["🔑", "🏁"]},
+                {"id": "n", "name": "No", "sequence": ["🔑", "🚂"]},
+            ],
+        }
+    )
+    book, errors = layout_ballot(spec)
+    assert errors == []
+    face = book["faces"][0]
+    groups = [lab["text"] for lab in face["labels"] if lab["kind"] == "group"]
+    assert groups == ["City offices", "Measures"]
+    assert face["rules"]
+    png = paint_png(face)
+    im = Image.open(BytesIO(png))
+    rule = face["rules"][0]
+    assert im.getpixel((rule["x"] + 40, rule["y"])) < 80
+
+
 def test_registration_does_not_record_candidates(client: TestClient) -> None:
     r = cmd(
         client,

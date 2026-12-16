@@ -48,7 +48,7 @@ For each ballot style, the designer knows the selection regions. The subsystem e
 - canonical PNG
 - SHA-256 of that PNG
 
-Counters must match the wire ballot for every fixture. If a style has too many boxes for a naive `2^n` in one job, shard by contest; do not skip a region. Write-in regions are boxes too (`mark` means "write-in occupied"; the text itself is not on the public wire ballot).
+Counters must match the wire ballot for every fixture. If a style has too many boxes for a naive `2^n` in one job, shard by contest; do not skip a region. Write-in regions are boxes too (`mark` means "write-in occupied"; the text itself is not on the public wire ballot). Handwriting is a `ZTE.WriteInBox` crop for later humans; counters do not read it.
 
 ## Sources
 
