@@ -8,7 +8,7 @@
 
 **How:** `observe_imaging`; `pytest tests/harness/test_lab_hopper.py`.
 
-**Hash:** pending
+**Hash:** `36a0cd0e48b47961a28a0eab6708b39c1e07b450`
 
 ## registration wraps PrintDriver (active)
 
