@@ -44,6 +44,8 @@ Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-gover
 
 **Later slice (not this demo):** native Swift/Kotlin ACK apps. Demo is web-only (`/` and `/official`).
 
+**Ballot layout:** list → standard grid is locked ([07](07-ballot-production.md)). Exact mm, typeface, and overflow pagination remain public knobs, not a silent Chromium pick.
+
 **Later slice (capture, not registration):** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan `ImagingDriver`. [TWAIN Direct](https://twaindirect.org/) and IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) are optional twins. [08](08-capture.md).
 
 ## Not product work (answered)

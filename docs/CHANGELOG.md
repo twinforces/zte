@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Ballot face is list → grid
+
+**What:** Layout is a function of the contest list. Standard grid; paint from Ballot Definition coordinates. Tweaks republish boxes. Chromium/HTML is preview only, not the geometry engine.
+
+**Why:** Flexibility and a nice-looking ballot without a second layout that the scanner cannot see.
+
+**How:** [07-ballot-production.md](architecture/07-ballot-production.md).
+
+**Hash:** pending
+
 ## 2026-12-15 — Sloppy one-emoji-per-Unicode-group
 
 **What:** Allow-list construction is at most one fully-qualified glyph per Unicode emoji group. Designer rejects two smiles, off-list sequences, collisions. Example list is not the law.

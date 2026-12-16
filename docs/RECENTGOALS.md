@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## List → grid ballot face (active)
+
+**What:** Contest list becomes a standard-grid Ballot Definition. Legible layout; optional tweaks still emit `SelectionRegion`s.
+
+**Why:** Design flexibility without Chromium owning geometry.
+
+**How:** [07-ballot-production.md](architecture/07-ballot-production.md).
+
+**Hash:** pending
+
 ## Sloppy one-per-group emoji (active)
 
 **What:** Designer allow-list: one fully-qualified emoji per Unicode group. Tests on that rule. Example glyphs are not the blessed set.
