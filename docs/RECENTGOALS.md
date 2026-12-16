@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Capture wraps ObjectStoreDriver (active)
+
+**What:** Live capture object store calls are metered without SHA-256 tags.
+
+**Why:** A wrapper nobody installs is theater.
+
+**How:** `observe_store`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## ObservedObjectStore method.op meters (active)
 
 **What:** Object store meters omit digests.

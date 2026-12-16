@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Capture wraps ObjectStoreDriver
+
+**What:** Capture `create_app` installs `observe_store`. PUT/GET `/objects` count `put.ObjectStoreDriver` / `get.ObjectStoreDriver` without the digest.
+
+**Why:** The wrapper was only a unit test.
+
+**How:** `observe_store`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ObservedObjectStore method.op meters
 
 **What:** `put.ObjectStoreDriver` / `get.ObjectStoreDriver`. SHA-256 digests are not tags.

@@ -30,7 +30,7 @@ if str(_BB) not in sys.path:
 from board import MemoryBulletinBoard, observe_board
 from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, utc_now
-from object_store import MemoryObjectStore, sha256_hex
+from object_store import MemoryObjectStore, observe_store, sha256_hex
 from layout import scrub_from_wire
 from qr_auth import bad_sheet_signature, duplicate_sheet_event
 from qr_read import read_printed_code
@@ -168,13 +168,14 @@ def create_app(
     observability: Any | None = None,
     bulletin: Any | None = None,
 ) -> FastAPI:
+    obs = observability if observability is not None else obs_from_env()
     store = store or MemoryObjectStore()
+    store = observe_store(store, obs)
     hopper = hopper or LabHopperImagingDriver(store=store)
     if escl is not None:
         escl.store = store
     if note_commitment is None:
         note_commitment = from_env()
-    obs = observability if observability is not None else obs_from_env()
     board = bulletin if bulletin is not None else MemoryBulletinBoard()
     board = observe_board(board, obs)
     app = FastAPI(title="ZTE capture")

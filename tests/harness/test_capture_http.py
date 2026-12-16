@@ -39,3 +39,24 @@ def test_scan_disagreement_query_meter_omits_pair_id() -> None:
     for c in obs.counts:
         assert "path" not in c["tags"]
         assert "id" not in c["tags"]
+
+
+def test_capture_object_store_meter_omits_digest() -> None:
+    png = (
+        b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+        b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01"
+        b"\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82"
+    )
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_capture_create_app()(observability=obs))
+    r = client.put("/objects", content=png)
+    assert r.status_code == 200, r.text
+    digest = r.json()["png_sha256"]
+    got = client.get(f"/objects/{digest}")
+    assert got.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "put.ObjectStoreDriver" in names
+    assert "get.ObjectStoreDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert digest not in blob
+
