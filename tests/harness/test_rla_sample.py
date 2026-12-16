@@ -112,6 +112,11 @@ def test_claimed_order_mismatch_is_detected() -> None:
     listed = bb.latest("ZTE.RLASampleBias")
     assert listed is not None
     assert listed["seed"] == "beacon-2"
+    q = client.get("/queries/RLASampleBias", params={"id": "set-bias"})
+    assert q.status_code == 200
+    assert q.json()["body"]["seed"] == "beacon-2"
+    missing = client.get("/queries/RLASampleBias", params={"id": "set-none"})
+    assert missing.status_code == 404
 
 
 def test_under_sample_and_expand() -> None:

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RLASampleBias query
+
+**What:** `GET /queries/RLASampleBias?id=` returns the stored biased-sample detection.
+
+**Why:** A 409 without a query is a private shout.
+
+**How:** audit `app.py`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — VirtualShuffle bulletin ids per counter
 
 **What:** Bulletin `_id` for `ZTE.VirtualShuffle` includes `counter_id`. Two stacks on one set do not overwrite.

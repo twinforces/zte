@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RLASampleBias query (active)
+
+**What:** CQRS read for a clerk-picked RLA order.
+
+**Why:** Publish without query left bias on the bulletin only.
+
+**How:** `GET /queries/RLASampleBias`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## VirtualShuffle bulletin ids per counter (active)
 
 **What:** Public shuffle docs key by image set and counter.

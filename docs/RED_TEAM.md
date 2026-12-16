@@ -24,7 +24,7 @@ Outcome labels match the gist: **FAILURE** (no independent signal), **DETECTED**
 | Silent mass soft-delete of last-name cohort | DETECTED / residual | Bulk `valid=false` on a demographic slice, timed to look routine |
 | Extra ballots inserted after check-in | DETECTED | Paper or electronic ballots added post-check-in |
 | Toxic precinct captain false checklist | DETECTED | Captain reports wrong turnout or wrong marks |
-| Biased RLA sample | DETECTED | Sample drawn or interpreted to favor one side |
+| Biased RLA sample | DETECTED | Sample drawn or interpreted to favor one side; `ZTE.RLASampleBias` publishes and `GET RLASampleBias` reads it |
 | Clerk-supplied RLA CVR wire | DETECTED | Comparison body cannot replace CounterAgreement occupancy |
 | Rewritten OccupancyWires with stale digest | DETECTED | HttpOccupancyDriver rejects wires_sha256 mismatch; `ZTE.OccupancyTamper` publishes and `GET OccupancyTamper` reads it |
 | Ghost / deceased voters left active | DETECTED | Tom Sawyer problem: dead-but-active records |

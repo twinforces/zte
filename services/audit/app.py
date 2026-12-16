@@ -64,6 +64,7 @@ def create_app(
     app.state.samples: dict[str, dict] = {}
     app.state.comparisons: dict[str, dict] = {}
     app.state.tampers: dict[str, dict] = {}
+    app.state.biases: dict[str, dict] = {}
 
     def _occupancy_tamper(set_id: str, summary: str) -> dict:
         existing = app.state.tampers.get(set_id)
@@ -176,12 +177,15 @@ def create_app(
             claimed = body.get("order")
             if claimed is not None:
                 if not order_matches(rec, [str(x) for x in claimed]):
-                    bias = {
-                        "@type": "ZTE.RLASampleBias",
-                        "image_set_id": set_id,
-                        "seed": seed,
-                    }
-                    board.publish(bias)
+                    bias = app.state.biases.get(set_id)
+                    if bias is None:
+                        bias = {
+                            "@type": "ZTE.RLASampleBias",
+                            "image_set_id": set_id,
+                            "seed": seed,
+                        }
+                        app.state.biases[set_id] = bias
+                        board.publish(bias)
                     return JSONResponse(
                         status_code=409,
                         content={
@@ -382,6 +386,14 @@ def create_app(
             rec = app.state.tampers.get(set_id)
             if rec is None:
                 return _err("unknown_tamper", set_id, 404)
+            return {"body": rec}
+        if name == "RLASampleBias":
+            set_id = (id or "").strip()
+            if not set_id:
+                return _err("missing_id", "query id is the image_set_id", 400)
+            rec = app.state.biases.get(set_id)
+            if rec is None:
+                return _err("unknown_bias", set_id, 404)
             return {"body": rec}
         return _err("unknown_query", f"no handler for {name}", 404)
 

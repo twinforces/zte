@@ -252,6 +252,7 @@ paths:
               - VirtualShuffle
               - Mulligan
               - OccupancyTamper
+              - RLASampleBias
               - CanaryPage
               - CanaryEnvelopeStatus
               - RLASample
