@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — PrecinctMirror query meter omits precinct
+
+**What:** `GET /queries/PrecinctMirror` records `query.PrecinctMirror`. The precinct id is not a tag.
+
+**Why:** Mirror lookups must not fan out per precinct.
+
+**How:** `observe_http`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RecordCanaryClaim command meter omits bind
 
 **What:** `POST /commands/RecordCanaryClaim` records `command.RecordCanaryClaim`. Coupon, `U`, and precinct are not tags.

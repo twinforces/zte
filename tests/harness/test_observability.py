@@ -68,6 +68,21 @@ def test_register_records_on_memory_driver() -> None:
     assert snap.p95 >= 0
 
 
+def test_precinct_mirror_query_meter_omits_precinct() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(create_app(":memory:", observability=obs))
+    pid = "p-should-not-appear"
+    client.get("/queries/PrecinctMirror", params={"precinct_id": pid})
+    names = [c["name"] for c in obs.counts]
+    assert "query.PrecinctMirror" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert pid not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+        assert "precinct_id" not in c["tags"]
+
+
 def test_personal_status_query_meter_omits_voter_id() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(create_app(":memory:", observability=obs))

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## PrecinctMirror query meter omits precinct (active)
+
+**What:** PrecinctMirror query timers omit the precinct id.
+
+**Why:** A series per precinct hides the office-wide rate.
+
+**How:** `query.PrecinctMirror`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## RecordCanaryClaim command meter omits bind (active)
 
 **What:** RecordCanaryClaim command timers omit coupon, `U`, and precinct.
