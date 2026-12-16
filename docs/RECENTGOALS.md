@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/ScanDisagreement`; `pytest tests/harness/test_dual_scan.py`.
 
-**Hash:** pending
+**Hash:** `102b78a64a160ede41aa782778f4b82f1b5d4e76`
 
 ## Jepsen partition refuses soft-delete (active)
 
