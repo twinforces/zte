@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## PersonalStatus query meter omits voter id (active)
+
+**What:** PersonalStatus query timers omit the voter id.
+
+**Why:** A series per person hides the office-wide rate.
+
+**How:** `query.PersonalStatus`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## PublicAggregates query meter omits path (active)
 
 **What:** PublicAggregates query timers omit the path.

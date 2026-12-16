@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — PersonalStatus query meter omits voter id
+
+**What:** `GET /queries/PersonalStatus?id=` records `query.PersonalStatus`. The voter id is not a tag.
+
+**Why:** Ordinary ACK lookups must not fan out per person.
+
+**How:** `observe_http`; `pytest tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — PublicAggregates query meter omits path
 
 **What:** `GET /queries/PublicAggregates` records `query.PublicAggregates`. The path is not a tag.
