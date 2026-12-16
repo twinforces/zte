@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ObservedLedgerDriver soft_delete timer omits ids
+
+**What:** `ObservedLedgerDriver.soft_delete` times `soft_delete.LedgerDriver`. Record ids are not tags.
+
+**Why:** Soft-delete ink is latency, not a series per voter.
+
+**How:** `ObservedLedgerDriver`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — CommitImagePair command meter omits sha
 
 **What:** `POST /commands/CommitImagePair` records `command.CommitImagePair`. PNG shas are not tags.

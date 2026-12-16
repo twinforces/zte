@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ObservedLedgerDriver soft_delete timer omits ids (active)
+
+**What:** Observed ledger soft_delete timers omit record ids.
+
+**Why:** Attribution is not a tag.
+
+**How:** `soft_delete.LedgerDriver`; `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## CommitImagePair command meter omits sha (active)
 
 **What:** CommitImagePair command timers omit PNG shas.

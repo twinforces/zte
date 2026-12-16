@@ -349,6 +349,30 @@ def test_healed_soft_delete_timer_omits_record_ids() -> None:
         assert "id" not in c["tags"]
 
 
+def test_observed_ledger_soft_delete_meter_omits_ids() -> None:
+    obs = MemoryObservabilityDriver()
+    drv = ObservedLedgerDriver(DuckLedgerDriver(), obs)
+    tx = drv.append(
+        {"@type": "ZTE.RegisterVoter", "voter_id": "v-sd-obs", "valid": True}
+    )
+    drv.soft_delete(
+        {
+            "record_id": tx,
+            "valid": False,
+            "reason": "observed-soft-delete",
+            "actor_key_id": "gov",
+        }
+    )
+    names = [c["name"] for c in obs.counts]
+    assert "soft_delete.LedgerDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert tx not in blob
+    assert "v-sd-obs" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+        assert "path" not in c["tags"]
+
+
 def test_observed_ledger_meters_method_dot_op_without_ids() -> None:
     obs = MemoryObservabilityDriver()
     drv = ObservedLedgerDriver(DuckLedgerDriver(), obs)
