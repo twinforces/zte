@@ -8,7 +8,7 @@
 
 **How:** `observe_store`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `2eda450aa3cc4609efa661d51876ad0e526c5941`
 
 ## ObservedObjectStore method.op meters (active)
 
