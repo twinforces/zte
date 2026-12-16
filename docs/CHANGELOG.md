@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [26](architecture/26-shufflers.md) table from IRL simulation; `python3 scripts/collator_shuffle.py --bins 10`.
 
-**Hash:** pending
+**Hash:** `5ff3640fe4ea44014b23a6cd7645ad261e615b6d`
 
 ## 2026-12-16 — 2–3 bin random riffle (replaces prime-step)
 
