@@ -34,7 +34,7 @@ Ordinary CVRs must not include voter ids. After reveal, canary and identified te
 
 ### Ballot Definition ([SP 1500-20](https://doi.org/10.6028/NIST.SP.1500-20)) — designer
 
-Use `BallotDefinition.BallotDefinition` for grid, registration marks, contest geometry. ZTE adds `ZTE.SelectionRegion` for the only pixels where a choice may appear. Emoji sequences are `ZTE.EmojiSequence` on the ballot style, not a NIST class. YAML authoring is allowed; the stored interchange after ingest is JSON.
+Use `BallotDefinition.BallotDefinition` for grid, registration marks, contest geometry. ZTE adds `ZTE.SelectionRegion` for the only pixels where a choice may appear. Emoji sequences are `ZTE.EmojiSequence` on the ballot style, not a NIST class. YAML authoring/export is allowed (`PublishBallotDefinition` writes a pretty flow forest); the CQRS interchange is JSON. Published books are templates (`style_id/p{page}`); a printed sheet stamps `U`.
 
 ### Election Event Logging ([SP 1500-101](https://doi.org/10.6028/NIST.SP.1500-101)) — election-meaningful events
 

@@ -11,7 +11,19 @@ from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST
 from http_helpers import cmd
 from itertools import permutations
 
-from layout import HEIGHT, WIDTH, layout_ballot, paint_book_png, paint_png
+from layout import (
+    HEIGHT,
+    WIDTH,
+    _STYLE_PAGE_CACHE,
+    clear_style_page_cache,
+    layout_ballot,
+    layout_style,
+    overlay_rects,
+    paint_book_png,
+    paint_png,
+    stamp_book,
+    style_page_hash,
+)
 
 
 def _spec(**extra):
@@ -236,6 +248,38 @@ def test_group_header_and_divider() -> None:
     im = Image.open(BytesIO(png))
     rule = face["rules"][0]
     assert im.getpixel((rule["x"] + 40, rule["y"])) < 80
+
+
+def _in_rects(x: int, y: int, rects: list[tuple[int, int, int, int]]) -> bool:
+    return any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in rects)
+
+
+def test_style_page_cache_then_overlay_u() -> None:
+    clear_style_page_cache()
+    template, errors = layout_style(_spec())
+    assert errors == []
+    assert template["template"] is True
+    assert template["faces"][0]["barcode"]["payload"] == "style-demo/p1"
+    a = stamp_book(template, "U-AAA")
+    b = stamp_book(template, "U-BBB")
+    assert a["printed_code"] == "U-AAA"
+    assert a["faces"][0]["barcode"]["payload"] == "U-AAA/p1"
+    assert style_page_hash(a["faces"][0]) == style_page_hash(b["faces"][0])
+    ima = Image.open(BytesIO(paint_png(a["faces"][0])))
+    imb = Image.open(BytesIO(paint_png(b["faces"][0])))
+    rects = overlay_rects(a["faces"][0])
+    outside = 0
+    inside = 0
+    for y in range(HEIGHT):
+        for x in range(WIDTH):
+            if ima.getpixel((x, y)) != imb.getpixel((x, y)):
+                if _in_rects(x, y, rects):
+                    inside += 1
+                else:
+                    outside += 1
+    assert outside == 0
+    assert inside > 0
+    assert len(_STYLE_PAGE_CACHE) == 1
 
 
 def test_registration_does_not_record_candidates(client: TestClient) -> None:

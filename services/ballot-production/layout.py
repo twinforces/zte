@@ -12,12 +12,19 @@ than one content area continues on the next sheet.
 
 from __future__ import annotations
 
+import hashlib
+import json
+from copy import deepcopy
 from io import BytesIO
 from pathlib import Path
 
 from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST, sequence_errors
 from PIL import Image, ImageDraw, ImageFont
 import segno
+
+# Style rasters (fiducials, contests, empty ovals) are independent of U.
+# Print overlays the QR of U/p{page} and the U label. Cache is process-local.
+_STYLE_PAGE_CACHE: dict[str, Image.Image] = {}
 
 DPI = 300
 LETTER_IN = (8.5, 11)
@@ -398,12 +405,88 @@ def layout_ballot(spec: dict) -> tuple[dict | None, list[dict]]:
     return book, []
 
 
-def _render_face(face: dict, marked_option_ids: set[str] | None = None) -> Image.Image:
+def layout_style(spec: dict) -> tuple[dict | None, list[dict]]:
+    """Ballot Definition geometry: barcode is style_id/p{page}, not a souvenir U."""
+    style_id = spec.get("ballot_style_id") or "style-1"
+    book, errors = layout_ballot({**spec, "printed_code": style_id})
+    if not book:
+        return None, errors
+    book["template"] = True
+    for face in book["faces"]:
+        face["template"] = True
+    return book, []
+
+
+def stamp_book(book: dict, printed: str) -> dict:
+    """Layer a sheet U onto a style book. Geometry stays; QR and U label change."""
+    if not printed:
+        raise ValueError("printed_code (U) required to stamp a sheet")
+    out = deepcopy(book)
+    out["printed_code"] = printed
+    out["template"] = False
+    for face in out.get("faces") or []:
+        face["printed_code"] = printed
+        face["template"] = False
+        if face.get("barcode"):
+            face["barcode"] = {
+                **face["barcode"],
+                "payload": f"{printed}/p{face.get('page') or 1}",
+            }
+        for lab in face.get("labels") or []:
+            if lab.get("kind") == "u_note":
+                lab["text"] = f"U {printed}"
+    return out
+
+
+def style_page_hash(face: dict) -> str:
+    """SHA-256 of geometry that does not include a sheet U."""
+    barcode = face.get("barcode") or {}
+    payload = {
+        "ballot_style_id": face.get("ballot_style_id"),
+        "page": face.get("page"),
+        "page_count": face.get("page_count"),
+        "dpi": face.get("dpi"),
+        "width": face.get("width"),
+        "height": face.get("height"),
+        "fiducials": face.get("fiducials"),
+        "barcode_box": {
+            k: barcode.get(k) for k in ("x", "y", "width", "height", "symbology")
+        },
+        "selection_regions": face.get("selection_regions"),
+        "write_in_boxes": face.get("write_in_boxes") or [],
+        "rules": face.get("rules") or [],
+        "labels": [
+            lab for lab in (face.get("labels") or []) if lab.get("kind") != "u_note"
+        ],
+    }
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def overlay_rects(face: dict) -> list[tuple[int, int, int, int]]:
+    """Pixel boxes that differ once U is layered (QR + U note)."""
+    rects: list[tuple[int, int, int, int]] = []
+    b = face.get("barcode") or {}
+    if b:
+        rects.append(
+            (b["x"], b["y"], b["x"] + b["width"], b["y"] + b["height"])
+        )
+    for lab in face.get("labels") or []:
+        if lab.get("kind") == "u_note":
+            rects.append((lab["x"], lab["y"], lab["x"] + 900, lab["y"] + 44))
+    return rects
+
+
+def clear_style_page_cache() -> None:
+    _STYLE_PAGE_CACHE.clear()
+
+
+def render_style_page(face: dict) -> Image.Image:
+    """Fiducials, contests, empty ovals. No QR, no U label."""
     im = Image.new("L", (face["width"], face["height"]), 255)
     d = ImageDraw.Draw(im)
     title_font = _font(48)
     body_font = _font(36)
-    small_font = _font(28)
 
     for f in face["fiducials"]:
         box = [f["x"], f["y"], f["x"] + f["width"], f["y"] + f["height"]]
@@ -412,20 +495,10 @@ def _render_face(face: dict, marked_option_ids: set[str] | None = None) -> Image
         else:
             d.ellipse(box, fill=0)
 
-    qr = segno.make(face["barcode"]["payload"], error="m")
-    qr_buf = BytesIO()
-    qr.save(qr_buf, kind="png", scale=6, border=2)
-    qr_buf.seek(0)
-    qr_im = Image.open(qr_buf).convert("L").resize(
-        (face["barcode"]["width"], face["barcode"]["height"]),
-        Image.Resampling.NEAREST,
-    )
-    im.paste(qr_im, (face["barcode"]["x"], face["barcode"]["y"]))
-
     for lab in face["labels"]:
-        font = title_font if lab["kind"] in ("title", "group") else body_font
         if lab["kind"] == "u_note":
-            font = small_font
+            continue
+        font = title_font if lab["kind"] in ("title", "group") else body_font
         d.text((lab["x"], lab["y"]), lab["text"], fill=0, font=font)
 
     for rule in face.get("rules") or []:
@@ -435,13 +508,9 @@ def _render_face(face: dict, marked_option_ids: set[str] | None = None) -> Image
             width=3,
         )
 
-    marked = marked_option_ids or set()
     for r in face["selection_regions"]:
         box = [r["x"], r["y"], r["x"] + r["width"], r["y"] + r["height"]]
-        if r.get("option_id") in marked:
-            d.ellipse(box, fill=0)
-        else:
-            d.ellipse(box, outline=0, width=4)
+        d.ellipse(box, outline=0, width=4)
 
     for box in face.get("write_in_boxes") or []:
         d.rectangle(
@@ -455,6 +524,64 @@ def _render_face(face: dict, marked_option_ids: set[str] | None = None) -> Image
             width=2,
         )
     return im
+
+
+def cached_style_page(face: dict) -> Image.Image:
+    key = style_page_hash(face)
+    hit = _STYLE_PAGE_CACHE.get(key)
+    if hit is None:
+        hit = render_style_page(face)
+        _STYLE_PAGE_CACHE[key] = hit
+    return hit
+
+
+def overlay_sheet_ids(im: Image.Image, face: dict) -> Image.Image:
+    """QR of U/p{page} plus the U note on a copy of the cached style page."""
+    out = im.copy()
+    d = ImageDraw.Draw(out)
+    barcode = face.get("barcode") or {}
+    payload = barcode.get("payload")
+    if payload:
+        qr = segno.make(payload, error="m")
+        qr_buf = BytesIO()
+        qr.save(qr_buf, kind="png", scale=6, border=2)
+        qr_buf.seek(0)
+        qr_im = Image.open(qr_buf).convert("L").resize(
+            (barcode["width"], barcode["height"]),
+            Image.Resampling.NEAREST,
+        )
+        out.paste(qr_im, (barcode["x"], barcode["y"]))
+    small_font = _font(28)
+    for lab in face.get("labels") or []:
+        if lab.get("kind") == "u_note":
+            d.text((lab["x"], lab["y"]), lab["text"], fill=0, font=small_font)
+    return out
+
+
+def _apply_marks(
+    im: Image.Image, face: dict, marked_option_ids: set[str] | None
+) -> Image.Image:
+    marked = marked_option_ids or set()
+    if not marked:
+        return im
+    d = ImageDraw.Draw(im)
+    for r in face["selection_regions"]:
+        if r.get("option_id") in marked:
+            box = [r["x"], r["y"], r["x"] + r["width"], r["y"] + r["height"]]
+            d.ellipse(box, fill=0)
+    return im
+
+
+def _render_face(face: dict, marked_option_ids: set[str] | None = None) -> Image.Image:
+    base = cached_style_page(face)
+    sheet = overlay_sheet_ids(base, face)
+    return _apply_marks(sheet, face, marked_option_ids)
+
+
+def style_page_png(face: dict) -> bytes:
+    buf = BytesIO()
+    cached_style_page(face).save(buf, format="PNG", dpi=(DPI, DPI))
+    return buf.getvalue()
 
 
 def paint_png(face: dict, marked_option_ids: set[str] | None = None) -> bytes:

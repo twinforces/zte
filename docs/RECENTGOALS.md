@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Publish ballot definition and overlay print (active)
+
+**What:** Cache the style page; layer QR and `U` at print. `PublishBallotDefinition` snapshots template geometry plus a YAML forest.
+
+**Why:** Do not re-typeset every sheet. IDs are a layer. Official definition is a published book, not live-only paint.
+
+**How:** `layout_style` / `stamp_book` / `cached_style_page`; query `PublishedBallotDefinition`; `GET /export/ballot-definition.yaml`.
+
+**Hash:** pending
+
 ## Public-domain test initiatives (active)
 
 **What:** Shakespeare and public-domain poem bits as dummy measure titles. Generator covers offices plus initiatives.

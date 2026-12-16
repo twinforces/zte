@@ -12,11 +12,14 @@ info:
     Generated docs: docs/api/index.html (from this file, in CI).
     GET /preview/ballot.png is a clerk raster of the current definition, not a
     CQRS command. Geometry still comes from BallotFacePreview / layout_ballot.
+    Style pages are cached; printed_code (U) and QR are layered on top.
     Preview stacks every paginated letter face. Layout packs races to save paper.
+    PublishBallotDefinition snapshots the style (template barcode, not a souvenir U).
+    GET /export/ballot-definition.yaml is the YAML forest of that snapshot.
     DefineContest / DefineOption / SoftDeleteContest / SoftDeleteOption /
-    AssignStyleContest / SoftDeleteStyleContest are government clerk commands
-    (gov seat only), not 3-of-5. Layout hints and contest membership are per
-    precinct ballot style; catalog contests hold defaults.
+    AssignStyleContest / SoftDeleteStyleContest / PublishBallotDefinition are
+    government clerk commands (gov seat only), not 3-of-5. Layout hints and
+    contest membership are per precinct ballot style; catalog contests hold defaults.
   contact:
     name: twinforces/zte
 servers:
@@ -37,6 +40,7 @@ paths:
         Clerk-facing human artifact. Actor header required. Empty definition
         still paints fiducials and QR of printed_code. Not a second CQRS dialect.
         Optional precinct_id selects that precinct's contest list and hints.
+        The style page is cached; this request overlays QR U/p{page} and the U note.
       operationId: previewBallotPng
       parameters:
         - in: query
@@ -67,6 +71,35 @@ paths:
           $ref: "#/components/responses/Error"
         "401":
           $ref: "#/components/responses/Error"
+  /export/ballot-definition.yaml:
+    get:
+      tags: [preview]
+      summary: YAML forest of the latest published ballot definition
+      description: >
+        On-disk authoring format (pretty flow, wrap 100). CQRS stays JSON.
+        Actor header required. 404 until PublishBallotDefinition.
+      operationId: exportBallotDefinitionYaml
+      parameters:
+        - in: query
+          name: precinct_id
+          schema:
+            type: string
+        - in: header
+          name: X-ZTE-Actor-Key-Id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Multi-document YAML
+          content:
+            application/yaml:
+              schema:
+                type: string
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
   /commands/{name}:
     post:
       tags: [commands]
@@ -93,6 +126,7 @@ paths:
               - SoftDeleteOption
               - AssignStyleContest
               - SoftDeleteStyleContest
+              - PublishBallotDefinition
               - RecordCanaryClaim
               - RevealCanary
               - CommitTestBallot
@@ -146,6 +180,7 @@ paths:
               - NextCloneName
               - NextMeasureLine
               - BallotFacePreview
+              - PublishedBallotDefinition
               - ImageSet
               - CounterAgreement
               - CanaryPage
@@ -275,6 +310,14 @@ components:
         key_id:
           type: string
         actor_key_id:
+          type: string
+        definition_id:
+          type: string
+        page_count:
+          type: integer
+        precinct_id:
+          type: string
+        yaml_sha256:
           type: string
     QueryResult:
       type: object

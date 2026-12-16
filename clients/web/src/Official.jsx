@@ -75,6 +75,8 @@ export default function Official() {
   const [preview, setPreview] = useState(null);
   const [ballotPng, setBallotPng] = useState(null);
   const [ballotPrecinct, setBallotPrecinct] = useState("p1");
+  const [printCode, setPrintCode] = useState("U-PREVIEW");
+  const [publishedId, setPublishedId] = useState("");
 
   const note = (msg) => setLog(String(msg));
 
@@ -98,11 +100,11 @@ export default function Official() {
 
   const refreshBallot = useCallback(async () => {
     try {
-      const q = { printed_code: "U-PREVIEW", precinct_id: ballotPrecinct };
+      const q = { printed_code: printCode || "U-PREVIEW", precinct_id: ballotPrecinct };
       const face = await getQuery("BallotFacePreview", q, actor);
       setPreview(face);
       const r = await fetch(
-        `/preview/ballot.png?printed_code=U-PREVIEW&precinct_id=${encodeURIComponent(ballotPrecinct)}`,
+        `/preview/ballot.png?printed_code=${encodeURIComponent(printCode || "U-PREVIEW")}&precinct_id=${encodeURIComponent(ballotPrecinct)}`,
         {
         cache: "no-store",
         headers: { "X-ZTE-Actor-Key-Id": actor },
@@ -130,7 +132,7 @@ export default function Official() {
       });
       note(e.message);
     }
-  }, [actor, ballotPrecinct]);
+  }, [actor, ballotPrecinct, printCode]);
 
   useEffect(() => {
     refreshPending();
@@ -223,6 +225,18 @@ export default function Official() {
       });
       note(`option ${r.status} ${r.name || r.option_id}`);
       await refreshContests();
+    } catch (e) {
+      note(e.message);
+    }
+  }
+
+  async function onPublishDefinition() {
+    try {
+      const r = await postCommand("PublishBallotDefinition", actor, {
+        precinct_id: ballotPrecinct,
+      });
+      setPublishedId(r.definition_id);
+      note(`published ${r.status} ${r.definition_id} ${r.page_count} sheets`);
     } catch (e) {
       note(e.message);
     }
@@ -454,10 +468,10 @@ export default function Official() {
         </div>
         <p className="text-sm text-slate-400">
           Not the voter roll. Government seat only. Layout packs as many races as will fit on
-          each letter sheet, then paginates. Local measures belong on some precincts only, so
-          hints and pagination are per precinct style. Write-in ovals are occupancy;
-          handwriting is a later count crop, not optical character recognition. Other seats get
-          403.
+          each letter sheet, then paginates. Publish freezes the style (cached page); print
+          layers QR and U. Local measures belong on some precincts only, so hints and pagination
+          are per precinct style. Write-in ovals are occupancy; handwriting is a later count
+          crop, not optical character recognition. Other seats get 403.
         </p>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-3">
@@ -504,8 +518,51 @@ export default function Official() {
             )}{" "}
             ovals, {preview.page_count || 1} sheet{preview.page_count === 1 ? "" : "s"}, U{" "}
             {preview.printed_code}
+            {publishedId ? ` · published ${publishedId}` : ""}
           </p>
         )}
+        <div className="flex flex-wrap items-end gap-2">
+          <input
+            className="w-40 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
+            placeholder="printed U"
+            value={printCode}
+            onChange={(e) => setPrintCode(e.target.value)}
+          />
+          <button
+            type="button"
+            className="rounded-md bg-slate-100 px-3 py-1 text-sm text-slate-900"
+            onClick={onPublishDefinition}
+          >
+            Publish definition
+          </button>
+          <a
+            className="text-xs text-emerald-400"
+            href={`/export/ballot-definition.yaml?precinct_id=${encodeURIComponent(ballotPrecinct)}`}
+            onClick={(ev) => {
+              ev.preventDefault();
+              fetch(
+                `/export/ballot-definition.yaml?precinct_id=${encodeURIComponent(ballotPrecinct)}`,
+                { headers: { "X-ZTE-Actor-Key-Id": actor }, cache: "no-store" },
+              )
+                .then(async (r) => {
+                  if (!r.ok) {
+                    const err = await r.json().catch(() => ({}));
+                    throw new Error(err.message || "export failed");
+                  }
+                  const blob = await r.blob();
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = `ballot-${ballotPrecinct}.yaml`;
+                  link.click();
+                  URL.revokeObjectURL(url);
+                })
+                .catch((e) => note(e.message));
+            }}
+          >
+            YAML forest
+          </a>
+        </div>
         <div className="grid gap-4 md:grid-cols-2">
           <form onSubmit={onDefineContest} className="space-y-3">
             <div className="flex gap-2">

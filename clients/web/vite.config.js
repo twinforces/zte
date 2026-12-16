@@ -12,6 +12,7 @@ export default defineConfig({
       "/redoc": "http://127.0.0.1:8000",
       "/openapi.json": "http://127.0.0.1:8000",
       "/preview": "http://127.0.0.1:8000",
+      "/export": "http://127.0.0.1:8000",
     },
   },
 });

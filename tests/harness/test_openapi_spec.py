@@ -25,6 +25,7 @@ IMPLEMENTED_COMMANDS = {
     "SoftDeleteOption",
     "AssignStyleContest",
     "SoftDeleteStyleContest",
+    "PublishBallotDefinition",
 }
 IMPLEMENTED_QUERIES = {
     "PersonalStatus",
@@ -39,6 +40,7 @@ IMPLEMENTED_QUERIES = {
     "NextCloneName",
     "NextMeasureLine",
     "BallotFacePreview",
+    "PublishedBallotDefinition",
 }
 FORBIDDEN_IN_SPEC = {"HardDelete", "HardDeleteVoter", "PurgeVoter", "EraseVoter"}
 
@@ -75,6 +77,7 @@ def test_fastapi_docs_serve_the_yaml() -> None:
     assert "HardDeleteVoter" not in commands
     assert "ListPendingProposals" in spec["paths"]["/queries/{name}"]["get"]["parameters"][0]["schema"]["enum"]
     assert spec["paths"]["/preview/ballot.png"]["get"]["operationId"] == "previewBallotPng"
+    assert spec["paths"]["/export/ballot-definition.yaml"]["get"]["operationId"] == "exportBallotDefinitionYaml"
     docs = client.get("/docs")
     assert docs.status_code == 200
 

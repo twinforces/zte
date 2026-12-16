@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Publish ballot definition; cache style then overlay U
+
+**What:** Style rasters (fiducials, contests, empty ovals) are generated once and cached. Print overlays QR `{U}/p{page}` and the U note. Gov clerk `PublishBallotDefinition` freezes a template `ZTE.BallotBook` (barcode is `style_id/p{page}`, not a souvenir U). Query `PublishedBallotDefinition`. YAML forest export wrap 100.
+
+**Why:** Printing many sheets of one style should not rerun typesetting. Official geometry is a snapshot printers and counters can share.
+
+**How:** `layout.py` cache + overlay; `yaml_flow.dump_forest`; `/official` Publish definition.
+
+**Hash:** pending
+
 ## 2026-12-15 — Public-domain lines for test initiatives
 
 **What:** Arbitrary test ballots mix clone-name candidates with initiative/proposition titles from Shakespeare and out-of-copyright poems. Blank measures get a line. `/official` Poem line button.

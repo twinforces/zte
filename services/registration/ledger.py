@@ -125,6 +125,16 @@ class Ledger:
               valid BOOLEAN NOT NULL,
               created_at VARCHAR NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS published_ballot_defs (
+              id VARCHAR PRIMARY KEY,
+              precinct_id VARCHAR NOT NULL,
+              ballot_style_id VARCHAR NOT NULL,
+              book_json VARCHAR NOT NULL,
+              yaml_text VARCHAR NOT NULL,
+              yaml_sha256 VARCHAR NOT NULL,
+              page_count INTEGER NOT NULL,
+              published_at VARCHAR NOT NULL
+            );
             """
         )
         for seat_id, label in BOOTSTRAP_SEATS:

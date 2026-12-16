@@ -46,7 +46,7 @@ Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-gover
 
 **Ballot layout:** list → standard grid is locked ([07](07-ballot-production.md)). **Always paginate:** pack races onto each letter sheet, then continue. Contest membership and layout hints are **per precinct style**. Exact mm and typeface remain public knobs, not a silent Chromium pick. A later slice may let several precincts share one style id.
 
-**Later slice (capture, not registration):** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan `ImagingDriver`. [TWAIN Direct](https://twaindirect.org/) and IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) are optional twins. [08](08-capture.md).
+**Later slice (capture, not registration):** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan `ImagingDriver`. [TWAIN Direct](https://twaindirect.org/) and IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) are optional twins. [08](08-capture.md). Physical CUPS/printer drivers are also later; this repo already caches style PNGs and overlays `U`.
 
 **Later slice (counting):** occupied write-in crops + pre-registered list + parallel human marking. Layout already emits the oval and `ZTE.WriteInBox`. Do not read handwriting in software. [09](09-counting.md). The occupancy PNG suite (`wire_fixtures.fixture_suite`) is the public box test; C++/Go/Rust copies consume it later.
 

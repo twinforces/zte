@@ -7,6 +7,7 @@ ledger mutation, not a clerk UPDATE.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -33,7 +34,8 @@ from measure_lines import MEASURE_LINES, next_measure_line
 _BALLOT_PROD = Path(__file__).resolve().parents[1] / "ballot-production"
 if str(_BALLOT_PROD) not in sys.path:
     sys.path.insert(0, str(_BALLOT_PROD))
-from layout import layout_ballot, paint_book_png
+from layout import layout_ballot, layout_style, paint_book_png, style_page_hash, style_page_png
+from yaml_flow import dump_forest
 
 CONTEST_KINDS = frozenset({"candidate_office", "initiative", "proposition"})
 MEASURE_KINDS = frozenset({"initiative", "proposition"})
@@ -54,6 +56,7 @@ ELECTION_DEF_COMMANDS = frozenset(
         "SoftDeleteOption",
         "AssignStyleContest",
         "SoftDeleteStyleContest",
+        "PublishBallotDefinition",
     }
 )
 HARD_DELETE_NAMES = {
@@ -125,6 +128,19 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
             )
         return Response(content=paint_book_png(book), media_type="image/png")
 
+    @app.get("/export/ballot-definition.yaml")
+    def export_ballot_definition_yaml(
+        precinct_id: str | None = Query(default=None),
+        x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
+    ) -> Any:
+        """YAML forest of the latest published style. Not a CQRS body."""
+        if not ledger.seat_for_key(x_zte_actor_key_id):
+            return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+        row = _latest_published(ledger, precinct_id)
+        if not row:
+            return _err("not_published", "PublishBallotDefinition first", 404)
+        return Response(content=row["yaml"], media_type="application/yaml")
+
     @app.post("/commands/{name}")
     def post_command(name: str, payload: dict[str, Any]) -> Any:
         if name in HARD_DELETE_NAMES:
@@ -156,6 +172,7 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
             "SoftDeleteOption",
             "AssignStyleContest",
             "SoftDeleteStyleContest",
+            "PublishBallotDefinition",
         ):
             if not seat:
                 return _err("unknown_actor", "actor_key_id is not an enrolled seat", 401)
@@ -523,6 +540,13 @@ def create_app(db_path: str = ":memory:") -> FastAPI:
                 "as_of": as_of,
                 "body": book,
             }
+        if name == "PublishedBallotDefinition":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            row = _latest_published(ledger, precinct_id)
+            if not row:
+                return _err("not_published", "PublishBallotDefinition first", 404)
+            return {"as_of": as_of, "body": row}
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app
@@ -906,6 +930,59 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             },
         )
         return tx, {"record_id": rid}
+    if command_name == "PublishBallotDefinition":
+        precinct_id = (body.get("precinct_id") or "").strip() or "official-preview"
+        spec = _ballot_spec(ledger, precinct_id, precinct_id if precinct_id != "official-preview" else None)
+        book, errors = layout_style(spec)
+        if errors:
+            raise RuntimeError("; ".join(e.get("code", "error") for e in errors))
+        assert book is not None
+        yaml_text = dump_forest([book])
+        yaml_sha = hashlib.sha256(yaml_text.encode()).hexdigest()
+        style_hashes = [style_page_hash(f) for f in book["faces"]]
+        png_hashes = [
+            hashlib.sha256(style_page_png(f)).hexdigest() for f in book["faces"]
+        ]
+        did = uuidv7()
+        now = utc_now()
+        ledger.con.execute(
+            """
+            INSERT INTO published_ballot_defs (
+              id, precinct_id, ballot_style_id, book_json, yaml_text,
+              yaml_sha256, page_count, published_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            [
+                did,
+                precinct_id,
+                book["ballot_style_id"],
+                json.dumps(book),
+                yaml_text,
+                yaml_sha,
+                book["page_count"],
+                now,
+            ],
+        )
+        tx = ledger.append_fact(
+            "ZTE.PublishedBallotDefinition",
+            {
+                "@type": "ZTE.PublishedBallotDefinition",
+                "id": did,
+                "precinct_id": precinct_id,
+                "ballot_style_id": book["ballot_style_id"],
+                "page_count": book["page_count"],
+                "yaml_sha256": yaml_sha,
+                "style_page_sha256": png_hashes,
+                "style_geometry_sha256": style_hashes,
+            },
+        )
+        return tx, {
+            "definition_id": did,
+            "precinct_id": precinct_id,
+            "page_count": book["page_count"],
+            "yaml_sha256": yaml_sha,
+        }
     raise RuntimeError(f"cannot apply {command_name}")
 
 
@@ -1058,6 +1135,46 @@ def _list_ballot_styles(ledger: Ledger, precinct_id: str | None) -> list[dict]:
         }
         for pid in precincts
     ]
+
+
+def _latest_published(ledger: Ledger, precinct_id: str | None) -> dict | None:
+    if precinct_id:
+        row = ledger.con.execute(
+            """
+            SELECT id, precinct_id, ballot_style_id, book_json, yaml_text,
+                   yaml_sha256, page_count, published_at
+            FROM published_ballot_defs
+            WHERE precinct_id = ?
+            ORDER BY published_at DESC, id DESC
+            LIMIT 1
+            """,
+            [precinct_id],
+        ).fetchone()
+    else:
+        row = ledger.con.execute(
+            """
+            SELECT id, precinct_id, ballot_style_id, book_json, yaml_text,
+                   yaml_sha256, page_count, published_at
+            FROM published_ballot_defs
+            ORDER BY published_at DESC, id DESC
+            LIMIT 1
+            """
+        ).fetchone()
+    if not row:
+        return None
+    book = json.loads(row[3])
+    return {
+        "@type": "ZTE.PublishedBallotDefinition",
+        "id": row[0],
+        "precinct_id": row[1],
+        "ballot_style_id": row[2],
+        "book": book,
+        "yaml": row[4],
+        "yaml_sha256": row[5],
+        "page_count": row[6],
+        "published_at": row[7],
+        "template": True,
+    }
 
 
 def _ballot_spec(

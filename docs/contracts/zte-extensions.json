@@ -415,6 +415,26 @@
         "note": { "type": "string", "description": "Original is never deleted; public sees cleaned only" }
       }
     },
+    "ZTE.PublishedBallotDefinition": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["@type", "id", "precinct_id", "ballot_style_id", "book", "yaml_sha256"],
+      "properties": {
+        "@type": { "const": "ZTE.PublishedBallotDefinition" },
+        "id": { "$ref": "#/definitions/ZTE.UuidV7" },
+        "precinct_id": { "type": "string" },
+        "ballot_style_id": { "type": "string" },
+        "page_count": { "type": "integer", "minimum": 1 },
+        "published_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "book": { "$ref": "#/definitions/ZTE.BallotBook" },
+        "yaml": {
+          "type": "string",
+          "description": "Pretty flow YAML forest. Wire query is still JSON; this string is the on-disk form."
+        },
+        "yaml_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "template": { "type": "boolean" }
+      }
+    },
     "ZTE.BallotBook": {
       "type": "object",
       "additionalProperties": true,
@@ -422,7 +442,14 @@
       "properties": {
         "@type": { "const": "ZTE.BallotBook" },
         "ballot_style_id": { "type": "string" },
-        "printed_code": { "type": "string" },
+        "printed_code": {
+          "type": "string",
+          "description": "Booklet U on a printed sheet. On a published template this is the style id, not a souvenir voter U."
+        },
+        "template": {
+          "type": "boolean",
+          "description": "True when this book is a published style; QR payload is style_id/p{page} until stamp."
+        },
         "page_count": { "type": "integer", "minimum": 1 },
         "faces": {
           "type": "array",
@@ -444,7 +471,8 @@
         "width": { "type": "integer" },
         "height": { "type": "integer" },
         "unit": { "enum": ["px"] },
-        "printed_code": { "type": "string", "description": "Booklet U. QR payload is U/p{page} so sheets differ." },
+        "printed_code": { "type": "string", "description": "Booklet U. QR payload is U/p{page} so sheets differ. Template books use style_id until stamp." },
+        "template": { "type": "boolean" },
         "fiducials": { "type": "array" },
         "barcode": { "type": "object" },
         "selection_regions": {

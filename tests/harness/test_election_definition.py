@@ -322,3 +322,65 @@ def test_soft_delete_contest_drops_preview(client: TestClient) -> None:
         for r in f["selection_regions"]
     ]
     assert regions == []
+
+
+def test_publish_ballot_definition_then_query(client: TestClient) -> None:
+    mayor = commit_cmd(
+        client,
+        "DefineContest",
+        {"name": "Mayor", "kind": "candidate_office", "vote_for": 1},
+    )["contest_id"]
+    commit_cmd(
+        client,
+        "DefineOption",
+        {
+            "contest_id": mayor,
+            "name": "Dan Sullivan",
+            "party_id": "a",
+            "sequence": ["🦊", "💀"],
+        },
+    )
+    denied = cmd(client, "PublishBallotDefinition", "party-a", {"precinct_id": "p1"})
+    assert denied.status_code == 403
+    missing = client.get(
+        "/queries/PublishedBallotDefinition",
+        params={"precinct_id": "p1"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert missing.status_code == 404
+    pub = commit_cmd(client, "PublishBallotDefinition", {"precinct_id": "p1"})
+    assert pub["definition_id"]
+    assert pub["page_count"] >= 1
+    assert len(pub["yaml_sha256"]) == 64
+    q = client.get(
+        "/queries/PublishedBallotDefinition",
+        params={"precinct_id": "p1"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert q.status_code == 200, q.text
+    body = q.json()["body"]
+    assert body["@type"] == "ZTE.PublishedBallotDefinition"
+    assert body["id"] == pub["definition_id"]
+    assert body["book"]["template"] is True
+    assert body["book"]["faces"][0]["barcode"]["payload"] == "p1/p1"
+    assert "!ZTE.BallotBook" in body["yaml"]
+    yml = client.get(
+        "/export/ballot-definition.yaml",
+        params={"precinct_id": "p1"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert yml.status_code == 200
+    assert yml.text == body["yaml"]
+    png_a = client.get(
+        "/preview/ballot.png",
+        params={"printed_code": "U-SHEET-A", "precinct_id": "p1"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    png_b = client.get(
+        "/preview/ballot.png",
+        params={"printed_code": "U-SHEET-B", "precinct_id": "p1"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert png_a.status_code == 200
+    assert png_b.status_code == 200
+    assert png_a.content != png_b.content

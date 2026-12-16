@@ -20,7 +20,7 @@ Slice: `services/ballot-production/layout.py` (`layout_ballot`, `paint_png`, `pa
 
 **Pagination is the layout.** Ballots pack as many races as will fit on a sheet (paper is expensive), then emit the next face. It is not an overflow error and not a rare extra. A contest that does not fit the remaining space starts a new page; a contest taller than one content area continues with “(cont.)”. Empty definition is still page 1 of 1 (fiducials + QR). Clerk preview stacks faces. `ZTE.BallotBook` is the query body.
 
-Admin (same `/official` console): `DefineContest`, `DefineOption`, `SoftDeleteContest`, `SoftDeleteOption`, `AssignStyleContest`, and `SoftDeleteStyleContest` are **government clerk** commands — one gov key, immediately live. Not 3-of-5 (that stays on the roll). Queries `ListContests`, `ListBallotStyles`, `BallotFacePreview` still need an enrolled official. Clerk raster `GET /preview/ballot.png` (actor header, optional `precinct_id`) paints that style beside the contest list. PNG preview is a human artifact, not a second CQRS dialect. Options are candidates **or** Yes/No on an initiative/proposition.
+Admin (same `/official` console): `DefineContest`, `DefineOption`, `SoftDeleteContest`, `SoftDeleteOption`, `AssignStyleContest`, `SoftDeleteStyleContest`, and `PublishBallotDefinition` are **government clerk** commands — one gov key, immediately live. Not 3-of-5 (that stays on the roll). Queries `ListContests`, `ListBallotStyles`, `BallotFacePreview`, `PublishedBallotDefinition` still need an enrolled official. Clerk raster `GET /preview/ballot.png` (actor header, optional `precinct_id`) paints that style beside the contest list. PNG preview is a human artifact, not a second CQRS dialect. Options are candidates **or** Yes/No on an initiative/proposition.
 
 Default placement is a **standard grid**. No butterfly, no stagger. The packer is the same function everywhere; the **contest list is not**. Local initiatives only appear on some precincts, so pagination and layout hints are **per ballot style**. This slice keys a style by `precinct_id` (later a style may cover several precincts). Face, in order: fiducials (square upper-left, circle lower-right), 2D barcode of `U` in a reserved strip (not a souvenir billboard), optional group headers, contest headers with vote-for, each option as oval + name + official emoji sequence, optional write-in oval plus handwriting crop, optional dividing rule.
 
@@ -39,5 +39,9 @@ The same subsystem enumerates wire ballots (mark/no-mark per box) and **renders 
 ## Printer and injector
 
 Ordinary ballots print from the Ballot Definition. Test-oracle services commit a `ZTE.WireBallot` (intent) **before** print. The injector prints that ballot into the physical stream. Scanners see paper. Reveal is after image commitment.
+
+**Cached style page, then overlay IDs.** Fiducials, contests, empty ovals, rules, and write-in crops are a function of the style. That raster is hashed (`style_page_hash`) and cached. Printing a sheet copies the cached page and layers QR `{U}/p{page}` plus the `U` note. Two sheets of the same style share every pixel except that overlay. Occupancy marks for fixtures fill after the overlay. Physical CUPS/drivers wait; this slice is the PNG.
+
+**Publish** (`PublishBallotDefinition`) snapshots `ZTE.BallotBook` as a **template**: barcode payload is `style_id/p{page}`, not a souvenir voter `U`. Query `PublishedBallotDefinition`. On-disk export is a pretty flow YAML forest (`GET /export/ballot-definition.yaml`, wrap 100, `!ZTE.*` tags). CQRS stays compact JSON.
 
 Multiple independent test-oracle services. Collusion of a single oracle with the office is not enough to hide a missed inject.
