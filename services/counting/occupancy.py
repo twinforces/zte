@@ -42,10 +42,8 @@ class ObservedOccupancyDriver:
 
     def _call(self, method: str, fn: Any) -> Any:
         name = f"{method}.OccupancyDriver"
-        with self.obs.span(name):
-            out = fn()
-        self.obs.count(name, 1)
-        return out
+        with self.obs.time(name):
+            return fn()
 
     def agreement_status(self, image_set_id: str) -> str | None:
         return self._call(

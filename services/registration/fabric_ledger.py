@@ -89,28 +89,37 @@ class FabricLedgerDriver:
         }
         if idempotency_key:
             payload["idempotency_key"] = idempotency_key
-        r = self._client.post(
-            f"{self.gateway_url}/invoke",
-            json=payload,
-        )
-        r.raise_for_status()
-        data = r.json()
+
+        def invoke() -> dict:
+            r = self._client.post(
+                f"{self.gateway_url}/invoke",
+                json=payload,
+            )
+            r.raise_for_status()
+            return r.json()
+
         if self.obs is not None:
-            self.obs.count("invoke.FabricLedgerDriver", 1)
+            with self.obs.time("invoke.FabricLedgerDriver"):
+                data = invoke()
+        else:
+            data = invoke()
         return data.get("tx_id") or data.get("ledger_tx_id") or ""
 
     def _query(self, function: str, args: list[str]) -> Any:
-        r = self._client.post(
-            f"{self.gateway_url}/query",
-            json={
-                "channel": self.channel,
-                "chaincode": self.chaincode,
-                "function": function,
-                "args": args,
-                "fabric_version": FABRIC_VERSION,
-            },
-        )
-        r.raise_for_status()
+        body = {
+            "channel": self.channel,
+            "chaincode": self.chaincode,
+            "function": function,
+            "args": args,
+            "fabric_version": FABRIC_VERSION,
+        }
+
+        def query() -> Any:
+            r = self._client.post(f"{self.gateway_url}/query", json=body)
+            r.raise_for_status()
+            return r.json().get("result")
+
         if self.obs is not None:
-            self.obs.count("query.FabricLedgerDriver", 1)
-        return r.json().get("result")
+            with self.obs.time("query.FabricLedgerDriver"):
+                return query()
+        return query()

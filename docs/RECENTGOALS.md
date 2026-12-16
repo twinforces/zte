@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Dropwizard time() histogram plus rate (active)
+
+**What:** method.op timers expose p95. Errors are a separate count.
+
+**Why:** The 95% mark is how you see a stall before the mean moves.
+
+**How:** `dw_timer.Timer`; `pytest tests/harness/test_dw_timer.py`.
+
+**Hash:** pending
+
 ## CounterAgreement query meter omits set id (active)
 
 **What:** CounterAgreement queries meter the op, not the set.

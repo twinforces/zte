@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Dropwizard time() histogram plus rate
+
+**What:** `ObservabilityDriver.time` is a Dropwizard Timer: decaying reservoir + count. p95 uses `q*(n+1)` so it stays at max until 20 samples. HTTP 4xx/5xx also `count({name}.error)`.
+
+**Why:** p95 latency is the operational heads-up. A counter is not a histogram.
+
+**How:** `dw_timer.py` crib of metrics-core 4.2; `pytest tests/harness/test_dw_timer.py tests/harness/test_observability.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — CounterAgreement query meter omits set id
 
 **What:** `GET /queries/CounterAgreement?id=` records `query.CounterAgreement`. The image set id is not a tag.

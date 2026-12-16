@@ -9,11 +9,14 @@ from __future__ import annotations
 
 import os
 import re
+import time
 
 import httpx
 from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
 from typing import Any, Protocol
+
+from dw_timer import Timer
 
 # CQRS ops are PascalCase names, never ids.
 _OP = re.compile(r"^[A-Za-z][A-Za-z0-9]*$")
@@ -43,15 +46,13 @@ async def observe_http(
     request: Any,
     call_next: Callable[..., Awaitable[Any]],
 ) -> Any:
-    """One CQRS HTTP meter. Handlers do not call count/span themselves."""
+    """One CQRS HTTP timer. Errors also increment `{name}.error`."""
     name = cqrs_meter(request.url.path, request.method)
-    with obs.span(name):
+    with obs.time(name):
         response = await call_next(request)
     status = getattr(response, "status_code", None)
-    if status is None:
-        obs.count(name, 1)
-    else:
-        obs.count(name, 1, status=str(status))
+    if status is not None and int(status) >= 400:
+        obs.count(f"{name}.error", 1, status=str(status))
     return response
 
 
@@ -60,6 +61,9 @@ class ObservabilityDriver(Protocol):
 
     @contextmanager
     def span(self, name: str, **tags: str) -> Iterator[None]: ...
+
+    @contextmanager
+    def time(self, name: str, **tags: str) -> Iterator[None]: ...
 
 
 class NullObservabilityDriver:
@@ -73,6 +77,11 @@ class NullObservabilityDriver:
         del name, tags
         yield
 
+    @contextmanager
+    def time(self, name: str, **tags: str) -> Iterator[None]:
+        del name, tags
+        yield
+
 
 class MemoryObservabilityDriver:
     """Harness fake. Same names as a live sink, no HTTP."""
@@ -80,6 +89,7 @@ class MemoryObservabilityDriver:
     def __init__(self) -> None:
         self.counts: list[dict[str, Any]] = []
         self.spans: list[dict[str, Any]] = []
+        self.timers: dict[str, Timer] = {}
 
     def count(self, name: str, n: int = 1, **tags: str) -> None:
         self.counts.append({"name": name, "n": n, "tags": dict(tags)})
@@ -89,6 +99,17 @@ class MemoryObservabilityDriver:
         rec = {"name": name, "tags": dict(tags)}
         self.spans.append(rec)
         yield
+
+    @contextmanager
+    def time(self, name: str, **tags: str) -> Iterator[None]:
+        started = time.perf_counter_ns()
+        try:
+            yield
+        finally:
+            dur = time.perf_counter_ns() - started
+            self.timers.setdefault(name, Timer()).update(dur)
+            self.counts.append({"name": name, "n": 1, "tags": dict(tags)})
+            self.spans.append({"name": name, "tags": dict(tags)})
 
 
 class OtlpObservabilityDriver:
@@ -116,6 +137,27 @@ class OtlpObservabilityDriver:
     def span(self, name: str, **tags: str) -> Iterator[None]:
         del name, tags
         yield
+
+    @contextmanager
+    def time(self, name: str, **tags: str) -> Iterator[None]:
+        started = time.perf_counter_ns()
+        try:
+            yield
+        finally:
+            dur = time.perf_counter_ns() - started
+            try:
+                self._client.post(
+                    f"{self.base_url}/v1/metrics",
+                    json={
+                        "name": name,
+                        "n": 1,
+                        "duration_ns": dur,
+                        "tags": dict(tags),
+                    },
+                    timeout=0.5,
+                )
+            except Exception:
+                return
 
 
 def from_env() -> ObservabilityDriver:

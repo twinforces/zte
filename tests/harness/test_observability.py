@@ -8,7 +8,7 @@ import httpx
 from fastapi.testclient import TestClient
 
 from app import create_app
-from http_helpers import commit_register
+from http_helpers import cmd, commit_register
 from observability import (
     MemoryObservabilityDriver,
     NullObservabilityDriver,
@@ -22,6 +22,8 @@ def test_null_sink_swallows() -> None:
     n = NullObservabilityDriver()
     n.count("get.health", 1, status="200")
     with n.span("get.health"):
+        pass
+    with n.time("get.health"):
         pass
     assert isinstance(from_env(), NullObservabilityDriver)
 
@@ -60,6 +62,24 @@ def test_register_records_on_memory_driver() -> None:
     health = client.get("/health").json()
     assert health["observability"] == "MemoryObservabilityDriver"
     assert "get.health" in [c["name"] for c in obs.counts]
+    assert "command.RegisterVoter" in obs.timers
+    snap = obs.timers["command.RegisterVoter"].snapshot()
+    assert snap.count >= 1
+    assert snap.p95 >= 0
+
+
+def test_http_errors_count_separately_from_the_timer() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(create_app(":memory:", observability=obs))
+    bad = cmd(client, "HardDeleteVoter", "gov", {"record_id": "x"})
+    assert bad.status_code == 400
+    names = [c["name"] for c in obs.counts]
+    assert "command.HardDeleteVoter" in names
+    assert "command.HardDeleteVoter.error" in names
+    err = next(c for c in obs.counts if c["name"] == "command.HardDeleteVoter.error")
+    assert err["tags"]["status"] == "400"
+    assert "id" not in err["tags"]
+    assert "x" not in "".join(err["tags"].values())
 
 
 def test_otlp_posts_meter_name_without_ids() -> None:

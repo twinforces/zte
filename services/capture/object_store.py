@@ -33,10 +33,8 @@ class ObservedObjectStore:
 
     def _call(self, method: str, fn):
         name = f"{method}.ObjectStoreDriver"
-        with self.obs.span(name):
-            out = fn()
-        self.obs.count(name, 1)
-        return out
+        with self.obs.time(name):
+            return fn()
 
     def put(self, data: bytes) -> str:
         return self._call("put", lambda: self.inner.put(data))

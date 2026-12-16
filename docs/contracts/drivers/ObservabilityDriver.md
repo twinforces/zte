@@ -6,9 +6,10 @@ A toxic office can lie in the product UI. Metrics and traces are how everyone el
 
 ## Contract
 
-- `count(name, n=1, **tags)` — Micrometer/Dropwizard-style counter. CQRS meter identity is `command.{Op}` / `query.{Op}` (or `{httpMethod}.{route}` for health/objects). Status may be a tag. Path, query string, and ids never enter the name or tags.
-- `span(name, **tags)` — same name as the meter. One OpenTelemetry Protocol (OTLP) span, not a nested SDK.
-- HTTP services call `observe_http` once in middleware. Handlers do not count per method.
+- `time(name)` — Dropwizard Timer: exponentially decaying histogram (size 1028, alpha 0.015) plus a count/rate. Percentile formula is UniformSnapshot `q * (n + 1)`, so **p95 stays at max until 20 samples**. That is the formula, not a bug. CQRS identity is `command.{Op}` / `query.{Op}`. Ids never enter the name or tags.
+- `count(name, n=1, **tags)` — errors (`{name}.error` with a low-cardinality `status` tag) and other counters. Not a substitute for `time`.
+- `span(name, **tags)` — same name as the timer. One OpenTelemetry Protocol (OTLP) span, not a nested SDK.
+- HTTP services call `observe_http` once in middleware (`time` plus `{name}.error` on 4xx/5xx). Handlers do not time per method.
 
 **Default:** `NullObservabilityDriver` — the stub that goes nowhere. Pytest never needs Grafana.
 

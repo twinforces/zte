@@ -48,10 +48,8 @@ class ObservedLedgerDriver:
 
     def _call(self, method: str, fn: Any) -> Any:
         name = f"{method}.LedgerDriver"
-        with self.obs.span(name):
-            out = fn()
-        self.obs.count(name, 1)
-        return out
+        with self.obs.time(name):
+            return fn()
 
     def append(self, fact: dict[str, Any], idempotency_key: str | None = None) -> str:
         return self._call(
