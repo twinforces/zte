@@ -8,7 +8,7 @@
 
 **How:** `virtual_shuffle.py`; `pytest tests/harness/test_virtual_shuffle.py`.
 
-**Hash:** pending
+**Hash:** `70dfe7a075c64f8c46e8288ff6bb2a4a27071c10`
 
 ## Vote-for-1 per counter (active)
 

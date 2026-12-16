@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/counting/virtual_shuffle.py`; `pytest tests/harness/test_virtual_shuffle.py`.
 
-**Hash:** pending
+**Hash:** `70dfe7a075c64f8c46e8288ff6bb2a4a27071c10`
 
 ## 2026-12-16 — Vote-for-1 inside each counter
 
