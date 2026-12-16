@@ -8,7 +8,7 @@
 
 **How:** `PrintIssuedSheet` / `ListPrinters`; `services/capture/` eSCL + `ShuffleLabHopper` / `ScanNext`. `ZTE_PRINT=cups`, `ZTE_ESCL_URL`.
 
-**Hash:** pending
+**Hash:** `4e9c379a1597d24c36cb5e6b00482a0955d4b19f`
 
 ## Rebuild DuckDB from Fabric (active)
 

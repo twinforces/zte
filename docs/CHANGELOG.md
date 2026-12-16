@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `print_ipp.py`, `paint_book_pdf`, capture `escl.py` / `hopper.py`. Device XML stays on the box.
 
-**Hash:** pending
+**Hash:** `4e9c379a1597d24c36cb5e6b00482a0955d4b19f`
 
 ## 2026-12-15 — Rebuild DuckDB from Fabric facts
 
