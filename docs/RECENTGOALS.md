@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ObservedObjectStore method.op meters (active)
+
+**What:** Object store meters omit digests.
+
+**Why:** Hash-as-tag is an id series.
+
+**How:** `ObservedObjectStore`; `pytest tests/harness/test_observed_object_store.py`.
+
+**Hash:** pending
+
 ## Occupancy from_env wraps when obs is set (active)
 
 **What:** Env occupancy construction takes the same obs sink.

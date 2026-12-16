@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ObservedObjectStore method.op meters
+
+**What:** `put.ObjectStoreDriver` / `get.ObjectStoreDriver`. SHA-256 digests are not tags.
+
+**Why:** Content-addressed ids would explode cardinality and leak PNG hashes.
+
+**How:** `ObservedObjectStore`; `pytest tests/harness/test_observed_object_store.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Occupancy from_env wraps when obs is set
 
 **What:** `occupancy.from_env(obs)` returns `ObservedOccupancyDriver`. Unset obs still returns naked Memory.
