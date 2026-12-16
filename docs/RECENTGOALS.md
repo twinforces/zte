@@ -8,7 +8,7 @@
 
 **How:** `ZTE.ScanDisagreement`; `pytest tests/harness/test_dual_scan.py`.
 
-**Hash:** pending
+**Hash:** `93866e628a5a65674a54258de6d9d724feb038d6`
 
 ## ImageSubstitution query (active)
 

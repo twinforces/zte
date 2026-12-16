@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** capture `CommitImagePair`; `pytest tests/harness/test_dual_scan.py`.
 
-**Hash:** pending
+**Hash:** `93866e628a5a65674a54258de6d9d724feb038d6`
 
 ## 2026-12-16 — ImageSubstitution query
 
