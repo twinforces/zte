@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `stray.detect_stray` vs empty style with ovals/write-in/QR masked; `STRAY_MIN_PIXELS` 144.
 
-**Hash:** pending
+**Hash:** `a5e03f85cfa107dea1b05e407e56067d6cb5935d`
 
 ## 2026-12-15 — X and light blob count as marks
 

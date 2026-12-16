@@ -8,7 +8,7 @@
 
 **How:** `services/capture/stray.py`; `CommitImagePair` / `ImageSet`; `tests/harness/test_stray_marks.py`. Floor 144 px.
 
-**Hash:** pending
+**Hash:** `a5e03f85cfa107dea1b05e407e56067d6cb5935d`
 
 ## Sharpie occupancy (active)
 
