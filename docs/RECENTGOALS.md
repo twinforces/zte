@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Ledger ink, not brand (active)
+
+**What:** `LedgerDriver` is the ink. Fabric is first because it exists. Hashgraph/Hedera is not a swap.
+
+**Why:** Brand details are not 3-of-5. We do not tally on a public chain.
+
+**How:** CHOICES + 00 + 05.
+
+**Hash:** pending
+
 ## Observer report intake (active)
 
 **What:** Audit CQRS `SubmitObserverReport`. Public grain is precinct/party counts. Narrative is not on the bulletin.

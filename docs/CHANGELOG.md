@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Ledger ink, not brand
+
+**What:** Fabric stays first `LedgerDriver`. Any crypto ledger could implement the port. Public-chain tally, zk-hidden election facts, and Hedera council/HBAR as 3-of-5 are refused.
+
+**Why:** A follower pointed at Hashgraph/Hedera. The product is DLT. The ZTE fact is dual-control ink. Paper stays ground truth.
+
+**How:** [CHOICES.md](architecture/CHOICES.md), [00-invariants.md](architecture/00-invariants.md), [05-drivers.md](architecture/05-drivers.md).
+
+**Hash:** pending
+
 ## 2026-12-16 — Observer report intake
 
 **What:** `SubmitObserverReport` on the audit service. Dual-party captains file separately. Bulletin `ZTE.ObserverReportIndex` is counts. Full text stays permissioned. Not a veto. Not a mulligan.
