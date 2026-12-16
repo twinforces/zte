@@ -8,7 +8,7 @@
 
 **How:** `query.PublishedImageSet`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `0486946c93a50edafc5429058b638efc0709300d`
 
 ## ImageSet query meter omits path (active)
 

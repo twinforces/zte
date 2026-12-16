@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `0486946c93a50edafc5429058b638efc0709300d`
 
 ## 2026-12-16 — ImageSet query meter omits path
 
