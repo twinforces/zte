@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/counters/go/`; stdlib `image/png`; `pytest tests/harness/test_go_counter.py`. Rust and CVR/ERR wait.
 
-**Hash:** pending
+**Hash:** `29d487e0c0c10365f472f46fde91a1202b3c9480`
 
 ## 2026-12-16 — First C++ occupancy counter
 

@@ -8,7 +8,7 @@
 
 **How:** Mean darkness in a 0.6-radius ellipse. `pytest tests/harness/test_go_counter.py`.
 
-**Hash:** pending
+**Hash:** `29d487e0c0c10365f472f46fde91a1202b3c9480`
 
 ## First C++ occupancy counter (active)
 
