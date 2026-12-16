@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ObservedBulletinBoard`; `pytest tests/harness/test_bulletin_board.py`.
 
-**Hash:** pending
+**Hash:** `d67973c4bcf2a0c1e214e213667754a13191ec24`
 
 ## 2026-12-16 — OccupancyDriver agreed_wire error omits ids
 

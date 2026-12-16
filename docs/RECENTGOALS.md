@@ -8,7 +8,7 @@
 
 **How:** `publish.BulletinBoardDriver.error`; `pytest tests/harness/test_bulletin_board.py`.
 
-**Hash:** pending
+**Hash:** `d67973c4bcf2a0c1e214e213667754a13191ec24`
 
 ## OccupancyDriver agreed_wire error omits ids (active)
 
