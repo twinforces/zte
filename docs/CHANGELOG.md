@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RecordCounterReport command meter omits ids
+
+**What:** `POST /commands/RecordCounterReport` records `command.RecordCounterReport`. Set and counter ids are not tags.
+
+**Why:** Occupancy reports must not fan out per counter.
+
+**How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — CanaryEnvelopeStatus query meter omits precinct
 
 **What:** `GET /queries/CanaryEnvelopeStatus` records `query.CanaryEnvelopeStatus`. Precinct id and hour are not tags.

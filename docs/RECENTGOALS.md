@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RecordCounterReport command meter omits ids (active)
+
+**What:** RecordCounterReport command timers omit set and counter ids.
+
+**Why:** A series per counter hides the office-wide rate.
+
+**How:** `command.RecordCounterReport`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## CanaryEnvelopeStatus query meter omits precinct (active)
 
 **What:** CanaryEnvelopeStatus query timers omit precinct and hour.

@@ -98,6 +98,19 @@ def test_counting_put_agreed_meter_omits_set_id() -> None:
     assert "publish.BulletinBoardDriver" in names
 
 
+def test_record_counter_report_command_meter_omits_ids() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    r = _cmd(client, "RecordCounterReport", _report("cpp"))
+    assert r.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "command.RecordCounterReport" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-1" not in blob
+    assert "U-FIX-1" not in blob
+    assert "cpp" not in blob
+
+
 def test_occupancy_wires_query_meter_omits_set_id() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(_create_app()(observability=obs))
