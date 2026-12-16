@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Grafana ObserverReportIndex panel (active)
+
+**What:** Grafana queries public observer counts on the bulletin.
+
+**Why:** A captain index nobody can count is theater.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## Grafana PublishedImageSet panel (active)
 
 **What:** Grafana queries published cleaned-hash indexes on the bulletin.

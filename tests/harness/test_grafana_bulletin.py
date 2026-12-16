@@ -30,6 +30,7 @@ REQUIRED = (
     "ZTE.WriteInDisagreement",
     "ZTE.Mulligan",
     "ZTE.PublishedImageSet",
+    "ZTE.ObserverReportIndex",
 )
 
 
@@ -54,3 +55,4 @@ def test_bulletin_dashboard_names_occupancy_and_rla_types() -> None:
     assert "@type:ZTE.CounterDisagreement" in queries
     assert "@type:ZTE.Mulligan" in queries
     assert "@type:ZTE.PublishedImageSet" in queries
+    assert "@type:ZTE.ObserverReportIndex" in queries
