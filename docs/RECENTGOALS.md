@@ -8,7 +8,7 @@
 
 **How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
 
-**Hash:** pending
+**Hash:** `40d90e3485cc23e48157be8e4a584b75012df3e7`
 
 ## RLA bulletin ids per sheet (active)
 
