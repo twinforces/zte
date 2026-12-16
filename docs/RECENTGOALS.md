@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Mulligan query meter omits set id (active)
+
+**What:** Mulligan query timers omit the set id.
+
+**Why:** A series per contest is not an operational heads-up.
+
+**How:** `query.Mulligan`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## ImagingDriver time() meters (active)
 
 **What:** Live ScanNext times `emit_image.ImagingDriver`.

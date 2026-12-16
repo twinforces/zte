@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Mulligan query meter omits set id
+
+**What:** `GET /queries/Mulligan?id=` records `query.Mulligan`. The image set id is not a tag.
+
+**Why:** Mulligan volume must not fan out per set.
+
+**How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — ImagingDriver time() meters
 
 **What:** `ObservedImagingDriver` times `emit_image.ImagingDriver`. Capture installs the wrap. Digests are not tags.
