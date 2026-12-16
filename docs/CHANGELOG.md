@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** audit `app.py`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `c073b0b6074f1b76e9f02a699d5c995ca60d006a`
 
 ## 2026-12-16 — VirtualShuffle bulletin ids per counter
 

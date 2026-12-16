@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/RLASampleBias`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `c073b0b6074f1b76e9f02a699d5c995ca60d006a`
 
 ## VirtualShuffle bulletin ids per counter (active)
 
