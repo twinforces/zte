@@ -8,7 +8,7 @@
 
 **How:** `query.CounterAgreement`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `e6ee4486c837068b96b0b72e5ccb7207208bd28f`
 
 ## OccupancyWires query meter omits set id (active)
 

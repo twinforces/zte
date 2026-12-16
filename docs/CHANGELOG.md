@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `e6ee4486c837068b96b0b72e5ccb7207208bd28f`
 
 ## 2026-12-16 — OccupancyWires query meter omits set id
 
