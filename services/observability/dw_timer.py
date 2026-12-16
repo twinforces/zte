@@ -9,8 +9,8 @@ That formula is why p95 stays at max until n >= 20. Not a bug. Weighted
 snapshot on the decaying reservoir is the live sampler; percentile math
 on the current values is the operational number.
 
-Meter count is the rate side of Timer. EWMA 1/5/15 wait on a 5s tick;
-mean_rate is count / wall time so pytest does not sleep.
+Meter is Dropwizard's 1/5/15 EWMA (5s tick, UNIX-load-average alphas).
+mean_rate is count / wall time. Pytest calls `Meter.tick()` instead of sleeping.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ import random
 import threading
 import time
 from dataclasses import dataclass
+from typing import Any
 
 
 DEFAULT_SIZE = 1028
@@ -98,6 +99,80 @@ class ExponentiallyDecayingReservoir:
         self._count = len(self._values)
 
 
+# metrics-core EWMA: 1 - exp(-INTERVAL / 60 / minutes)
+_INTERVAL = 5.0
+_M1_ALPHA = 1.0 - math.exp(-_INTERVAL / 60.0 / 1.0)
+_M5_ALPHA = 1.0 - math.exp(-_INTERVAL / 60.0 / 5.0)
+_M15_ALPHA = 1.0 - math.exp(-_INTERVAL / 60.0 / 15.0)
+
+
+class EWMA:
+    """Codahale EWMA. Tick every 5s. Rate is events per second."""
+
+    def __init__(self, alpha: float) -> None:
+        self.alpha = alpha
+        self.uncounted = 0
+        self.rate = 0.0
+        self.initialized = False
+
+    def update(self, n: int) -> None:
+        self.uncounted += n
+
+    def tick(self) -> None:
+        count = self.uncounted
+        self.uncounted = 0
+        instant = count / _INTERVAL
+        if self.initialized:
+            self.rate += self.alpha * (instant - self.rate)
+        else:
+            self.rate = instant
+            self.initialized = True
+
+
+class Meter:
+    """Dropwizard Meter: count + 1/5/15 EWMA. No background thread."""
+
+    def __init__(self, now: Any | None = None) -> None:
+        self._now = now or time.monotonic
+        self.count = 0
+        self.start = self._now()
+        self.last_tick = self.start
+        self.m1 = EWMA(_M1_ALPHA)
+        self.m5 = EWMA(_M5_ALPHA)
+        self.m15 = EWMA(_M15_ALPHA)
+
+    def mark(self, n: int = 1) -> None:
+        self.tick_if_necessary()
+        self.count += n
+        self.m1.update(n)
+        self.m5.update(n)
+        self.m15.update(n)
+
+    def tick(self) -> None:
+        """One 5s EWMA step. Pytest. Not a daemon."""
+        self.m1.tick()
+        self.m5.tick()
+        self.m15.tick()
+        self.last_tick = self._now()
+
+    def tick_if_necessary(self) -> None:
+        age = self._now() - self.last_tick
+        if age < _INTERVAL:
+            return
+        steps = int(age // _INTERVAL)
+        self.last_tick += steps * _INTERVAL
+        for _ in range(min(steps, 1000)):
+            self.m1.tick()
+            self.m5.tick()
+            self.m15.tick()
+
+    def mean_rate(self) -> float:
+        if self.count == 0:
+            return 0.0
+        elapsed = max(self._now() - self.start, 1e-9)
+        return self.count / elapsed
+
+
 @dataclass(frozen=True)
 class TimerSnapshot:
     count: int
@@ -107,28 +182,43 @@ class TimerSnapshot:
     p95: float
     p99: float
     mean_rate: float
+    m1_rate: float
+    m5_rate: float
+    m15_rate: float
 
 
 class Timer:
-    """Dropwizard Timer: histogram + count. Durations are nanoseconds."""
+    """Dropwizard Timer: histogram + Meter. Durations are nanoseconds."""
 
     def __init__(self) -> None:
         self.reservoir = ExponentiallyDecayingReservoir()
-        self.count = 0
-        self._started = time.monotonic()
+        self.meter = Meter()
         self._lock = threading.Lock()
+
+    @property
+    def count(self) -> int:
+        return self.meter.count
 
     def update(self, duration_ns: int) -> None:
         with self._lock:
-            self.count += 1
+            self.meter.mark(1)
         self.reservoir.update(int(duration_ns))
 
+    def tick(self) -> None:
+        self.meter.tick()
+
     def snapshot(self) -> TimerSnapshot:
+        self.meter.tick_if_necessary()
         vals = sorted(self.reservoir.values())
-        elapsed = max(time.monotonic() - self._started, 1e-9)
-        n = self.count
+        n = self.meter.count
+        rates = (
+            self.meter.mean_rate(),
+            self.meter.m1.rate,
+            self.meter.m5.rate,
+            self.meter.m15.rate,
+        )
         if not vals:
-            return TimerSnapshot(n, 0, 0, 0.0, 0.0, 0.0, n / elapsed)
+            return TimerSnapshot(n, 0, 0, 0.0, 0.0, 0.0, *rates)
         total = float(sum(vals))
         return TimerSnapshot(
             count=n,
@@ -137,5 +227,8 @@ class Timer:
             mean=total / len(vals),
             p95=uniform_quantile(vals, 0.95),
             p99=uniform_quantile(vals, 0.99),
-            mean_rate=n / elapsed,
+            mean_rate=rates[0],
+            m1_rate=rates[1],
+            m5_rate=rates[2],
+            m15_rate=rates[3],
         )

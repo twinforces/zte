@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dw_timer import Timer, uniform_quantile
+from dw_timer import Meter, Timer, uniform_quantile
 
 
 def test_p95_is_max_until_twenty_samples() -> None:
@@ -30,3 +30,23 @@ def test_empty_timer_quantile_is_zero() -> None:
     empty = Timer().snapshot()
     assert empty.count == 0
     assert empty.p95 == 0.0
+    assert empty.m1_rate == 0.0
+    assert empty.m5_rate == 0.0
+    assert empty.m15_rate == 0.0
+
+
+def test_ewma_one_tick_is_events_over_five_seconds() -> None:
+    m = Meter()
+    m.mark(10)
+    assert m.m1.rate == 0.0
+    m.tick()
+    assert m.m1.rate == 2.0
+    assert m.m5.rate == 2.0
+    assert m.m15.rate == 2.0
+    t = Timer()
+    for _ in range(10):
+        t.update(1)
+    t.tick()
+    snap = t.snapshot()
+    assert snap.m1_rate == 2.0
+    assert snap.count == 10

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Dropwizard 1/5/15 EWMA rates (active)
+
+**What:** Timer rates are EWMA, not only count/elapsed.
+
+**Why:** The 1-minute rate is the throughput heads-up next to p95.
+
+**How:** `Meter.tick()`; `pytest tests/harness/test_dw_timer.py`.
+
+**Hash:** pending
+
 ## Dropwizard time() histogram plus rate (active)
 
 **What:** method.op timers expose p95. Errors are a separate count.

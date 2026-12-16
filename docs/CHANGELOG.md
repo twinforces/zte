@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Dropwizard 1/5/15 EWMA rates
+
+**What:** Timer snapshots include `m1_rate` / `m5_rate` / `m15_rate`. One 5s tick, UNIX-load-average alphas. Pytest calls `tick()` instead of sleeping.
+
+**Why:** A histogram without a rate meter is half a Dropwizard Timer.
+
+**How:** `dw_timer.Meter`; `pytest tests/harness/test_dw_timer.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Dropwizard time() histogram plus rate
 
 **What:** `ObservabilityDriver.time` is a Dropwizard Timer: decaying reservoir + count. p95 uses `q*(n+1)` so it stays at max until 20 samples. HTTP 4xx/5xx also `count({name}.error)`.
