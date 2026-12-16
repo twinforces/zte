@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Grafana OccupancyTamper panel
+
+**What:** Public bulletin dashboard counts `ZTE.OccupancyTamper` from OpenSearch, not markdown-only.
+
+**Why:** Naming the type in a text panel is not a query.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RLA bulletin ids per sheet
 
 **What:** Bulletin `_id` for RLA discrepancy and paper split includes `ballot_id`. Two sheets in one sample do not overwrite.

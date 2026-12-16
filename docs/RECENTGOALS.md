@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Grafana OccupancyTamper panel (active)
+
+**What:** Grafana queries OccupancyTamper documents on the bulletin index.
+
+**Why:** A detection nobody can count is theater.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## RLA bulletin ids per sheet (active)
 
 **What:** Public RLA detections key by sample and sheet `U`.

@@ -40,3 +40,9 @@ def test_bulletin_dashboard_names_occupancy_and_rla_types() -> None:
     for name in REQUIRED:
         assert name in blob, name
     assert "OccupancyDriver" in blob or "counting" in blob.lower()
+    queries = [
+        t.get("query")
+        for p in doc.get("panels") or []
+        for t in p.get("targets") or []
+    ]
+    assert "@type:ZTE.OccupancyTamper" in queries
