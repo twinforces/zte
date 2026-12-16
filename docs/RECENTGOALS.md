@@ -8,7 +8,7 @@
 
 **How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
 
-**Hash:** pending
+**Hash:** `24aa962e83c9bd9bab03a3b7e32ebfa9756ca31f`
 
 ## Grafana PublishedImageSet panel (active)
 
