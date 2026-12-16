@@ -8,7 +8,7 @@
 
 **How:** `PartitionedLedgerDriver.soft_delete`; `pytest tests/harness/test_jepsen_ledger.py`.
 
-**Hash:** pending
+**Hash:** `7f21390cc922f99086d0f6de3fa0adbe59ed80b3`
 
 ## Mulligan bulletin ids per stamp (active)
 
