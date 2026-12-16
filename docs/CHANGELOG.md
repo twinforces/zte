@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `orient.py` compactness of corner blobs; landscape pages rotate to portrait first.
 
-**Hash:** pending
+**Hash:** `f269204987b71b7fce45ad03bb8740a1ed8928c4`
 
 ## 2026-12-15 — QR off the glass names U
 

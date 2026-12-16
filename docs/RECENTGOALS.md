@@ -8,7 +8,7 @@
 
 **How:** `services/capture/orient.py`; hooked from QR and WireBallot reads.
 
-**Hash:** pending
+**Hash:** `f269204987b71b7fce45ad03bb8740a1ed8928c4`
 
 ## QR names the sheet (active)
 
