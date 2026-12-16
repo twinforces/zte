@@ -8,7 +8,7 @@
 
 **How:** Inner-half ellipse luma vs the 10% knob. `pytest tests/harness/test_cpp_counter.py`.
 
-**Hash:** pending
+**Hash:** `47b8ad4af9b4184a102b822de51ca1bd3c85f5a7`
 
 ## Laptop Jepsen LedgerDriver (active)
 
