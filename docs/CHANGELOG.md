@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** optional observability on `FabricLedgerDriver`; `pytest tests/harness/test_fabric_ledger.py`.
 
-**Hash:** pending
+**Hash:** `a0c10f05f9315b9fbcc101fc24b53697a74a547f`
 
 ## 2026-12-16 — Partition nemesis meter
 

@@ -8,7 +8,7 @@
 
 **How:** `invoke.FabricLedgerDriver`; `pytest tests/harness/test_fabric_ledger.py`.
 
-**Hash:** pending
+**Hash:** `a0c10f05f9315b9fbcc101fc24b53697a74a547f`
 
 ## Partition nemesis meter (active)
 
