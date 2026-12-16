@@ -8,7 +8,7 @@
 
 **How:** `OtlpObservabilityDriver.time`; `pytest tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `903c03405c89cbb98b7978badd45e614337edbb5`
 
 ## Dropwizard 1/5/15 EWMA rates (active)
 
