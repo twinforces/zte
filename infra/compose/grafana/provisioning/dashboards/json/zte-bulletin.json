@@ -275,6 +275,24 @@
           "timeField": "as_of"
         }
       ]
+    },
+    {
+      "datasource": { "type": "elasticsearch", "uid": "zte-opensearch" },
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 39 },
+      "id": 17,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "orientation": "auto", "textMode": "auto", "colorMode": "value", "graphMode": "none", "justifyMode": "auto" },
+      "title": "Virtual shuffle (public copy)",
+      "type": "stat",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "@type:ZTE.VirtualShuffle",
+          "metrics": [{ "type": "count", "id": "1" }],
+          "bucketAggs": [],
+          "timeField": "shuffled_at"
+        }
+      ]
     }
   ],
   "schemaVersion": 39,

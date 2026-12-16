@@ -31,6 +31,7 @@ REQUIRED = (
     "ZTE.Mulligan",
     "ZTE.PublishedImageSet",
     "ZTE.ObserverReportIndex",
+    "ZTE.VirtualShuffle",
 )
 
 
@@ -56,3 +57,4 @@ def test_bulletin_dashboard_names_occupancy_and_rla_types() -> None:
     assert "@type:ZTE.Mulligan" in queries
     assert "@type:ZTE.PublishedImageSet" in queries
     assert "@type:ZTE.ObserverReportIndex" in queries
+    assert "@type:ZTE.VirtualShuffle" in queries

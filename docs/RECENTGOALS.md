@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Grafana VirtualShuffle panel (active)
+
+**What:** Grafana queries attested virtual shuffles on the bulletin.
+
+**Why:** A permutation nobody can count is theater.
+
+**How:** `zte-bulletin.json`; `pytest tests/harness/test_grafana_bulletin.py`.
+
+**Hash:** pending
+
 ## Grafana ObserverReportIndex panel (active)
 
 **What:** Grafana queries public observer counts on the bulletin.
