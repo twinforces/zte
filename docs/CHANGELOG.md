@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** capture `app.py`; `pytest tests/harness/test_publish_images.py`.
 
-**Hash:** pending
+**Hash:** `c9d8b7955f9e8a5f82fd0fd8aca529d381c6b033`
 
 ## 2026-12-16 — Grafana Mulligan panel
 
