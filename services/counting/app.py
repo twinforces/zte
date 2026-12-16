@@ -111,6 +111,7 @@ def create_app(
     app.state.shuffles: dict[str, dict] = {}
     app.state.writein_crops: dict[str, dict] = {}
     app.state.writein_marks: dict[str, dict] = {}
+    app.state.tampers: dict[str, dict] = {}
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -396,13 +397,16 @@ def create_app(
             agr = app.state.agreements.get(set_id) or {}
             claimed = agr.get("occupancy_sha256")
             if claimed and claimed != doc["wires_sha256"]:
-                tamper = {
-                    "@type": "ZTE.OccupancyTamper",
-                    "image_set_id": set_id,
-                    "summary": "CounterAgreement.occupancy_sha256 does not match wires",
-                    "detected_at": utc_now(),
-                }
-                board.publish(tamper)
+                tamper = app.state.tampers.get(set_id)
+                if tamper is None:
+                    tamper = {
+                        "@type": "ZTE.OccupancyTamper",
+                        "image_set_id": set_id,
+                        "summary": "CounterAgreement.occupancy_sha256 does not match wires",
+                        "detected_at": utc_now(),
+                    }
+                    app.state.tampers[set_id] = tamper
+                    board.publish(tamper)
                 return _err(
                     "occupancy_tamper",
                     tamper["summary"],
@@ -410,6 +414,14 @@ def create_app(
                     extra={"body": tamper},
                 )
             return {"body": doc}
+        if name == "OccupancyTamper":
+            set_id = (id or "").strip()
+            if not set_id:
+                return _err("missing_id", "query id is the image_set_id", 400)
+            rec = app.state.tampers.get(set_id)
+            if rec is None:
+                return _err("unknown_tamper", set_id, 404)
+            return {"body": rec}
         if name == "VirtualShuffle":
             key = (id or "").strip()
             if not key:

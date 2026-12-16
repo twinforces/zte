@@ -143,10 +143,17 @@ def test_swapped_occupancy_after_agreement_is_tamper() -> None:
         ],
     }
     occ.put_agreed("set-1", [flipped])
+    missing = client.get("/queries/OccupancyTamper", params={"id": "set-1"})
+    assert missing.status_code == 404
     r = client.get("/queries/OccupancyWires", params={"id": "set-1"})
     assert r.status_code == 409
     assert r.json()["code"] == "occupancy_tamper"
     assert bb.latest("ZTE.OccupancyTamper")["image_set_id"] == "set-1"
+    listed = client.get("/queries/OccupancyTamper", params={"id": "set-1"})
+    assert listed.status_code == 200
+    assert listed.json()["body"]["image_set_id"] == "set-1"
+    again = client.get("/queries/OccupancyWires", params={"id": "set-1"})
+    assert again.json()["body"]["detected_at"] == listed.json()["body"]["detected_at"]
 
 
 def test_occupancy_wires_sha256_is_order_independent() -> None:

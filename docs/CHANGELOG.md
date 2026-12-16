@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OccupancyTamper query
+
+**What:** `GET /queries/OccupancyTamper?id=` returns the stored detection. Repeat 409s keep the first `detected_at`.
+
+**Why:** A bulletin shout without a CQRS read is still rumor.
+
+**How:** audit and counting `app.py`; `pytest tests/harness/test_rla_sample.py tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — OccupancyWires vs agreement digest
 
 **What:** `GET OccupancyWires` 409 `occupancy_tamper` when live wires no longer match `CounterAgreement.occupancy_sha256`. Publishes `ZTE.OccupancyTamper`.

@@ -509,6 +509,12 @@ def test_http_occupancy_driver_detects_rewritten_wires() -> None:
     listed = bb.latest("ZTE.OccupancyTamper")
     assert listed is not None
     assert listed["image_set_id"] == "set-tamper"
+    q = audit.get("/queries/OccupancyTamper", params={"id": "set-tamper"})
+    assert q.status_code == 200
+    assert q.json()["body"]["image_set_id"] == "set-tamper"
+    retry = audit.get("/queries/OccupancyWires", params={"id": "set-tamper"})
+    assert retry.status_code == 409
+    assert retry.json()["body"]["detected_at"] == q.json()["body"]["detected_at"]
 
 
 def test_occupancy_from_env_stays_memory_without_url(monkeypatch: pytest.MonkeyPatch) -> None:

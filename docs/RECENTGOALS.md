@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OccupancyTamper query (active)
+
+**What:** CQRS read for occupancy digest mismatch.
+
+**Why:** Publish without query leaves the detection on the bulletin only.
+
+**How:** `GET /queries/OccupancyTamper`; `pytest tests/harness/test_rla_sample.py tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## OccupancyWires vs agreement digest (active)
 
 **What:** Occupancy query checks the agreement digest. Mismatch is DETECTED.

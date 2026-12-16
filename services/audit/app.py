@@ -63,6 +63,21 @@ def create_app(
     app.state.reports: list[dict] = []
     app.state.samples: dict[str, dict] = {}
     app.state.comparisons: dict[str, dict] = {}
+    app.state.tampers: dict[str, dict] = {}
+
+    def _occupancy_tamper(set_id: str, summary: str) -> dict:
+        existing = app.state.tampers.get(set_id)
+        if existing is not None:
+            return existing
+        tamper = {
+            "@type": "ZTE.OccupancyTamper",
+            "image_set_id": set_id,
+            "summary": summary,
+            "detected_at": utc_now(),
+        }
+        app.state.tampers[set_id] = tamper
+        board.publish(tamper)
+        return tamper
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -241,13 +256,10 @@ def create_app(
                     409,
                 )
             if st == "tampered":
-                tamper = {
-                    "@type": "ZTE.OccupancyTamper",
-                    "image_set_id": set_id,
-                    "summary": "OccupancyWires.wires_sha256 does not match wires",
-                    "detected_at": utc_now(),
-                }
-                board.publish(tamper)
+                tamper = _occupancy_tamper(
+                    set_id,
+                    "OccupancyWires.wires_sha256 does not match wires",
+                )
                 return _err(
                     "occupancy_tamper",
                     tamper["summary"],
@@ -349,13 +361,10 @@ def create_app(
                     409,
                 )
             if st == "tampered":
-                tamper = {
-                    "@type": "ZTE.OccupancyTamper",
-                    "image_set_id": set_id,
-                    "summary": "OccupancyWires.wires_sha256 does not match wires",
-                    "detected_at": utc_now(),
-                }
-                board.publish(tamper)
+                tamper = _occupancy_tamper(
+                    set_id,
+                    "OccupancyWires.wires_sha256 does not match wires",
+                )
                 return _err(
                     "occupancy_tamper",
                     tamper["summary"],
@@ -366,6 +375,14 @@ def create_app(
             if wires is None:
                 return _err("no_agreed_occupancy", "need three matching occupancy reports", 409)
             return {"body": occupancy_wires_doc(set_id, wires)}
+        if name == "OccupancyTamper":
+            set_id = (id or "").strip()
+            if not set_id:
+                return _err("missing_id", "query id is the image_set_id", 400)
+            rec = app.state.tampers.get(set_id)
+            if rec is None:
+                return _err("unknown_tamper", set_id, 404)
+            return {"body": rec}
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app
