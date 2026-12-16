@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `44e95f720dbae82839d015a528573ec8ed33966c`
 
 ## 2026-12-16 — Mulligan query meter omits set id
 
