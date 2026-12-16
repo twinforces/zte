@@ -8,7 +8,7 @@
 
 **How:** `ZTE_LEDGER=fabric` (uvicorn default) → `http://127.0.0.1:7474`. Tests: `create_app(":memory:")`.
 
-**Hash:** pending
+**Hash:** `f08254ee8dc875d9756f51dfab309604f8ba65ed`
 
 ## Native Fabric lab (active)
 

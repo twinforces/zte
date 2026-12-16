@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `runtime_app()`; `Ledger.attach_fabric`; `ZTE_LEDGER=fabric` default for uvicorn.
 
-**Hash:** pending
+**Hash:** `f08254ee8dc875d9756f51dfab309604f8ba65ed`
 
 ## 2026-12-15 — Native Fabric lab (Crypto Fairy)
 
