@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/Mulligan`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `93b52afe41e32a670ea96cb5b3ec0b6dff0061b3`
 
 ## VirtualShuffle query (active)
 
