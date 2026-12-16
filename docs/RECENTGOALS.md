@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Canary slip QR and bind hash (active)
+
+**What:** Slip is one QR (`C`). Claim is the bind hash, not bare `U`. Reveal after commit.
+
+**Why:** Coupon is single-sheet. Precinct should not store which QR to pull from the box.
+
+**How:** Architecture lock in 23/22/CHOICES. Not coded yet.
+
+**Hash:** pending
+
 ## Oval strokes and platen stray (active)
 
 **What:** Register to oval rings. Stray does not count printed-face residual after a 3 px style dilate.

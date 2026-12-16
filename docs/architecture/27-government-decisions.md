@@ -33,7 +33,7 @@ See [15-endorsement.md](15-endorsement.md) for the human-language definition.
 | Emoji uniqueness / lookalike tightness | Designer reject; start conservative | [28](28-emoji-sequences.md) |
 | Registration freeze cutoff | **Legislative**, negotiated with counties on how fast they can respond. Trade-off: short freeze ([HAVA](https://www.law.cornell.edu/uscode/text/52/21082) provisionals plus a good registration system can go as short as **7 days** before election; seven days is not a number in the statute) vs time for people to **notice a hacked roll**, sound the alarm, and fix it. Post-cutoff facts do not change the check-in mirror. | gist / [06](06-registration.md) |
 | Canary envelope size this hour | Physical slips stuffed; may start `1 * party * hour` | [23](23-canary-oracle.md) |
-| **Optional checksum** (`E` from slip + `U` from paper) | Off unless they turn it on. Canaries still exist either way. | [22](22-identity.md), [11](11-clients-mvvm.md) |
+| Canary two-part id (`C` on slip QR + `U` on paper) | Locked. Pages keyed by `SHA-256(C || U)`. Envelope **size** is still theirs. | [22](22-identity.md), [23](23-canary-oracle.md) |
 | Provisional objection window | Gist example 7–10 days; statute | gist |
 
 ## Counting and capture

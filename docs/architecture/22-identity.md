@@ -18,22 +18,20 @@ Do not use serial integers, UUIDv4 as the **default ledger** key, or database-as
 
 Shorter human/scanner labels (`U-PREVIEW`) are still allowed for clerk preview. [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of a PNG names **bytes**, not an object row.
 
-## Composite ballot id (optional checksum)
+## Composite ballot id (canary `C` + paper `U`)
 
-The two-part checksum is a **government optional**. Default **off**. Canaries still work without it: envelope slip, shuffle, scan, reveal image + `WireBallot` after commit. Ordinary voters still get ACK only.
+Canary lookup is always two parts. Ordinary voters still get ACK only. Public canary lookup must **not** work from the paper alone. If it did, a booth selfie of the unique code would be a receipt. The verify key:
 
-When **on**, public canary lookup must **not** work from the paper alone. If it did, a booth selfie of the unique code would be a receipt. The verify key has **two parts**:
-
-1. **Paper unique `U`.** Printed in registration marks. Scanners read it. Every sheet has one. You can photograph it. It identifies the physical sheet to the cameras and to `ZTE.WireBallot` as `printed_code`. Minted `U` is **random UUIDv4**, never UUIDv7. It is **not** enough to run the public checksum.
-2. **Envelope secret `E`.** A high-entropy value on the canary **slip** (not a literal one bit: one bit only doubles a brute-force search). Ordinary voters never receive `E`. The hourly envelope is a stack of `E`s. Taking a slip is taking one `E`.
+1. **Paper unique `U`.** Printed in registration marks. Scanners read it. Every sheet has one. You can photograph it. It identifies the physical sheet to the cameras and to `ZTE.WireBallot` as `printed_code`. Minted `U` is **random UUIDv4**, never UUIDv7. It is **not** enough to open the public canary page.
+2. **Envelope secret `E` (coupon `C`).** A high-entropy value on the canary **slip** as **one QR** (not a literal one bit: one bit only doubles a brute-force search). Ordinary voters never receive `C`. The hourly envelope is a stack of those QRs. Taking a slip is taking one `C`. The ballot QR is still `{U}/p{page}.{sig}`; do not print `C` on the sheet.
 
 **Verify id** (what you plug into the checksum or the public canary page):
 
-`checksum_id = SHA-256(E || U)` (domain-separated; lowercase hex). Structured JSON may carry both halves only on the **canary reveal** path, never in ordinary `PersonalStatus`.
+`checksum_id = SHA-256(C || U)` (domain-separated; lowercase hex; `C` is `E`). The precinct claim stores that same hash as the **bind** and does not store `U`. Reveal submits `C` and `U`; a second sheet with the same `C` fails. Structured JSON may carry both halves only on the **canary reveal** path, never in ordinary `PersonalStatus`.
 
-Without `E`, `U` plus a photo of marks proves you marked a piece of paper. It does **not** prove that sheet is row *k* in the published digital set. A vote buyer who wants "counted as X" needs `checksum_id`, which needs both halves.
+Without `C`, `U` plus a photo of marks proves you marked a piece of paper. It does **not** prove that sheet is row *k* in the published digital set. A vote buyer who wants "counted as X" needs `checksum_id`, which needs both halves.
 
-Without `U`, a stolen or leftover slip `E` is an unusable half. Staff void unused `E`s at hour end (they do not carry over).
+Without `U`, a stolen or leftover slip `C` is an unusable half. Staff void unused slips at hour end (they do not carry over).
 
 **Ordinary public images** must not make `U` a self-serve index into a marks table. Canonical ordinary publication is filled bubbles plus substitution metadata, not "search by printed code, here is that voter's contest." Canary pages after reveal are keyed by `checksum_id`.
 

@@ -14,17 +14,17 @@ Choose what is on screen (which election, which ACK, which disagreement banner).
 
 ## Optional checksum (two-part ballot id)
 
-**Government optional. Default off.** Envelope canaries and ACK-only ordinary view do not depend on it. When **on**, canaries and ids **balance**: you can confirm how a sheet was **counted** only if you can form the checksum key. That key is **two parts**. Detail: [22-identity.md](22-identity.md).
+Canaries and ids **balance**: you confirm how a sheet was **counted** only if you can form the checksum key. That key is **two parts**. Detail: [22-identity.md](22-identity.md).
 
 - **`U`:** unique id on the **paper** (registration marks). Scanners need it. A booth photo can capture it.
-- **`E`:** secret on the **envelope slip**. Only canaries get a slip. Ordinary voters never see `E`.
-- **`checksum_id = SHA-256(E || U)`.** Plug that into the public canary page / checksum. That is how you confirm the digital `WireBallot` for that sheet.
+- **`C`:** coupon on the **envelope slip**, one QR. Only canaries get a slip. Ordinary voters never see `C`. (`C` is `E`.)
+- **`checksum_id = SHA-256(C || U)`.** Precinct claim stores that hash, not `U`. Plug it into the public canary page after commit. That is how you confirm the digital `WireBallot` for that sheet.
 
-A photo of the marked paper is still paper (you marked X). It is not a proof of inclusion in the published set, because the lookup key needs `E`. A stolen slip without the matching paper is equally useless.
+A photo of the marked paper is still paper (you marked X). It is not a proof of inclusion in the published set, because the lookup key needs `C`. A stolen slip without the matching paper is equally useless.
 
-Ordinary personal view: ACK only. Do not put `E`, `U`, or `checksum_id` in `PersonalStatus`. Do not use voter-record id as a checksum input. No audio souvenir for non-canaries.
+Ordinary personal view: ACK only. Do not put `C`, `U`, or `checksum_id` in `PersonalStatus`. Do not use voter-record id as a checksum input. No audio souvenir for non-canaries.
 
-Canary app (after commit + reveal): canary types or scans `E` from the slip and `U` from the paper (or the reveal payload includes both under their control) and fetches `checksum_id`.
+Canary app (after commit + reveal): canary scans `C` from the slip and `U` from the paper and fetches `checksum_id`.
 
 ## Views
 

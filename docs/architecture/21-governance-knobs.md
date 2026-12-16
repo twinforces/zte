@@ -28,6 +28,6 @@ Dual-scan still compares the resulting `ZTE.WireBallot`, not the raw percentages
 
 Publish the knob values with the ballot definition so counters and the public validation suite use the same numbers.
 
-## Optional canary checksum
+## Canary two-part id
 
-Whether `checksum_id = SHA-256(E || U)` is offered at all is a knob (default **off**). See [22-identity.md](22-identity.md) and the collected list in [27-government-decisions.md](27-government-decisions.md).
+Canary pages are keyed by `checksum_id = SHA-256(C || U)`. That is not a knob. Envelope size still is. See [22-identity.md](22-identity.md), [23-canary-oracle.md](23-canary-oracle.md), [27-government-decisions.md](27-government-decisions.md).

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Canary slip is one QR; claim stores bind hash
+
+**What:** Envelope slip is coupon `C` as a single QR. Precinct claim stores `SHA-256(C || U)`, not `U`. Reveal after image commit submits `C` and `U`.
+
+**Why:** `C` must not unlock a different sheet. The office must not get a shopping list of canary `U`s. Walk-up still tells the room who asked.
+
+**How:** [23](architecture/23-canary-oracle.md), [22](architecture/22-identity.md); `C` is `E`. Ballot QR unchanged. Scanners stay blind.
+
+**Hash:** pending
+
 ## 2026-12-16 — Oval-stroke register; stray ignores platen residual
 
 **What:** Style correlation matches oval strokes (and rules), not a whole-page patch. Stray extra is dark scan minus dilated style ink.
