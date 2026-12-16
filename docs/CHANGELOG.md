@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `dw_timer.py` crib of metrics-core 4.2; `pytest tests/harness/test_dw_timer.py tests/harness/test_observability.py`.
 
-**Hash:** pending
+**Hash:** `3c8f0fdc59d4a163b8a1c7ec2dbd6d091b3445f5`
 
 ## 2026-12-16 — CounterAgreement query meter omits set id
 

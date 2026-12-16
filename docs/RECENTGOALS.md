@@ -8,7 +8,7 @@
 
 **How:** `dw_timer.Timer`; `pytest tests/harness/test_dw_timer.py`.
 
-**Hash:** pending
+**Hash:** `3c8f0fdc59d4a163b8a1c7ec2dbd6d091b3445f5`
 
 ## CounterAgreement query meter omits set id (active)
 
