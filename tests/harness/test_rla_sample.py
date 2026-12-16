@@ -341,6 +341,9 @@ def test_rla_reads_counting_counter_agreement() -> None:
         assert r.status_code == 200, r.text
     listed = counting.get("/queries/OccupancyWires", params={"id": "set-share"})
     assert listed.status_code == 200
+    via_audit = audit.get("/queries/OccupancyWires", params={"id": "set-share"})
+    assert via_audit.status_code == 200
+    assert via_audit.json()["body"]["wires_sha256"] == listed.json()["body"]["wires_sha256"]
     rec = _cmd(
         audit,
         "DrawRLASample",

@@ -25,7 +25,7 @@ for p in (_HERE, _REG, _OBS, _BB, _COUNT):
 
 from board import MemoryBulletinBoard
 from observability import from_env as obs_from_env
-from occupancy import from_env as occupancy_from_env
+from occupancy import from_env as occupancy_from_env, occupancy_wires_doc
 from observer import observer_report, public_index, utc_now
 from rla import compare_paper, draw_sample, expand_sample, order_matches
 
@@ -327,6 +327,27 @@ def create_app(
             if rec is None:
                 return _err("unknown_sample", key, 404)
             return {"body": rec}
+        if name == "OccupancyWires":
+            set_id = (id or "").strip()
+            if not set_id:
+                return _err("missing_id", "query id is the image_set_id", 400)
+            st = occ.agreement_status(set_id)
+            if st == "disagreed":
+                return _err(
+                    "counter_disagreement",
+                    "counters disagree; no occupancy to audit",
+                    409,
+                )
+            if st == "tampered":
+                return _err(
+                    "occupancy_tamper",
+                    "OccupancyWires.wires_sha256 does not match wires",
+                    409,
+                )
+            wires = occ.agreed_wires(set_id)
+            if wires is None:
+                return _err("no_agreed_occupancy", "need three matching occupancy reports", 409)
+            return {"body": occupancy_wires_doc(set_id, wires)}
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app

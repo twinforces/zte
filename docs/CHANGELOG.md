@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Audit OccupancyWires query
+
+**What:** Audit `GET /queries/OccupancyWires` reads `OccupancyDriver` and returns the same digest counting published.
+
+**Why:** Observers should not have to know counting's URL to fetch the RLA CVR bits.
+
+**How:** audit `app.py`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Publish mulligan decision
 
 **What:** `TriggerMulligan` publishes `ZTE.Mulligan`. Software still does not void the contest.

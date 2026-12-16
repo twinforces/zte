@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Audit OccupancyWires query (active)
+
+**What:** Audit serves OccupancyWires through OccupancyDriver.
+
+**Why:** RLA and observers share one query name on both services.
+
+**How:** audit `GET /queries/OccupancyWires`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## Publish mulligan decision (active)
 
 **What:** Mulligan is a public recorded decision.
