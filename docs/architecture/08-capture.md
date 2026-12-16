@@ -12,7 +12,7 @@ A scanner that tallies is an unauditable computer. ZTE scanners are cameras with
 4. Each scan is reduced to `ZTE.WireBallot` (ballot id + Mark/No-Mark per vote box). Agreement service compares the two wire ballots. Mismatch -> EEL event, no commit.
 5. Commitment publisher writes `ZTE.ImageCommitment` (`png_sha256`) to ledger and public bulletin board **before** any image publication.
 6. Stray marks: if ink exists outside ballot-definition selection regions, **none are allowed**. That is detection (EEL, possible mulligan), not a crop.
-7. Cleaning (ordinary ballots): render the agreed `ZTE.WireBallot` as a canonical filled-bubble PNG. Original marked PNG is **never deleted** and is **not public**. Record `ZTE.ImageSubstitution`. Auditors retrieve both and verify the substitution.
+7. Cleaning (ordinary ballots): **do not crop the camera PNG**. Take the published style page (already cached for print), overlay that sheet’s `U`/QR, and fill ovals from the agreed `ZTE.WireBallot`. That is `scrub_from_wire`. Original marked PNG is **never deleted** and is **not public**. Record `ZTE.ImageSubstitution` (includes `style_page_sha256`). Auditors retrieve original + cleaned + paper and verify the substitution.
 8. Public publication: canonical ordinary images + substitution records; **full** canary and test images.
 
 Scanners never receive "this sheet is a test" in band.

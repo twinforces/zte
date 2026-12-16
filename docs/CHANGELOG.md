@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Scrub marked ballots from the cached style
+
+**What:** `scrub_from_wire` paints the public PNG from the published style page, overlays `U`, fills ovals from the agreed `ZTE.WireBallot`. Records `ZTE.ImageSubstitution` with style-page hashes. Fixture suite uses that path. Camera PNG is not cropped.
+
+**Why:** Print and public replace share one raster. Handwriting and stray ink stay off the bulletin board; the original stays for auditors.
+
+**How:** `layout.scrub_from_wire`; occupancy only on write-in ovals.
+
+**Hash:** pending
+
 ## 2026-12-15 — Ballot sheet U is random, not UUIDv7
 
 **What:** Minted printed codes are RFC 9562 version 4. UUID-shaped UUIDv7 is `timestamped_u`. `ZTE.WireBallot.id` is v4. Ledger facts stay v7. `/official` Random U.

@@ -6,12 +6,11 @@ Write-in ovals are occupancy only; no handwriting on the public image.
 
 from __future__ import annotations
 
-import hashlib
 from collections import defaultdict
 from itertools import combinations
 
 from clone_names import next_clone_name
-from layout import paint_book_png
+from layout import scrub_from_wire
 from uuidv7 import uuidv4
 
 FULL_SHARD_MAX = 8
@@ -63,14 +62,18 @@ def fixture_suite(book: dict, vote_for: dict[str, int] | None = None) -> list[di
                 for r in regions
             ]
             marks.sort(key=lambda m: m["option_id"])
-            png = paint_book_png(book, marked)
-            digest = hashlib.sha256(png).hexdigest()
             wire = {
                 "@type": "ZTE.WireBallot",
                 "id": uuidv4(),
                 "ballot_id": ballot_id,
                 "marks": marks,
             }
+            png, sub = scrub_from_wire(
+                book,
+                wire,
+                original_png_sha256="00" * 32,
+            )
+            digest = sub["cleaned_png_sha256"]
             label = next_clone_name(used_clones)
             used_clones.add(label)
             fixtures.append(

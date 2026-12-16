@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Scrub from cached style (active)
+
+**What:** Public ordinary image is the style page plus overlay `U` plus WireBallot occupancy. Not a camera crop.
+
+**Why:** Print already cached the face. Replacing a marked sheet should stamp the same raster.
+
+**How:** `scrub_from_wire`; `ZTE.ImageSubstitution.style_page_sha256`.
+
+**Hash:** pending
+
 ## Ballot U is random (active)
 
 **What:** Printed sheet identity is UUIDv4. Layout rejects UUIDv7 as `U`.

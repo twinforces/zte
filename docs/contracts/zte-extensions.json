@@ -417,6 +417,14 @@
         "cleaned_png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
         "substituted_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
         "actor_key_id": { "type": "string" },
+        "ballot_id": { "type": "string", "description": "Printed sheet U. Random when minted." },
+        "wire_id": { "$ref": "#/definitions/ZTE.UuidV4" },
+        "ballot_style_id": { "type": "string" },
+        "style_page_sha256": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+          "description": "SHA-256 of each cached style-page PNG used as the scrub base"
+        },
         "note": { "type": "string", "description": "Original is never deleted; public sees cleaned only" }
       }
     },

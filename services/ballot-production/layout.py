@@ -16,6 +16,7 @@ import hashlib
 import json
 import uuid as uuidlib
 from copy import deepcopy
+from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
 
@@ -649,3 +650,49 @@ def paint_book_png(
     buf = BytesIO()
     out.save(buf, format="PNG", dpi=(DPI, DPI))
     return buf.getvalue()
+
+
+def marked_option_ids(wire: dict) -> set[str]:
+    return {
+        m["option_id"]
+        for m in (wire.get("marks") or [])
+        if m.get("state") == "mark" and m.get("option_id")
+    }
+
+
+def scrub_from_wire(
+    style_book: dict,
+    wire: dict,
+    *,
+    original_png_sha256: str,
+    substituted_at: str | None = None,
+    actor_key_id: str | None = None,
+) -> tuple[bytes, dict]:
+    """Replace a camera PNG with occupancy on the cached style page.
+
+    Public ordinary image: published style raster, overlay U/QR, fill ovals
+    from the agreed WireBallot. Not a crop or blur of the scan. Original
+    bytes stay; this is a new object. Write-in handwriting is not painted.
+    """
+    printed = wire.get("ballot_id") or ""
+    stamped = stamp_book(style_book, printed)
+    png = paint_book_png(stamped, marked_option_ids(wire))
+    cleaned = hashlib.sha256(png).hexdigest()
+    faces = style_book.get("faces") or stamped.get("faces") or []
+    rec: dict = {
+        "@type": "ZTE.ImageSubstitution",
+        "original_png_sha256": original_png_sha256,
+        "cleaned_png_sha256": cleaned,
+        "substituted_at": substituted_at
+        or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "ballot_id": printed,
+        "wire_id": wire.get("id"),
+        "ballot_style_id": style_book.get("ballot_style_id"),
+        "style_page_sha256": [
+            hashlib.sha256(style_page_png(f)).hexdigest() for f in faces
+        ],
+        "note": "Original is never deleted; public sees cleaned only",
+    }
+    if actor_key_id:
+        rec["actor_key_id"] = actor_key_id
+    return png, rec

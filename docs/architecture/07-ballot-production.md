@@ -42,6 +42,8 @@ Ordinary ballots print from the Ballot Definition. Test-oracle services commit a
 
 **Cached style page, then overlay IDs.** Fiducials, contests, empty ovals, rules, and write-in crops are a function of the style. That raster is hashed (`style_page_hash`) and cached. Printing a sheet copies the cached page and layers QR `{U}/p{page}` plus the `U` note. Two sheets of the same style share every pixel except that overlay. Occupancy marks for fixtures fill after the overlay. Physical CUPS/drivers wait; this slice is the PNG.
 
+The same cached style is the **scrub base**. A marked camera PNG is never cropped into the public image. Public ordinary publication is `scrub_from_wire`: style page + overlay `U` + occupancy from the agreed `ZTE.WireBallot`. Handwriting stays off. Record `ZTE.ImageSubstitution`. [08-capture.md](08-capture.md), [19-wire-ballot.md](19-wire-ballot.md).
+
 **Minted `U` is random.** [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7) embeds a timestamp; a booth photo of the QR would leak when the sheet was printed. Query `NextPrintedCode` returns [UUIDv4](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-4). Layout rejects a UUID-shaped printed code whose version is 7. Ledger rows stay v7. [22-identity.md](22-identity.md).
 
 **Publish** (`PublishBallotDefinition`) snapshots `ZTE.BallotBook` as a **template**: barcode payload is `style_id/p{page}`, not a souvenir voter `U`. Query `PublishedBallotDefinition`. On-disk export is a pretty flow YAML forest (`GET /export/ballot-definition.yaml`, wrap 100, `!ZTE.*` tags). CQRS stays compact JSON.
