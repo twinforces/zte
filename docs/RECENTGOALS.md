@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/ImageSubstitution`; `pytest tests/harness/test_stray_marks.py`.
 
-**Hash:** pending
+**Hash:** `be690384ceb60718e97fe459a3b737ff276e1669`
 
 ## BadSheetSignature query (active)
 
