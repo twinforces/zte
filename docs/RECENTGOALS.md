@@ -1,12 +1,18 @@
 # RECENTGOALS
 
-## Punt designer emoji tests (active)
+## Sloppy one-per-group emoji (active)
 
-**What:** Do not write emoji reject tests until a jurisdiction (or labeled example) allow-list exists. ZTE ships no blessed set.
+**What:** Designer allow-list: one fully-qualified emoji per Unicode group. Tests on that rule. Example glyphs are not the blessed set.
 
-**Why:** There is no official instrument to scrape. Silent Unicode picks would become a fake standard.
+**Why:** Smiles vs animals vs people is checkable. A perception study is not.
 
-**How:** [28-emoji-sequences.md](architecture/28-emoji-sequences.md).
+**How:** `services/ballot-production/emoji_designer.py`; [28](architecture/28-emoji-sequences.md).
+
+**Hash:** pending
+
+## Punt designer emoji tests (superseded)
+
+**What:** Waited on a blessed catalog. Replaced by sloppy one-per-Unicode-group plus a labeled example list.
 
 **Hash:** `db45f19339118c0d19725bd93341dfdbf4802a54`
 

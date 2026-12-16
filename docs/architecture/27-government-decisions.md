@@ -29,7 +29,7 @@ See [15-endorsement.md](15-endorsement.md) for the human-language definition.
 | Decision | Architecture default | Note |
 |---|---|---|
 | Ballot-qualified `party_id` list | Who qualified for **this** ballot (lines, canary envelope density, optional overlay seats, **party emoji slot**). Not a ZTE hardcoded Democrat/Republican table. Counties publish it with the election definition. | [14](14-open-questions.md), [28](28-emoji-sequences.md) |
-| Official **emoji allow-list** (distinctive glyphs only) | Published with the election definition. Not a Unicode free-for-all. | [28](28-emoji-sequences.md) |
+| Official **emoji allow-list** (distinctive glyphs only) | Published with the election definition. Sloppy construction: **one fully-qualified glyph per Unicode emoji group**. Example list is not the law. | [28](28-emoji-sequences.md) |
 | Emoji uniqueness / lookalike tightness | Designer reject; start conservative | [28](28-emoji-sequences.md) |
 | Registration freeze cutoff | **Legislative**, negotiated with counties on how fast they can respond. Trade-off: short freeze ([HAVA](https://www.law.cornell.edu/uscode/text/52/21082) provisionals plus a good registration system can go as short as **7 days** before election; seven days is not a number in the statute) vs time for people to **notice a hacked roll**, sound the alarm, and fix it. Post-cutoff facts do not change the check-in mirror. | gist / [06](06-registration.md) |
 | Canary envelope size this hour | Physical slips stuffed; may start `1 * party * hour` | [23](23-canary-oracle.md) |

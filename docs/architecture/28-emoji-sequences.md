@@ -28,7 +28,11 @@ This is an **allow-list**, not a banned list with the rest of Unicode open. Anyt
 
 The jurisdiction publishes the list (3-of-5). Changing it is a knob. The designer does not invent new faces. Humans are good at facial expressions at conversation distance; a ballot mark is not a face across a table. Distinctive objects beat similar smiles.
 
-**ZTE does not ship a default catalog.** Unicode, CLDR, Noto, and Twemoji are fonts and charts, not a ballot human-factors list. There is no official instrument to scrape. Designer-reject tests wait until a jurisdiction list (or a clearly labeled *example* fixture that is not the law) exists. Do not silently pick glyphs in a service.
+**Sloppy construction rule:** at most **one fully-qualified glyph per Unicode emoji group** (Smileys & Emotion, People & Body, Animals & Nature, Food & Drink, Travel & Places, Activities, Objects, Symbols, Flags). Groups come from Unicode `emoji-test.txt` (UTS #51). That is why 😀 and 🙁 cannot share a list: they are the same group. Skin-tone modifiers are rejected. `Component` is not a ballot category.
+
+This is sloppy on purpose: category membership is a cheap distinctiveness proxy, not a perception study. A jurisdiction may tighten (subgroups, a smaller list, a lookalike metric). It must not loosen into two smiles.
+
+**ZTE does not ship a legal catalog.** `SLOPPY_EXAMPLE_ALLOW_LIST` is a labeled example (one silhouette per group). Unicode/Noto are not a ballot HF list. Do not treat the example as the blessed set.
 
 ## Designer reject (software)
 

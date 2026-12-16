@@ -64,6 +64,7 @@ ZTE’s freeze-cutoff **seven-day** example is a design trade-off that *relies o
 | Passkeys | FIDO / platform credential managers (iCloud Keychain, Google Password Manager, Windows Hello). Web conditional UI; native Apple AuthenticationServices; Android Credential Manager. | [passkeys.dev](https://passkeys.dev/), [Android](https://developer.android.com/identity/passkeys), [Apple](https://developer.apple.com/documentation/authenticationservices/supporting-passkeys), [Google RP guide](https://developers.google.com/identity/passkeys/developer-guides) |
 | FIDO2 | FIDO Alliance FIDO2 (WebAuthn + CTAP). | [FIDO Alliance](https://fidoalliance.org/fido2/) |
 | Digital Credentials API | W3C presentations (mDL-class). **Not** passkeys. Do not mix. | [W3C](https://www.w3.org/TR/digital-credentials/) |
+| Unicode Emoji 16.0 | `emoji-test.txt` group names (UTS #51). Categories for the sloppy one-per-group allow-list. Not a ballot catalog. | [emoji-test.txt](https://www.unicode.org/Public/emoji/16.0/emoji-test.txt), [UTS #51](https://www.unicode.org/reports/tr51/), [terms](https://www.unicode.org/terms_of_use.html) |
 
 ## Scanner network APIs (later ImagingDriver)
 

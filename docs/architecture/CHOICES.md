@@ -22,7 +22,7 @@ If this list and a later commit disagree, the later architecture note plus git h
 | Physical shuffler at capture; virtual at count | Hopper is hardware. Counters get a permuted image set so order is not a side channel. | Software-fake paper shuffle; counters see scan order | [26](26-shufflers.md) |
 | Optional checksum **E + U** (default off) | Government may add digital inclusion proof for canaries. Envelope still meters. | Required checksum; `U` or voter-record id as the only key | [22](22-identity.md), [27](27-government-decisions.md) |
 | Test ballots via external oracles + physical shuffler | Scanners must not know which sheets are tests in advance. | Office-printed "test mode" | [07](07-ballot-production.md) |
-| Emoji: **party + candidate + uniqueness**; **distinctive allow-list**; designer rejects lookalikes | Same-name and shirt-confusion attacks. Voters must not squint (frown vs smile). Shirt remains IRL statute. | Unstructured decoration; Unicode free-for-all; colliding official sequences | [28](28-emoji-sequences.md) |
+| Emoji: **party + candidate + uniqueness**; allow-list **one glyph per Unicode group** (sloppy); designer rejects lookalikes | Same-name and shirt-confusion. Two smiles are the same category. Shirt remains IRL statute. Example list is not the law. | Unstructured decoration; Unicode free-for-all; two faces on the list | [28](28-emoji-sequences.md) |
 
 ## Data formats and identity
 

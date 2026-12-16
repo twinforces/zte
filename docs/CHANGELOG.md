@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-15 — Sloppy one-emoji-per-Unicode-group
+
+**What:** Allow-list construction is at most one fully-qualified glyph per Unicode emoji group. Designer rejects two smiles, off-list sequences, collisions. Example list is not the law.
+
+**Why:** Categories (smiles, animals, people, …) are a cheap distinctiveness proxy without inventing a blessed catalog.
+
+**How:** vendored `emoji-test.txt` 16.0; `emoji_designer.py`; `test_emoji_designer.py`.
+
+**Hash:** pending
+
 ## 2026-12-15 — Punt designer emoji tests
 
 **What:** No ZTE default emoji allow-list. Designer-reject tests wait. Unicode/Noto are not a ballot catalog.
