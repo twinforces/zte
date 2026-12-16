@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ObserverReportIndex query meter omits precinct id (active)
+
+**What:** ObserverReportIndex query timers omit the precinct id.
+
+**Why:** A series per precinct hides the office-wide rate.
+
+**How:** `query.ObserverReportIndex`; `pytest tests/harness/test_observer_report.py`.
+
+**Hash:** pending
+
 ## CanaryPage query meter omits bind id (active)
 
 **What:** CanaryPage query timers omit the bind hash.

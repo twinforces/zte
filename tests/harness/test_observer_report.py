@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from board import MemoryBulletinBoard
+from observability import MemoryObservabilityDriver
 from uuidv7 import uuid_version
 
 _APP = Path(__file__).resolve().parents[2] / "services" / "audit" / "app.py"
@@ -23,6 +24,20 @@ def _create_app():
 
 def _cmd(client: TestClient, name: str, body: dict):
     return client.post(f"/commands/{name}", json={"body": body})
+
+
+def test_observer_report_index_query_meter_omits_precinct_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    pid = "p-should-not-appear"
+    client.get("/queries/ObserverReportIndex", params={"id": pid})
+    names = [c["name"] for c in obs.counts]
+    assert "query.ObserverReportIndex" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert pid not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
 
 
 def test_hard_delete_and_xml_forbidden() -> None:

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ObserverReportIndex query meter omits precinct id
+
+**What:** `GET /queries/ObserverReportIndex?id=` records `query.ObserverReportIndex`. The precinct id is not a tag.
+
+**Why:** Observer index volume must not fan out per precinct.
+
+**How:** `observe_http`; `pytest tests/harness/test_observer_report.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — CanaryPage query meter omits bind id
 
 **What:** `GET /queries/CanaryPage?id=` records `query.CanaryPage`. The bind hash is not a tag.
