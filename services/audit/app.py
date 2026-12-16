@@ -185,6 +185,7 @@ def create_app(
                             "@type": "ZTE.RLASampleBias",
                             "image_set_id": set_id,
                             "seed": seed,
+                            "detected_at": utc_now(),
                         }
                         app.state.biases[set_id] = bias
                         board.publish(bias)

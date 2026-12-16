@@ -46,3 +46,4 @@ def test_bulletin_dashboard_names_occupancy_and_rla_types() -> None:
         for t in p.get("targets") or []
     ]
     assert "@type:ZTE.OccupancyTamper" in queries
+    assert "@type:ZTE.RLASampleBias" in queries

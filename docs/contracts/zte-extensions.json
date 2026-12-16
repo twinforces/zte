@@ -430,7 +430,8 @@
       "properties": {
         "@type": { "const": "ZTE.RLASampleBias" },
         "image_set_id": { "type": "string" },
-        "seed": { "type": "string" }
+        "seed": { "type": "string" },
+        "detected_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
       }
     },
     "ZTE.Mulligan": {
