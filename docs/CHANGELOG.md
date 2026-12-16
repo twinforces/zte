@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `print_ipp.py`; `pytest tests/harness/test_print_ipp.py`.
 
-**Hash:** pending
+**Hash:** `79c056b706a8a9469d921bb3c9df4d7e82832618`
 
 ## 2026-12-16 — registration wraps Fabric with ObservedLedgerDriver
 

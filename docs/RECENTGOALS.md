@@ -8,7 +8,7 @@
 
 **How:** `ObservedPrintDriver`; `pytest tests/harness/test_print_ipp.py`.
 
-**Hash:** pending
+**Hash:** `79c056b706a8a9469d921bb3c9df4d7e82832618`
 
 ## registration wraps Fabric with ObservedLedgerDriver (active)
 
