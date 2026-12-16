@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `from_env(obs)`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `951b6a63cf4e04f131e37428816c24351c259103`
 
 ## 2026-12-16 — Registration stamps Fabric observability
 
