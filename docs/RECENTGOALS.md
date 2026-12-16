@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Laptop Jepsen LedgerDriver (active)
+
+**What:** Jepsen minimum suite against the ledger port on one process. Partition is a nemesis, not a second folder.
+
+**Why:** A driver that loses a soft-delete is worse than a disposable DuckDB file.
+
+**How:** `pytest tests/harness/test_jepsen_ledger.py`.
+
+**Hash:** pending
+
 ## Spoil/void/walk-away close facts (active)
 
 **What:** Precinct close is a query over attributed logs. Spoil-then-replacement is one successful vote.

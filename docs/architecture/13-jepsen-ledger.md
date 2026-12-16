@@ -11,12 +11,14 @@ A ledger that loses a soft-delete, dual-writes a voter, or heals a partition by 
 - Concurrent `soft_delete` on the same voter record id: exactly one surviving `valid=true` chain, all attempts attributed, no lost facts.
 - Partition between peers/orderers: no silent split-brain roll; clients see explicit failure or a single endorsed history after heal.
 - Process crash during endorsement: no phantom registration; retries are idempotent.
-- Clock skew on endorsing peers: facts still order by ledger sequence, not by wall clocks. Wire timestamps remain UTC [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) as claims, not as the ordering key.
+- Clock skew on endorsing peers: facts still order by ledger sequence, not by wall clocks and not by UUIDv7. Wire timestamps remain UTC [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) as claims, not as the ordering key.
 - Forbidden API: any hard-delete, compact-with-drop, or "privacy purge" that removes bytes of a previously endorsed fact. Presence of that method fails the suite. A presidential / act-of-Congress purge is not modeled as a driver call.
 
 ## Harness
 
 Python tests talk only to `LedgerDriver` JSON, so a fake can fail the same tests as Fabric.
+
+Laptop suite: `pytest tests/harness/test_jepsen_ledger.py`. DuckDB fake plus a `PartitionedLedgerDriver` nemesis (refuse append, then heal). Crash is close-and-reopen a DuckDB file. Native Fabric gateway is the same port when it is up; extra folders are not a cluster.
 
 **One laptop is enough for the first slice.** Classic Jepsen is processes plus a nemesis (kill, `SIGSTOP`, refuse a localhost port), not a second physical computer. Do that against the DuckDB fake *and* the native Fabric gateway.
 

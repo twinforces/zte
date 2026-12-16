@@ -1,0 +1,114 @@
+"""Jepsen-style LedgerDriver suite. One laptop. Not extra folders."""
+
+from __future__ import annotations
+
+import threading
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+
+from fabric_ledger import FabricLedgerDriver
+from ledger import Ledger
+from ledger_driver import (
+    FORBIDDEN_METHODS,
+    DuckLedgerDriver,
+    PartitionError,
+    PartitionedLedgerDriver,
+)
+
+
+def test_forbidden_methods_are_absent() -> None:
+    for cls in (DuckLedgerDriver, FabricLedgerDriver, Ledger):
+        for name in FORBIDDEN_METHODS:
+            assert not hasattr(cls, name), f"{cls.__name__}.{name}"
+
+
+def test_concurrent_soft_delete_keeps_every_attribution() -> None:
+    drv = DuckLedgerDriver()
+    voter = drv.append(
+        {
+            "@type": "ZTE.RegisterVoter",
+            "voter_id": "v1",
+            "valid": True,
+        }
+    )
+    barrier = threading.Barrier(8)
+
+    def once(i: int) -> str:
+        barrier.wait()
+        return drv.soft_delete(
+            {
+                "record_id": "v1",
+                "valid": False,
+                "reason": f"attempt-{i}",
+                "actor_key_id": "gov",
+            }
+        )
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        txs = list(pool.map(once, range(8)))
+    assert len(txs) == 8
+    assert len(set(txs)) == 8
+    facts = drv.list_facts()
+    deletes = [f for f in facts if f.get("@type") == "ZTE.SoftDeleteAttribution"]
+    assert len(deletes) == 8
+    assert {d["reason"] for d in deletes} == {f"attempt-{i}" for i in range(8)}
+    assert drv.query(voter)["valid"] is True
+    for tx in txs:
+        assert drv.query(tx)["valid"] is False
+
+
+def test_crash_restart_keeps_facts(tmp_path) -> None:
+    path = str(tmp_path / "jepsen.duckdb")
+    drv = DuckLedgerDriver(path)
+    fid = drv.append({"@type": "ZTE.RegisterVoter", "voter_id": "v-crash"})
+    del drv
+    again = DuckLedgerDriver(path)
+    got = again.query(fid)
+    assert got["voter_id"] == "v-crash"
+    assert len(again.list_facts()) == 1
+
+
+def test_retry_is_idempotent() -> None:
+    drv = DuckLedgerDriver()
+    fact = {"@type": "ZTE.RegisterVoter", "voter_id": "v-retry"}
+    a = drv.append(fact, idempotency_key="k1")
+    b = drv.append({**fact, "id": a}, idempotency_key="k1")
+    assert a == b
+    assert len(drv.list_facts()) == 1
+
+
+def test_order_is_ledger_sequence_not_issued_at() -> None:
+    drv = DuckLedgerDriver()
+    first = drv.append(
+        {
+            "@type": "ZTE.RegisterVoter",
+            "voter_id": "late-clock",
+            "issued_at": "2099-01-01T00:00:00Z",
+        }
+    )
+    second = drv.append(
+        {
+            "@type": "ZTE.RegisterVoter",
+            "voter_id": "early-clock",
+            "issued_at": "1999-01-01T00:00:00Z",
+        }
+    )
+    ids = [f["id"] for f in drv.list_facts()]
+    assert ids == [first, second]
+    by_claim = sorted(drv.list_facts(), key=lambda f: f["issued_at"])
+    assert [f["id"] for f in by_claim] == [second, first]
+
+
+def test_partition_is_explicit_failure_history_not_rewritten() -> None:
+    inner = DuckLedgerDriver()
+    drv = PartitionedLedgerDriver(inner)
+    kept = drv.append({"@type": "ZTE.RegisterVoter", "voter_id": "before"})
+    drv.partition()
+    with pytest.raises(PartitionError):
+        drv.append({"@type": "ZTE.RegisterVoter", "voter_id": "split-brain"})
+    drv.heal()
+    after = drv.append({"@type": "ZTE.RegisterVoter", "voter_id": "after"})
+    ids = [f["id"] for f in drv.list_facts()]
+    assert ids == [kept, after]
+    assert drv.query(kept)["voter_id"] == "before"

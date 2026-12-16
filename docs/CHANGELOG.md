@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Laptop Jepsen suite on LedgerDriver
+
+**What:** Concurrent soft-delete keeps every attribution. Crash reopen. Idempotent retry. Order is append sequence, not `issued_at` / UUIDv7. Partition nemesis is explicit failure.
+
+**Why:** Extra Fabric/DuckDB folders are not a cluster. The port can fail on one laptop.
+
+**How:** `DuckLedgerDriver`; `pytest tests/harness/test_jepsen_ledger.py`. No hard-delete method.
+
+**Hash:** pending
+
 ## 2026-12-16 — Spoil, void, walk-away as close facts
 
 **What:** `RecordCheckIn` / `RecordBallotIssued` / `RecordWalkaway` / `RecordSheetVoid` / `RecordProvisionalHeld`. Query `PrecinctClose`. Government labels the sheet. No auto-void of the race.

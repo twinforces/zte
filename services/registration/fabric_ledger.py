@@ -6,7 +6,7 @@ gateway: the Go SDK is not the product; tests mock this port. Why no
 hard_delete method: that method would be a bug.
 
 Pin: infra/fabric/VERSION (Hyperledger Fabric 2.5.16 LTS).
-Jepsen talks to this port later; this slice does not spin a network.
+Jepsen talks to this port (`tests/harness/test_jepsen_ledger.py`); the laptop fake is DuckLedgerDriver.
 """
 
 from __future__ import annotations
