@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_board`; `pytest tests/harness/test_bulletin_board.py tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `eadc23efeb5e311bd101c0d902295a7b2a5aa974`
 
 ## 2026-12-16 — Audit wraps OccupancyDriver
 
