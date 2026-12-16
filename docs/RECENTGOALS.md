@@ -8,7 +8,7 @@
 
 **How:** `query.OccupancyTamper.error`; `pytest tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `cfe0bb772c6bd9d6d575bee00dc8ced951e1c0d3`
 
 ## Grafana notes p95 lives on ObservabilityDriver (active)
 
