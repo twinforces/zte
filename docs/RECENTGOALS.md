@@ -8,7 +8,7 @@
 
 **How:** `capabilities.ImagingDriver`; `pytest tests/harness/test_capture_escl.py`.
 
-**Hash:** pending
+**Hash:** `dce3645180c6ee5da3eed1dc970dd4fab37b33e9`
 
 ## PrintDriver submit error count omits printer id (active)
 
