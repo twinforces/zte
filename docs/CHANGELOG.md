@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — OccupancyDriver agreed_wire error omits ids
+
+**What:** A failed `agreed_wire` counts `agreed_wire.OccupancyDriver.error`. Set and ballot ids are not tags.
+
+**Why:** One-sheet lookups must not fan out per `U`.
+
+**How:** `ObservedOccupancyDriver`; `pytest tests/harness/test_observed_occupancy.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — PrecinctMirror query meter omits precinct
 
 **What:** `GET /queries/PrecinctMirror` records `query.PrecinctMirror`. The precinct id is not a tag.

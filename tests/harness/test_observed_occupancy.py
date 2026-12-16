@@ -34,6 +34,28 @@ def test_observed_occupancy_meters_without_ids() -> None:
         assert "id" not in c["tags"]
 
 
+def test_observed_occupancy_agreed_wire_error_omits_ids() -> None:
+    class _Boom:
+        def agreed_wire(self, image_set_id: str, ballot_id: str):
+            raise RuntimeError("counting down")
+
+    obs = MemoryObservabilityDriver()
+    drv = ObservedOccupancyDriver(_Boom(), obs)
+    try:
+        drv.agreed_wire("set-secret", "U-secret")
+        raise AssertionError("expected boom")
+    except RuntimeError:
+        pass
+    names = [c["name"] for c in obs.counts]
+    assert "agreed_wire.OccupancyDriver" in names
+    assert "agreed_wire.OccupancyDriver.error" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-secret" not in blob
+    assert "U-secret" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+
+
 def test_observed_occupancy_get_error_omits_set_id() -> None:
     class _Boom:
         def agreed_wires(self, image_set_id: str):

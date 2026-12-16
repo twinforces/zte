@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## OccupancyDriver agreed_wire error omits ids (active)
+
+**What:** agreed_wire failures are a count without set or ballot ids.
+
+**Why:** One broken sheet lookup must not explode cardinality.
+
+**How:** `agreed_wire.OccupancyDriver.error`; `pytest tests/harness/test_observed_occupancy.py`.
+
+**Hash:** pending
+
 ## PrecinctMirror query meter omits precinct (active)
 
 **What:** PrecinctMirror query timers omit the precinct id.
