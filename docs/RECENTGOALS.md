@@ -8,7 +8,7 @@
 
 **How:** `./infra/fabric/native/up.sh` → `http://127.0.0.1:7474`.
 
-**Hash:** pending
+**Hash:** `9650c5b72ecdb9bb64cd09982da463db41055598`
 
 ## GitHub Pages demo (active)
 

@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `infra/fabric/native/`; CHOICES row; chaincode refuses hard-delete names.
 
-**Hash:** pending
+**Hash:** `9650c5b72ecdb9bb64cd09982da463db41055598`
 
 ## 2026-12-15 — Demo gallery on GitHub Pages
 
