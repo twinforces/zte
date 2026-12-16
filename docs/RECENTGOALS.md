@@ -8,7 +8,7 @@
 
 **How:** `ZTE.RLADiscrepancy` / `ZTE.RLAPaperDisagreement`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `4a2a8e429fad4246106f5b37f7b9f494d4e274f6`
 
 ## Publish occupancy on the bulletin (active)
 

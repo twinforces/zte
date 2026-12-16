@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** audit `app.py`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `4a2a8e429fad4246106f5b37f7b9f494d4e274f6`
 
 ## 2026-12-16 — Publish occupancy on the bulletin
 
