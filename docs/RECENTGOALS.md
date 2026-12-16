@@ -8,7 +8,7 @@
 
 **How:** `query.RLASampleBias`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `9039b1f23df1024ec644cdb0158cdd7e8480d6ec`
 
 ## Grafana timer dashboard charts OTLP p95 (active)
 
