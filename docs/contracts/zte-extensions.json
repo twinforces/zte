@@ -235,6 +235,24 @@
         "decided_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
       }
     },
+    "ZTE.VirtualShuffle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "image_set_id", "counter_id", "seed", "order", "order_sha256", "shuffled_at"],
+      "properties": {
+        "@type": { "const": "ZTE.VirtualShuffle" },
+        "image_set_id": { "type": "string" },
+        "counter_id": { "type": "string" },
+        "seed": { "type": "string", "minLength": 1, "description": "Public attested seed for this counter. Not a precinct secret." },
+        "order": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Committed sheet ids or PNG SHA-256s in the order this counter saw."
+        },
+        "order_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "shuffled_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
+      }
+    },
     "ZTE.CounterDisagreement": {
       "type": "object",
       "additionalProperties": false,

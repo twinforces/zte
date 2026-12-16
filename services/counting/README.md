@@ -6,4 +6,6 @@ Occupancy slice: `agree.compare_occupancy` compares `ZTE.WireBallot` mark bits f
 
 NIST slice: `nist_out.counter_report` maps occupancy bits to `CVR.CastVoteRecordReport` and an ERR-shaped `ElectionResults.ElectionReport`, then SHA-256 of canonical JSON. `GeneratedDate` is an input so hashes are stable. Ordinary CVRs have sheet `U`, not voter ids. Matching hashes agree; a flipped box is DETECTED. Vote-for-1 lives in each counter binary (`vote_for` on geometry), not here. Binaries live under [../counters/](../counters/README.md).
 
-Harness: `pytest tests/harness/test_count_triple.py tests/harness/test_nist_cvr.py`.
+Virtual shuffle: `virtual_shuffle.permute_committed` before each counter. Attested seed per stack. Not the collator. Not the lab hopper.
+
+Harness: `pytest tests/harness/test_count_triple.py tests/harness/test_nist_cvr.py tests/harness/test_virtual_shuffle.py`.

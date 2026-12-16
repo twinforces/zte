@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Virtual shuffle at count (active)
+
+**What:** Each CounterDriver sees a permutation of the committed set. Attested seed. Totals still agree.
+
+**Why:** Scan order is a side channel. The collator does not permute software input.
+
+**How:** `virtual_shuffle.py`; `pytest tests/harness/test_virtual_shuffle.py`.
+
+**Hash:** pending
+
 ## Vote-for-1 per counter (active)
 
 **What:** Each occupancy binary applies most-filled when `vote_for` is on the geometry. Ties overvote. Occupancy suite unchanged.

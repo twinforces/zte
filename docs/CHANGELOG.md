@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Virtual shuffle before each counter
+
+**What:** Fisher–Yates on committed sheet ids with `SHA-256(zte-count:{seed}:{i})`. One public seed per C++/Go/Rust stack. `ZTE.VirtualShuffle` records order. NIST hashes still agree.
+
+**Why:** Time-of-day scan order must not be an input. Lab hopper seeds must not collide. Hands still shuffle paper.
+
+**How:** `services/counting/virtual_shuffle.py`; `pytest tests/harness/test_virtual_shuffle.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Vote-for-1 inside each counter
 
 **What:** C++ / Go / Rust apply most-filled when geometry has `vote_for`. Tie epsilon is half the fill threshold. Equal full ovals stay overvote bits. A dotted stray oval loses to a full oval. Occupancy suite omits `vote_for`.
