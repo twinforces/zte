@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RLAPaperDisagreement query meter omits ids (active)
+
+**What:** RLAPaperDisagreement query timers omit sample and ballot ids.
+
+**Why:** A series per split sheet hides the office-wide rate.
+
+**How:** `query.RLAPaperDisagreement`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## healed soft_delete PartitionedLedgerDriver timer omits ids (active)
 
 **What:** Healed partitioned soft_delete is a Timer without record ids.

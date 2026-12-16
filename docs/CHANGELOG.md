@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RLAPaperDisagreement query meter omits ids
+
+**What:** `GET /queries/RLAPaperDisagreement?id=` records `query.RLAPaperDisagreement`. Sample and ballot ids are not tags.
+
+**Why:** Split paper readers must not fan out per sheet.
+
+**How:** `observe_http`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — healed soft_delete PartitionedLedgerDriver timer omits ids
 
 **What:** After `heal()`, `soft_delete` times `soft_delete.PartitionedLedgerDriver`. Refuse stays a count. Record ids are not tags.
