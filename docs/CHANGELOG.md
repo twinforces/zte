@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
 
-**Hash:** pending
+**Hash:** `b25620b1d792106b4883725307890499be87df11`
 
 ## 2026-12-16 — Fabric gateway invoke meter
 
