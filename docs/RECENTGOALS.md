@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## SubmitObserverReport command meter omits precinct (active)
+
+**What:** SubmitObserverReport command timers omit precinct and party ids.
+
+**Why:** A series per precinct hides the office-wide rate.
+
+**How:** `command.SubmitObserverReport`; `pytest tests/harness/test_observer_report.py`.
+
+**Hash:** pending
+
 ## PublishImages command meter omits set id (active)
 
 **What:** PublishImages command timers omit the set id.

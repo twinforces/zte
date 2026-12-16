@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — SubmitObserverReport command meter omits precinct
+
+**What:** `POST /commands/SubmitObserverReport` records `command.SubmitObserverReport`. Precinct and party ids are not tags.
+
+**Why:** Observer volume must not fan out per precinct.
+
+**How:** `observe_http`; `pytest tests/harness/test_observer_report.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — PublishImages command meter omits set id
 
 **What:** `POST /commands/PublishImages` records `command.PublishImages`. The set id is not a tag.

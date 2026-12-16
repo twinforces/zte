@@ -26,6 +26,26 @@ def _cmd(client: TestClient, name: str, body: dict):
     return client.post(f"/commands/{name}", json={"body": body})
 
 
+def test_submit_observer_report_command_meter_omits_precinct() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_create_app()(observability=obs))
+    pid = "p-should-not-appear"
+    r = _cmd(
+        client,
+        "SubmitObserverReport",
+        {"precinct_id": pid, "party_id": "party-a", "text": "note"},
+    )
+    assert r.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "command.SubmitObserverReport" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert pid not in blob
+    assert "party-a" not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+
+
 def test_observer_report_index_query_meter_omits_precinct_id() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(_create_app()(observability=obs))
