@@ -393,6 +393,23 @@ def create_app(
             if wires is None:
                 return _err("no_agreed_occupancy", "need three matching occupancy reports", 409)
             return {"body": occupancy_wires_doc(set_id, wires)}
+        if name == "VirtualShuffle":
+            key = (id or "").strip()
+            if not key:
+                return _err("missing_id", "query id is image_set_id:counter_id", 400)
+            rec = app.state.shuffles.get(key)
+            if rec is None:
+                rec = next(
+                    (
+                        s
+                        for s in app.state.shuffles.values()
+                        if s.get("image_set_id") == key
+                    ),
+                    None,
+                )
+            if rec is None:
+                return _err("unknown_shuffle", key, 404)
+            return {"body": rec}
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app

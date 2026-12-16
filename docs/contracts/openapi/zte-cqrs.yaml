@@ -249,6 +249,9 @@ paths:
               - PrecinctClose
               - CounterAgreement
               - OccupancyWires
+              - VirtualShuffle
+              - Mulligan
+              - OccupancyTamper
               - CanaryPage
               - CanaryEnvelopeStatus
               - RLASample

@@ -248,6 +248,9 @@ def test_virtual_shuffle_http_is_attested_and_idempotent() -> None:
     listed = bb.latest("ZTE.VirtualShuffle")
     assert listed is not None
     assert listed["order_sha256"] == rec["order_sha256"]
+    q = client.get("/queries/VirtualShuffle", params={"id": "set-1:cpp"})
+    assert q.status_code == 200
+    assert q.json()["body"]["order_sha256"] == rec["order_sha256"]
     retry = _cmd(client, "RecordVirtualShuffle", body)
     assert retry.status_code == 200
     assert retry.json()["body"]["order_sha256"] == rec["order_sha256"]

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## VirtualShuffle query (active)
+
+**What:** CQRS read for attested virtual shuffle order.
+
+**Why:** The command was public; the query was missing.
+
+**How:** `GET /queries/VirtualShuffle`; `pytest tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## Grafana occupancy and RLA panels (active)
 
 **What:** Grafana ZTE folder shows occupancy agreement, digest, RLA `n`, and detections.
