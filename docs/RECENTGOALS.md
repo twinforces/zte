@@ -8,7 +8,7 @@
 
 **How:** `publish.py`; `pytest tests/harness/test_publish_images.py`.
 
-**Hash:** pending
+**Hash:** `29bee4ff070d256d742218a7de6abaeba3c29482`
 
 ## Counting CQRS HTTP (active)
 
