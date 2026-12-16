@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RLADiscrepancy query meter omits ids
+
+**What:** `GET /queries/RLADiscrepancy?id=` records `query.RLADiscrepancy`. Sample and ballot ids are not tags.
+
+**Why:** Paper≠CVR volume must not fan out per ballot.
+
+**How:** `observe_http`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RLASampleBias query meter omits set id
 
 **What:** `GET /queries/RLASampleBias?id=` records `query.RLASampleBias`. The set id is not a tag.

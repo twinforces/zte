@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RLADiscrepancy query meter omits ids (active)
+
+**What:** RLADiscrepancy query timers omit sample and ballot ids.
+
+**Why:** A series per sheet hides the mismatch rate.
+
+**How:** `query.RLADiscrepancy`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## RLASampleBias query meter omits set id (active)
 
 **What:** RLASampleBias query timers omit the set id.
