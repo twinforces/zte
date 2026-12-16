@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## ScanDisagreement query meter omits pair id (active)
+
+**What:** Capture disagreement queries meter the op, not the pair.
+
+**Why:** Ids are cardinality and a leak.
+
+**How:** `query.ScanDisagreement`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## Fabric gateway invoke meter (active)
 
 **What:** Gateway invoke/query meters omit fact ids.

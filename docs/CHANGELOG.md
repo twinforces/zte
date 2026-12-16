@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — ScanDisagreement query meter omits pair id
+
+**What:** `GET /queries/ScanDisagreement?id=` records `query.ScanDisagreement`. The pair id is not a tag.
+
+**Why:** Dual-scan volume must not fan out per pair.
+
+**How:** `observe_http`; `pytest tests/harness/test_capture_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Fabric gateway invoke meter
 
 **What:** Fabric gateway calls count `invoke.FabricLedgerDriver` / `query.FabricLedgerDriver`. Fact ids are not tags.

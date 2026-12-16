@@ -7,6 +7,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from observability import MemoryObservabilityDriver
+
 _CAPTURE_APP = Path(__file__).resolve().parents[2] / "services" / "capture" / "app.py"
 
 
@@ -23,3 +25,17 @@ def test_capture_get_is_no_store() -> None:
     r = client.get("/health")
     assert r.status_code == 200
     assert r.headers.get("Cache-Control") == "no-store"
+
+
+def test_scan_disagreement_query_meter_omits_pair_id() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(_capture_create_app()(observability=obs))
+    pair = "pair-should-not-appear"
+    client.get("/queries/ScanDisagreement", params={"id": pair})
+    names = [c["name"] for c in obs.counts]
+    assert "query.ScanDisagreement" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert pair not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
