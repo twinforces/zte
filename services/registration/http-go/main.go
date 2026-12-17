@@ -175,6 +175,7 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		last := k.Valid && s.ledger.liveCount(k.Seat) == 1
 		already := !k.Valid
 		k.Valid = false
+		s.ledger.revoked.remember(kid)
 		tx := uuidv7()
 		out := map[string]any{
 			"accepted": true, "ledger_tx_id": tx, "key_id": kid,

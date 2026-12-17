@@ -1,12 +1,12 @@
 //! Voter-list CQRS HTTP in Rust. Python is tests only.
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::env;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, Mutex};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const M: usize = 3;
 
@@ -36,8 +36,15 @@ struct HwKey {
     valid: bool,
 }
 
+struct Revoked {
+    ids: HashSet<String>,
+    loaded: Option<Instant>,
+    ttl: Duration,
+}
+
 struct Ledger {
     keys: HashMap<String, HwKey>,
+    revoked: Revoked,
     proposals: HashMap<String, Proposal>,
     voters: HashMap<String, Voter>,
     frozen: HashMap<String, Voter>,
@@ -88,7 +95,34 @@ fn uuidv7() -> String {
     format!("0190{:012x}{:016x}", ms & 0xffffffffffff, ms.wrapping_mul(7919))
 }
 
+fn revoke_ttl() -> Duration {
+    env::var("ZTE_REVOKE_CACHE_TTL_SECONDS")
+        .ok()
+        .and_then(|s| s.parse::<f64>().ok())
+        .filter(|n| *n > 0.0)
+        .map(Duration::from_secs_f64)
+        .unwrap_or(Duration::from_secs(5))
+}
+
+fn refresh_revoked(l: &mut Ledger) {
+    if let Some(t) = l.revoked.loaded {
+        if t.elapsed() < l.revoked.ttl {
+            return;
+        }
+    }
+    l.revoked.ids = l
+        .keys
+        .iter()
+        .filter(|(_, k)| !k.valid)
+        .map(|(id, _)| id.clone())
+        .collect();
+    l.revoked.loaded = Some(Instant::now());
+}
+
 fn seat_of(l: &Ledger, key: &str) -> String {
+    if l.revoked.ids.contains(key) {
+        return String::new();
+    }
     l.keys
         .get(key)
         .filter(|k| k.valid)
@@ -113,6 +147,11 @@ fn new_ledger() -> Ledger {
     }
     Ledger {
         keys,
+        revoked: Revoked {
+            ids: HashSet::new(),
+            loaded: None,
+            ttl: revoke_ttl(),
+        },
         proposals: HashMap::new(),
         voters: HashMap::new(),
         frozen: HashMap::new(),
@@ -270,6 +309,7 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
     let idem = s(meta.get("idempotency_key"));
     let actor = s(meta.get("actor_key_id"));
     let mut l = led.lock().unwrap();
+    refresh_revoked(&mut l);
     if !idem.is_empty() {
         if let Some(prior) = l.idem.get(&idem) {
             write_json(stream, 200, &prior.clone(), &[]);
@@ -467,6 +507,7 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
             let last = cur.valid && live_count(&l, &cur.seat) == 1;
             let already = !cur.valid;
             l.keys.get_mut(&kid).unwrap().valid = false;
+            l.revoked.ids.insert(kid.clone());
             let out = json!({
                 "accepted":true,"ledger_tx_id":uuidv7(),"key_id":kid,
                 "last_key_for_seat":last,"already":already
@@ -658,7 +699,8 @@ fn qmap(qs: &str) -> HashMap<String, String> {
 fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, actor: Option<String>) {
     let q = qmap(qs);
     let as_of = utc_now();
-    let l = led.lock().unwrap();
+    let mut l = led.lock().unwrap();
+    refresh_revoked(&mut l);
     match name {
         "LastNameFrequencies" => {
             let mut counts: HashMap<String, i64> = HashMap::new();

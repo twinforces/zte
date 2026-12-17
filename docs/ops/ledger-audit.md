@@ -24,7 +24,7 @@ Never point precinct mirrors at one office peer’s CouchDB. Rebuild from blocks
 
 ## 4. Revoke is the password change
 
-Stolen PIV: `RevokeHardwareKey` in seconds (that card stops signing). Federal CRL if the card is real PIV; the **ledger list** is what ZTE honors. Last remaining key for a seat still revokes (`last_key_for_seat`); that is freeze-shaped and public, not a quiet SQL update.
+Stolen PIV: `RevokeHardwareKey` in seconds (that card stops signing). Check the **revoked-key cache** first (miss = No). TTL `ZTE_REVOKE_CACHE_TTL_SECONDS` (start 5). The applying node remembers immediately. Federal CRL if the card is real PIV; the **ledger list** is what ZTE honors. Last remaining key for a seat still revokes (`last_key_for_seat`); that is freeze-shaped and public, not a quiet SQL update.
 
 ## 5. Three languages
 

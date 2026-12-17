@@ -3,6 +3,7 @@ package main
 import (
 	"sort"
 	"sync"
+	"time"
 )
 
 const endorsementM = 3
@@ -49,6 +50,7 @@ type ledger struct {
 	claims     map[string]map[string]any
 	committedU map[string]bool
 	challenges map[string]bool
+	revoked    revokedCache
 }
 
 type canaryEnv struct {
@@ -77,11 +79,30 @@ func newLedger() *ledger {
 		claims:     map[string]map[string]any{},
 		committedU: map[string]bool{},
 		challenges: map[string]bool{},
+		revoked:    revokedCache{ttl: revokeTTL(), ids: map[string]struct{}{}},
 	}
+}
+
+func (l *ledger) refreshRevoked() {
+	if !l.revoked.loaded.IsZero() && time.Since(l.revoked.loaded) < l.revoked.ttl {
+		return
+	}
+	ids := map[string]struct{}{}
+	for id, k := range l.keys {
+		if k != nil && !k.Valid {
+			ids[id] = struct{}{}
+		}
+	}
+	l.revoked.ids = ids
+	l.revoked.loaded = time.Now()
 }
 
 func (l *ledger) seatFor(key string) string {
 	if key == "" {
+		return ""
+	}
+	l.refreshRevoked()
+	if l.revoked.has(key) {
 		return ""
 	}
 	k := l.keys[key]

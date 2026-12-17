@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 
 import duckdb
 
+from revoked_cache import RevokedCache, ttl_seconds
 from uuidv7 import uuidv7
 
 UTC = timezone.utc
@@ -186,6 +187,7 @@ class Ledger:
         )
         self.ballot_issue_key = None
         self.fabric = None
+        self.revoked = RevokedCache(ttl=ttl_seconds(), loader=self._revoked_ids)
         now = utc_now()
         for seat_id, label in BOOTSTRAP_SEATS:
             self.con.execute(
@@ -249,8 +251,16 @@ class Ledger:
             [key, tx_id],
         )
 
+    def _revoked_ids(self) -> list[str]:
+        rows = self.con.execute(
+            "SELECT key_id FROM hardware_keys WHERE valid = FALSE"
+        ).fetchall()
+        return [r[0] for r in rows]
+
     def seat_for_key(self, key_id: str | None) -> str | None:
         if not key_id:
+            return None
+        if self.revoked.contains(key_id):
             return None
         row = self.con.execute(
             "SELECT seat_id FROM hardware_keys WHERE key_id = ? AND valid = TRUE",
@@ -304,6 +314,7 @@ class Ledger:
                 """,
                 [utc_now(), by, reason, key_id],
             )
+            self.revoked.remember(key_id)
         return {"seat_id": seat_id, "already": already, "last_key_for_seat": last}
 
     def cutoff_at(self) -> str | None:

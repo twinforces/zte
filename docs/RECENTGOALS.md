@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Revoked-key cache with TTL (active)
+
+**What:** In-process revoked PIV set. Miss is No. TTL plus immediate remember on revoke.
+
+**Why:** Hot path is “not revoked.” Stolen card still dies on the node that applied it.
+
+**How:** `RevokedCache`; `ZTE_REVOKE_CACHE_TTL_SECONDS`; [25-auth-piv.md](architecture/25-auth-piv.md).
+
+**Hash:** pending
+
 ## RevokeHardwareKey (active)
 
 **What:** Immediate attributed PIV revoke. Official `HardwareKey` query.

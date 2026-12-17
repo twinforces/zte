@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Revoked-key cache with TTL
+
+**What:** Command auth checks an in-process set of revoked PIV ids. Miss is No. TTL rebuilds from the ledger. Revoke also remember()s immediately.
+
+**Why:** We ask “is this card dead?” on every command. Almost always No. Do not wait a Fabric round-trip for that.
+
+**How:** `revoked_cache.py`; Go `revoked.go`; Rust `Revoked`; `ZTE_REVOKE_CACHE_TTL_SECONDS` start 5; `pytest tests/harness/test_revoked_cache.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — RevokeHardwareKey
 
 **What:** `RevokeHardwareKey` immediately marks an enrolled PIV `valid=false`. Official query `HardwareKey`. Last remaining seat key still revokes (`last_key_for_seat`).

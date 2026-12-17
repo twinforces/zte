@@ -17,6 +17,7 @@ Use **[FIPS 201-3](https://doi.org/10.6028/NIST.FIPS.201-3)** Personal Identity 
 - Unlock: PIN or biometric on the token. Software never sees the raw private key.
 - Roles: official, auditor, observer as ledger facts (`ZTE.HardwareKeyEnrollment`). Enrollment is 3-of-5, not a clerk with a USB pile.
 - **Revoke is the password change.** `RevokeHardwareKey` immediately sets that `key_id` `valid=false` (attribution required). The ledger list is what ZTE honors; a federal CRL is extra. Stolen card: seconds. Last remaining key for a seat is still revoked (`last_key_for_seat`); that is a freeze-shaped event, public, not a silent SQL update. There is no hard-delete of keys. `GET /queries/HardwareKey?id=` is official-only.
+- **Revoked-key cache.** Command auth checks membership in a small in-process set of revoked `key_id`s. Miss is **No** (not revoked). TTL rebuilds from the ledger (`ZTE_REVOKE_CACHE_TTL_SECONDS`, start **5**). The node that applied revoke also `remember()`s immediately so it does not wait the TTL. Other processes wait until refresh. Not a bloom filter; enrolled writers stay hostname-shaped.
 
 ## Placeholder: platform passkeys (phone keys sites push)
 
