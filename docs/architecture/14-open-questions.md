@@ -34,6 +34,7 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md). External citations
 - Emoji sequences: party slot, candidate slot, uniqueness slots; **official distinctive allow-list**; designer rejects lookalikes. [28-emoji-sequences.md](28-emoji-sequences.md)
 - Ballot reconciliation: EAC sheet inventory; **1 person = 1 successful vote** with logs for voids/spoils/walk-aways/provisionals; three-way close does not use scanner public count. [29-ballot-reconciliation.md](29-ballot-reconciliation.md)
 - Ledger audit: command×PIV meters; `zte-ledger-audit`; tattle after Grafana. [30-ledger-audit.md](30-ledger-audit.md)
+- Platform TLS: `zte-ssl-platform` — invalid signatures must fail on the host. [31-ssl-platform.md](31-ssl-platform.md)
 - Jepsen first slice: laptop nemesis against `LedgerDriver`. Extra Fabric/DuckDB folders are not partitions. [13-jepsen-ledger.md](13-jepsen-ledger.md)
 - Observability: `ObservabilityDriver`, default Null sink. Grafana native or Compose. OTLP optional. Command×PIV `by_actor`; store-drift auditor. [12-observability.md](12-observability.md), [30-ledger-audit.md](30-ledger-audit.md)
 

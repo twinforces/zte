@@ -20,7 +20,7 @@ Only commands mutate. Queries stay untagged. A script of singles is still a thou
 
 Cron `zte-ledger-audit journal.json store.json`. Exit 1 is DETECTED (`ZTE.StoreDrift`). **Uncommanded** keys are CouchDB / world-state edits. Tattle that count with **max 0**. That is the rare band you do not need a week of charts for.
 
-Never point precinct mirrors at one office peer’s CouchDB. Rebuild from blocks / signed facts. mTLS with real verification so a random box cannot **promote**. mTLS does not make a blessed node honest.
+Never point precinct mirrors at one office peer’s CouchDB. Rebuild from blocks / signed facts. mTLS with real verification so a random box cannot **promote**. Run [ssl-platform.md](ssl-platform.md) on the box (`zte-ssl-platform`); a completed handshake is not the test. mTLS does not make a blessed node honest.
 
 ## 4. Revoke is the password change
 

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Platform TLS reject-invalid (active)
+
+**What:** Operator note plus `zte-ssl-platform`: valid handshake works; tampered signature fails.
+
+**Why:** Happy-path TLS and FIPS CAVP miss `goto fail`. mTLS is who may talk only if verify actually ran.
+
+**How:** `services/ssl-platform/go/`; [ops/ssl-platform.md](ops/ssl-platform.md); [31](architecture/31-ssl-platform.md).
+
+**Hash:** pending
+
 ## Revoked-key cache with TTL (active)
 
 **What:** In-process revoked PIV set. Miss is No. TTL plus immediate remember on revoke.

@@ -4,7 +4,7 @@
 
 Fabric world state is a cache. ZTE HTTP only sees **commands**. A poke to the store, or a stolen PIV looping `SetVoterStatus`, never looks like an error_rate page unless we count **who issued the command** and independently **replay the journal**.
 
-Crypto is a black box. `RevokeHardwareKey` is the password change. mTLS (with real cert checks) is who may talk, not who may mark you dead.
+Crypto is a black box. `RevokeHardwareKey` is the password change. mTLS (with real cert checks) is who may talk, not who may mark you dead. Real means [31](31-ssl-platform.md): invalid signatures fail on this host.
 
 ## What we build
 

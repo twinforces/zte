@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Platform TLS reject-invalid
+
+**What:** Operator note to run a host check that invalid TLS signatures fail. Go `zte-ssl-platform` plus optional `openssl verify`.
+
+**Why:** A completed handshake is not a test. `goto fail` returned success without verifying. FIPS CAVP is the wrong layer.
+
+**How:** `services/ssl-platform/go/`; [ops/ssl-platform.md](ops/ssl-platform.md); [31-ssl-platform.md](architecture/31-ssl-platform.md); `pytest tests/harness/test_ssl_platform.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Revoked-key cache with TTL
 
 **What:** Command auth checks an in-process set of revoked PIV ids. Miss is No. TTL rebuilds from the ledger. Revoke also remember()s immediately.
