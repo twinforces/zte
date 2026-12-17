@@ -46,6 +46,14 @@ pub fn interpolated_quantile(sorted: &[i64], q: f64) -> f64 {
     sorted[lo] as f64 + frac * (sorted[hi] as f64 - sorted[lo] as f64)
 }
 
+pub fn error_rate(errors: i64, entries: i64) -> f64 {
+    if entries <= 0 {
+        0.0
+    } else {
+        errors as f64 / entries as f64
+    }
+}
+
 fn m1_alpha() -> f64 {
     1.0 - (-INTERVAL / 60.0 / 1.0).exp()
 }
@@ -364,7 +372,8 @@ pub struct Registry {
 
 struct Inner {
     timers: HashMap<String, Timer>,
-    errors: HashMap<String, i64>,
+    success: HashMap<String, Meter>,
+    errors: HashMap<String, Meter>,
 }
 
 impl Registry {
@@ -372,16 +381,21 @@ impl Registry {
         Self {
             inner: Mutex::new(Inner {
                 timers: HashMap::new(),
+                success: HashMap::new(),
                 errors: HashMap::new(),
             }),
         }
     }
     pub fn observe(&self, name: &str, d: Duration, status: u16) {
         let mut g = self.inner.lock().unwrap();
-        let t = g.timers.entry(name.to_string()).or_insert_with(Timer::new);
-        t.update(d.as_nanos() as i64);
+        {
+            let t = g.timers.entry(name.to_string()).or_insert_with(Timer::new);
+            t.update(d.as_nanos() as i64);
+        }
         if status >= 400 {
-            *g.errors.entry(format!("{name}.error")).or_insert(0) += 1;
+            g.errors.entry(name.to_string()).or_insert_with(Meter::new).mark(1);
+        } else {
+            g.success.entry(name.to_string()).or_insert_with(Meter::new).mark(1);
         }
     }
     pub fn export(&self) -> Value {
@@ -390,15 +404,18 @@ impl Registry {
         let names: Vec<String> = g.timers.keys().cloned().collect();
         for name in names {
             let snap = g.timers.get_mut(&name).unwrap().snapshot();
-            let mut row = json!({
-                "count":snap.count,"p95":snap.p95,"p99":snap.p99,
-                "mean_rate":snap.mean_rate,"m1_rate":snap.m1_rate,
-                "m5_rate":snap.m5_rate,"m15_rate":snap.m15_rate
-            });
-            if let Some(n) = g.errors.get(&format!("{name}.error")) {
-                row["error"] = json!(n);
-            }
-            meters.insert(name, row);
+            let err_n = g.errors.get(&name).map(|m| m.count).unwrap_or(0);
+            let ok_n = g.success.get(&name).map(|m| m.count).unwrap_or(0);
+            meters.insert(
+                name,
+                json!({
+                    "count":snap.count,"p95":snap.p95,"p99":snap.p99,
+                    "mean_rate":snap.mean_rate,"m1_rate":snap.m1_rate,
+                    "m5_rate":snap.m5_rate,"m15_rate":snap.m15_rate,
+                    "success":ok_n,"error":err_n,
+                    "error_rate":error_rate(err_n, snap.count)
+                }),
+            );
         }
         json!({"body":{"@type":"ZTE.TimerSnapshot","meters":meters}})
     }

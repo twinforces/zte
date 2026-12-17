@@ -89,6 +89,12 @@ def test_ewma_one_tick_is_two(lang: str) -> None:
 
 
 @pytest.mark.parametrize("lang", ["go", "rust"])
+def test_error_rate_is_ratio(lang: str) -> None:
+    assert float(_run(lang, "error-rate", "1", "10")) == pytest.approx(0.1)
+    assert float(_run(lang, "error-rate", "0", "0")) == pytest.approx(0.0)
+
+
+@pytest.mark.parametrize("lang", ["go", "rust"])
 def test_meter_name_strips_ids(lang: str) -> None:
     assert _run(lang, "meter", "/commands/CastBallot", "POST") == "command.CastBallot"
     assert _run(lang, "meter", "/queries/Voter/0190deadbeef", "GET") == "query.Voter"
@@ -119,9 +125,14 @@ def test_metrics_snapshot_and_error_count(native_http: str) -> None:
     assert "m1_rate" in health_row
     assert "m5_rate" in health_row
     assert "m15_rate" in health_row
+    assert health_row["success"] >= 1
+    assert health_row["error"] == 0
+    assert health_row["error_rate"] == 0
     err = meters["query.DoesNotExist"]
     assert err["count"] >= 1
     assert err["error"] >= 1
+    assert err["success"] == 0
+    assert err["error_rate"] == 1
     blob = snap.text
     assert "0190" not in blob
     assert "/queries/" not in blob

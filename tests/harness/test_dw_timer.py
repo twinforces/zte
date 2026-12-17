@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from dw_timer import Histogram, Meter, Timer, interpolated_quantile
+from dw_timer import Histogram, Meter, Timer, error_rate, interpolated_quantile
 
 
 def test_p95_moves_before_twenty_samples() -> None:
@@ -34,6 +34,13 @@ def test_empty_timer_quantile_is_zero() -> None:
     assert empty.m1_rate == 0.0
     assert empty.m5_rate == 0.0
     assert empty.m15_rate == 0.0
+
+
+def test_error_rate_is_ratio_not_absolute() -> None:
+    assert error_rate(1, 10) == pytest.approx(0.1)
+    assert error_rate(10, 10) == pytest.approx(1.0)
+    assert error_rate(0, 100) == 0.0
+    assert error_rate(5, 0) == 0.0
 
 
 def test_histogram_has_percentiles_not_rates() -> None:

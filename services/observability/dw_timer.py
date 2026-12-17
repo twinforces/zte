@@ -176,6 +176,13 @@ class Meter:
         return self.count / elapsed
 
 
+def error_rate(errors: int, entries: int) -> float:
+    """errors / entries. Alert on this, not the absolute error count."""
+    if entries <= 0:
+        return 0.0
+    return errors / entries
+
+
 @dataclass(frozen=True)
 class HistogramSnapshot:
     count: int

@@ -50,15 +50,36 @@ func MeterName(path, method string) string {
 	return m + ".other"
 }
 
+func getMeter(m map[string]*Meter, name string) *Meter {
+	t := m[name]
+	if t == nil {
+		t = NewMeter()
+		m[name] = t
+	}
+	return t
+}
+
+func meterCount(m map[string]*Meter, name string) int {
+	if t := m[name]; t != nil {
+		return t.Count()
+	}
+	return 0
+}
+
 // Registry holds named Timers. Ids never become keys.
 type Registry struct {
-	mu     sync.Mutex
-	timers map[string]*Timer
-	errors map[string]int
+	mu      sync.Mutex
+	timers  map[string]*Timer
+	success map[string]*Meter
+	errors  map[string]*Meter
 }
 
 func NewRegistry() *Registry {
-	return &Registry{timers: map[string]*Timer{}, errors: map[string]int{}}
+	return &Registry{
+		timers:  map[string]*Timer{},
+		success: map[string]*Meter{},
+		errors:  map[string]*Meter{},
+	}
 }
 
 func (r *Registry) Observe(name string, d time.Duration, status int) {
@@ -69,7 +90,9 @@ func (r *Registry) Observe(name string, d time.Duration, status int) {
 		r.timers[name] = t
 	}
 	if status >= 400 {
-		r.errors[name+".error"]++
+		getMeter(r.errors, name).Mark(1)
+	} else {
+		getMeter(r.success, name).Mark(1)
 	}
 	r.mu.Unlock()
 	t.Update(d.Nanoseconds())
@@ -81,15 +104,15 @@ func (r *Registry) Export() map[string]any {
 	meters := map[string]any{}
 	for name, t := range r.timers {
 		snap := t.Snapshot()
-		row := map[string]any{
+		errN := meterCount(r.errors, name)
+		okN := meterCount(r.success, name)
+		meters[name] = map[string]any{
 			"count": snap.Count, "p95": snap.P95, "p99": snap.P99,
 			"mean_rate": snap.MeanRate, "m1_rate": snap.M1Rate,
 			"m5_rate": snap.M5Rate, "m15_rate": snap.M15Rate,
+			"success": okN, "error": errN,
+			"error_rate": ErrorRate(errN, snap.Count),
 		}
-		if n := r.errors[name+".error"]; n > 0 {
-			row["error"] = n
-		}
-		meters[name] = row
 	}
 	return map[string]any{
 		"body": map[string]any{"@type": "ZTE.TimerSnapshot", "meters": meters},

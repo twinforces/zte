@@ -38,6 +38,8 @@ def test_timer_dashboard_is_otlp_not_opensearch() -> None:
     assert "zte-otlp" in blob
     assert "zte_timer_p95" in blob
     assert "zte_timer_m1_rate" in blob
+    assert "zte_timer_error_rate" in blob
+    assert "errors/entries" in blob
     assert "ObservabilityDriver" in blob
     assert "elasticsearch" not in blob
     assert "zte-opensearch" not in blob

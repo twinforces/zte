@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Mark success or error; alert on error_rate (active)
+
+**What:** Entry Timer plus success or error Meter. Alert on errors/entries.
+
+**Why:** Percentage, not the absolute count.
+
+**How:** `error_rate`; native `/metrics`; Grafana `zte_timer_error_rate`; pytest timer + observability + grafana timers.
+
+**Hash:** pending
+
 ## Timer is Histogram plus Meter (active)
 
 **What:** Timer is Histogram + Meter in Python, Go, and Rust.

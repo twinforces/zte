@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from app import create_app
 from http_helpers import cmd, commit_register
+from dw_timer import error_rate
 from observability import (
     MemoryObservabilityDriver,
     NullObservabilityDriver,
@@ -137,6 +138,24 @@ def test_http_errors_count_separately_from_the_timer() -> None:
     assert err["tags"]["status"] == "400"
     assert "id" not in err["tags"]
     assert "x" not in "".join(err["tags"].values())
+    assert "command.HardDeleteVoter.success" not in names
+    entries = sum(c["n"] for c in obs.counts if c["name"] == "command.HardDeleteVoter")
+    errors = sum(c["n"] for c in obs.counts if c["name"] == "command.HardDeleteVoter.error")
+    assert error_rate(errors, entries) == 1.0
+
+
+def test_http_success_mark_is_not_an_error() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(create_app(":memory:", observability=obs))
+    r = client.get("/health")
+    assert r.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "get.health" in names
+    assert "get.health.success" in names
+    assert "get.health.error" not in names
+    entries = sum(c["n"] for c in obs.counts if c["name"] == "get.health")
+    errors = sum(c["n"] for c in obs.counts if c["name"] == "get.health.error")
+    assert error_rate(errors, entries) == 0.0
 
 
 def test_otlp_posts_meter_name_without_ids() -> None:

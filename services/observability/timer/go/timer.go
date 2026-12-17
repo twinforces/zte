@@ -45,6 +45,14 @@ func InterpolatedQuantile(sorted []int, q float64) float64 {
 	return float64(sorted[lo]) + frac*(float64(sorted[hi])-float64(sorted[lo]))
 }
 
+// ErrorRate is errors / entries. Alert on the ratio, not the absolute.
+func ErrorRate(errors, entries int) float64 {
+	if entries <= 0 {
+		return 0
+	}
+	return float64(errors) / float64(entries)
+}
+
 type ewma struct {
 	alpha       float64
 	uncounted   int

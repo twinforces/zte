@@ -11,7 +11,7 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: zte-timer-go quantile <q> <v1,v2,...> | ewma <marks> | meter <path> <method>")
+		fmt.Fprintln(os.Stderr, "usage: zte-timer-go quantile <q> <v1,v2,...> | ewma <marks> | meter <path> <method> | error-rate <errors> <entries>")
 		os.Exit(2)
 	}
 	switch os.Args[1] {
@@ -32,6 +32,10 @@ func main() {
 		fmt.Printf("%g\n", m.M1())
 	case "meter":
 		fmt.Println(timer.MeterName(os.Args[2], os.Args[3]))
+	case "error-rate":
+		errN, _ := strconv.Atoi(os.Args[2])
+		ent, _ := strconv.Atoi(os.Args[3])
+		fmt.Printf("%g\n", timer.ErrorRate(errN, ent))
 	default:
 		os.Exit(2)
 	}

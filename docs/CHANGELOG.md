@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Mark success or error; alert on error_rate
+
+**What:** Each CQRS HTTP call marks the entry Timer, then a success or error Meter. Snapshot `error_rate` is errors/entries. Grafana charts the ratio.
+
+**Why:** Absolute error counts lie under load. Ten errors in ten requests is a different office than ten errors in ten thousand.
+
+**How:** `dw_timer.error_rate`; `observe_http` `{name}.success`; native Registry success/error meters; `zte_timer_error_rate`; `pytest tests/harness/test_dw_timer.py tests/harness/test_timer_polyglot.py tests/harness/test_observability.py tests/harness/test_grafana_timers.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Timer is Histogram plus Meter
 
 **What:** Timer is composition of Histogram (durations, p95/p99) and Meter (`mark`, 1/5/15 EWMA). Python, Go, and Rust match.

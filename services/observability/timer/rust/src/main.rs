@@ -1,10 +1,10 @@
 use std::env;
-use zte_timer::{interpolated_quantile, meter_name, Meter};
+use zte_timer::{error_rate, interpolated_quantile, meter_name, Meter};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        eprintln!("usage: zte-timer-rust quantile <q> <v1,v2,...> | ewma <marks> | meter <path> <method>");
+        eprintln!("usage: zte-timer-rust quantile <q> <v1,v2,...> | ewma <marks> | meter <path> <method> | error-rate <errors> <entries>");
         std::process::exit(2);
     }
     match args[1].as_str() {
@@ -22,6 +22,11 @@ fn main() {
         }
         "meter" => {
             println!("{}", meter_name(&args[2], &args[3]));
+        }
+        "error-rate" => {
+            let errors: i64 = args[2].parse().unwrap();
+            let entries: i64 = args[3].parse().unwrap();
+            println!("{}", error_rate(errors, entries));
         }
         _ => std::process::exit(2),
     }
