@@ -8,7 +8,7 @@
 
 **How:** `docs/demo/implementation.html` `#did`.
 
-**Hash:** pending
+**Hash:** `dfa6bd9c798bdbe66d2f1349cfea02105532c4d5`
 
 ## Zero trust is cybersecurity’s (active)
 
