@@ -14,7 +14,7 @@ Eligibility, aliveness, canaries, and test ballots must not be solely office-con
 - `note_printed(printed_code)` — same hop as canary `NoteImageCommitment`. Unknown `U` is a no-op.
 - `reveal_test_ballot` -> `ZTE.TestBallotReveal` only after image commitment exists.
 
-**Default:** `NullOracleDriver` (denies, early-reveal on test ballots). Pytest uses `MemoryOracleDriver`. Registration `create_app` installs the wrap. `GET /queries/Eligibility?id=` is official-only and returns that VRI-shaped body. `CommitTestBallot` / `RevealTestBallot` are enrolled-seat commands. Ledger facts name the commit id, not the mark bits. `NoteImageCommitment` also `note_printed` so reveal waits on the same pair as canaries.
+**Default:** `NullOracleDriver` (denies, early-reveal on test ballots). Pytest uses `MemoryOracleDriver`. Registration `create_app` installs the wrap. `GET /queries/Eligibility?id=` and `GET /queries/Aliveness?id=` are official-only and return VRI-shaped bodies. `CommitTestBallot` / `RevealTestBallot` are enrolled-seat commands. Ledger facts name the commit id, not the mark bits. `NoteImageCommitment` also `note_printed` so reveal waits on the same pair as canaries.
 
 Meters wrap the port as `eligibility.OracleDriver` / `alive.OracleDriver` / `commit_test_ballot.OracleDriver` / `note_image_commitment.OracleDriver` / `reveal_test_ballot.OracleDriver` (`ObservedOracleDriver`). Failures also `count({method}.OracleDriver.error)`. Voter ids, commit ids, and mark bits are not tags.
 

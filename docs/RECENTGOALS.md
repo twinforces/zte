@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Aliveness query meters omit voter id (active)
+
+**What:** Official Aliveness lookups go through the oracle port. Observed meters omit the voter id.
+
+**Why:** Office-run oracles self-grade. Pytest must not boot SSA.
+
+**How:** `GET /queries/Aliveness`; `pytest tests/harness/test_oracle.py`.
+
+**Hash:** pending
+
 ## Scan disagreement alerts omit pair ids (active)
 
 **What:** Capture sends an official disagreement push without pair ids on the meter.

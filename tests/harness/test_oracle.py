@@ -140,6 +140,46 @@ def test_eligibility_query_omits_voter_id() -> None:
         assert "id" not in c["tags"]
 
 
+def test_aliveness_query_omits_voter_id() -> None:
+    obs = MemoryObservabilityDriver()
+    inner = MemoryOracleDriver()
+    inner.put_eligibility("voter-secret", eligible=True, alive=True)
+    client = TestClient(
+        create_app(":memory:", oracle_driver=inner, observability=obs)
+    )
+    denied = client.get("/queries/Aliveness", params={"id": "voter-secret"})
+    assert denied.status_code == 401
+    missing = client.get(
+        "/queries/Aliveness",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert missing.status_code == 400
+    r = client.get(
+        "/queries/Aliveness",
+        params={"id": "voter-secret"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert r.status_code == 200
+    body = r.json()["body"]
+    assert body["alive"] is True
+    assert "family_name" not in body
+    assert "marks" not in body
+    unknown = client.get(
+        "/queries/Aliveness",
+        params={"id": "no-such"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert unknown.json()["body"]["alive"] is False
+    names = [c["name"] for c in obs.counts]
+    assert "query.Aliveness" in names
+    assert "alive.OracleDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "voter-secret" not in blob
+    assert "no-such" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+
+
 def test_commit_reveal_http_omits_ids() -> None:
     obs = MemoryObservabilityDriver()
     inner = MemoryOracleDriver()

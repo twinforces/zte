@@ -682,6 +682,18 @@ def create_app(
                 return _err("missing_id", "id query required", 400)
             rec = oracle.eligibility(id)
             return {"as_of": as_of, "body": rec}
+        if name == "Aliveness":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            if not id:
+                return _err("missing_id", "id query required", 400)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "VRI.VoterRecordsResponse",
+                    "alive": bool(oracle.alive(id)),
+                },
+            }
         if name == "OfficialVoterRecord":
             if not ledger.seat_for_key(x_zte_actor_key_id):
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)

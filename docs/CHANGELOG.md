@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Aliveness query meters omit voter id
+
+**What:** `GET /queries/Aliveness` is official-only and returns a VRI-shaped `{alive}` body from `OracleDriver`. Meters are `query.Aliveness` and `alive.OracleDriver`. The voter id is not a tag.
+
+**Why:** SSA/aliveness feeds will change. A series per voter hides the office-wide rate. Handlers must not import an aliveness SDK.
+
+**How:** `oracle.alive`; `pytest tests/harness/test_oracle.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Scan disagreement alerts omit pair ids
 
 **What:** Dual-scan mismatch sends `ZTE.OfficialAlert` `disagreement`. Payload has no pair id or PNG sha. Meters stay `send.NotificationDriver`. Push failure does not unwind.
