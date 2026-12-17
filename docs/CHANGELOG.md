@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Implementation gallery in election order
+
+**What:** Public stills site gains `implementation.html`: every shipped feature in register → candidates → ballots → personnel → hardware → freeze → run → process order, plus we-did / not-yet lists by cost. Existing screenshots reused. Paste copy for grok.me.
+
+**Why:** Four weeks of software needs a victory lap a lay person can walk, without claiming native apps or paid push that do not exist.
+
+**How:** `docs/demo/implementation.html`; GitHub Pages.
+
+**Hash:** pending
+
 ## 2026-12-16 — gRPC CQRS binding omits id meters
 
 **What:** Optional gRPC `Command` / `Query` RPCs forward to FastAPI. Election documents stay compact JSON in `json_body`. RPC names are not ops and not ids. Meters stay `command.{Op}` / `query.{Op}`.

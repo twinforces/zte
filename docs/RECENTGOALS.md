@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Implementation gallery in election order (active)
+
+**What:** Docs website explains the running system in election order and by cost.
+
+**Why:** The public offer stays jobs/paper. The implementation dive is the stills site.
+
+**How:** `docs/demo/implementation.html`.
+
+**Hash:** pending
+
 ## gRPC CQRS binding omits id meters (active)
 
 **What:** gRPC is a second binding of the same JSON documents. Meters keep REST op names.

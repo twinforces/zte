@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ZTE implementation — what four weeks of software actually did</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #020617;
+        --card: #0f172a;
+        --line: #1e293b;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #34d399;
+        --warn: #fbbf24;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+      }
+      main { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+      h1 { font-size: 2rem; margin: 0.25rem 0 0; }
+      h2 { font-size: 1.35rem; margin: 0 0 0.5rem; }
+      h3 { font-size: 1.05rem; margin: 1.25rem 0 0.35rem; color: var(--accent); }
+      .kicker {
+        font-size: 0.7rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      a { color: var(--accent); }
+      .lede { color: var(--muted); max-width: 48rem; }
+      section {
+        margin-top: 2.25rem;
+        padding: 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: var(--card);
+      }
+      figure { margin: 1rem 0 0; }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 0.5rem;
+        background: #fff;
+      }
+      figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 0.6rem; }
+      .sheet { max-width: 22rem; }
+      nav { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin-top: 1rem; }
+      ul.tight, ol.tight { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+      ul.tight li, ol.tight li { margin: 0.35rem 0; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+      th, td {
+        text-align: left;
+        vertical-align: top;
+        padding: 0.55rem 0.6rem;
+        border-bottom: 1px solid var(--line);
+      }
+      th { color: var(--muted); font-weight: 600; }
+      .cost { color: var(--warn); white-space: nowrap; }
+      code { font-size: 0.85em; }
+      .two {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 880px) {
+        .two { grid-template-columns: 1fr 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="kicker">Zero-trust elections · implementation</p>
+      <h1>We built the software. Paper is still the record.</h1>
+      <p class="lede">
+        Four weeks ago this was rules and a red-team catalog.
+        It is now running code: registration, ballots, scanners that only take pictures,
+        three independent counters, canaries, and a public board that never shows marks.
+        MIT. Give it away.
+        Public offer:
+        <a href="https://zero-trust-elections.grok.me">zero-trust-elections.grok.me</a>.
+        Code:
+        <a href="https://github.com/twinforces/zte">github.com/twinforces/zte</a>.
+      </p>
+      <nav>
+        <a href="index.html">Gallery</a>
+        <a href="#timeline">Election timeline</a>
+        <a href="#did">We did this</a>
+        <a href="#not-yet">Not yet, by cost</a>
+        <a href="#red-team">Red team</a>
+        <a href="https://zero-trust-elections.grok.me">Jobs / paper offer</a>
+      </nav>
+
+      <section>
+        <h2>What you are looking at</h2>
+        <p class="lede">
+          The election office is treated as a potentially toxic actor by default.
+          Ordinary ballots stay secret. Scanners produce images, not totals.
+          Counting is a separate triple. Detection is enough: software names the cheat;
+          a mulligan is a government decision; bad actors still pay.
+        </p>
+        <figure>
+          <img src="shots/01-public-board.png" alt="Public board: aggregates and name frequencies, no marks" />
+          <figcaption>
+            Public board. Counts and first/last-name frequencies. No roll of names, no marks.
+            Soft-delete of one record shows as removed = 1. The row is not erased.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="timeline">
+        <h2>Every implemented feature, in election order</h2>
+        <p class="lede">
+          Same sequence a county already knows. Software does not invent a new civic religion.
+          It makes each step visible while the paper is still in the room.
+        </p>
+
+        <h3>1. Register</h3>
+        <ul class="tight">
+          <li>Create a voter record. Three of five seats must endorse it (government plus parties plus civic plus auditor). One person cannot silently write the roll.</li>
+          <li>Remove someone by setting valid=false. The row stays. There is no hard-delete button. That would be a bug.</li>
+          <li>Public sees active count, removed count, and name-frequency tables the same day.</li>
+          <li>A voter can look up their own record id and get an ACK only: “You voted. We got it.” No contest list, no marks, no name on that screen.</li>
+          <li>Officials can look up a full VRI-shaped record. Eligibility and aliveness queries are official-only and do not return ballot content.</li>
+          <li>Walk-up canaries get a physical hourly envelope of slips. Loading the envelope publishes a rate token, not which QR went to whom.</li>
+        </ul>
+        <div class="two">
+          <figure>
+            <img src="shots/05-official-propose.png" alt="Official console: propose registration, no hard-delete" />
+            <figcaption>Propose a registration or a soft-delete. Freeze cutoff. No erase control.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/02-public-ack.png" alt="ACK: You voted. We got it." />
+            <figcaption>Ordinary personal view. Timestamp. Nothing else.</figcaption>
+          </figure>
+        </div>
+
+        <h3>2. Build candidates</h3>
+        <ul class="tight">
+          <li>Define contests and options as clerk commands (government seat), not 3-of-5 roll mutations.</li>
+          <li>Each candidate line can carry an official emoji sequence so a lookalike name is not the only mark. The jurisdiction publishes the allow-list. ZTE does not ship a blessed glyph catalog.</li>
+          <li>Write-in is an oval. Software crops the box for humans. It does not read handwriting.</li>
+          <li>Soft-delete a contest or option the same way as a voter: the fact stays.</li>
+        </ul>
+
+        <h3>3. Setup ballots</h3>
+        <ul class="tight">
+          <li>Assign contests to a precinct style. Local measures stay on the precincts that asked for them.</li>
+          <li>Pack as many races as will fit on a letter sheet, then paginate. Paper is expensive; empty letter sheets are waste.</li>
+          <li>Publish the definition. Style pages cache. Printed code U and a signed QR are layered on at issue time.</li>
+          <li>Preview the face as PNG or an AirPrint-ready PDF. Issue unique sheet ids (random UUIDv4, not a timestamped souvenir).</li>
+          <li>Print through IPP/AirPrint. A poison pack exists for the lab: a cloned U and a bad signature, so scanners learn to shout instead of minting extra inventory.</li>
+        </ul>
+        <div class="two">
+          <figure>
+            <img src="shots/09-official-ballot-viewport.png" alt="Ballot definition next to live letter preview" />
+            <figcaption>Mayor (write-in) and a parks measure on precinct p1. Issue U, publish YAML, live face.</figcaption>
+          </figure>
+          <figure class="sheet">
+            <img src="shots/ballot-sheet-web.png" alt="Issued letter ballot with QR and fiducials" />
+            <figcaption>
+              Issued letter. Square fiducial upper-left, circle lower-right, signed QR.
+              Full 300 dpi:
+              <a href="shots/ballot-sheet.png">ballot-sheet.png</a>.
+            </figcaption>
+          </figure>
+        </div>
+
+        <h3>4. Setup personnel</h3>
+        <ul class="tight">
+          <li>Five writer seats: government, party A, party B, civic, auditor. Government is a permanent seat.</li>
+          <li>Withholding a required co-sign is an attack, not a calendar inconvenience.</li>
+          <li>Official writers are FIPS 201 PIV in the rules. The demo console uses a seat dropdown plus a labeled passkey placeholder. Passkeys are not voter login and do not replace PIV.</li>
+          <li>Observers file reports. Those notes are not the total.</li>
+          <li>Officials get ACK-only alerts on disagreement and mulligan. Push failure does not unwind the ledger fact. Live Apple/Google push waits on paid developer accounts.</li>
+        </ul>
+        <figure>
+          <img src="shots/03-official-passkey.png" alt="Passkey placeholder and pending 3-of-5" />
+          <figcaption>Passkey is labeled PLACEHOLDER. A RegisterVoter still pending 1/3 is visible.</figcaption>
+        </figure>
+
+        <h3>5. Setup precinct hardware</h3>
+        <ul class="tight">
+          <li>Cameras, not tabulators. The ImagingDriver returns a PNG, a device id, and a timestamp. If a vendor box offers contest totals, do not call that URL.</li>
+          <li>Live twins: eSCL/AirScan, TWAIN Direct (HTTPS JSON), IPP Scan (PWG 5100.17 binary). Lab hopper feeds PNG files when there is no box.</li>
+          <li>Two physical scanners. Agreement is mark / no-mark on the wire ballot, not pixels. Pair by the QR U after you shuffle the paper.</li>
+          <li>Kitchen platen protocol: ten issued sheets, two poison, right-way then upside-down. The Epson on the lab table is a glass, not an ADF.</li>
+          <li>Three occupancy counters in C++, Go, and Rust. Each has its own classifier. Python is not allowed to be the fourth silent voter.</li>
+          <li>A 6–12 bin collator riffle is simulated so the shuffle is not an operator log.</li>
+        </ul>
+
+        <h3>6. Freeze rolls</h3>
+        <ul class="tight">
+          <li>Publish a freeze cutoff. The public board shows the time.</li>
+          <li>The precinct check-in mirror is the frozen list. Post-cutoff facts do not sneak onto election-day check-in.</li>
+          <li>How many days before election day is a legislative knob, not a silent service default.</li>
+        </ul>
+        <figure>
+          <img src="shots/06-official-roll.png" alt="Official roll, lookup, precinct mirror after cutoff" />
+          <figcaption>Clerk page: propose, cutoff, official lookup, precinct mirror after freeze.</figcaption>
+        </figure>
+
+        <h3>7. Run election</h3>
+        <ul class="tight">
+          <li>Log bodies through the door, ballots issued, walk-aways, voids, held provisionals, unused stock. One person = one successful vote. Voids are logs, not extra votes.</li>
+          <li>Before the box leaves: check-ins, paper, and processed sheets have to agree. That is door ≈ paper ≈ images, not a scanner contest tape.</li>
+          <li>Dual-scan commit. Stray ink outside ovals is an event; the boxes still commit; the public PNG is a cleaned occupancy image. Duplicate U and a forged issue signature shout.</li>
+          <li>Canary reveal waits until the sheet has an image commitment. Then the public page is keyed by the two-part bind hash, not by a shopping list of U.</li>
+          <li>Identified test ballots: commit a wire-ballot intent, reveal after the same image commitment. Everyone subtracts the same known pack.</li>
+          <li>Publish cleaned images. Fan-out starts counters then, not after they already agreed. Hourly canary tokens fan out stuffed count, not precinct ids.</li>
+        </ul>
+
+        <h3>8. Process ballots</h3>
+        <ul class="tight">
+          <li>Each counter sees a virtual shuffle of the committed images. Same paper, different order.</li>
+          <li>Three occupancy reports. Disagreement shouts. There is no average of cheats.</li>
+          <li>NIST Cast Vote Record and Election Results Reporting hashes hang off the occupancy bits. Frozen timestamp. No voter ids on ordinary CVRs.</li>
+          <li>Occupied write-in ovals go to humans on a pre-registered list. Parallel humans who split are disagreement, not a majority vote in software.</li>
+          <li>Risk-limiting audit: public seed, expandable sample, paper vs agreed occupancy. A clerk cannot paste a CVR to win the comparison. Occupancy tamper has its own event.</li>
+          <li>Trigger mulligan records a government decision. Software does not void a contest because a detector fired.</li>
+          <li>Optional gRPC binding: same command and query names, documents still JSON. REST remains what browsers and the bulletin board speak.</li>
+          <li>Meters and GELF logs never put ids on the series. Grafana can chart office-wide rates. Graylog can show 5xx without becoming the audit.</li>
+        </ul>
+        <figure>
+          <img src="shots/07-api-docs.png" alt="OpenAPI for ZTE CQRS commands and queries" />
+          <figcaption>
+            CQRS is REST + JSON. Commands change facts. Queries never do.
+            Generated from the YAML contract, not a second dialect.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="did">
+        <h2>We did this</h2>
+        <p class="lede">
+          Organized by what it cost, not by git commit. The 2020 version of this story
+          was a $20M company. This version is a SuperGrok bill and a laptop that already
+          printed 12 million textbooks a year of operational scars.
+        </p>
+        <table>
+          <thead>
+            <tr><th>Cost</th><th>What shipped</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cost">$100 / month</td>
+              <td>Grok Super. Rules drafted, academic and follower attacks run, then implementation against those rules.</td>
+            </tr>
+            <tr>
+              <td class="cost">$0 license</td>
+              <td>MIT. Code at github.com/twinforces/zte. Anyone can copy it. There is no product to sell to people who like the old machine.</td>
+            </tr>
+            <tr>
+              <td class="cost">$0 extra hardware</td>
+              <td>Kitchen Epson for AirPrint + AirScan. Letter paper. Hands still shuffle. No vendor tabulator as ground truth.</td>
+            </tr>
+            <tr>
+              <td class="cost">Laptop time</td>
+              <td>
+                64 Python harness files with red-team fixtures. C++ / Go / Rust occupancy binaries.
+                FastAPI CQRS for registration, capture, counting, audit.
+                DuckDB working set. Fabric 2.5.16 native lab (Crypto Fairy plumbing, not the public offer).
+                OpenSearch bulletin + Grafana timers. GELF. Redis Streams port (pytest never boots Redis).
+                eSCL, TWAIN Direct, and IPP Scan camera twins. gRPC second binding.
+                Web ACK board and official console.
+              </td>
+            </tr>
+            <tr>
+              <td class="cost">Already owned ops</td>
+              <td>
+                grafana-relay (metricsd-shaped accumulator + tattle, MIT) so cron jobs that quit still get a one-minute flush.
+                That is textbook-warehouse muscle, not election magic.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="not-yet">
+        <h2>We have not done this yet</h2>
+        <p class="lede">
+          Honest leftover list. Organized by what it would cost to finish, not by how exciting the slide is.
+        </p>
+        <table>
+          <thead>
+            <tr><th>Cost</th><th>Not done</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cost">$0 (time)</td>
+              <td>
+                Native Swift iOS and Kotlin Android ACK apps. Demo is web-only on purpose.
+                Richer canary personal view (linkable by design; ordinary voters never get it).
+                Live Redis consumer groups in pytest-free production wiring.
+                Verify PIV signatures instead of a seat dropdown.
+                Mail / UOCAVA / FWAB as the same buckets, later.
+                grpc-gateway so a browser can speak the second binding without a proxy of our own.
+              </td>
+            </tr>
+            <tr>
+              <td class="cost">Hundreds of dollars</td>
+              <td>
+                Apple Developer + App Store. Google Play. APNs and FCM so official alerts leave the laptop.
+                Those are paid vendor accounts, not missing architecture.
+              </td>
+            </tr>
+            <tr>
+              <td class="cost">Cloud bill (optional)</td>
+              <td>
+                Hosted Redis, OpenSearch, Graylog, Tempo if a county will not run Compose or native binaries.
+                The software already has Null drivers so Docker is not required to look at a dashboard on a laptop.
+              </td>
+            </tr>
+            <tr>
+              <td class="cost">County money</td>
+              <td>
+                Real FIPS 201 PIV cards. A 6–12 bin physical collator instead of the simulator.
+                Sheet-fed 300 dpi scanners at every precinct. Observers, seals, dual custody — that is people, not a SKU.
+              </td>
+            </tr>
+            <tr>
+              <td class="cost">Cannot buy</td>
+              <td>
+                A legislature to set the freeze cutoff. A government decision to mulligan.
+                Arresting a decoy-emoji shirt. Saving an election if one office owns paper, observers, and the door.
+                Those fail in real life, not in a unit test.
+              </td>
+            </tr>
+            <tr>
+              <td class="cost">$20M (refused)</td>
+              <td>
+                Hire a product org, wait for half the protocols to be invented, spend two years,
+                then sell “change” to customers who profit from the old count.
+                That is the 2020 path. We did not take it.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="red-team">
+        <h2>Try to break it</h2>
+        <p class="lede">
+          The catalog is in the repo:
+          <a href="https://github.com/twinforces/zte/blob/main/docs/RED_TEAM.md">docs/RED_TEAM.md</a>.
+          Load the baseline in Grok and ask “what if” all day.
+          Taking out one signal is DETECTED if the other two still show it.
+          FAILURE is only when nothing is left to see.
+          If you find an actual failure that is not already in that table, that is a bug, and I will fix it.
+        </p>
+        <ul class="tight">
+          <li>Silent mass soft-delete of a last-name cohort — DETECTED (frequencies).</li>
+          <li>One of three counters flips occupancy — DETECTED (no silent average).</li>
+          <li>Clerk-pasted RLA CVR — DETECTED (comparison reads occupancy, not the clerk body).</li>
+          <li>Lookalike emoji shirt — FAILURE in real life (statute), DETECTED at ballot design.</li>
+          <li>One office owns production, custody, and observers — FAILURE in real life. Software cannot invent a door.</li>
+        </ul>
+        <p class="lede">
+          Kitchen stills of print → platen scan → counter preview:
+          <a href="https://x.com/GrumpyTechBro/status/2133315893736448461">X photos</a>.
+          Lay-person article:
+          <a href="https://x.com/GrumpyTechBro/status/2124923462309527722">X article</a>.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
