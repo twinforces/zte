@@ -8,7 +8,7 @@
 
 **How:** `docs/demo/implementation.html` `#did`.
 
-**Hash:** pending
+**Hash:** `866d098e2c4ae65a733fc70712a786b4195e7bda`
 
 ## Why this was necessary (active)
 
