@@ -11,9 +11,10 @@ mTLS is Crypto Fairy plumbing (who may talk). If the library skips signature ver
 - Valid local handshake must succeed.
 - Tampered leaf signature must fail Go `crypto/tls`.
 - When `openssl` is installed, `openssl verify` must fail the same cert.
+- **C2SP Wycheproof** JSON (vendored) through Go `crypto/ecdsa` / `crypto/rsa` and `openssl dgst -verify`. `valid` must pass; `invalid` must fail.
 
 JSON `@type` `ZTE.SslPlatform`. Exit 1 when `ok` is false. Operator note: [ssl-platform.md](../ops/ssl-platform.md).
 
 ## What this is not
 
-Not NSA’s missing public suite (use [Wycheproof](https://github.com/google/wycheproof) in library CI). Not FIPS as a handshake test. Not store honesty. Not three checkers in three languages.
+Not compiling BoringSSL’s runner or OpenSSL’s own unit tests. Their **vectors** run on **this** `crypto/tls` and `libssl`. Not FIPS as a handshake test. Not store honesty. Not three checkers in three languages.

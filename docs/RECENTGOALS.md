@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Wycheproof on the host TLS libraries (active)
+
+**What:** C2SP Wycheproof vectors through this host’s Go crypto and OpenSSL, plus the tamper handshake.
+
+**Why:** Paranoia is a feature. Our one flipped byte is not the public suite.
+
+**How:** `testdata/wycheproof/`; [ops/ssl-platform.md](ops/ssl-platform.md); [31](architecture/31-ssl-platform.md).
+
+**Hash:** pending
+
 ## Platform TLS reject-invalid (active)
 
 **What:** Operator note plus `zte-ssl-platform`: valid handshake works; tampered signature fails.

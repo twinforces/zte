@@ -32,6 +32,24 @@ func TestValidHandshakeAndReject(t *testing.T) {
 	}
 }
 
+func TestWycheproofRejectsInvalid(t *testing.T) {
+	rep := runWycheproof("")
+	if !rep.OK {
+		t.Fatalf("Go Wycheproof failed: %+v", rep)
+	}
+	if len(rep.Suites) != 2 {
+		t.Fatalf("suites: %d", len(rep.Suites))
+	}
+	for _, s := range rep.Suites {
+		if s.Go.ValidOK == 0 || s.Go.InvalidRejected == 0 {
+			t.Fatalf("%s empty: %+v", s.File, s.Go)
+		}
+		if len(s.Go.InvalidAccepted) != 0 {
+			t.Fatalf("%s accepted invalid %v", s.File, s.Go.InvalidAccepted)
+		}
+	}
+}
+
 func TestCreateCertParses(t *testing.T) {
 	k, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {

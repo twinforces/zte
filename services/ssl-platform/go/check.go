@@ -20,17 +20,18 @@ import (
 
 // Report is the operator JSON. Happy-path TLS is not enough.
 type Report struct {
-	Type    string         `json:"@type"`
-	OK      bool           `json:"ok"`
-	GoTLS   GoTLS          `json:"go_tls"`
-	OpenSSL *OpenSSLReport `json:"openssl"`
-	Note    string         `json:"note"`
+	Type       string           `json:"@type"`
+	OK         bool             `json:"ok"`
+	GoTLS      GoTLS            `json:"go_tls"`
+	OpenSSL    *OpenSSLReport   `json:"openssl"`
+	Wycheproof WycheproofReport `json:"wycheproof"`
+	Note       string           `json:"note"`
 }
 
 type GoTLS struct {
-	ValidHandshake            bool   `json:"valid_handshake"`
-	InvalidSignatureRejected  bool   `json:"invalid_signature_rejected"`
-	InvalidSignatureError     string `json:"invalid_signature_error,omitempty"`
+	ValidHandshake           bool   `json:"valid_handshake"`
+	InvalidSignatureRejected bool   `json:"invalid_signature_rejected"`
+	InvalidSignatureError    string `json:"invalid_signature_error,omitempty"`
 }
 
 type OpenSSLReport struct {
@@ -43,7 +44,7 @@ type OpenSSLReport struct {
 func run() (Report, error) {
 	rep := Report{
 		Type: "ZTE.SslPlatform",
-		Note: "Invalid signatures must fail. A completed handshake is not this test. FIPS CAVP is not this test.",
+		Note: "Invalid signatures must fail. A completed handshake is not this test. FIPS CAVP is not this test. Wycheproof is other people's vectors on this host.",
 	}
 
 	caKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
@@ -93,7 +94,14 @@ func run() (Report, error) {
 	}
 
 	rep.OpenSSL = probeOpenSSL(caDER, badDER)
-	rep.OK = rep.GoTLS.ValidHandshake && rep.GoTLS.InvalidSignatureRejected
+	ossl := ""
+	if rep.OpenSSL != nil && rep.OpenSSL.Present {
+		if p, err := exec.LookPath("openssl"); err == nil {
+			ossl = p
+		}
+	}
+	rep.Wycheproof = runWycheproof(ossl)
+	rep.OK = rep.GoTLS.ValidHandshake && rep.GoTLS.InvalidSignatureRejected && rep.Wycheproof.OK
 	if rep.OpenSSL.Present && !rep.OpenSSL.InvalidSignatureRejected {
 		rep.OK = false
 	}

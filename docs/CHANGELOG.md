@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Wycheproof on the host TLS libraries
+
+**What:** `zte-ssl-platform` runs C2SP Wycheproof ECDSA P-256 and RSA-2048 SHA-256 vectors through this box’s Go `crypto` and `openssl dgst -verify`.
+
+**Why:** Our tamper test is one byte. Other people’s invalid-must-fail suite is the rest of the class.
+
+**How:** vendored `testdata/wycheproof/` (Apache-2.0); [ops/ssl-platform.md](ops/ssl-platform.md); `pytest tests/harness/test_ssl_platform.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Platform TLS reject-invalid
 
 **What:** Operator note to run a host check that invalid TLS signatures fail. Go `zte-ssl-platform` plus optional `openssl verify`.
