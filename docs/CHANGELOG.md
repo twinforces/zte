@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Counting HTTP in Go
+
+**What:** Occupancy agreement, occupancy wires, virtual shuffle, and mulligan CQRS HTTP run in Go. Python FastAPI stays the harness.
+
+**Why:** Python is not the right language for a network service that has to sit under load.
+
+**How:** `services/counting/http-go/`; `pytest tests/harness/test_counting_http_go.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Occupancy agreement and shuffle in C++ Go Rust
 
 **What:** Independent C++ / Go / Rust CLIs match Python occupancy agreement (no average) and virtual shuffle order plus hash.

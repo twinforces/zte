@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Counting HTTP in Go (active)
+
+**What:** Load-bearing counting CQRS HTTP is Go.
+
+**Why:** Python is the harness, not the process under election-night load.
+
+**How:** `services/counting/http-go/`; `pytest tests/harness/test_counting_http_go.py`.
+
+**Hash:** pending
+
 ## Occupancy agreement and shuffle in C++ Go Rust (active)
 
 **What:** Agreement and virtual shuffle exist in C++, Go, and Rust as well as Python.

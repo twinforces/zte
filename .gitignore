@@ -79,3 +79,6 @@ services/counting/agree/rust/target/
 services/counting/shuffle/cpp/build/
 services/counting/shuffle/go/build/
 services/counting/shuffle/rust/target/
+
+# Go counting HTTP
+services/counting/http-go/build/

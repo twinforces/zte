@@ -13,7 +13,7 @@ Practical Mac-runnable first implementations: Python, Go, Rust, C++ (Apple clang
 1. **C++** as LCD for SHA-256 of **stored file bytes** and selection-region geometry. Not JPEG decode, not PNG decode, not mark classification. Scanner JPEG becomes PNG in capture. Bit-identical hashing is of the stored object, not a shared rasterizer.
 2. **Go**
 3. **Rust**
-4. **Python** (harness, Playwright, synthetic data, Jepsen-style driver tests, and the first registration service if that gets tests green on a laptop).
+4. **Python** (harness, Playwright, synthetic data, Jepsen-style driver tests). Not the language for a network service that has to sit under load.
 5. **JavaScript** (web React + Tailwind View and ViewModel).
 
 **Swift** for iOS View. **Kotlin** for Android View.
@@ -25,6 +25,8 @@ A second implementation of the same driver in another language is a feature. It 
 Independent codebases, in order: **C++**, **Go**, **Rust**. They consume the same published image set and emit NIST CVR + ERR hashes. They may call a **shared C++ LCD** only for hashing stored files and rectangle math if that LCD contains **no mark classification and no image codec**. Classification stays inside each counter. JPEG from a platen is capture’s problem. Additional counters in other languages are welcome if they pass the public suite.
 
 Occupancy CLIs: C++, Go, and Rust under `services/counters/`. They emit `ZTE.WireBallot` bits, not CVR yet. Shared LCD: `services/counters/lcd/` SHA-256 of stored file bytes and packed-gray rectangle copy. `pytest tests/harness/test_lcd_sha256.py`.
+
+Counting CQRS HTTP under load is Go (`services/counting/http-go/`). Python FastAPI stays the harness copy. `pytest tests/harness/test_counting_http_go.py`.
 
 ## Mobile
 
