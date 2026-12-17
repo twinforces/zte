@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `docs/demo/implementation.html`; GitHub Pages.
 
-**Hash:** pending
+**Hash:** `b507ae7f8816e814f586339b66a2d51bf838b73f`
 
 ## 2026-12-16 — gRPC CQRS binding omits id meters
 
