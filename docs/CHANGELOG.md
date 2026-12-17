@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Redis Streams bus omits payload meters
+
+**What:** `RedisBusDriver` XADDs `{"json": payload}` onto the three `zte:` streams. `from_env` is Null without `ZTE_REDIS_URL` or without the redis package. Pytest injects a fake client. Meters stay `publish.BusDriver`. Payload ids and the URL host are not tags.
+
+**Why:** Fan-out needs a live Streams impl without handlers importing Redis. Pytest must not boot Redis.
+
+**How:** `bus.from_env`; `pytest tests/harness/test_bus.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — TWAIN Direct imaging omits device-id meters
 
 **What:** `TwainDirectImagingDriver` pulls PNG over HTTPS JSON (`/privet/info`, session create/start/close). `ScanNext` `source=twain`. Totals are forbidden. Meters stay `emit_image.ImagingDriver` / `capabilities.ImagingDriver`. Device ids are not tags.

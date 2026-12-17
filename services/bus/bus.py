@@ -1,11 +1,13 @@
 """BusDriver: Redis Streams fan-out. Not the ledger. Not CQRS.
 
-Default is Null. Pytest uses Memory. Live Redis is later.
+Default is Null. Pytest uses Memory. Live Redis is ZTE_REDIS_URL.
 Handlers must not import a Redis client.
 """
 
 from __future__ import annotations
 
+import json
+import os
 from typing import Any, Protocol
 
 STREAMS = frozenset(
@@ -34,6 +36,30 @@ class NullBusDriver:
         _require_stream(stream)
         if not isinstance(payload, dict):
             raise ValueError("payload must be an object")
+
+
+class RedisBusDriver:
+    """Live Redis Streams. Pytest injects a fake client. Handlers never import redis."""
+
+    def __init__(self, url: str, client: Any | None = None) -> None:
+        self.url = url
+        self._client = client
+
+    def _redis(self) -> Any:
+        if self._client is None:
+            import redis  # type: ignore
+
+            self._client = redis.Redis.from_url(self.url)
+        return self._client
+
+    def publish(self, stream: str, payload: dict) -> None:
+        _require_stream(stream)
+        if not isinstance(payload, dict):
+            raise ValueError("payload must be an object")
+        self._redis().xadd(
+            stream,
+            {"json": json.dumps(payload, separators=(",", ":"))},
+        )
 
 
 class MemoryBusDriver:
@@ -77,3 +103,15 @@ def fanout(bus: BusDriver, stream: str, payload: dict) -> None:
         bus.publish(stream, payload)
     except Exception:
         return
+
+
+def from_env() -> BusDriver:
+    """Unset ZTE_REDIS_URL stays Null. Missing redis package stays Null."""
+    url = os.environ.get("ZTE_REDIS_URL", "").strip()
+    if not url:
+        return NullBusDriver()
+    try:
+        import redis  # noqa: F401
+    except Exception:
+        return NullBusDriver()
+    return RedisBusDriver(url)

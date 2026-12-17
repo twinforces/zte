@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Redis Streams bus omits payload meters (active)
+
+**What:** Live Redis Streams is an injected client. Unset URL stays Null.
+
+**Why:** Pytest never boots Redis. Counties already run Redis.
+
+**How:** `ZTE_REDIS_URL`; `pytest tests/harness/test_bus.py`.
+
+**Hash:** pending
+
 ## TWAIN Direct imaging omits device-id meters (active)
 
 **What:** Capture can pull a page from TWAIN Direct JSON without putting the device id on the meter.

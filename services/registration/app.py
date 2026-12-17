@@ -59,7 +59,7 @@ from oracle import NullOracleDriver, observe_oracle
 _BUS = Path(__file__).resolve().parents[1] / "bus"
 if str(_BUS) not in sys.path:
     sys.path.insert(0, str(_BUS))
-from bus import NullBusDriver, fanout, observe_bus
+from bus import NullBusDriver, fanout, from_env as bus_from_env, observe_bus
 from layout import (
     layout_ballot,
     layout_style,
@@ -2102,9 +2102,13 @@ def runtime_app() -> FastAPI:
             fabric_gateway=gw,
             print_driver=default_print_driver(),
             bulletin=bulletin,
+            bus_driver=bus_from_env(),
         )
     return create_app(
-        db_path, print_driver=default_print_driver(), bulletin=bulletin
+        db_path,
+        print_driver=default_print_driver(),
+        bulletin=bulletin,
+        bus_driver=bus_from_env(),
     )
 
 

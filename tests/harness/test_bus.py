@@ -7,7 +7,9 @@ from bus import (
     MemoryBusDriver,
     NullBusDriver,
     ObservedBusDriver,
+    RedisBusDriver,
     fanout,
+    from_env,
     observe_bus,
 )
 
@@ -73,5 +75,63 @@ def test_observed_publish_error_omits_payload() -> None:
     assert "publish.BusDriver.error" in names
     blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
     assert "set-secret" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+
+
+def test_from_env_without_url_is_null(monkeypatch) -> None:
+    monkeypatch.delenv("ZTE_REDIS_URL", raising=False)
+    assert isinstance(from_env(), NullBusDriver)
+
+
+def test_redis_xadd_payload_ids_are_not_meters() -> None:
+    class _Fake:
+        def __init__(self) -> None:
+            self.adds: list[tuple[str, dict]] = []
+
+        def xadd(self, stream: str, fields: dict) -> None:
+            self.adds.append((stream, dict(fields)))
+
+    obs = MemoryObservabilityDriver()
+    fake = _Fake()
+    inner = RedisBusDriver("redis://secret-host:6379/0", client=fake)
+    drv = observe_bus(inner, obs)
+    drv.publish("zte:counter-jobs", {"kind": "count", "image_set_id": "set-secret"})
+    assert fake.adds[0][0] == "zte:counter-jobs"
+    assert "set-secret" in fake.adds[0][1]["json"]
+    names = [c["name"] for c in obs.counts]
+    assert names == ["publish.BusDriver"]
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-secret" not in blob
+    assert "secret-host" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+
+
+def test_from_env_without_url_is_null(monkeypatch) -> None:
+    monkeypatch.delenv("ZTE_REDIS_URL", raising=False)
+    assert isinstance(from_env(), NullBusDriver)
+
+
+def test_redis_xadd_payload_ids_are_not_meters() -> None:
+    class _Fake:
+        def __init__(self) -> None:
+            self.adds: list[tuple[str, dict]] = []
+
+        def xadd(self, stream: str, fields: dict) -> None:
+            self.adds.append((stream, dict(fields)))
+
+    obs = MemoryObservabilityDriver()
+    fake = _Fake()
+    inner = RedisBusDriver("redis://secret-host:6379/0", client=fake)
+    drv = observe_bus(inner, obs)
+    drv.publish("zte:counter-jobs", {"kind": "count", "image_set_id": "set-secret"})
+    assert fake.adds[0][0] == "zte:counter-jobs"
+    assert "set-secret" in fake.adds[0][1]["json"]
+    names = [c["name"] for c in obs.counts]
+    assert names == ["publish.BusDriver"]
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-secret" not in blob
+    assert "secret-host" not in blob
     for c in obs.counts:
         assert "id" not in c["tags"]
