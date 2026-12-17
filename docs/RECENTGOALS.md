@@ -8,7 +8,7 @@
 
 **How:** `services/counting/agree/`; `services/counting/shuffle/`; polyglot pytest.
 
-**Hash:** pending
+**Hash:** `939da744fd9b98691ecf07e46ab54324417eeec8`
 
 ## We-did is a subsystem outline (active)
 

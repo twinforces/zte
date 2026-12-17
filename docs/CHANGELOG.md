@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/counting/agree/`; `services/counting/shuffle/`; `pytest tests/harness/test_agree_polyglot.py tests/harness/test_shuffle_polyglot.py`.
 
-**Hash:** pending
+**Hash:** `939da744fd9b98691ecf07e46ab54324417eeec8`
 
 ## 2026-12-16 — We-did is a subsystem outline
 
