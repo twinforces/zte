@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/capture/twain.py`; `pytest tests/harness/test_capture_twain.py`.
 
-**Hash:** pending
+**Hash:** `e48b1eb49143743163ab92328e837e53a0adfb18`
 
 ## 2026-12-16 — PublishImages counter-jobs omit set-id meters
 
