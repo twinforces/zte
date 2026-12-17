@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — We-did is one argument
+
+**What:** Public we-did is ledger, paper split from count, and an open day. Interview asides are out.
+
+**Why:** A list of private reasons is not the main point.
+
+**How:** `docs/demo/implementation.html` `#did`; `docs/demo/grok-me-implementation.md`.
+
+**Hash:** pending
+
 ## 2026-12-16 — We-did is why we built it
 
 **What:** Public we-did restated from the interview reasons: future-facing, zero trust, ledger-as-money, detection into prosecution, canaries because total secrecy was over-specified. Not a verbatim quote sheet.

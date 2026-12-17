@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## We-did is one argument (active)
+
+**What:** We-did is the public point, not the interview.
+
+**Why:** Non-sequiturs are not a review.
+
+**How:** `docs/demo/implementation.html` `#did`.
+
+**Hash:** pending
+
 ## We-did is why we built it (active)
 
 **What:** Public we-did is the reasons, in original prose.
