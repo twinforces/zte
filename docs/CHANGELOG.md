@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `fanout`; `pytest tests/harness/test_canary_claim.py`.
 
-**Hash:** pending
+**Hash:** `4bf0fdf2cf38e95d6d1970e88dcd329829befb84`
 
 ## 2026-12-16 — PublishImages bus omits set id
 
