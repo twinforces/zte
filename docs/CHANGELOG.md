@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — New-machine doctor and bootstrap
+
+**What:** `scripts/doctor.sh` names missing toolchains. `scripts/bootstrap.sh` venv, native builds, TLS check, pytest. Fabric is `--with-fabric`.
+
+**Why:** A clone is not a lab. Do not hide a missing clang++ or rustls behind Compose.
+
+**How:** [ops/bootstrap.md](ops/bootstrap.md).
+
+**Hash:** pending
+
 ## 2026-12-17 — rustls platform TLS check
 
 **What:** `zte-ssl-platform` runs a rustls/ring sibling: tamper handshake plus the same Wycheproof files. Python remains OpenSSL.

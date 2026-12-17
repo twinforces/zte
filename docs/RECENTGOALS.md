@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## New-machine doctor and bootstrap (active)
+
+**What:** Doctor names missing compilers. Bootstrap builds the suite and runs the TLS check plus pytest.
+
+**Why:** From-scratch on a new box must fail loud, not skip.
+
+**How:** `scripts/doctor.sh`; `scripts/bootstrap.sh`; [ops/bootstrap.md](ops/bootstrap.md).
+
+**Hash:** pending
+
 ## rustls platform TLS check (active)
 
 **What:** rustls/ring reject-invalid + Wycheproof, orchestrated by `zte-ssl-platform`. Python is OpenSSL.
