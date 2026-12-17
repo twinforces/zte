@@ -8,7 +8,7 @@
 
 **How:** `services/audit/http-{go,rust}/`; leftover handlers on counting/capture/registration natives; pytest native suites.
 
-**Hash:** pending
+**Hash:** `10ac61454e6de15a19474e0d99d5a63c26710820`
 
 ## Voter-list and scanning HTTP in Go and Rust (active)
 

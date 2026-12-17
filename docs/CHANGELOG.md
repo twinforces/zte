@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/audit/http-{go,rust}/`; counting `writein.go`; capture `CommitImagePair`/`PublishImages`; registration `canary.go` plus Rust leftovers. `pytest tests/harness/test_audit_http_native.py tests/harness/test_counting_http_go.py tests/harness/test_capture_http_native.py tests/harness/test_registration_http_native.py`.
 
-**Hash:** pending
+**Hash:** `10ac61454e6de15a19474e0d99d5a63c26710820`
 
 ## 2026-12-17 — Voter-list and scanning HTTP in Go and Rust
 
