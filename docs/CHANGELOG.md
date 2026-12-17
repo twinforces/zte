@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/counting/http-go/`; `pytest tests/harness/test_counting_http_go.py`.
 
-**Hash:** pending
+**Hash:** `4796c0a6f8a6d9efbee4255c38c8be8712db7429`
 
 ## 2026-12-16 — Occupancy agreement and shuffle in C++ Go Rust
 
