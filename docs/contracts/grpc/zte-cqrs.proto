@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package zte.cqrs;
+
+// Second binding of the same CQRS names. JSON/NIST documents stay canonical.
+// json_body is compact JSON. If a type cannot round-trip that JSON, this proto is wrong.
+// Do not put command names on the RPC. Do not put ids on the RPC.
+
+service Cqrs {
+  rpc Command (CommandRequest) returns (CommandReply);
+  rpc Query (QueryRequest) returns (QueryReply);
+}
+
+message CommandRequest {
+  string name = 1;
+  string json_body = 2;
+  string actor_key_id = 3;
+  string idempotency_key = 4;
+}
+
+message CommandReply {
+  int32 http_status = 1;
+  string json_body = 2;
+}
+
+message QueryRequest {
+  string name = 1;
+  string id = 2;
+  string actor_key_id = 3;
+  string precinct_id = 4;
+}
+
+message QueryReply {
+  int32 http_status = 1;
+  string json_body = 2;
+}

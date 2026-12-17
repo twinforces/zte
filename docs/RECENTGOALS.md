@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## gRPC CQRS binding omits id meters (active)
+
+**What:** gRPC is a second binding of the same JSON documents. Meters keep REST op names.
+
+**Why:** Ids do not belong on RPC names. Browsers still speak JSON.
+
+**How:** `services/cqrs-grpc`; `pytest tests/harness/test_cqrs_grpc.py`.
+
+**Hash:** pending
+
 ## IPP Scan imaging omits device-id meters (active)
 
 **What:** Capture can pull a page from IPP Scan without putting the device id on the meter.

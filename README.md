@@ -27,7 +27,7 @@ Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_par
 - Languages (first copies): C++ LCD, Go, Rust, Python, JavaScript; Swift on iOS; Kotlin on Android. Triple counters start C++, Go, Rust.
 - Web: React + Tailwind. Mobile: Swift iOS, Kotlin Android. No React Native. No Flutter.
 - Local non-ledger DB: DuckDB (embedded file). Public bulletin board / search: OpenSearch (includes last-name and first-name frequencies). Ledger is Fabric, not SQL.
-- Async bus: Redis Streams. CQRS: REST+JSON required; gRPC optional later.
+- Async bus: Redis Streams. CQRS: REST+JSON required; gRPC optional second binding (`docs/contracts/grpc/zte-cqrs.proto`).
 - License: MIT.
 - Endorsement: 3-of-5; withholding is an attack. Canaries: precinct hourly envelope; page-id after commit.
 - File identity: [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of bytes.

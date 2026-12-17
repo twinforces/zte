@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — gRPC CQRS binding omits id meters
+
+**What:** Optional gRPC `Command` / `Query` RPCs forward to FastAPI. Election documents stay compact JSON in `json_body`. RPC names are not ops and not ids. Meters stay `command.{Op}` / `query.{Op}`.
+
+**Why:** Polyglot counters need stubs. Proto must not become a private dialect. A series per voter hides the office-wide rate.
+
+**How:** `docs/contracts/grpc/zte-cqrs.proto`; `pytest tests/harness/test_cqrs_grpc.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — IPP Scan imaging omits device-id meters
 
 **What:** `IppScanImagingDriver` pulls PNG over IPP (`Get-Printer-Attributes`, `Create-Job`, `Get-Next-Document-Data`, `Cancel-Job`). `ScanNext` `source=ipp`. Totals are forbidden. Device `application/ipp` is not CQRS. Meters stay `emit_image.ImagingDriver` / `capabilities.ImagingDriver`. Device ids are not tags.

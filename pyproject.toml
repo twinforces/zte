@@ -21,6 +21,7 @@ pythonpath = [
     "services/bus",
     "services/counting",
     "services/audit",
+    "services/cqrs-grpc",
     "tests/harness",
 ]
 testpaths = ["tests/harness"]
