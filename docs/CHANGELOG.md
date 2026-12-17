@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Why this was necessary
+
+**What:** Public section retitled. Five-role rule out. Intelligence Community link, money-grade books (Pacioli 1494), scan/count split, yard-sign audit, freeze as existing plus a transparent USG list.
+
+**Why:** The page is why the software had to exist, not a seat inventory.
+
+**How:** `docs/demo/implementation.html` `#did`; `docs/demo/grok-me-implementation.md`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Zero trust is cybersecurity’s
 
 **What:** Public copy names cybersecurity as the source of “do not trust the operator.” It is not an unexplained civic slogan.

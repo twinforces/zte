@@ -28,25 +28,21 @@ https://twinforces.github.io/zte/implementation.html
 7. **Run election** — Door, paper, processed sheets. Canaries after image commit. Test ballots everyone subtracts.
 8. **Process ballots** — Virtual shuffle, triple occupancy, NIST hashes, RLA against paper. Software detects; people act.
 
-### We did this
+### Why this was necessary
 
 People cannot agree to a government if they cannot see that the votes were counted honestly. In cybersecurity, you do not trust the operator. You check. This uses that rule on the election office.
 
-Finding the cheat is the point. Today nobody can see inside election day. When software names a cheat, people can still act while the paper ballots are in the room. If the public can watch paper ballots become a number, a dishonest office cannot hide in that step. Software does not get to decide a cheat was too small to care about.
+The Intelligence Community agreed. Their files say an adversary who has voter-registration data can change it so people, or whole groups of people, never get to vote. [White House fact sheet, July 2026](https://www.whitehouse.gov/releases/2026/07/the-white-house-government-transparency-task-force-fact-sheet/) (from the [election-integrity drop](https://www.whitehouse.gov/election-integrity/)).
 
-The voter list is kept like money: who changed it, what they changed, when, with their name on it. You do not erase a bad line. You write a new line that reverses it. If that line is wrong, you write another. Quietly dropping people whose last names look alike, with no way to undo it, is the failure this exists to make loud the same day.
+We should track votes and voters with as much care as we track money. Venetian merchants were already writing every change in ink and accounting for it. Luca Pacioli put that method in print in 1494. You do not erase a line. You write a new one that explains it.
 
-Five roles must agree: the government, the parties, a civic seat, and an auditor. One person cannot rewrite the voter list.
+Transparency matters because today a voter has to take on faith that they are still on the list. Anyone should be able to see how many people are on it, how many were removed, and whether a whole group of names vanished.
 
-Anyone can see how many people are on the list, how many were removed, and how often first and last names appear, so a whole group cannot vanish unnoticed. An ordinary voter gets “we received your ballot,” not a list of their marks a boss could buy. Names that look alike on the ballot get a published symbol so they are not confused.
+Scanning and counting used to be one black box. Split them and you have two jobs you can audit on their own: a pile of paper into photographs, and those photographs into marks. How big each job is does not matter.
 
-The paper ballot is the record. Scanning turns a pile of paper into photographs. Counting turns those photographs into marks. Those are two small jobs. Any camera that takes a picture can do the first. Any counting program can do the second. Several contests fit on one letter-size page. The scanners and counting programs sit at the county office. A sheet may go through upside-down. Ink outside the bubbles is noticed.
+Secrecy and auditing look like they fight. They do not need 100 percent secrecy. Yard signs and precinct captains already exist. Use them as part of the check, so turning paper into a number is not owned by one office.
 
-Two photographs have to agree on marked versus empty. Three counting programs have to say the same thing after that. You cannot average yes, yes, and no. Handwritten names are cut out of the photo for people to read later.
-
-Hiding every ballot forever was more secrecy than the count needed. A few volunteer voters can later point to one published photograph of a ballot, so turning paper into a number is no longer owned by one office. Precincts with no internet still get paper envelopes of those volunteer slips each hour. Known test ballots, marked in public, are a second check even if nobody volunteers.
-
-The voter list stops changing before election day. Dead and ineligible names on a list that still changes are how you never finish cleaning it. You publish a cutoff, tell people who were removed, and let the living cast a ballot that is held until they prove they belong, then put them back on. People through the door, paper in the box, and photographs taken have to match while the box is still in the room, because “the total went up faster than anyone fed the scanner” is a claim you should be able to check. Scanners and counting programs only speed the work. If you throw away the paper because you already photographed it, you threw away the record.
+Freezing the voter list before election day already happens. The leftover problem is mostly the dead, not the ineligible living; there are about ten times as many dead names as illegal ones. Offices avoid the federal death and move lists because they do not want a living person to show up after the list says they are dead — the Tom Sawyer problem. If those lists are public, and a living person can see the mistake, cast a held ballot, and get put back on, offices will use the lists.
 
 Cool because the parts are ordinary: letter paper, a printer, scanners that already exist, a signed record book, a license that lets any company build a piece. The safety has to live in the rules of the process, because computers get hacked. There is no magic.
 

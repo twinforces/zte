@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Why this was necessary (active)
+
+**What:** The public section is why the work was necessary.
+
+**Why:** Five seats are not a universal rule. The IC drop, money, and freeze are.
+
+**How:** `docs/demo/implementation.html` `#did`.
+
+**Hash:** pending
+
 ## Zero trust is cybersecurity’s (active)
 
 **What:** We-did attributes the no-trust rule to cybersecurity.
