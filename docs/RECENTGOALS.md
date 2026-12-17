@@ -8,7 +8,7 @@
 
 **How:** `services/cqrs-grpc`; `pytest tests/harness/test_cqrs_grpc.py`.
 
-**Hash:** pending
+**Hash:** `ad2550f518d73a824b22f010baf2780991453840`
 
 ## IPP Scan imaging omits device-id meters (active)
 

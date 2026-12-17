@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `docs/contracts/grpc/zte-cqrs.proto`; `pytest tests/harness/test_cqrs_grpc.py`.
 
-**Hash:** pending
+**Hash:** `ad2550f518d73a824b22f010baf2780991453840`
 
 ## 2026-12-16 — IPP Scan imaging omits device-id meters
 
