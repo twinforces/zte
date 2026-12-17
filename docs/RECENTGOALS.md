@@ -8,7 +8,7 @@
 
 **How:** `docs/demo/implementation.html` `#did`.
 
-**Hash:** pending
+**Hash:** `eef9c263695170c77af0e97f2a20c34c78b4ed9b`
 
 ## We-did is one argument (active)
 
