@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — LoadCanaryEnvelope bus omits precinct
+
+**What:** Successful `LoadCanaryEnvelope` fans out `zte:canary-tokens`. Payload is `{kind: hour, stuffed}`. Precinct and slip ids are not in the payload or meters. Meters stay `publish.BusDriver`. Bus failure does not unwind the envelope insert.
+
+**Why:** Hourly token rate needs a job without importing Redis. A series per precinct hides the office-wide rate.
+
+**How:** `fanout`; `pytest tests/harness/test_canary_claim.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — PublishImages bus omits set id
 
 **What:** Successful `PublishImages` fans out `zte:image-set-ready`. Meters stay `publish.BusDriver`. Set ids are not tags. Bus failure does not unwind the bulletin publish.

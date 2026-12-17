@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## LoadCanaryEnvelope bus omits precinct (active)
+
+**What:** Registration fans out canary-tokens without putting precinct or slip ids on the meter.
+
+**Why:** Fan-out is not CQRS and not Redis in pytest.
+
+**How:** `create_app(bus_driver=)`; `pytest tests/harness/test_canary_claim.py`.
+
+**Hash:** pending
+
 ## PublishImages bus omits set id (active)
 
 **What:** Capture fans out image-set-ready without putting the set id on the meter.

@@ -56,6 +56,10 @@ _ORACLE = Path(__file__).resolve().parents[1] / "oracle"
 if str(_ORACLE) not in sys.path:
     sys.path.insert(0, str(_ORACLE))
 from oracle import NullOracleDriver, observe_oracle
+_BUS = Path(__file__).resolve().parents[1] / "bus"
+if str(_BUS) not in sys.path:
+    sys.path.insert(0, str(_BUS))
+from bus import NullBusDriver, fanout, observe_bus
 from layout import (
     layout_ballot,
     layout_style,
@@ -131,6 +135,7 @@ def create_app(
     log: Any | None = None,
     notification_driver: Any | None = None,
     oracle_driver: Any | None = None,
+    bus_driver: Any | None = None,
 ) -> FastAPI:
     """Harness passes db_path only (DuckDB fake). Uvicorn uses runtime_app()."""
     obs = observability if observability is not None else obs_from_env()
@@ -154,12 +159,15 @@ def create_app(
     notify = observe_notify(notify, obs)
     oracle = oracle_driver or NullOracleDriver()
     oracle = observe_oracle(oracle, obs)
+    bus = bus_driver or NullBusDriver()
+    bus = observe_bus(bus, obs)
     app = FastAPI(title="ZTE registration")
     app.state.ledger = ledger
     app.state.print_driver = printer
     app.state.bulletin = board
     app.state.notification = notify
     app.state.oracle = oracle
+    app.state.bus = bus
     app.state.observability = obs
     app.state.log = logsink
     app.add_middleware(
@@ -193,6 +201,7 @@ def create_app(
             "bulletin": type(board).__name__,
             "notification": type(getattr(notify, "inner", notify)).__name__,
             "oracle": type(getattr(oracle, "inner", oracle)).__name__,
+            "bus": type(getattr(bus, "inner", bus)).__name__,
             "observability": type(obs).__name__,
         }
 
@@ -586,7 +595,7 @@ def create_app(
             )
 
         if name == "LoadCanaryEnvelope":
-            return _load_canary_envelope(ledger, body, idem)
+            return _load_canary_envelope(ledger, bus, body, idem)
         if name == "RecordCanaryClaim":
             return _record_canary_claim(ledger, body, idem)
         if name == "RevealCanary":
@@ -1079,7 +1088,9 @@ def _propose(
     }
 
 
-def _load_canary_envelope(ledger: Ledger, body: dict, idem: str | None) -> Any:
+def _load_canary_envelope(
+    ledger: Ledger, bus: Any, body: dict, idem: str | None
+) -> Any:
     precinct = body.get("precinct_id")
     hour = body.get("hour_window_start")
     slips = body.get("slip_ids") or []
@@ -1123,6 +1134,7 @@ def _load_canary_envelope(ledger: Ledger, body: dict, idem: str | None) -> Any:
     )
     if idem:
         ledger.remember_idempotency(idem, tx)
+    fanout(bus, "zte:canary-tokens", {"kind": "hour", "stuffed": n})
     return _ok_cmd(tx, {"stuffed": n, "remaining": n})
 
 

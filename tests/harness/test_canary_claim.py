@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from app import create_app
 from canary import checksum_id
 from http_helpers import cmd
+from bus import MemoryBusDriver
 from observability import MemoryObservabilityDriver
 from uuidv7 import uuidv7
 
@@ -62,6 +63,60 @@ def test_record_canary_claim_command_meter_omits_bind() -> None:
     for c in obs.counts:
         assert "path" not in c["tags"]
         assert "id" not in c["tags"]
+
+
+def test_load_canary_envelope_bus_omits_precinct() -> None:
+    obs = MemoryObservabilityDriver()
+    inner = MemoryBusDriver()
+    client = TestClient(
+        create_app(":memory:", observability=obs, bus_driver=inner)
+    )
+    slips = [uuidv7(), uuidv7()]
+    r = cmd(
+        client,
+        "LoadCanaryEnvelope",
+        "gov",
+        {
+            "precinct_id": "p-secret",
+            "hour_window_start": HOUR,
+            "slip_ids": slips,
+        },
+    )
+    assert r.status_code == 200, r.text
+    assert inner.messages[-1]["stream"] == "zte:canary-tokens"
+    assert inner.messages[-1]["payload"]["kind"] == "hour"
+    assert "p-secret" not in str(inner.messages[-1]["payload"])
+    assert slips[0] not in str(inner.messages[-1]["payload"])
+    names = [c["name"] for c in obs.counts]
+    assert "publish.BusDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "p-secret" not in blob
+    assert slips[0] not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+    h = TestClient(create_app(":memory:")).get("/health").json()
+    assert h["bus"] == "NullBusDriver"
+
+
+def test_load_canary_envelope_bus_failure_does_not_unwind() -> None:
+    class _Boom:
+        def publish(self, stream: str, payload: dict) -> None:
+            raise RuntimeError("bus down")
+
+    client = TestClient(create_app(":memory:", bus_driver=_Boom()))
+    slips = [uuidv7(), uuidv7()]
+    r = cmd(
+        client,
+        "LoadCanaryEnvelope",
+        "gov",
+        {
+            "precinct_id": "p-secret",
+            "hour_window_start": HOUR,
+            "slip_ids": slips,
+        },
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["stuffed"] == 2
 
 
 def test_canary_envelope_status_query_meter_omits_precinct() -> None:
