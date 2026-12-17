@@ -1,4 +1,4 @@
-"""C++ LCD hashes stored file bytes and copies a rectangle. It does not classify marks."""
+"""Boring Image Rectangles hashes stored file bytes and copies a rectangle. It does not classify marks."""
 
 from __future__ import annotations
 
@@ -10,23 +10,23 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-LCD = ROOT / "services" / "counters" / "lcd"
-BIN = LCD / "build" / "zte-lcd"
-SRC = LCD / "lcd.cpp"
+BIR = ROOT / "services" / "counters" / "boring-image-rectangles"
+BIN = BIR / "build" / "zte-boring-rects"
+SRC = BIR / "rects.cpp"
 
 
 def _ensure_binary() -> Path:
     if shutil.which("clang++") is None:
         pytest.skip("clang++ missing")
     if (not BIN.is_file()) or SRC.stat().st_mtime > BIN.stat().st_mtime:
-        subprocess.run(["/bin/sh", str(LCD / "build.sh")], check=True, cwd=ROOT)
+        subprocess.run(["/bin/sh", str(BIR / "build.sh")], check=True, cwd=ROOT)
     assert BIN.is_file()
     return BIN
 
 
-def test_lcd_sha256_matches_hashlib(tmp_path: Path) -> None:
+def test_sha256_matches_hashlib(tmp_path: Path) -> None:
     path = tmp_path / "blob.bin"
-    path.write_bytes(b"zte-lcd-fixture\n" + bytes(range(64)))
+    path.write_bytes(b"zte-boring-rects-fixture\n" + bytes(range(64)))
     expect = hashlib.sha256(path.read_bytes()).hexdigest()
     bin_path = _ensure_binary()
     out = subprocess.check_output([str(bin_path), "--sha256", str(path)], text=True)
@@ -39,7 +39,7 @@ def test_lcd_sha256_matches_hashlib(tmp_path: Path) -> None:
     assert "#include <jpeglib" not in low
 
 
-def test_lcd_copy_rect_writes_pgm(tmp_path: Path) -> None:
+def test_copy_rect_writes_pgm(tmp_path: Path) -> None:
     raster = bytes(range(12))
     path = tmp_path / "gray.bin"
     path.write_bytes(raster)

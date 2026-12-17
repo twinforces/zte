@@ -14,7 +14,7 @@ Each implementation consumes published images (canonical ordinary, full canary/t
 - [ERR](https://doi.org/10.6028/NIST.SP.1500-100r2)-shaped contest aggregates
 - Hash of the per-ballot interpretation log
 
-Independent stacks: **C++**, **Go**, **Rust**. Shared C++ LCD is allowed for [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of stored file bytes and selection-region geometry only. Mark classification and JPEG decode must not live in a shared library. The public validation suite is the ballot-subsystem image set keyed by wire ballot. Public ordinary input is the **canonical** image; auditors may rerun against originals when checking a substitution.
+Independent stacks: **C++**, **Go**, **Rust**. Boring Image Rectangles (C++) is allowed for [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of stored file bytes and selection-region geometry only. Mark classification and JPEG decode must not live in a shared library. The public validation suite is the ballot-subsystem image set keyed by wire ballot. Public ordinary input is the **canonical** image; auditors may rerun against originals when checking a substitution.
 
 **Occupancy copies:** C++ counts luma &lt; 128 in the inner-half oval. Go averages darkness in a 0.6-radius ellipse. Rust takes median darkness after a 7 px shrink. None of those is `wire_read.region_fill`. Overvotes stay as bits. Vote-for-1 is inside each binary when geometry carries `vote_for`: most-filled above threshold wins; tie epsilon is half the knob. Missing `vote_for` stays occupancy. `pytest tests/harness/test_{cpp,go,rust}_counter.py tests/harness/test_vote_for_one.py`.
 

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Boring Image Rectangles (active)
+
+**What:** Shared C++ file SHA-256 and rectangle copy, not called LCD.
+
+**Why:** LCD was a bad name.
+
+**How:** `services/counters/boring-image-rectangles/`; `pytest tests/harness/test_boring_image_rectangles.py`.
+
+**Hash:** pending
+
 ## FastAPI original prototype; Fabric behind LedgerDriver (active)
 
 **What:** FastAPI is the original prototype. Fabric is a `LedgerDriver` plug in the test harness.
@@ -910,13 +920,13 @@
 
 **Hash:** `e60abfe3ba1f6001c898be7116060c54a6f6c39a`
 
-## LCD does not decode JPEG (active)
+## Boring Image Rectangles does not decode JPEG (active)
 
-**What:** LCD has no image codec.
+**What:** Boring Image Rectangles has no image codec.
 
 **Why:** Stored PNG bytes are the object. Decode is not geometry.
 
-**How:** `lcd.cpp`; `pytest tests/harness/test_lcd_sha256.py`.
+**How:** `rects.cpp`; `pytest tests/harness/test_boring_image_rectangles.py`.
 
 **Hash:** `bdb634569f35fd8933866884dae90cebe6d15f51`
 
@@ -1550,13 +1560,13 @@
 
 **Hash:** `390eb2e129f3c1ab3f8b9b9ddb534bf3c1dd6161`
 
-## C++ LCD copy-rect (active)
+## Boring Image Rectangles copy-rect (active)
 
-**What:** LCD copies a packed grayscale rectangle. Occupancy classifiers stay in each counter.
+**What:** Boring Image Rectangles copies a packed grayscale rectangle. Occupancy classifiers stay in each counter.
 
 **Why:** A shared oval library would be one bug in three costumes.
 
-**How:** `zte-lcd --copy-rect`; `pytest tests/harness/test_lcd_sha256.py`.
+**How:** `zte-boring-rects --copy-rect`; `pytest tests/harness/test_boring_image_rectangles.py`.
 
 **Hash:** `355f40fa7b47f27c7e98ac757c95122690fccb2d`
 
@@ -1580,13 +1590,13 @@
 
 **Hash:** `03d37e7630cf5c44cc831d1a824fa44d03a1c54d`
 
-## C++ LCD file SHA-256 (active)
+## Boring Image Rectangles file SHA-256 (active)
 
-**What:** LCD hashes stored bytes. Occupancy classifiers stay in each counter.
+**What:** Boring Image Rectangles hashes stored bytes. Occupancy classifiers stay in each counter.
 
 **Why:** A shared mark library would be one bug in three costumes.
 
-**How:** `zte-lcd --sha256`; `pytest tests/harness/test_lcd_sha256.py`.
+**How:** `zte-boring-rects --sha256`; `pytest tests/harness/test_boring_image_rectangles.py`.
 
 **Hash:** `baad74ab16fe434738be6618c082137f9e018408`
 

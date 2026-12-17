@@ -12,7 +12,7 @@ Three independent interpretations of the same public images. One vendor binary i
 
 **Forbidden:** reading the permissioned roll to "help" interpret ordinary ballots; linking voter ids to ordinary CVRs.
 
-**Occupancy slice:** PNG + geometry JSON in; `ZTE.WireBallot` marks out. C++, Go, and Rust binaries. Classification stays inside each binary, not a shared LCD. The LCD does not decode JPEG.
+**Occupancy slice:** PNG + geometry JSON in; `ZTE.WireBallot` marks out. C++, Go, and Rust binaries. Classification stays inside each binary, not Boring Image Rectangles. That library does not decode JPEG.
 
 **NIST slice:** occupancy bits → `CVR.CastVoteRecordReport` + ERR-shaped contest totals → SHA-256 in `ZTE.CounterReport`. Frozen timestamp. No voter ids.
 

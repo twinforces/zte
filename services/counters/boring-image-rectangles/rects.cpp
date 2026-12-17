@@ -1,6 +1,6 @@
-// Shared C++ LCD: SHA-256 of stored file bytes, and copy of a packed
-// grayscale rectangle. No mark classification. No JPEG decode. Counters
-// must not call this to decide mark/no-mark or to rasterize a camera.
+// Boring Image Rectangles: SHA-256 of stored file bytes, and copy of a
+// packed grayscale rectangle. No mark classification. No JPEG decode.
+// Counters must not call this to decide mark/no-mark or to rasterize a camera.
 
 #include <CommonCrypto/CommonDigest.h>
 
@@ -86,8 +86,8 @@ int main(int argc, char** argv) {
       copy_rect(bytes, width, x, y, w, h);
       return 0;
     }
-    std::cerr << "usage: zte-lcd --sha256 PATH\n"
-              << "       zte-lcd --copy-rect PATH WIDTH X Y W H\n";
+    std::cerr << "usage: zte-boring-rects --sha256 PATH\n"
+              << "       zte-boring-rects --copy-rect PATH WIDTH X Y W H\n";
     return 2;
   } catch (const std::exception& e) {
     std::cerr << e.what() << "\n";

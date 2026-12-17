@@ -24,7 +24,7 @@ Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_par
 ## Locked executive defaults
 
 - Test harnesses: Python (Playwright bindings allowed). Many implementations of each component; protocols language-independent.
-- Languages (first copies): C++ LCD, Go, Rust, Python, JavaScript; Swift on iOS; Kotlin on Android. Triple counters start C++, Go, Rust.
+- Languages (first copies): C++ Boring Image Rectangles, Go, Rust, Python, JavaScript; Swift on iOS; Kotlin on Android. Triple counters start C++, Go, Rust.
 - Web: React + Tailwind. Mobile: Swift iOS, Kotlin Android. No React Native. No Flutter.
 - Local non-ledger DB: DuckDB (embedded file). Public bulletin board / search: OpenSearch (includes last-name and first-name frequencies). Ledger is Fabric, not SQL.
 - Async bus: Redis Streams. CQRS: REST+JSON required; gRPC optional second binding (`docs/contracts/grpc/zte-cqrs.proto`).

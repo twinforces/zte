@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Boring Image Rectangles (was LCD)
+
+**What:** The shared C++ hash + rectangle copy is named Boring Image Rectangles. `zte-boring-rects` replaces `zte-lcd`.
+
+**Why:** LCD was a bad name. This library is boring on purpose: file SHA-256 and packed-gray boxes, not a display and not a classifier.
+
+**How:** `services/counters/boring-image-rectangles/`; `pytest tests/harness/test_boring_image_rectangles.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — FastAPI is original prototype; Fabric is a LedgerDriver plug
 
 **What:** FastAPI `app.py` files are labeled original prototype / pytest host. Fabric stays behind `LedgerDriver` as a test/harness client of a pluggable ink port.
