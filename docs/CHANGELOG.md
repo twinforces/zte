@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `docs/demo/implementation.html`.
 
-**Hash:** pending
+**Hash:** `4e4a6b188d01e874454854231b186fc104f02839`
 
 ## 2026-12-16 — Implementation gallery in election order
 

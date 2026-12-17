@@ -8,7 +8,7 @@
 
 **How:** `docs/demo/implementation.html` `#did`.
 
-**Hash:** pending
+**Hash:** `4e4a6b188d01e874454854231b186fc104f02839`
 
 ## Implementation gallery in election order (active)
 
