@@ -204,6 +204,36 @@
         }
       }
     },
+    "ZTE.HardwareKeyRevocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "key_id", "revoked_by", "revoked_at", "reason"],
+      "properties": {
+        "@type": { "const": "ZTE.HardwareKeyRevocation" },
+        "key_id": { "type": "string" },
+        "seat_id": { "type": "string" },
+        "revoked_by": { "type": "string" },
+        "revoked_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "reason": { "type": "string", "minLength": 1 },
+        "last_key_for_seat": { "type": "boolean" },
+        "already": { "type": "boolean" }
+      }
+    },
+    "ZTE.HardwareKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "key_id", "seat_id", "valid"],
+      "properties": {
+        "@type": { "const": "ZTE.HardwareKey" },
+        "key_id": { "type": "string" },
+        "seat_id": { "type": "string" },
+        "valid": { "type": "boolean" },
+        "enrolled_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "revoked_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "revoked_by": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    },
     "ZTE.CounterReport": {
       "type": "object",
       "additionalProperties": false,

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RevokeHardwareKey (active)
+
+**What:** Immediate attributed PIV revoke. Official `HardwareKey` query.
+
+**Why:** Stolen card must stop signing. Last key for a seat is freeze-shaped, still applied.
+
+**How:** `RevokeHardwareKey`; Go/Rust/Python; [25-auth-piv.md](architecture/25-auth-piv.md).
+
+**Hash:** pending
+
 ## Command×PIV meters and store-drift auditor (active)
 
 **What:** Command `by_actor` plus Go journal-vs-store auditor and operator tattle practices.

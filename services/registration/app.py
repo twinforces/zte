@@ -282,6 +282,7 @@ def create_app(
             "EndorsePending",
             "PublishRollCutoff",
             "EnrollHardwareKey",
+            "RevokeHardwareKey",
             "FinishPasskeyRegister",
             "DefineContest",
             "DefineOption",
@@ -380,12 +381,19 @@ def create_app(
             )
 
         if name == "EnrollHardwareKey":
-            # Slice 1: seats already exist; this records the PIV-shaped fact.
+            kid = (body.get("key_id") or "").strip()
+            if not kid:
+                return _err("missing_field", "body.key_id required", 400)
+            try:
+                ledger.enroll_key(kid, seat)
+            except KeyError:
+                return _err("duplicate_key", "key_id already enrolled or revoked", 409)
             tx = ledger.append_fact(
                 "ZTE.HardwareKeyEnrollment",
                 {
                     "@type": "ZTE.HardwareKeyEnrollment",
-                    "key_id": body.get("key_id") or actor,
+                    "key_id": kid,
+                    "seat_id": seat,
                     "role": body.get("role") or "official",
                     "enrolled_at": utc_now(),
                     "attestation": body.get("attestation")
@@ -395,6 +403,39 @@ def create_app(
             if idem:
                 ledger.remember_idempotency(idem, tx)
             return _ok_cmd(tx)
+
+        if name == "RevokeHardwareKey":
+            kid = (body.get("key_id") or "").strip()
+            reason = (body.get("reason") or "").strip()
+            if not kid:
+                return _err("missing_field", "body.key_id required", 400)
+            if not reason:
+                return _err("missing_field", "body.reason required", 400)
+            try:
+                info = ledger.revoke_key(kid, actor, reason)
+            except KeyError:
+                return _err("unknown_key", "key_id is not enrolled", 404)
+            tx = ledger.append_fact(
+                "ZTE.HardwareKeyRevocation",
+                {
+                    "@type": "ZTE.HardwareKeyRevocation",
+                    "key_id": kid,
+                    "seat_id": info["seat_id"],
+                    "revoked_by": actor,
+                    "revoked_at": utc_now(),
+                    "reason": reason,
+                    "last_key_for_seat": info["last_key_for_seat"],
+                    "already": info["already"],
+                },
+            )
+            if idem:
+                ledger.remember_idempotency(idem, tx)
+            extra = {
+                "key_id": kid,
+                "last_key_for_seat": info["last_key_for_seat"],
+                "already": info["already"],
+            }
+            return _ok_cmd(tx, extra)
 
         if name == "PublishRollCutoff":
             cutoff_at = body.get("cutoff_at")
@@ -701,6 +742,27 @@ def create_app(
                 "body": {
                     "@type": "VRI.VoterRecordsResponse",
                     "alive": bool(oracle.alive(id)),
+                },
+            }
+        if name == "HardwareKey":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            if not id:
+                return _err("missing_id", "query id is the key_id", 400)
+            row = ledger.key_row(id)
+            if row is None:
+                return _err("unknown_key", id, 404)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.HardwareKey",
+                    "key_id": row[0],
+                    "seat_id": row[1],
+                    "valid": bool(row[2]),
+                    "enrolled_at": row[3],
+                    "revoked_at": row[4],
+                    "revoked_by": row[5],
+                    "reason": row[6],
                 },
             }
         if name == "OfficialVoterRecord":

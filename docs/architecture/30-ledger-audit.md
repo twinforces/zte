@@ -4,7 +4,7 @@
 
 Fabric world state is a cache. ZTE HTTP only sees **commands**. A poke to the store, or a stolen PIV looping `SetVoterStatus`, never looks like an error_rate page unless we count **who issued the command** and independently **replay the journal**.
 
-Crypto is a black box. Revocation is the password change. mTLS (with real cert checks) is who may talk, not who may mark you dead.
+Crypto is a black box. `RevokeHardwareKey` is the password change. mTLS (with real cert checks) is who may talk, not who may mark you dead.
 
 ## What we build
 

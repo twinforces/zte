@@ -16,6 +16,7 @@ Use **[FIPS 201-3](https://doi.org/10.6028/NIST.FIPS.201-3)** Personal Identity 
 - Ballot **issue** signatures (QR authenticity) are the same class of key later. The harness currently uses in-process Ed25519 (`IssueBallotSheet`) labeled PLACEHOLDER, not PIV.
 - Unlock: PIN or biometric on the token. Software never sees the raw private key.
 - Roles: official, auditor, observer as ledger facts (`ZTE.HardwareKeyEnrollment`). Enrollment is 3-of-5, not a clerk with a USB pile.
+- **Revoke is the password change.** `RevokeHardwareKey` immediately sets that `key_id` `valid=false` (attribution required). The ledger list is what ZTE honors; a federal CRL is extra. Stolen card: seconds. Last remaining key for a seat is still revoked (`last_key_for_seat`); that is a freeze-shaped event, public, not a silent SQL update. There is no hard-delete of keys. `GET /queries/HardwareKey?id=` is official-only.
 
 ## Placeholder: platform passkeys (phone keys sites push)
 

@@ -31,8 +31,13 @@ struct CanaryEnv {
     remaining: usize,
 }
 
+struct HwKey {
+    seat: String,
+    valid: bool,
+}
+
 struct Ledger {
-    seats: HashMap<String, String>,
+    keys: HashMap<String, HwKey>,
     proposals: HashMap<String, Proposal>,
     voters: HashMap<String, Voter>,
     frozen: HashMap<String, Voter>,
@@ -83,13 +88,31 @@ fn uuidv7() -> String {
     format!("0190{:012x}{:016x}", ms & 0xffffffffffff, ms.wrapping_mul(7919))
 }
 
+fn seat_of(l: &Ledger, key: &str) -> String {
+    l.keys
+        .get(key)
+        .filter(|k| k.valid)
+        .map(|k| k.seat.clone())
+        .unwrap_or_default()
+}
+
+fn live_count(l: &Ledger, seat: &str) -> usize {
+    l.keys.values().filter(|k| k.valid && k.seat == seat).count()
+}
+
 fn new_ledger() -> Ledger {
-    let mut seats = HashMap::new();
+    let mut keys = HashMap::new();
     for s in ["gov", "party-a", "party-b", "civic", "auditor"] {
-        seats.insert(s.to_string(), s.to_string());
+        keys.insert(
+            s.to_string(),
+            HwKey {
+                seat: s.to_string(),
+                valid: true,
+            },
+        );
     }
     Ledger {
-        seats,
+        keys,
         proposals: HashMap::new(),
         voters: HashMap::new(),
         frozen: HashMap::new(),
@@ -253,13 +276,14 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
             return;
         }
     }
-    let seat = l.seats.get(&actor).cloned().unwrap_or_default();
+    let seat = seat_of(&l, &actor);
     if [
         "RegisterVoter",
         "SoftDeleteVoter",
         "EndorsePending",
         "PublishRollCutoff",
         "EnrollHardwareKey",
+        "RevokeHardwareKey",
         "DefineContest",
         "DefineOption",
         "IssueBallotSheet",
@@ -403,7 +427,53 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
             write_json(stream, 200, &out, &[]);
         }
         "EnrollHardwareKey" => {
-            let out = json!({"accepted":true,"ledger_tx_id":uuidv7()});
+            let kid = s(b.get("key_id"));
+            if kid.is_empty() {
+                err(stream, 400, "missing_field", "body.key_id required");
+                return;
+            }
+            if l.keys.contains_key(&kid) {
+                err(stream, 409, "duplicate_key", "key_id already enrolled or revoked");
+                return;
+            }
+            l.keys.insert(
+                kid.clone(),
+                HwKey {
+                    seat: seat.clone(),
+                    valid: true,
+                },
+            );
+            let out = json!({"accepted":true,"ledger_tx_id":uuidv7(),"key_id":kid});
+            if !idem.is_empty() {
+                l.idem.insert(idem, out.clone());
+            }
+            write_json(stream, 200, &out, &[]);
+        }
+        "RevokeHardwareKey" => {
+            let kid = s(b.get("key_id"));
+            let reason = s(b.get("reason"));
+            if kid.is_empty() {
+                err(stream, 400, "missing_field", "body.key_id required");
+                return;
+            }
+            if reason.is_empty() {
+                err(stream, 400, "missing_field", "body.reason required");
+                return;
+            }
+            let Some(cur) = l.keys.get(&kid) else {
+                err(stream, 404, "unknown_key", "key_id is not enrolled");
+                return;
+            };
+            let last = cur.valid && live_count(&l, &cur.seat) == 1;
+            let already = !cur.valid;
+            l.keys.get_mut(&kid).unwrap().valid = false;
+            let out = json!({
+                "accepted":true,"ledger_tx_id":uuidv7(),"key_id":kid,
+                "last_key_for_seat":last,"already":already
+            });
+            if !idem.is_empty() {
+                l.idem.insert(idem, out.clone());
+            }
             write_json(stream, 200, &out, &[]);
         }
         "BeginPasskeyChallenge" => {
@@ -662,9 +732,30 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 &[("Cache-Control", "no-store")],
             );
         }
+        "HardwareKey" => {
+            let actor = actor.unwrap_or_default();
+            if seat_of(&l, &actor).is_empty() {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            let id = q.get("id").cloned().unwrap_or_default();
+            if id.is_empty() {
+                err(stream, 400, "missing_id", "query id is the key_id");
+                return;
+            }
+            match l.keys.get(&id) {
+                Some(k) => write_json(
+                    stream,
+                    200,
+                    &json!({"as_of":as_of,"body":{"@type":"ZTE.HardwareKey","key_id":id,"seat_id":k.seat,"valid":k.valid}}),
+                    &[("Cache-Control", "no-store")],
+                ),
+                None => err(stream, 404, "unknown_key", &id),
+            }
+        }
         "OfficialVoterRecord" => {
             let actor = actor.unwrap_or_default();
-            if !l.seats.contains_key(&actor) {
+            if seat_of(&l, &actor).is_empty() {
                 err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
                 return;
             }
@@ -705,7 +796,7 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
         }
         "ListPendingProposals" => {
             let actor = actor.unwrap_or_default();
-            if !l.seats.contains_key(&actor) {
+            if seat_of(&l, &actor).is_empty() {
                 err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
                 return;
             }
@@ -729,7 +820,7 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
         }
         "ListContests" => {
             let actor = actor.clone().unwrap_or_default();
-            if !l.seats.contains_key(&actor) {
+            if seat_of(&l, &actor).is_empty() {
                 err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
                 return;
             }
@@ -743,7 +834,7 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
         }
         "NextPrintedCode" => {
             let actor = actor.clone().unwrap_or_default();
-            if !l.seats.contains_key(&actor) {
+            if seat_of(&l, &actor).is_empty() {
                 err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
                 return;
             }
@@ -756,7 +847,7 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
         }
         "Eligibility" => {
             let actor = actor.clone().unwrap_or_default();
-            if !l.seats.contains_key(&actor) {
+            if seat_of(&l, &actor).is_empty() {
                 err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
                 return;
             }
@@ -770,7 +861,7 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
         }
         "Aliveness" => {
             let actor = actor.unwrap_or_default();
-            if !l.seats.contains_key(&actor) {
+            if seat_of(&l, &actor).is_empty() {
                 err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
                 return;
             }

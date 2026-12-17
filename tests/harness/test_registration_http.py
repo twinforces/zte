@@ -118,3 +118,35 @@ def test_cutoff_hides_new_from_mirror_not_ledger(client: TestClient) -> None:
         headers={"X-ZTE-Actor-Key-Id": "gov"},
     )
     assert off.status_code == 200
+
+
+def test_revoke_hardware_key_stops_that_piv(client: TestClient) -> None:
+    extra = cmd(client, "EnrollHardwareKey", "gov", {"key_id": "gov-spare", "role": "official"})
+    assert extra.status_code == 200, extra.text
+    gone = cmd(
+        client,
+        "RevokeHardwareKey",
+        "gov",
+        {"key_id": "gov-spare", "reason": "stolen"},
+    )
+    assert gone.status_code == 200
+    assert gone.json()["last_key_for_seat"] is False
+    denied = cmd(client, "EnrollHardwareKey", "gov-spare", {"key_id": "gov-spare-2"})
+    assert denied.status_code == 401
+    listed = client.get(
+        "/queries/HardwareKey",
+        params={"id": "gov-spare"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert listed.status_code == 200
+    assert listed.json()["body"]["valid"] is False
+    last = cmd(
+        client,
+        "RevokeHardwareKey",
+        "gov",
+        {"key_id": "civic", "reason": "stolen civic card"},
+    )
+    assert last.status_code == 200
+    assert last.json()["last_key_for_seat"] is True
+    civic = cmd(client, "EndorsePending", "civic", {"proposal_id": "nope"})
+    assert civic.status_code == 401

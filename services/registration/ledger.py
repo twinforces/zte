@@ -51,6 +51,15 @@ class Ledger:
               label VARCHAR NOT NULL,
               key_id VARCHAR
             );
+            CREATE TABLE IF NOT EXISTS hardware_keys (
+              key_id VARCHAR PRIMARY KEY,
+              seat_id VARCHAR NOT NULL,
+              valid BOOLEAN NOT NULL,
+              enrolled_at VARCHAR NOT NULL,
+              revoked_at VARCHAR,
+              revoked_by VARCHAR,
+              reason VARCHAR
+            );
             CREATE TABLE IF NOT EXISTS proposals (
               id VARCHAR PRIMARY KEY,
               command_name VARCHAR NOT NULL,
@@ -177,6 +186,7 @@ class Ledger:
         )
         self.ballot_issue_key = None
         self.fabric = None
+        now = utc_now()
         for seat_id, label in BOOTSTRAP_SEATS:
             self.con.execute(
                 """
@@ -185,6 +195,14 @@ class Ledger:
                 WHERE NOT EXISTS (SELECT 1 FROM seats WHERE seat_id = ?)
                 """,
                 [seat_id, label, seat_id, seat_id],
+            )
+            self.con.execute(
+                """
+                INSERT INTO hardware_keys (key_id, seat_id, valid, enrolled_at)
+                SELECT ?, ?, TRUE, ?
+                WHERE NOT EXISTS (SELECT 1 FROM hardware_keys WHERE key_id = ?)
+                """,
+                [seat_id, seat_id, now, seat_id],
             )
 
     def attach_fabric(self, driver: object) -> None:
@@ -235,9 +253,58 @@ class Ledger:
         if not key_id:
             return None
         row = self.con.execute(
-            "SELECT seat_id FROM seats WHERE key_id = ?", [key_id]
+            "SELECT seat_id FROM hardware_keys WHERE key_id = ? AND valid = TRUE",
+            [key_id],
         ).fetchone()
         return row[0] if row else None
+
+    def enroll_key(self, key_id: str, seat_id: str) -> None:
+        row = self.con.execute(
+            "SELECT key_id FROM hardware_keys WHERE key_id = ?", [key_id]
+        ).fetchone()
+        if row:
+            raise KeyError("duplicate_key")
+        self.con.execute(
+            """
+            INSERT INTO hardware_keys (key_id, seat_id, valid, enrolled_at)
+            VALUES (?, ?, TRUE, ?)
+            """,
+            [key_id, seat_id, utc_now()],
+        )
+
+    def live_key_count(self, seat_id: str) -> int:
+        row = self.con.execute(
+            "SELECT COUNT(*)::INTEGER FROM hardware_keys WHERE seat_id = ? AND valid = TRUE",
+            [seat_id],
+        ).fetchone()
+        return int(row[0]) if row else 0
+
+    def key_row(self, key_id: str) -> tuple | None:
+        return self.con.execute(
+            """
+            SELECT key_id, seat_id, valid, enrolled_at, revoked_at, revoked_by, reason
+            FROM hardware_keys WHERE key_id = ?
+            """,
+            [key_id],
+        ).fetchone()
+
+    def revoke_key(self, key_id: str, by: str, reason: str) -> dict:
+        row = self.key_row(key_id)
+        if row is None:
+            raise KeyError("unknown_key")
+        seat_id = row[1]
+        already = not bool(row[2])
+        last = (not already) and self.live_key_count(seat_id) == 1
+        if not already:
+            self.con.execute(
+                """
+                UPDATE hardware_keys
+                SET valid = FALSE, revoked_at = ?, revoked_by = ?, reason = ?
+                WHERE key_id = ?
+                """,
+                [utc_now(), by, reason, key_id],
+            )
+        return {"seat_id": seat_id, "already": already, "last_key_for_seat": last}
 
     def cutoff_at(self) -> str | None:
         row = self.con.execute("SELECT cutoff_at FROM cutoff WHERE id = 1").fetchone()

@@ -186,3 +186,26 @@ def test_canary_bind_matches_python(reg: str) -> None:
     assert claim.status_code == 200, claim.text
     expect = hashlib.sha256(b"ZTE.CanaryBind\n" + b"secret-c" + b"U-CANARY-1").hexdigest()
     assert claim.json()["bind_sha256"] == expect
+
+
+def test_revoke_hardware_key_stops_that_piv(reg: str) -> None:
+    extra = _cmd(reg, "EnrollHardwareKey", "gov", {"key_id": "gov-spare", "role": "official"})
+    assert extra.status_code == 200, extra.text
+    gone = _cmd(reg, "RevokeHardwareKey", "gov", {"key_id": "gov-spare", "reason": "stolen"})
+    assert gone.status_code == 200, gone.text
+    assert gone.json()["last_key_for_seat"] is False
+    denied = _cmd(reg, "EnrollHardwareKey", "gov-spare", {"key_id": "gov-spare-2"})
+    assert denied.status_code == 401
+    listed = httpx.get(
+        f"{reg}/queries/HardwareKey",
+        params={"id": "gov-spare"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    )
+    assert listed.status_code == 200
+    assert listed.json()["body"]["valid"] is False
+    last = _cmd(reg, "RevokeHardwareKey", "gov", {"key_id": "civic", "reason": "stolen civic card"})
+    assert last.status_code == 200
+    assert last.json()["last_key_for_seat"] is True
+    civic = _cmd(reg, "EndorsePending", "civic", {"proposal_id": "nope"})
+    assert civic.status_code == 401

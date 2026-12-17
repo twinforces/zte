@@ -80,7 +80,7 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 	seat := s.ledger.seatFor(actor)
 	needsSeat := map[string]bool{
 		"RegisterVoter": true, "SoftDeleteVoter": true, "EndorsePending": true, "PublishRollCutoff": true,
-		"EnrollHardwareKey": true, "DefineContest": true, "DefineOption": true, "IssueBallotSheet": true,
+		"EnrollHardwareKey": true, "RevokeHardwareKey": true, "DefineContest": true, "DefineOption": true, "IssueBallotSheet": true,
 		"LoadCanaryEnvelope": true, "NoteImageCommitment": true,
 	}
 	if needsSeat[name] && seat == "" {
@@ -140,8 +140,49 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		}
 		writeJSON(w, http.StatusOK, out)
 	case "EnrollHardwareKey":
+		kid := str(env.Body["key_id"])
+		if kid == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "body.key_id required")
+			return
+		}
+		if _, ok := s.ledger.keys[kid]; ok {
+			errJSON(w, http.StatusConflict, "duplicate_key", "key_id already enrolled or revoked")
+			return
+		}
+		s.ledger.keys[kid] = &hwKey{Seat: seat, Valid: true}
 		tx := uuidv7()
-		out := map[string]any{"accepted": true, "ledger_tx_id": tx}
+		out := map[string]any{"accepted": true, "ledger_tx_id": tx, "key_id": kid}
+		if idem != "" {
+			s.ledger.idem[idem] = out
+		}
+		writeJSON(w, http.StatusOK, out)
+	case "RevokeHardwareKey":
+		kid := str(env.Body["key_id"])
+		reason := str(env.Body["reason"])
+		if kid == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "body.key_id required")
+			return
+		}
+		if reason == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "body.reason required")
+			return
+		}
+		k := s.ledger.keys[kid]
+		if k == nil {
+			errJSON(w, http.StatusNotFound, "unknown_key", "key_id is not enrolled")
+			return
+		}
+		last := k.Valid && s.ledger.liveCount(k.Seat) == 1
+		already := !k.Valid
+		k.Valid = false
+		tx := uuidv7()
+		out := map[string]any{
+			"accepted": true, "ledger_tx_id": tx, "key_id": kid,
+			"last_key_for_seat": last, "already": already,
+		}
+		if idem != "" {
+			s.ledger.idem[idem] = out
+		}
 		writeJSON(w, http.StatusOK, out)
 	case "BeginPasskeyChallenge":
 		ch := uuidv7()
@@ -253,6 +294,26 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 			"as_of": asOf,
 			"body": map[string]any{
 				"@type": "ZTE.PersonalViewAck", "kind": kind, "at": v.CreatedAt, "note": note,
+			},
+		})
+	case "HardwareKey":
+		if s.ledger.seatFor(actor) == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		if id == "" {
+			errJSON(w, http.StatusBadRequest, "missing_id", "query id is the key_id")
+			return
+		}
+		k := s.ledger.keys[id]
+		if k == nil {
+			errJSON(w, http.StatusNotFound, "unknown_key", id)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{
+			"as_of": asOf,
+			"body": map[string]any{
+				"@type": "ZTE.HardwareKey", "key_id": id, "seat_id": k.Seat, "valid": k.Valid,
 			},
 		})
 	case "OfficialVoterRecord":

@@ -28,9 +28,15 @@ type proposal struct {
 	Shrink    bool
 }
 
+type hwKey struct {
+	Seat  string
+	Valid bool
+}
+
 type ledger struct {
 	mu       sync.Mutex
 	seats    map[string]string
+	keys     map[string]*hwKey
 	proposals map[string]*proposal
 	voters   map[string]*voter
 	frozen   map[string]*voter
@@ -53,11 +59,14 @@ type canaryEnv struct {
 
 func newLedger() *ledger {
 	seats := map[string]string{}
+	keys := map[string]*hwKey{}
 	for _, s := range bootstrapSeats {
 		seats[s] = s
+		keys[s] = &hwKey{Seat: s, Valid: true}
 	}
 	return &ledger{
 		seats:     seats,
+		keys:      keys,
 		proposals: map[string]*proposal{},
 		voters:    map[string]*voter{},
 		frozen:    map[string]*voter{},
@@ -75,7 +84,21 @@ func (l *ledger) seatFor(key string) string {
 	if key == "" {
 		return ""
 	}
-	return l.seats[key]
+	k := l.keys[key]
+	if k == nil || !k.Valid {
+		return ""
+	}
+	return k.Seat
+}
+
+func (l *ledger) liveCount(seat string) int {
+	n := 0
+	for _, k := range l.keys {
+		if k.Valid && k.Seat == seat {
+			n++
+		}
+	}
+	return n
 }
 
 func (l *ledger) propose(command string, body map[string]any, seat, actor, idem string, shrink bool) map[string]any {

@@ -28,6 +28,7 @@ Outcome labels match the gist: **FAILURE** (no independent signal), **DETECTED**
 | Clerk-supplied RLA CVR wire | DETECTED | Comparison body cannot replace CounterAgreement occupancy |
 | Rewritten OccupancyWires with stale digest | DETECTED | HttpOccupancyDriver rejects wires_sha256 mismatch; `ZTE.OccupancyTamper` publishes and `GET OccupancyTamper` reads it |
 | World-state poke with no command | DETECTED | `zte-ledger-audit` `uncommanded` / mismatch; tattle max 0 |
+| Stolen PIV keeps writing | DETECTED | `RevokeHardwareKey`; that `key_id` is 401; last seat key still revokes |
 | Ghost / deceased voters left active | DETECTED | Tom Sawyer problem: dead-but-active records |
 | Selective scanner under-count | DETECTED | Scanner drops or under-counts one candidate |
 | One of three counters flips occupancy | DETECTED | A single `WireBallot` disagrees; no silent average |

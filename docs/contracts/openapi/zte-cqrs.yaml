@@ -149,6 +149,7 @@ paths:
             type: string
             enum:
               - EnrollHardwareKey
+              - RevokeHardwareKey
               - RegisterVoter
               - SoftDeleteVoter
               - EndorsePending
@@ -230,6 +231,7 @@ paths:
               - PersonalStatus
               - Eligibility
               - Aliveness
+              - HardwareKey
               - OfficialVoterRecord
               - PrecinctMirror
               - PublicAggregates

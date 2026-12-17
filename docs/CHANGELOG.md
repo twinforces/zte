@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — RevokeHardwareKey
+
+**What:** `RevokeHardwareKey` immediately marks an enrolled PIV `valid=false`. Official query `HardwareKey`. Last remaining seat key still revokes (`last_key_for_seat`).
+
+**Why:** PKI without revoke is a password you cannot change. Stolen card in seconds. No hard-delete of keys.
+
+**How:** Python / Go / Rust registration; [25-auth-piv.md](architecture/25-auth-piv.md); `pytest tests/harness/test_registration_http.py tests/harness/test_registration_http_native.py tests/harness/test_openapi_spec.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Command×PIV meters and store-drift auditor
 
 **What:** Command timers nest `by_actor` for enrolled PIV. Go `zte-ledger-audit` diffs command journal vs store. Operator doc: chart, then tattle.
