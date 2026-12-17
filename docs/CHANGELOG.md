@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/counting/http-rust/`; `pytest tests/harness/test_counting_http_go.py`.
 
-**Hash:** pending
+**Hash:** `dbc926f9fe996459acff74389ce38e1728deaba1`
 
 ## 2026-12-17 — Leftover CQRS HTTP in Go and Rust
 

@@ -8,7 +8,7 @@
 
 **How:** `services/counting/http-{go,rust}/`; `pytest tests/harness/test_counting_http_go.py`.
 
-**Hash:** pending
+**Hash:** `dbc926f9fe996459acff74389ce38e1728deaba1`
 
 ## Leftover CQRS HTTP in Go and Rust (active)
 
