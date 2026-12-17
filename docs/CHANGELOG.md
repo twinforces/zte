@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Linux doctor, g++, Fabric tarballs
+
+**What:** Doctor accepts `g++` as well as `clang++` and requires Go 1.23. C++ `build.sh` uses `scripts/cxx.sh`. Fabric fetch pins linux-amd64 and linux-arm64 tarballs (sha256sum or shasum).
+
+**Why:** Linux is already CI and a likely office OS. A Mac-only doctor is a fake bootstrap. Windows is not this lab.
+
+**How:** [ops/bootstrap.md](ops/bootstrap.md); `scripts/doctor.sh`; `infra/fabric/native/fetch.sh`.
+
+**Hash:** pending
+
 ## 2026-12-17 — New-machine doctor and bootstrap
 
 **What:** `scripts/doctor.sh` names missing toolchains. `scripts/bootstrap.sh` venv, native builds, TLS check, pytest. Fabric is `--with-fabric`.

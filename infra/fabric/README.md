@@ -6,7 +6,7 @@
 
 ## Native lab (no Docker)
 
-[native/](native/) downloads `hyperledger-fabric-darwin-arm64-2.5.16.tar.gz`, runs `orderer` + `peer` + chaincode-as-a-service, and serves the JSON gateway `FabricLedgerDriver` already talks to (`http://127.0.0.1:7474`).
+[native/](native/) downloads the pinned Hyperledger Fabric **2.5.16** tarball for this machine (`darwin-arm64`, `darwin-amd64`, `linux-amd64`, or `linux-arm64`), runs `orderer` + `peer` + chaincode-as-a-service, and serves the JSON gateway `FabricLedgerDriver` already talks to (`http://127.0.0.1:7474`).
 
 ```
 ./infra/fabric/native/fetch.sh

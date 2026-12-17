@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Linux doctor, g++, Fabric tarballs (active)
+
+**What:** Darwin and Linux toolchains. `clang++` or `g++`. Pinned Fabric 2.5.16 for four OS-arch pairs.
+
+**Why:** Precinct boxes will not all be Macs. Do not pretend bootstrap is done if C++ and Fabric only work on darwin-arm64.
+
+**How:** `scripts/cxx.sh`; `scripts/doctor.sh`; [ops/bootstrap.md](ops/bootstrap.md).
+
+**Hash:** pending
+
 ## New-machine doctor and bootstrap (active)
 
 **What:** Doctor names missing compilers. Bootstrap builds the suite and runs the TLS check plus pytest.
