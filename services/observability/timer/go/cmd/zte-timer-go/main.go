@@ -11,7 +11,7 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: zte-timer-go quantile <q> <v1,v2,...> | ewma <marks> | meter <path> <method> | error-rate <errors> <entries>")
+		fmt.Fprintln(os.Stderr, "usage: zte-timer-go quantile <q> <v1,v2,...> | ewma <marks> | meter <path> <method> | error-rate <errors> <entries> | actor <id>")
 		os.Exit(2)
 	}
 	switch os.Args[1] {
@@ -36,6 +36,8 @@ func main() {
 		errN, _ := strconv.Atoi(os.Args[2])
 		ent, _ := strconv.Atoi(os.Args[3])
 		fmt.Printf("%g\n", timer.ErrorRate(errN, ent))
+	case "actor":
+		fmt.Println(timer.SanitizeActor(os.Args[2]))
 	default:
 		os.Exit(2)
 	}

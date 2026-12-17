@@ -27,6 +27,7 @@ Outcome labels match the gist: **FAILURE** (no independent signal), **DETECTED**
 | Biased RLA sample | DETECTED | Sample drawn or interpreted to favor one side; `ZTE.RLASampleBias` publishes and `GET RLASampleBias` reads it |
 | Clerk-supplied RLA CVR wire | DETECTED | Comparison body cannot replace CounterAgreement occupancy |
 | Rewritten OccupancyWires with stale digest | DETECTED | HttpOccupancyDriver rejects wires_sha256 mismatch; `ZTE.OccupancyTamper` publishes and `GET OccupancyTamper` reads it |
+| World-state poke with no command | DETECTED | `zte-ledger-audit` `uncommanded` / mismatch; tattle max 0 |
 | Ghost / deceased voters left active | DETECTED | Tom Sawyer problem: dead-but-active records |
 | Selective scanner under-count | DETECTED | Scanner drops or under-counts one candidate |
 | One of three counters flips occupancy | DETECTED | A single `WireBallot` disagrees; no silent average |

@@ -1,0 +1,21 @@
+{
+  "poll": "1m",
+  "repeat_delay": "15m",
+  "webhook": "",
+  "checks": [
+    {
+      "name": "command.SetVoterStatus.PLACEHOLDER",
+      "metric": "marks",
+      "window": "1h",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "store.drift.PLACEHOLDER",
+      "metric": "marks",
+      "window": "15m",
+      "min": 0,
+      "max": 0
+    }
+  ]
+}

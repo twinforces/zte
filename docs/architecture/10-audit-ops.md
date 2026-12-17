@@ -8,7 +8,7 @@ Known attacks already run: [RED_TEAM.md](../RED_TEAM.md). Lookalike **official**
 
 ## Dashboard
 
-Aggregates (ERR), reconciliation (**1 person = 1 successful vote**; door ≈ paper ≈ committed unique `U`; voids and the rest are logs), canary hit rates, provisional rates, last-name and first-name frequencies. Backed by OpenSearch queries, not by trusting a single counter process. Do not reconcile against scanner contest totals; scanners have none. Existing-system ballot accounting (EAC, VVSG 1.1.9 reports, DS200 public count, Hart Verity poll-book recon) is mapped in [29-ballot-reconciliation.md](29-ballot-reconciliation.md).
+Aggregates (ERR), reconciliation (**1 person = 1 successful vote**; door ≈ paper ≈ committed unique `U`; voids and the rest are logs), canary hit rates, provisional rates, last-name and first-name frequencies, **command×PIV** rates. Backed by OpenSearch queries and `GET /metrics` `by_actor`, not by trusting a single counter process or one Fabric world state. [30-ledger-audit.md](30-ledger-audit.md). Do not reconcile against scanner contest totals; scanners have none. Existing-system ballot accounting (EAC, VVSG 1.1.9 reports, DS200 public count, Hart Verity poll-book recon) is mapped in [29-ballot-reconciliation.md](29-ballot-reconciliation.md).
 
 ## RLA
 

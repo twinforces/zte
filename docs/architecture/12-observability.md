@@ -10,7 +10,7 @@ GELF to Graylog for ops. Port is `LogDriver` (`NullLogDriver` default; `GelfLogD
 
 ## Metrics
 
-Dropwizard Timer at every CQRS handler and driver call is composition: a Histogram (decaying reservoir, p95/p99) plus a Meter (`mark`, count, 1/5/15 EWMA). Adding rate is another mark, not a fused Timer type. Each request marks the entry, then `{name}.success` or `{name}.error`. Alert on `error_rate` (errors/entries), not the absolute error count. Meter name is `method.op`. Percentiles interpolate `q*(n-1)` so p95 moves on small samples. The Codahale `q*(n+1)` “p95 is max until 20” behavior is a war story, not the number we chart. Ids stay out of names and tags.
+Dropwizard Timer at every CQRS handler and driver call is composition: a Histogram (decaying reservoir, p95/p99) plus a Meter (`mark`, count, 1/5/15 EWMA). Adding rate is another mark, not a fused Timer type. Each request marks the entry, then `{name}.success` or `{name}.error`. Alert on `error_rate` (errors/entries), not the absolute error count. Meter name is `method.op`. Percentiles interpolate `q*(n-1)` so p95 moves on small samples. The Codahale `q*(n+1)` “p95 is max until 20” behavior is a war story, not the number we chart. Voter, fact, and sheet ids stay out of names and tags. **Command** meters may nest `by_actor` for enrolled PIV `actor_key_id` (hostname-shaped; `X-ZTE-Actor-Key-Id`). Chart that series, then tattle. Store pokes never hit the meter: [30-ledger-audit.md](30-ledger-audit.md).
 
 Go and Rust CQRS HTTP share that Timer (`services/observability/timer/`). `GET /metrics` returns `ZTE.TimerSnapshot`. Python keeps `ObservabilityDriver` for the harness. The Timer is an operational necessity, not optional per language.
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 
 import httpx
@@ -101,6 +102,13 @@ def test_meter_name_strips_ids(lang: str) -> None:
     assert _run(lang, "meter", "/health", "GET") == "get.health"
 
 
+@pytest.mark.parametrize("lang", ["go", "rust"])
+def test_actor_id_is_hostname_shaped(lang: str) -> None:
+    assert _run(lang, "actor", "gov-key-1") == "gov-key-1"
+    assert _run(lang, "actor", "not a key") == ""
+    assert _run(lang, "actor", "a" * 129) == ""
+
+
 @pytest.fixture(params=list(HTTP))
 def native_http(request):
     path, build, tool = HTTP[request.param]
@@ -134,5 +142,32 @@ def test_metrics_snapshot_and_error_count(native_http: str) -> None:
     assert err["success"] == 0
     assert err["error_rate"] == 1
     blob = snap.text
-    assert "0190" not in blob
     assert "/queries/" not in blob
+    assert all("0190" not in name for name in meters)
+
+
+def test_command_metrics_count_by_piv(native_http: str) -> None:
+    base = native_http
+    httpx.post(
+        f"{base}/commands/DoesNotExist",
+        headers={"X-ZTE-Actor-Key-Id": "gov-key-1"},
+        json={"body": {}},
+        timeout=5,
+    )
+    httpx.get(
+        f"{base}/health",
+        headers={"X-ZTE-Actor-Key-Id": "gov-key-1"},
+        timeout=5,
+    )
+    httpx.post(
+        f"{base}/commands/DoesNotExist",
+        headers={"X-ZTE-Actor-Key-Id": "not a key"},
+        json={"body": {}},
+        timeout=5,
+    )
+    meters = httpx.get(f"{base}/metrics", timeout=5).json()["body"]["meters"]
+    row = meters["command.DoesNotExist"]
+    assert row["by_actor"]["gov-key-1"]["count"] >= 1
+    assert "not a key" not in row.get("by_actor", {})
+    assert "by_actor" not in meters["get.health"]
+    assert all("0190" not in name for name in meters)

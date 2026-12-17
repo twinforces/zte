@@ -150,7 +150,8 @@ fn handle(stream: &mut TcpStream, st: &Mutex<Store>, reg: &Arc<zte_timer::Regist
         reg.observe("get.metrics", start.elapsed(), 200);
         return;
     }
-    let _g = zte_timer::Guard::start(Arc::clone(reg), &path, &method);
+    let actor = headers.get("x-zte-actor-key-id").map(|s| s.as_str()).unwrap_or("");
+    let _g = zte_timer::Guard::start(Arc::clone(reg), &path, &method, actor);
     if method == "GET" && path == "/health" {
         let g = st.lock().unwrap();
         write_json(stream, 200, &json!({"ok":true,"service":"audit","runtime":"rust","reports":g.reports.len(),"rla_samples":g.samples.len()}));

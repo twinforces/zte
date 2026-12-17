@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Command×PIV meters and store-drift auditor (active)
+
+**What:** Command `by_actor` plus Go journal-vs-store auditor and operator tattle practices.
+
+**Why:** Count adjustments by card. Detect uncommanded store keys. Chart before paging.
+
+**How:** Timer nest; `zte-ledger-audit`; [30](architecture/30-ledger-audit.md); [ops/ledger-audit.md](ops/ledger-audit.md).
+
+**Hash:** pending
+
 ## Boring Image Rectangles (active)
 
 **What:** Shared C++ file SHA-256 and rectangle copy, not called LCD.

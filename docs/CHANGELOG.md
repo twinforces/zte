@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Command×PIV meters and store-drift auditor
+
+**What:** Command timers nest `by_actor` for enrolled PIV. Go `zte-ledger-audit` diffs command journal vs store. Operator doc: chart, then tattle.
+
+**Why:** Services cannot enforce a CouchDB poke. Alarms need a Grafana level. PKI without revoke is a password you cannot change.
+
+**How:** Go/Rust Timer `by_actor`; `services/ledger-audit/go/`; [30-ledger-audit.md](architecture/30-ledger-audit.md); [ops/ledger-audit.md](ops/ledger-audit.md); `pytest tests/harness/test_timer_polyglot.py tests/harness/test_ledger_audit.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Boring Image Rectangles (was LCD)
 
 **What:** The shared C++ hash + rectangle copy is named Boring Image Rectangles. `zte-boring-rects` replaces `zte-lcd`.

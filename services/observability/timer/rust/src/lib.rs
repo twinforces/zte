@@ -333,6 +333,20 @@ pub struct Snapshot {
     pub m15_rate: f64,
 }
 
+pub fn sanitize_actor(s: &str) -> String {
+    let t = s.trim();
+    if t.is_empty() || t.len() > 128 {
+        return String::new();
+    }
+    if t.chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-')
+    {
+        t.to_string()
+    } else {
+        String::new()
+    }
+}
+
 pub fn meter_name(path: &str, method: &str) -> String {
     let m = if method.is_empty() {
         "get".to_string()
@@ -374,6 +388,7 @@ struct Inner {
     timers: HashMap<String, Timer>,
     success: HashMap<String, Meter>,
     errors: HashMap<String, Meter>,
+    by_actor: HashMap<String, HashMap<String, Meter>>,
 }
 
 impl Registry {
@@ -383,10 +398,14 @@ impl Registry {
                 timers: HashMap::new(),
                 success: HashMap::new(),
                 errors: HashMap::new(),
+                by_actor: HashMap::new(),
             }),
         }
     }
     pub fn observe(&self, name: &str, d: Duration, status: u16) {
+        self.observe_actor(name, d, status, "");
+    }
+    pub fn observe_actor(&self, name: &str, d: Duration, status: u16, actor: &str) {
         let mut g = self.inner.lock().unwrap();
         {
             let t = g.timers.entry(name.to_string()).or_insert_with(Timer::new);
@@ -397,6 +416,17 @@ impl Registry {
         } else {
             g.success.entry(name.to_string()).or_insert_with(Meter::new).mark(1);
         }
+        if name.starts_with("command.") {
+            let a = sanitize_actor(actor);
+            if !a.is_empty() {
+                g.by_actor
+                    .entry(name.to_string())
+                    .or_default()
+                    .entry(a)
+                    .or_insert_with(Meter::new)
+                    .mark(1);
+            }
+        }
     }
     pub fn export(&self) -> Value {
         let mut g = self.inner.lock().unwrap();
@@ -406,16 +436,23 @@ impl Registry {
             let snap = g.timers.get_mut(&name).unwrap().snapshot();
             let err_n = g.errors.get(&name).map(|m| m.count).unwrap_or(0);
             let ok_n = g.success.get(&name).map(|m| m.count).unwrap_or(0);
-            meters.insert(
-                name,
-                json!({
-                    "count":snap.count,"p95":snap.p95,"p99":snap.p99,
-                    "mean_rate":snap.mean_rate,"m1_rate":snap.m1_rate,
-                    "m5_rate":snap.m5_rate,"m15_rate":snap.m15_rate,
-                    "success":ok_n,"error":err_n,
-                    "error_rate":error_rate(err_n, snap.count)
-                }),
-            );
+            let mut row = json!({
+                "count":snap.count,"p95":snap.p95,"p99":snap.p99,
+                "mean_rate":snap.mean_rate,"m1_rate":snap.m1_rate,
+                "m5_rate":snap.m5_rate,"m15_rate":snap.m15_rate,
+                "success":ok_n,"error":err_n,
+                "error_rate":error_rate(err_n, snap.count)
+            });
+            if let Some(inner) = g.by_actor.get(&name) {
+                if !inner.is_empty() {
+                    let mut actors = serde_json::Map::new();
+                    for (k, m) in inner {
+                        actors.insert(k.clone(), json!({"count": m.count, "m1_rate": m.m1_rate()}));
+                    }
+                    row["by_actor"] = Value::Object(actors);
+                }
+            }
+            meters.insert(name, row);
         }
         json!({"body":{"@type":"ZTE.TimerSnapshot","meters":meters}})
     }
@@ -424,15 +461,17 @@ impl Registry {
 pub struct Guard {
     reg: std::sync::Arc<Registry>,
     name: String,
+    actor: String,
     start: Instant,
 }
 
 impl Guard {
-    pub fn start(reg: std::sync::Arc<Registry>, path: &str, method: &str) -> Self {
+    pub fn start(reg: std::sync::Arc<Registry>, path: &str, method: &str, actor: &str) -> Self {
         set_status(200);
         Self {
             reg,
             name: meter_name(path, method),
+            actor: actor.to_string(),
             start: Instant::now(),
         }
     }
@@ -441,6 +480,6 @@ impl Guard {
 impl Drop for Guard {
     fn drop(&mut self) {
         self.reg
-            .observe(&self.name, self.start.elapsed(), last_status());
+            .observe_actor(&self.name, self.start.elapsed(), last_status(), &self.actor);
     }
 }
