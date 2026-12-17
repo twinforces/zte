@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Go load cannon for election-day hot paths (active)
+
+**What:** One Go generator against capture, counting, and registration reads.
+
+**Why:** Those are the live-election loaded pieces. Python is correctness.
+
+**How:** `services/load/go/zte-load`; `pytest tests/harness/test_load_go.py`.
+
+**Hash:** pending
+
 ## Mark success or error; alert on error_rate (active)
 
 **What:** Entry Timer plus success or error Meter. Alert on errors/entries.

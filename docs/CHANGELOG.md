@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Go load cannon for election-day hot paths
+
+**What:** `zte-load` hits counting occupancy triples, capture door/scan, and registration public reads. JSON summary is requests, errors, error_rate, p95, rps. Ids stay off the series.
+
+**Why:** Live heat is scan/commit, three counter reports per set, and roll lookups/reads. Audit is small. Python must not generate the RPS.
+
+**How:** `services/load/go/`; `pytest tests/harness/test_load_go.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Mark success or error; alert on error_rate
 
 **What:** Each CQRS HTTP call marks the entry Timer, then a success or error Meter. Snapshot `error_rate` is errors/entries. Grafana charts the ratio.

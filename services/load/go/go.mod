@@ -1,0 +1,7 @@
+module zte-load
+
+go 1.23
+
+require zte-timer v0.0.0
+
+replace zte-timer => ../../observability/timer/go
