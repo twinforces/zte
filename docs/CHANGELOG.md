@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — We-did in plain words
+
+**What:** Public we-did spells out pile of paper, photographs, marks, volunteer checkers, and a signed voter list. No project shorthand.
+
+**Why:** A stranger cannot guess what “stack” means.
+
+**How:** `docs/demo/implementation.html` `#did`; `docs/demo/grok-me-implementation.md`.
+
+**Hash:** pending
+
 ## 2026-12-16 — We-did Hemingway cut
 
 **What:** Restored the long we-did, then dropped sentences a public reader does not need. Kept the claims. Cut origin stories, leftovers, and asides.

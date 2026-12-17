@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## We-did in plain words (active)
+
+**What:** We-did uses ordinary words a stranger can read.
+
+**Why:** Shorthand fails the man-from-Mars test.
+
+**How:** `docs/demo/implementation.html` `#did`.
+
+**Hash:** pending
+
 ## We-did Hemingway cut (active)
 
 **What:** We-did is the previous copy with unneeded sentences removed.

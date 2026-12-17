@@ -30,25 +30,25 @@ https://twinforces.github.io/zte/implementation.html
 
 ### We did this
 
-Consent of the governed is empty if the count is a secret owned by the counters. Zero trust is the standard. Trust-the-office is not.
+People cannot agree to a government if they cannot see that the votes were counted honestly. Do not trust the election office by default. Check the work.
 
-Detection is the point. Today the day is a black box. Naming the cheat loops people back in while the paper is still in the room. If the public can watch the paper become a number, a dishonest office cannot hide inside that step. Software does not get to decide a cheat was too small to care about.
+Finding the cheat is the point. Today nobody can see inside election day. When software names a cheat, people can still act while the paper ballots are in the room. If the public can watch paper ballots become a number, a dishonest office cannot hide in that step. Software does not get to decide a cheat was too small to care about.
 
-The roll is a ledger, the same idea as money: who, what, when, signed. You do not erase a bad line. You write an adjustment. If that write is wrong, you write another. A silent, irreversible purge of one last-name pattern is the failure this exists to make loud the same day.
+The voter list is kept like money: who changed it, what they changed, when, with their name on it. You do not erase a bad line. You write a new line that reverses it. If that line is wrong, you write another. Quietly dropping people whose last names look alike, with no way to undo it, is the failure this exists to make loud the same day.
 
-Five seats sign: government, parties, civic, and auditor. One person cannot rewrite the roll.
+Five roles must agree: the government, the parties, a civic seat, and an auditor. One person cannot rewrite the voter list.
 
-Public counts and name frequencies let anyone see whether a cohort vanished. Ordinary people get an ACK, not a list of marks, so a boss cannot buy the receipt. Lookalike names on the ballot get an official mark.
+Anyone can see how many people are on the list, how many were removed, and how often first and last names appear, so a whole group cannot vanish unnoticed. An ordinary voter gets “we received your ballot,” not a list of their marks a boss could buy. Names that look alike on the ballot get a published symbol so they are not confused.
 
-Paper is the record. Scanning is stack to image. Counting is image to bits. Two small problems, interchangeable cameras, interchangeable counters. Races share a letter sheet. Scanners and counters live at the county. Sheets may go in upside-down. Extra ink is seen.
+The paper ballot is the record. Scanning turns a pile of paper into photographs. Counting turns those photographs into marks. Those are two small jobs. Any camera that takes a picture can do the first. Any counting program can do the second. Several contests fit on one letter-size page. The scanners and counting programs sit at the county office. A sheet may go through upside-down. Ink outside the bubbles is noticed.
 
-Two pictures agree on mark versus empty. Three counters have to say the same thing after that. You cannot average yes, yes, and no. Write-in boxes are cropped for humans later.
+Two photographs have to agree on marked versus empty. Three counting programs have to say the same thing after that. You cannot average yes, yes, and no. Handwritten names are cut out of the photo for people to read later.
 
-Keeping every sheet forever secret was more privacy than the count needed. A scarce canary can later point at one published image, so the paper-to-number step is no longer owned by one office. Hourly envelopes work when the precinct has no network. Identified test ballots are a second audit even if nobody draws a canary.
+Hiding every ballot forever was more secrecy than the count needed. A few volunteer voters can later point to one published photograph of a ballot, so turning paper into a number is no longer owned by one office. Precincts with no internet still get paper envelopes of those volunteer slips each hour. Known test ballots, marked in public, are a second check even if nobody volunteers.
 
-The roll freezes. Dead and ineligible names on a live file are how you never get to 100%. You publish a cutoff, notify people who were removed, and let the living file a provisional and get back on. Door, paper in the box, and sheets that were actually imaged have to match in the room, because “the tape moved faster than the feed” is a claim you should be able to check. Cameras and counters are acceleration. If you throw away the paper because you already scanned, you threw away the record.
+The voter list stops changing before election day. Dead and ineligible names on a list that still changes are how you never finish cleaning it. You publish a cutoff, tell people who were removed, and let the living cast a ballot that is held until they prove they belong, then put them back on. People through the door, paper in the box, and photographs taken have to match while the box is still in the room, because “the total went up faster than anyone fed the scanner” is a claim you should be able to check. Scanners and counting programs only speed the work. If you throw away the paper because you already photographed it, you threw away the record.
 
-Cool because it is ordinary parts: letter paper, a printer, existing scan protocols, a signed ledger, MIT so any vendor can take a piece. Security lives in the protocol because computers get owned. There is no magic.
+Cool because the parts are ordinary: letter paper, a printer, scanners that already exist, a signed record book, a license that lets any company build a piece. The safety has to live in the rules of the process, because computers get hacked. There is no magic.
 
 ### We have not done this yet (by cost)
 
