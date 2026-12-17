@@ -8,7 +8,7 @@
 
 **How:** `testdata/wycheproof/`; [ops/ssl-platform.md](ops/ssl-platform.md); [31](architecture/31-ssl-platform.md).
 
-**Hash:** pending
+**Hash:** `45d74132e352d88ddc8e9a3c9006415afd8f76c5`
 
 ## Platform TLS reject-invalid (active)
 

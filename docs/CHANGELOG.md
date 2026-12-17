@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** vendored `testdata/wycheproof/` (Apache-2.0); [ops/ssl-platform.md](ops/ssl-platform.md); `pytest tests/harness/test_ssl_platform.py`.
 
-**Hash:** pending
+**Hash:** `45d74132e352d88ddc8e9a3c9006415afd8f76c5`
 
 ## 2026-12-17 — Platform TLS reject-invalid
 
