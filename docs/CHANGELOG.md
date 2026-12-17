@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Go/Rust Timer `by_actor`; `services/ledger-audit/go/`; [30-ledger-audit.md](architecture/30-ledger-audit.md); [ops/ledger-audit.md](ops/ledger-audit.md); `pytest tests/harness/test_timer_polyglot.py tests/harness/test_ledger_audit.py`.
 
-**Hash:** pending
+**Hash:** `c76e6a383917a5258b85d5fabfd6921bbb3f9604`
 
 ## 2026-12-17 — Boring Image Rectangles (was LCD)
 

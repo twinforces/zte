@@ -8,7 +8,7 @@
 
 **How:** Timer nest; `zte-ledger-audit`; [30](architecture/30-ledger-audit.md); [ops/ledger-audit.md](ops/ledger-audit.md).
 
-**Hash:** pending
+**Hash:** `c76e6a383917a5258b85d5fabfd6921bbb3f9604`
 
 ## Boring Image Rectangles (active)
 
