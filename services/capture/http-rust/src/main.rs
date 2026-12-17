@@ -1,0 +1,464 @@
+//! Scanning CQRS HTTP in Rust. Python remains the harness.
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::collections::HashMap;
+use std::env;
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::{Arc, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+struct Store {
+    objects: HashMap<String, Vec<u8>>,
+    hopper: Vec<Vec<u8>>,
+    captures: Vec<Value>,
+    substitutions: Vec<Value>,
+    check_ins: Vec<String>,
+    issued: Vec<Value>,
+    walkaways: Vec<String>,
+    voids: Vec<Value>,
+    provisionals: Vec<String>,
+    unused: i64,
+}
+
+fn utc_now() -> String {
+    let secs = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
+    format!("1970-01-01T{:02}:{:02}:{:02}Z", (secs / 3600) % 24, (secs / 60) % 60, secs % 60)
+}
+
+fn sha_hex(b: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(b))
+}
+
+fn permute(items: &[Vec<u8>], seed: &str) -> Vec<Vec<u8>> {
+    let mut out = items.to_vec();
+    let n = out.len();
+    for i in (1..n).rev() {
+        let d = Sha256::digest(format!("{seed}:{i}").as_bytes());
+        let j = u64::from_be_bytes(d[..8].try_into().unwrap()) as usize % (i + 1);
+        out.swap(i, j);
+    }
+    out
+}
+
+fn write_http(stream: &mut TcpStream, status: u16, reason: &str, headers: &[(&str, String)], body: &[u8]) {
+    let mut h = format!("HTTP/1.1 {status} {reason}\r\nContent-Length: {}\r\nConnection: close\r\n", body.len());
+    for (k, v) in headers {
+        h.push_str(&format!("{k}: {v}\r\n"));
+    }
+    h.push_str("\r\n");
+    let _ = stream.write_all(h.as_bytes());
+    let _ = stream.write_all(body);
+}
+
+fn write_json(stream: &mut TcpStream, status: u16, v: &Value, extra: &[(&str, String)]) {
+    let body = v.to_string();
+    let mut hs: Vec<(&str, String)> = vec![("Content-Type", "application/json".into())];
+    hs.extend_from_slice(extra);
+    let reason = match status {
+        200 => "OK",
+        400 => "Bad Request",
+        404 => "Not Found",
+        409 => "Conflict",
+        _ => "Error",
+    };
+    write_http(stream, status, reason, &hs, body.as_bytes());
+}
+
+fn err(stream: &mut TcpStream, status: u16, code: &str, message: &str) {
+    write_json(stream, status, &json!({"@type":"ZTE.Error","code":code,"message":message}), &[]);
+}
+
+fn s(v: Option<&Value>) -> String {
+    v.and_then(|x| x.as_str()).unwrap_or("").to_string()
+}
+
+fn read_req(stream: &mut TcpStream) -> Option<(String, String, HashMap<String, String>, Vec<u8>)> {
+    let mut buf = Vec::new();
+    let mut tmp = [0u8; 8192];
+    loop {
+        let n = stream.read(&mut tmp).ok()?;
+        if n == 0 {
+            break;
+        }
+        buf.extend_from_slice(&tmp[..n]);
+        if buf.windows(4).any(|w| w == b"\r\n\r\n") {
+            break;
+        }
+        if buf.len() > 16_000_000 {
+            return None;
+        }
+    }
+    let pos = buf.windows(4).position(|w| w == b"\r\n\r\n")?;
+    let head = String::from_utf8_lossy(&buf[..pos]).to_string();
+    let mut lines = head.split("\r\n");
+    let req = lines.next()?;
+    let mut parts = req.splitn(3, ' ');
+    let method = parts.next()?.to_string();
+    let path = parts.next()?.to_string();
+    let mut headers = HashMap::new();
+    for line in lines {
+        if let Some((k, v)) = line.split_once(':') {
+            headers.insert(k.trim().to_ascii_lowercase(), v.trim().to_string());
+        }
+    }
+    let want = headers.get("content-length").and_then(|x| x.parse::<usize>().ok()).unwrap_or(0);
+    let mut body = buf[pos + 4..].to_vec();
+    while body.len() < want {
+        let n = stream.read(&mut tmp).ok()?;
+        if n == 0 {
+            break;
+        }
+        body.extend_from_slice(&tmp[..n]);
+    }
+    body.truncate(want);
+    Some((method, path, headers, body))
+}
+
+fn handle(stream: &mut TcpStream, st: &Mutex<Store>) {
+    let Some((method, path, headers, body)) = read_req(stream) else { return };
+    if method == "GET" && path == "/health" {
+        let g = st.lock().unwrap();
+        write_json(
+            stream,
+            200,
+            &json!({"ok":true,"service":"capture","runtime":"rust","imaging":"lab-hopper","hopper_remaining":g.hopper.len(),"captures":g.captures.len()}),
+            &[],
+        );
+        return;
+    }
+    if headers.get("content-type").map(|c| c.to_ascii_lowercase().contains("xml")).unwrap_or(false) {
+        err(stream, 400, "xml_forbidden", "XML is not on the ZTE wire");
+        return;
+    }
+    if method == "PUT" && path == "/objects" {
+        if body.len() < 4 || &body[..4] != b"\x89PNG" {
+            err(stream, 400, "not_png", "object store ingest is PNG");
+            return;
+        }
+        let dig = sha_hex(&body);
+        st.lock().unwrap().objects.insert(dig.clone(), body);
+        write_json(stream, 200, &json!({"object_store_id":dig,"png_sha256":dig}), &[]);
+        return;
+    }
+    if method == "GET" && path.starts_with("/objects/") {
+        let sha = path.trim_start_matches("/objects/");
+        let g = st.lock().unwrap();
+        match g.objects.get(sha) {
+            Some(data) => write_http(
+                stream,
+                200,
+                "OK",
+                &[("Content-Type", "image/png".into())],
+                data,
+            ),
+            None => err(stream, 404, "missing_object", sha),
+        }
+        return;
+    }
+    if method == "POST" && path.starts_with("/commands/") {
+        command(stream, st, path.trim_start_matches("/commands/"), &body);
+        return;
+    }
+    if method == "GET" && path.starts_with("/queries/") {
+        let name = path[9..].split('?').next().unwrap_or("");
+        query(stream, st, name);
+        return;
+    }
+    err(stream, 404, "not_found", &path);
+}
+
+fn contains(v: &[String], id: &str) -> bool {
+    v.iter().any(|x| x == id)
+}
+
+fn command(stream: &mut TcpStream, st: &Mutex<Store>, name: &str, body: &[u8]) {
+    if ["HardDelete", "HardDeleteVoter", "PurgeVoter", "EraseVoter"].contains(&name) {
+        err(stream, 400, "hard_delete_forbidden", "Hard erase is a bug. Soft-delete only.");
+        return;
+    }
+    let env: Value = serde_json::from_slice(body).unwrap_or(json!({}));
+    let b = env.get("body").cloned().unwrap_or(json!({}));
+    let mut g = st.lock().unwrap();
+    match name {
+        "LoadLabHopper" => {
+            let mut blobs = Vec::new();
+            if let Some(arr) = b.get("png_sha256s").and_then(|x| x.as_array()) {
+                for d in arr {
+                    let key = s(Some(d));
+                    match g.objects.get(&key) {
+                        Some(bytes) => blobs.push(bytes.clone()),
+                        None => {
+                            err(stream, 404, "missing_object", &key);
+                            return;
+                        }
+                    }
+                }
+            }
+            let n = blobs.len();
+            g.hopper = blobs;
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","count":n}), &[]);
+        }
+        "ShuffleLabHopper" => {
+            let seed = s(b.get("seed"));
+            if seed.trim().is_empty() {
+                err(stream, 400, "missing_seed", "body.seed required");
+                return;
+            }
+            if let Some(arr) = b.get("png_sha256s").and_then(|x| x.as_array()) {
+                if !arr.is_empty() {
+                    let mut blobs = Vec::new();
+                    for d in arr {
+                        let key = s(Some(d));
+                        match g.objects.get(&key) {
+                            Some(bytes) => blobs.push(bytes.clone()),
+                            None => {
+                                err(stream, 404, "missing_object", &key);
+                                return;
+                            }
+                        }
+                    }
+                    g.hopper = blobs;
+                }
+            }
+            g.hopper = permute(&g.hopper, &seed);
+            let order: Vec<String> = g.hopper.iter().map(|p| sha_hex(p)).collect();
+            let n = order.len();
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","seed":seed,"order":order,"count":n}), &[]);
+        }
+        "ScanNext" => {
+            let role = {
+                let r = s(b.get("scanner_role"));
+                if r.is_empty() { "a".into() } else { r }
+            };
+            let source = {
+                let x = s(b.get("source"));
+                if x.is_empty() { "lab".into() } else { x }
+            };
+            if source != "lab" {
+                err(stream, 409, &format!("no_{source}"), "native capture HTTP is the lab hopper");
+                return;
+            }
+            if g.hopper.is_empty() {
+                err(stream, 409, "hopper_empty", "lab hopper is empty");
+                return;
+            }
+            let png = g.hopper.remove(0);
+            let dig = sha_hex(&png);
+            g.objects.insert(dig.clone(), png);
+            let cap = json!({
+                "@type":"ZTE.ImageCapture","device_id":"lab-hopper","captured_at":utc_now(),
+                "png_sha256":dig,"object_store_id":dig,"content_type":"image/png",
+                "pair_id":"lab-pair","scanner_role":role
+            });
+            g.captures.push(cap.clone());
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":cap}), &[]);
+        }
+        "RecordImageCapture" => {
+            let digest = s(b.get("png_sha256"));
+            if digest.is_empty() {
+                err(stream, 400, "missing_png", "body.png_sha256 required");
+                return;
+            }
+            let Some(png) = g.objects.get(&digest).cloned() else {
+                err(stream, 404, "missing_object", &digest);
+                return;
+            };
+            if sha_hex(&png) != digest {
+                err(stream, 409, "hash_mismatch", "bytes do not match png_sha256");
+                return;
+            }
+            let cap = json!({
+                "@type":"ZTE.ImageCapture",
+                "device_id": if s(b.get("device_id")).is_empty() { "manual".into() } else { s(b.get("device_id")) },
+                "captured_at": if s(b.get("captured_at")).is_empty() { utc_now() } else { s(b.get("captured_at")) },
+                "png_sha256":digest,"object_store_id":digest,"content_type":"image/png",
+                "pair_id": if s(b.get("pair_id")).is_empty() { "manual".into() } else { s(b.get("pair_id")) },
+                "scanner_role": if s(b.get("scanner_role")).is_empty() { "a".into() } else { s(b.get("scanner_role")) }
+            });
+            g.captures.push(cap.clone());
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":cap}), &[]);
+        }
+        "RecordCheckIn" => {
+            let pid = s(b.get("person_id"));
+            if pid.trim().is_empty() {
+                err(stream, 400, "missing_person", "body.person_id required");
+                return;
+            }
+            if contains(&g.check_ins, &pid) {
+                err(stream, 409, "duplicate_checkin", "person already checked in");
+                return;
+            }
+            g.check_ins.push(pid.clone());
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","person_id":pid}), &[]);
+        }
+        "RecordBallotIssued" => {
+            let pid = s(b.get("person_id"));
+            let printed = s(b.get("printed_code"));
+            if pid.trim().is_empty() || printed.trim().is_empty() {
+                err(stream, 400, "missing_field", "person_id and printed_code required");
+                return;
+            }
+            if !contains(&g.check_ins, &pid) {
+                err(stream, 409, "not_checked_in", "RecordCheckIn first");
+                return;
+            }
+            if g.issued.iter().any(|r| s(r.get("printed_code")) == printed) {
+                err(stream, 409, "duplicate_u", "that U was already issued");
+                return;
+            }
+            let rec = json!({"@type":"ZTE.BallotIssued","person_id":pid,"printed_code":printed,"issued_at":utc_now()});
+            g.issued.push(rec.clone());
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":rec}), &[]);
+        }
+        "RecordWalkaway" => {
+            let pid = s(b.get("person_id"));
+            if pid.trim().is_empty() {
+                err(stream, 400, "missing_person", "body.person_id required");
+                return;
+            }
+            if !contains(&g.check_ins, &pid) {
+                err(stream, 409, "not_checked_in", "RecordCheckIn first");
+                return;
+            }
+            if !contains(&g.walkaways, &pid) {
+                g.walkaways.push(pid.clone());
+            }
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","person_id":pid}), &[]);
+        }
+        "RecordSheetVoid" => {
+            let printed = s(b.get("printed_code"));
+            let reason = s(b.get("reason"));
+            if printed.trim().is_empty() {
+                err(stream, 400, "missing_u", "body.printed_code required");
+                return;
+            }
+            if !["spoil", "void", "fleeing"].contains(&reason.as_str()) {
+                err(stream, 400, "bad_reason", "reason is spoil, void, or fleeing");
+                return;
+            }
+            if !g.issued.iter().any(|r| s(r.get("printed_code")) == printed) {
+                err(stream, 404, "unknown_sheet", "RecordBallotIssued first");
+                return;
+            }
+            let rec = json!({"@type":"ZTE.SheetVoid","printed_code":printed,"reason":reason,"voided_at":utc_now()});
+            g.voids.push(rec.clone());
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":rec}), &[]);
+        }
+        "RecordProvisionalHeld" => {
+            let pid = s(b.get("person_id"));
+            if pid.trim().is_empty() {
+                err(stream, 400, "missing_person", "body.person_id required");
+                return;
+            }
+            if !contains(&g.check_ins, &pid) {
+                err(stream, 409, "not_checked_in", "RecordCheckIn first");
+                return;
+            }
+            if !contains(&g.provisionals, &pid) {
+                g.provisionals.push(pid.clone());
+            }
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","person_id":pid}), &[]);
+        }
+        "RecordUnusedStock" => {
+            let n = b.get("count").and_then(|x| x.as_i64());
+            let Some(n) = n else {
+                err(stream, 400, "bad_count", "body.count required");
+                return;
+            };
+            if n < 0 {
+                err(stream, 400, "bad_count", "unused stock cannot be negative");
+                return;
+            }
+            g.unused = n;
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","count":n}), &[]);
+        }
+        "RecordImageSubstitution" => {
+            let orig = s(b.get("original_png_sha256"));
+            let cleaned = s(b.get("cleaned_png_sha256"));
+            if orig.trim().is_empty() || cleaned.trim().is_empty() {
+                err(stream, 400, "missing_png", "body.original_png_sha256 and cleaned_png_sha256 required");
+                return;
+            }
+            if !g.objects.contains_key(&orig) {
+                err(stream, 404, "missing_object", &orig);
+                return;
+            }
+            if !g.objects.contains_key(&cleaned) {
+                err(stream, 404, "missing_object", &cleaned);
+                return;
+            }
+            if let Some(ex) = g.substitutions.iter().find(|x| s(x.get("original_png_sha256")) == orig && s(x.get("cleaned_png_sha256")) == cleaned) {
+                write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":ex}), &[]);
+                return;
+            }
+            let rec = json!({
+                "@type":"ZTE.ImageSubstitution","original_png_sha256":orig,"cleaned_png_sha256":cleaned,
+                "substituted_at":utc_now(),"note":"Original is never deleted; public sees cleaned only."
+            });
+            g.substitutions.push(rec.clone());
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":rec}), &[]);
+        }
+        _ => err(stream, 404, "unknown_command", &format!("no handler for {name}")),
+    }
+}
+
+fn query(stream: &mut TcpStream, st: &Mutex<Store>, name: &str) {
+    let g = st.lock().unwrap();
+    match name {
+        "ListCaptures" => write_json(
+            stream,
+            200,
+            &json!({"body":{"@type":"ZTE.CaptureList","captures":g.captures}}),
+            &[("Cache-Control", "no-store".into())],
+        ),
+        "ScannerCapabilities" => write_json(
+            stream,
+            200,
+            &json!({"body":{"@type":"ZTE.ScannerCapabilities","device_id":"lab-hopper","make_and_model":"lab-hopper","document_formats":["image/png"],"input_sources":["Lab"],"x_resolutions":[300],"has_totals":false}}),
+            &[("Cache-Control", "no-store".into())],
+        ),
+        "ImageSet" => write_json(
+            stream,
+            200,
+            &json!({"body":{"@type":"ZTE.ImageSet","commitments":[],"disagreements":[],"stray_marks":[],"duplicate_sheets":[],"bad_signatures":[],"substitutions":g.substitutions}}),
+            &[("Cache-Control", "no-store".into())],
+        ),
+        "PrecinctClose" => {
+            write_json(
+                stream,
+                200,
+                &json!({"body":{"@type":"ZTE.PrecinctClose","people":{"checked_in":g.check_ins.len(),"successful_votes":0,"walkaway":g.walkaways.len(),"void_unreplaced":0,"provisional_held":g.provisionals.len(),"logged_nonvotes":g.walkaways.len()+g.provisionals.len(),"remainder":g.check_ins.len() as i64 - g.walkaways.len() as i64 - g.provisionals.len() as i64,"balanced": (g.check_ins.len() as i64 - g.walkaways.len() as i64 - g.provisionals.len() as i64)==0},"sheets":{"supplied":g.issued.len(),"cast_counted":0,"spoiled_or_voided":g.voids.len(),"provisional_held":g.provisionals.len(),"unused":g.unused,"stuffing_extra":0,"remainder":g.issued.len() as i64 - g.voids.len() as i64 - g.provisionals.len() as i64 - g.unused,"balanced": (g.issued.len() as i64 - g.voids.len() as i64 - g.provisionals.len() as i64 - g.unused)==0}}}),
+                &[("Cache-Control", "no-store".into())],
+            );
+        }
+        _ => err(stream, 404, "unknown_query", &format!("no handler for {name}")),
+    }
+}
+
+fn main() {
+    let listen = env::args()
+        .position(|a| a == "-listen")
+        .and_then(|i| env::args().nth(i + 1))
+        .unwrap_or_else(|| "127.0.0.1:8001".into());
+    let listener = TcpListener::bind(&listen).expect("bind");
+    println!("READY {}", listener.local_addr().unwrap());
+    let st = Arc::new(Mutex::new(Store {
+        objects: HashMap::new(),
+        hopper: Vec::new(),
+        captures: Vec::new(),
+        substitutions: Vec::new(),
+        check_ins: Vec::new(),
+        issued: Vec::new(),
+        walkaways: Vec::new(),
+        voids: Vec::new(),
+        provisionals: Vec::new(),
+        unused: 0,
+    }));
+    for stream in listener.incoming() {
+        if let Ok(mut s) = stream {
+            let st = st.clone();
+            std::thread::spawn(move || handle(&mut s, &st));
+        }
+    }
+}

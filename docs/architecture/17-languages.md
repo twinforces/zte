@@ -26,7 +26,7 @@ Independent codebases, in order: **C++**, **Go**, **Rust**. They consume the sam
 
 Occupancy CLIs: C++, Go, and Rust under `services/counters/`. They emit `ZTE.WireBallot` bits, not CVR yet. Shared LCD: `services/counters/lcd/` SHA-256 of stored file bytes and packed-gray rectangle copy. `pytest tests/harness/test_lcd_sha256.py`.
 
-Counting CQRS HTTP under load is Go (`services/counting/http-go/`). Python FastAPI stays the harness copy. `pytest tests/harness/test_counting_http_go.py`.
+Network services under load are Go and Rust. Python FastAPI stays the harness copy. Counting: `services/counting/http-go/`. Voter list: `services/registration/http-go/` and `http-rust/`. Scanning: `services/capture/http-go/` and `http-rust/`. Dual-scan wire-read and Fabric ink still sit on the Python copies until ported. `pytest tests/harness/test_counting_http_go.py tests/harness/test_registration_http_native.py tests/harness/test_capture_http_native.py`.
 
 ## Mobile
 

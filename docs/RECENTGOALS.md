@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Voter-list and scanning HTTP in Go and Rust (active)
+
+**What:** Load-bearing voter-list and scanning CQRS HTTP are Go and Rust.
+
+**Why:** All network services under load belong in Go or Rust. Python is the harness.
+
+**How:** `services/registration/http-{go,rust}/`; `services/capture/http-{go,rust}/`; native pytest.
+
+**Hash:** pending
+
 ## Counting HTTP in Go (active)
 
 **What:** Load-bearing counting CQRS HTTP is Go.

@@ -9,7 +9,7 @@ This slice of the design comes from the public election-infrastructure gist (pri
 ## Services (design)
 
 - Permissioned ledger (Fabric-style peers, orderers, chaincode) behind `LedgerDriver`.
-- Registration service: VRI-shaped commands, soft-delete only, **3-of-5 endorsement**. Government is a seat. Withholding is an attack. Policy details: [15-endorsement.md](15-endorsement.md). **Voters only.** Candidates, contests, and ballot styles are election definition (ERR / Ballot Definition), consumed by ballot production. There is no `RegisterCandidate` on this service.
+- Registration service: VRI-shaped commands, soft-delete only, **3-of-5 endorsement**. Government is a seat. Withholding is an attack. Policy details: [15-endorsement.md](15-endorsement.md). **Voters only.** Candidates, contests, and ballot styles are election definition (ERR / Ballot Definition), consumed by ballot production. There is no `RegisterCandidate` on this service. Load-bearing CQRS HTTP is Go and Rust (`services/registration/http-go/`, `http-rust/`). Python FastAPI is the harness (Fabric, print, canaries). `pytest tests/harness/test_registration_http_native.py`.
 - Oracle adapters: eligibility and aliveness. Office-run oracles are insufficient alone.
 - Precinct mirrors: read replicas of permissioned facts for poll operations; they cannot silently drop `valid=false` history. How the slice arrives (sneakernet, internet, Fabric) is **operational**, not a product fork.
 - Personal-view: status, public last-name and first-name frequencies, participation ACK, provisional ACK.

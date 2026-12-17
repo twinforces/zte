@@ -1,0 +1,494 @@
+//! Voter-list CQRS HTTP in Rust. Python remains the harness.
+use serde_json::{json, Map, Value};
+use std::collections::HashMap;
+use std::env;
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::{Arc, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+const M: usize = 3;
+
+struct Voter {
+    id: String,
+    given: String,
+    family: String,
+    precinct: String,
+    valid: bool,
+    created_at: String,
+}
+
+struct Proposal {
+    command: String,
+    body: Map<String, Value>,
+    status: String,
+    sigs: HashMap<String, String>,
+}
+
+struct Ledger {
+    seats: HashMap<String, String>,
+    proposals: HashMap<String, Proposal>,
+    voters: HashMap<String, Voter>,
+    frozen: HashMap<String, Voter>,
+    cutoff: Option<String>,
+    idem: HashMap<String, Value>,
+}
+
+fn utc_now() -> String {
+    let t = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+    let secs = t.as_secs();
+    format!(
+        "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}Z",
+        1970 + secs / 31536000,
+        1,
+        1,
+        (secs / 3600) % 24,
+        (secs / 60) % 60,
+        secs % 60
+    )
+}
+
+fn uuidv7() -> String {
+    let ms = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    format!("0190{:012x}{:016x}", ms & 0xffffffffffff, ms.wrapping_mul(7919))
+}
+
+fn new_ledger() -> Ledger {
+    let mut seats = HashMap::new();
+    for s in ["gov", "party-a", "party-b", "civic", "auditor"] {
+        seats.insert(s.to_string(), s.to_string());
+    }
+    Ledger {
+        seats,
+        proposals: HashMap::new(),
+        voters: HashMap::new(),
+        frozen: HashMap::new(),
+        cutoff: None,
+        idem: HashMap::new(),
+    }
+}
+
+fn write_http(stream: &mut TcpStream, status: u16, reason: &str, headers: &[(&str, &str)], body: &[u8]) {
+    let mut h = format!("HTTP/1.1 {status} {reason}\r\nContent-Length: {}\r\nConnection: close\r\n", body.len());
+    for (k, v) in headers {
+        h.push_str(&format!("{k}: {v}\r\n"));
+    }
+    h.push_str("\r\n");
+    let _ = stream.write_all(h.as_bytes());
+    let _ = stream.write_all(body);
+}
+
+fn write_json(stream: &mut TcpStream, status: u16, v: &Value, extra: &[(&str, &str)]) {
+    let body = v.to_string();
+    let mut hs = vec![("Content-Type", "application/json")];
+    hs.extend_from_slice(extra);
+    let reason = match status {
+        200 => "OK",
+        400 => "Bad Request",
+        401 => "Unauthorized",
+        404 => "Not Found",
+        409 => "Conflict",
+        _ => "Error",
+    };
+    write_http(stream, status, reason, &hs, body.as_bytes());
+}
+
+fn err(stream: &mut TcpStream, status: u16, code: &str, message: &str) {
+    write_json(
+        stream,
+        status,
+        &json!({"@type":"ZTE.Error","code":code,"message":message}),
+        &[],
+    );
+}
+
+fn s(v: Option<&Value>) -> String {
+    v.and_then(|x| x.as_str()).unwrap_or("").to_string()
+}
+
+fn read_req(stream: &mut TcpStream) -> Option<(String, String, HashMap<String, String>, Vec<u8>)> {
+    let mut buf = Vec::new();
+    let mut tmp = [0u8; 4096];
+    loop {
+        let n = stream.read(&mut tmp).ok()?;
+        if n == 0 {
+            break;
+        }
+        buf.extend_from_slice(&tmp[..n]);
+        if buf.windows(4).any(|w| w == b"\r\n\r\n") {
+            break;
+        }
+        if buf.len() > 1_000_000 {
+            return None;
+        }
+    }
+    let text = String::from_utf8_lossy(&buf);
+    let (head, rest) = text.split_once("\r\n\r\n")?;
+    let mut lines = head.split("\r\n");
+    let req = lines.next()?;
+    let mut parts = req.splitn(3, ' ');
+    let method = parts.next()?.to_string();
+    let path = parts.next()?.to_string();
+    let mut headers = HashMap::new();
+    for line in lines {
+        if let Some((k, v)) = line.split_once(':') {
+            headers.insert(k.trim().to_ascii_lowercase(), v.trim().to_string());
+        }
+    }
+    let want = headers
+        .get("content-length")
+        .and_then(|x| x.parse::<usize>().ok())
+        .unwrap_or(0);
+    let mut body = rest.as_bytes().to_vec();
+    while body.len() < want {
+        let n = stream.read(&mut tmp).ok()?;
+        if n == 0 {
+            break;
+        }
+        body.extend_from_slice(&tmp[..n]);
+    }
+    body.truncate(want);
+    Some((method, path, headers, body))
+}
+
+fn handle(stream: &mut TcpStream, led: &Mutex<Ledger>) {
+    let Some((method, path, headers, body)) = read_req(stream) else {
+        return;
+    };
+    if method == "GET" && path == "/health" {
+        write_json(
+            stream,
+            200,
+            &json!({"ok":true,"service":"registration","runtime":"rust","ledger":"memory"}),
+            &[],
+        );
+        return;
+    }
+    if headers
+        .get("content-type")
+        .map(|c| c.to_ascii_lowercase().contains("xml"))
+        .unwrap_or(false)
+    {
+        err(stream, 400, "xml_forbidden", "XML is not on the ZTE wire");
+        return;
+    }
+    if method == "POST" && path.starts_with("/commands/") {
+        command(stream, led, path.trim_start_matches("/commands/"), &body);
+        return;
+    }
+    if method == "GET" && path.starts_with("/queries/") {
+        let (name, qs) = path[9..].split_once('?').unwrap_or((&path[9..], ""));
+        query(stream, led, name, qs, headers.get("x-zte-actor-key-id").cloned());
+        return;
+    }
+    err(stream, 404, "not_found", &path);
+}
+
+fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8]) {
+    if ["HardDelete", "HardDeleteVoter", "PurgeVoter", "EraseVoter"].contains(&name) {
+        err(stream, 400, "hard_delete_forbidden", "Hard erase is a bug. Soft-delete only.");
+        return;
+    }
+    let env: Value = serde_json::from_slice(body).unwrap_or(json!({}));
+    let meta = env.get("meta").cloned().unwrap_or(json!({}));
+    let b = env.get("body").cloned().unwrap_or(json!({}));
+    let idem = s(meta.get("idempotency_key"));
+    let actor = s(meta.get("actor_key_id"));
+    let mut l = led.lock().unwrap();
+    if !idem.is_empty() {
+        if let Some(prior) = l.idem.get(&idem) {
+            write_json(stream, 200, &prior.clone(), &[]);
+            return;
+        }
+    }
+    let seat = l.seats.get(&actor).cloned().unwrap_or_default();
+    if ["RegisterVoter", "SoftDeleteVoter", "EndorsePending", "PublishRollCutoff"].contains(&name)
+        && seat.is_empty()
+    {
+        err(stream, 401, "unknown_actor", "actor_key_id is not an enrolled seat");
+        return;
+    }
+    match name {
+        "RegisterVoter" => {
+            for f in ["given_name", "family_name", "precinct_id"] {
+                if s(b.get(f)).is_empty() {
+                    err(stream, 400, "missing_field", &format!("body.{f} required"));
+                    return;
+                }
+            }
+            let pid = uuidv7();
+            let mut sigs = HashMap::new();
+            sigs.insert(seat.clone(), actor);
+            l.proposals.insert(
+                pid.clone(),
+                Proposal {
+                    command: name.into(),
+                    body: b.as_object().cloned().unwrap_or_default(),
+                    status: "pending".into(),
+                    sigs,
+                },
+            );
+            let out = json!({"accepted":true,"ledger_tx_id":pid,"proposal_id":pid,"status":"pending","signatures":1,"m":M});
+            if !idem.is_empty() {
+                l.idem.insert(idem, out.clone());
+            }
+            write_json(stream, 200, &out, &[]);
+        }
+        "SoftDeleteVoter" => {
+            if s(b.get("record_id")).is_empty() {
+                err(stream, 400, "missing_field", "body.record_id required");
+                return;
+            }
+            let pid = uuidv7();
+            let mut sigs = HashMap::new();
+            sigs.insert(seat.clone(), actor);
+            l.proposals.insert(
+                pid.clone(),
+                Proposal {
+                    command: name.into(),
+                    body: b.as_object().cloned().unwrap_or_default(),
+                    status: "pending".into(),
+                    sigs,
+                },
+            );
+            let out = json!({"accepted":true,"ledger_tx_id":pid,"proposal_id":pid,"status":"pending","signatures":1,"m":M});
+            if !idem.is_empty() {
+                l.idem.insert(idem, out.clone());
+            }
+            write_json(stream, 200, &out, &[]);
+        }
+        "EndorsePending" => {
+            let pid = s(b.get("proposal_id"));
+            if pid.is_empty() {
+                err(stream, 400, "missing_proposal", "body.proposal_id required");
+                return;
+            }
+            let extra = {
+                let p = match l.proposals.get_mut(&pid) {
+                    Some(p) => p,
+                    None => {
+                        err(stream, 404, "not_found", "no such proposal");
+                        return;
+                    }
+                };
+                if p.status != "pending" {
+                    err(stream, 409, "not_pending", "proposal already decided");
+                    return;
+                }
+                if p.sigs.contains_key(&seat) {
+                    err(stream, 409, "duplicate_seat", "this seat already signed");
+                    return;
+                }
+                p.sigs.insert(seat, actor);
+                let n = p.sigs.len();
+                if n < M {
+                    let out = json!({"accepted":true,"ledger_tx_id":pid,"proposal_id":pid,"status":"pending","signatures":n,"m":M});
+                    if !idem.is_empty() {
+                        l.idem.insert(idem, out.clone());
+                    }
+                    write_json(stream, 200, &out, &[]);
+                    return;
+                }
+                p.status = "accepted".into();
+                (p.command.clone(), p.body.clone())
+            };
+            let (cmd, body) = extra;
+            let mut out = json!({"accepted":true,"ledger_tx_id":uuidv7(),"proposal_id":pid,"status":"accepted","signatures":M,"m":M});
+            if cmd == "RegisterVoter" {
+                let vid = uuidv7();
+                let now = utc_now();
+                l.voters.insert(
+                    vid.clone(),
+                    Voter {
+                        id: vid.clone(),
+                        given: s(body.get("given_name")),
+                        family: s(body.get("family_name")),
+                        precinct: s(body.get("precinct_id")),
+                        valid: true,
+                        created_at: now,
+                    },
+                );
+                out["voter_id"] = json!(vid);
+            } else if cmd == "SoftDeleteVoter" {
+                let rid = s(body.get("record_id"));
+                if let Some(v) = l.voters.get_mut(&rid) {
+                    v.valid = false;
+                }
+                out["record_id"] = json!(rid);
+            }
+            if !idem.is_empty() {
+                l.idem.insert(idem, out.clone());
+            }
+            write_json(stream, 200, &out, &[]);
+        }
+        "PublishRollCutoff" => {
+            let at = s(b.get("cutoff_at"));
+            if at.is_empty() {
+                err(stream, 400, "missing_cutoff", "body.cutoff_at required");
+                return;
+            }
+            l.cutoff = Some(at.clone());
+            l.frozen = l.voters.iter().map(|(k, v)| (k.clone(), Voter {
+                id: v.id.clone(), given: v.given.clone(), family: v.family.clone(),
+                precinct: v.precinct.clone(), valid: v.valid, created_at: v.created_at.clone(),
+            })).collect();
+            let out = json!({"accepted":true,"ledger_tx_id":uuidv7()});
+            if !idem.is_empty() {
+                l.idem.insert(idem, out.clone());
+            }
+            write_json(stream, 200, &out, &[]);
+        }
+        _ => err(stream, 404, "unknown_command", &format!("no handler for {name}")),
+    }
+}
+
+fn qmap(qs: &str) -> HashMap<String, String> {
+    let mut m = HashMap::new();
+    for part in qs.split('&') {
+        if let Some((k, v)) = part.split_once('=') {
+            m.insert(k.to_string(), v.to_string());
+        }
+    }
+    m
+}
+
+fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, actor: Option<String>) {
+    let q = qmap(qs);
+    let as_of = utc_now();
+    let l = led.lock().unwrap();
+    match name {
+        "LastNameFrequencies" => {
+            let mut counts: HashMap<String, i64> = HashMap::new();
+            for v in l.voters.values() {
+                if v.valid {
+                    *counts.entry(v.family.clone()).or_insert(0) += 1;
+                }
+            }
+            let mut keys: Vec<_> = counts.keys().cloned().collect();
+            keys.sort();
+            let rows: Vec<Value> = keys
+                .into_iter()
+                .map(|k| json!({"lastname":k,"count":counts[&k]}))
+                .collect();
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.LastNameFrequencyReport","as_of":as_of,"rows":rows}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "FirstNameFrequencies" => {
+            let mut counts: HashMap<String, i64> = HashMap::new();
+            for v in l.voters.values() {
+                if v.valid {
+                    *counts.entry(v.given.clone()).or_insert(0) += 1;
+                }
+            }
+            let mut keys: Vec<_> = counts.keys().cloned().collect();
+            keys.sort();
+            let rows: Vec<Value> = keys
+                .into_iter()
+                .map(|k| json!({"firstname":k,"count":counts[&k]}))
+                .collect();
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.FirstNameFrequencyReport","as_of":as_of,"rows":rows}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "PublicAggregates" => {
+            let active = l.voters.values().filter(|v| v.valid).count();
+            let removed = l.voters.values().filter(|v| !v.valid).count();
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.PublicAggregates","active_count":active,"removed_count":removed,"cutoff_at":l.cutoff}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "PersonalStatus" => {
+            let id = q.get("id").cloned().unwrap_or_default();
+            if id.is_empty() {
+                err(stream, 400, "missing_id", "id query required");
+                return;
+            }
+            let Some(v) = l.voters.get(&id) else {
+                err(stream, 404, "not_found", "no such voter");
+                return;
+            };
+            let (kind, note) = if v.valid {
+                ("participation", "registered")
+            } else {
+                ("provisional", "soft-deleted")
+            };
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.PersonalViewAck","kind":kind,"at":v.created_at,"note":note}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "OfficialVoterRecord" => {
+            let actor = actor.unwrap_or_default();
+            if !l.seats.contains_key(&actor) {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            let id = q.get("id").cloned().unwrap_or_default();
+            if id.is_empty() {
+                err(stream, 400, "missing_id", "id query required");
+                return;
+            }
+            let Some(v) = l.voters.get(&id) else {
+                err(stream, 404, "not_found", "no such voter");
+                return;
+            };
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.OfficialVoterRecord","id":v.id,"given_name":v.given,"family_name":v.family,"precinct_id":v.precinct,"valid":v.valid,"created_at":v.created_at}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "PrecinctMirror" => {
+            let precinct = q.get("precinct_id").cloned().unwrap_or_default();
+            if precinct.is_empty() {
+                err(stream, 400, "missing_precinct", "precinct_id query required");
+                return;
+            }
+            let src = if l.cutoff.is_some() { &l.frozen } else { &l.voters };
+            let voters: Vec<Value> = src
+                .values()
+                .filter(|v| v.precinct == precinct)
+                .map(|v| json!({"id":v.id,"given_name":v.given,"family_name":v.family,"valid":v.valid,"created_at":v.created_at}))
+                .collect();
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.PrecinctMirror","precinct_id":precinct,"cutoff_at":l.cutoff,"voters":voters}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        _ => err(stream, 404, "unknown_query", &format!("no handler for {name}")),
+    }
+}
+
+fn main() {
+    let listen = env::args()
+        .position(|a| a == "-listen")
+        .and_then(|i| env::args().nth(i + 1))
+        .unwrap_or_else(|| "127.0.0.1:8000".into());
+    let listener = TcpListener::bind(&listen).expect("bind");
+    println!("READY {}", listener.local_addr().unwrap());
+    let led = Arc::new(Mutex::new(new_ledger()));
+    for stream in listener.incoming() {
+        if let Ok(mut s) = stream {
+            let led = led.clone();
+            std::thread::spawn(move || handle(&mut s, &led));
+        }
+    }
+}

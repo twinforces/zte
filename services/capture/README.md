@@ -2,6 +2,8 @@
 
 **Why:** Dual ImagingDriver cameras, image commitments, stray-mark derived images as new objects. Scanning is not counting.
 
+Load-bearing CQRS HTTP (PNG ingest, lab hopper, door logs) is Go / Rust (`http-go/`, `http-rust/`). Python stays the harness, including eSCL and dual-scan.
+
 This slice:
 
 - `EsclImagingDriver` — Mopria eSCL / Apple AirScan. Pull a page, store PNG. Set `ZTE_ESCL_URL` (Epson ET-2750 on this LAN answered at `https://<printer>/eSCL`). `ZTE_ESCL_INSECURE=1` (default) skips a self-signed device cert. Do not call vendor tally URLs.

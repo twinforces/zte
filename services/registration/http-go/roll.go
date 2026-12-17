@@ -1,0 +1,185 @@
+package main
+
+import (
+	"sort"
+	"sync"
+)
+
+const endorsementM = 3
+
+var bootstrapSeats = []string{"gov", "party-a", "party-b", "civic", "auditor"}
+
+type voter struct {
+	ID         string
+	Given      string
+	Family     string
+	Precinct   string
+	Valid      bool
+	CreatedAt  string
+}
+
+type proposal struct {
+	ID        string
+	Command   string
+	Body      map[string]any
+	Status    string
+	CreatedAt string
+	Sigs      map[string]string // seat -> actor
+	Shrink    bool
+}
+
+type ledger struct {
+	mu       sync.Mutex
+	seats    map[string]string
+	proposals map[string]*proposal
+	voters   map[string]*voter
+	frozen   map[string]*voter
+	cutoff   string
+	idem     map[string]map[string]any
+	facts    []map[string]any
+}
+
+func newLedger() *ledger {
+	seats := map[string]string{}
+	for _, s := range bootstrapSeats {
+		seats[s] = s
+	}
+	return &ledger{
+		seats:     seats,
+		proposals: map[string]*proposal{},
+		voters:    map[string]*voter{},
+		frozen:    map[string]*voter{},
+		idem:      map[string]map[string]any{},
+	}
+}
+
+func (l *ledger) seatFor(key string) string {
+	if key == "" {
+		return ""
+	}
+	return l.seats[key]
+}
+
+func (l *ledger) propose(command string, body map[string]any, seat, actor, idem string, shrink bool) map[string]any {
+	pid := uuidv7()
+	p := &proposal{
+		ID: pid, Command: command, Body: body, Status: "pending",
+		CreatedAt: utcNow(), Sigs: map[string]string{seat: actor}, Shrink: shrink,
+	}
+	l.proposals[pid] = p
+	out := map[string]any{
+		"accepted": true, "ledger_tx_id": pid, "proposal_id": pid,
+		"status": "pending", "signatures": 1, "m": endorsementM,
+	}
+	if idem != "" {
+		l.idem[idem] = out
+	}
+	return out
+}
+
+func (l *ledger) endorse(pid, seat, actor, idem string) (map[string]any, int, string) {
+	p := l.proposals[pid]
+	if p == nil {
+		return nil, 404, "not_found"
+	}
+	if p.Status != "pending" {
+		return nil, 409, "not_pending"
+	}
+	if _, ok := p.Sigs[seat]; ok {
+		return nil, 409, "duplicate_seat"
+	}
+	p.Sigs[seat] = actor
+	n := len(p.Sigs)
+	if n < endorsementM {
+		out := map[string]any{
+			"accepted": true, "ledger_tx_id": pid, "proposal_id": pid,
+			"status": "pending", "signatures": n, "m": endorsementM,
+		}
+		if idem != "" {
+			l.idem[idem] = out
+		}
+		return out, 200, ""
+	}
+	extra, errCode := l.apply(p)
+	if errCode != "" {
+		return nil, 409, errCode
+	}
+	p.Status = "accepted"
+	tx := uuidv7()
+	out := map[string]any{
+		"accepted": true, "ledger_tx_id": tx, "proposal_id": pid,
+		"status": "accepted", "signatures": n, "m": endorsementM,
+	}
+	for k, v := range extra {
+		out[k] = v
+	}
+	if idem != "" {
+		l.idem[idem] = out
+	}
+	return out, 200, ""
+}
+
+func (l *ledger) apply(p *proposal) (map[string]any, string) {
+	body := p.Body
+	if p.Command == "RegisterVoter" {
+		vid := uuidv7()
+		now := utcNow()
+		v := &voter{
+			ID: vid,
+			Given: str(body["given_name"]),
+			Family: str(body["family_name"]),
+			Precinct: str(body["precinct_id"]),
+			Valid: true,
+			CreatedAt: now,
+		}
+		l.voters[vid] = v
+		return map[string]any{"voter_id": vid}, ""
+	}
+	if p.Command == "SoftDeleteVoter" {
+		rid := str(body["record_id"])
+		v := l.voters[rid]
+		if v == nil {
+			return nil, "apply_failed"
+		}
+		v.Valid = false
+		return map[string]any{"record_id": rid}, ""
+	}
+	return nil, "apply_failed"
+}
+
+func (l *ledger) freeze(cutoff string) {
+	l.cutoff = cutoff
+	l.frozen = map[string]*voter{}
+	for id, v := range l.voters {
+		cp := *v
+		l.frozen[id] = &cp
+	}
+}
+
+func str(v any) string {
+	if v == nil {
+		return ""
+	}
+	s, _ := v.(string)
+	return s
+}
+
+func (l *ledger) freq(field func(*voter) string) []map[string]any {
+	counts := map[string]int{}
+	for _, v := range l.voters {
+		if !v.Valid {
+			continue
+		}
+		counts[field(v)]++
+	}
+	keys := make([]string, 0, len(counts))
+	for k := range counts {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	out := make([]map[string]any, 0, len(keys))
+	for _, k := range keys {
+		out = append(out, map[string]any{"name": k, "count": counts[k]})
+	}
+	return out
+}

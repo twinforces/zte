@@ -2,7 +2,7 @@
 
 **Why:** VRI-shaped roll commands, soft-delete only, multi-party endorsement via LedgerDriver.
 
-DuckDB working set; Fabric ink on uvicorn. See [docs/services/registration.md](../../docs/services/registration.md).
+DuckDB working set; Fabric ink on uvicorn. Load-bearing roll CQRS HTTP is Go / Rust (`http-go/`, `http-rust/`). Python stays the harness. See [docs/services/registration.md](../../docs/services/registration.md).
 
 ```
 ./infra/fabric/native/up.sh

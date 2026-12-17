@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Voter-list and scanning HTTP in Go and Rust
+
+**What:** Registration 3-of-5 roll CQRS and capture PNG hopper / door-log CQRS run in Go and Rust. Python FastAPI stays the harness.
+
+**Why:** Network services under load are not Python. Counting already left; voter list and scanning had to follow.
+
+**How:** `services/registration/http-go/` `http-rust/`; `services/capture/http-go/` `http-rust/`; `pytest tests/harness/test_registration_http_native.py tests/harness/test_capture_http_native.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Counting HTTP in Go
 
 **What:** Occupancy agreement, occupancy wires, virtual shuffle, and mulligan CQRS HTTP run in Go. Python FastAPI stays the harness.
