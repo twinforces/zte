@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/ssl-platform/go/`; [ops/ssl-platform.md](ops/ssl-platform.md); [31-ssl-platform.md](architecture/31-ssl-platform.md); `pytest tests/harness/test_ssl_platform.py`.
 
-**Hash:** pending
+**Hash:** `1a979bc625c37806b17de9e588eb92748596da05`
 
 ## 2026-12-17 — Revoked-key cache with TTL
 

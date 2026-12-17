@@ -8,7 +8,7 @@
 
 **How:** `services/ssl-platform/go/`; [ops/ssl-platform.md](ops/ssl-platform.md); [31](architecture/31-ssl-platform.md).
 
-**Hash:** pending
+**Hash:** `1a979bc625c37806b17de9e588eb92748596da05`
 
 ## Revoked-key cache with TTL (active)
 
