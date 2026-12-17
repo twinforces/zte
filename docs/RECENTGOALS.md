@@ -8,7 +8,7 @@
 
 **How:** `docs/demo/implementation.html` `#did`.
 
-**Hash:** pending
+**Hash:** `ee1c7a4a08d7e2b7475dd57547a0feadba91e68c`
 
 ## We-did list is three claims (active)
 
