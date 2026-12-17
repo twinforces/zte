@@ -57,6 +57,7 @@ fn order_sha(order: &[String]) -> String {
 }
 
 fn write_http(stream: &mut TcpStream, status: u16, reason: &str, headers: &[(&str, &str)], body: &[u8]) {
+    zte_timer::set_status(status);
     let mut h = format!("HTTP/1.1 {status} {reason}\r\nContent-Length: {}\r\nConnection: close\r\n", body.len());
     for (k, v) in headers {
         h.push_str(&format!("{k}: {v}\r\n"));
@@ -140,8 +141,16 @@ fn unique(ids: &[String]) -> Vec<String> {
     out
 }
 
-fn handle(stream: &mut TcpStream, st: &Mutex<Store>) {
+fn handle(stream: &mut TcpStream, st: &Mutex<Store>, reg: &Arc<zte_timer::Registry>) {
     let Some((method, path, headers, body)) = read_req(stream) else { return };
+    let path_only = path.split('?').next().unwrap_or(path.as_str());
+    if method == "GET" && path_only == "/metrics" {
+        let start = std::time::Instant::now();
+        write_json(stream, 200, &reg.export());
+        reg.observe("get.metrics", start.elapsed(), 200);
+        return;
+    }
+    let _g = zte_timer::Guard::start(Arc::clone(reg), &path, &method);
     if method == "GET" && path == "/health" {
         let g = st.lock().unwrap();
         write_json(stream, 200, &json!({"ok":true,"service":"audit","runtime":"rust","reports":g.reports.len(),"rla_samples":g.samples.len()}));
@@ -342,11 +351,13 @@ fn main() {
     let listen = env::args().position(|a| a == "-listen").and_then(|i| env::args().nth(i + 1)).unwrap_or_else(|| "127.0.0.1:8003".into());
     let listener = TcpListener::bind(&listen).expect("bind");
     println!("READY {}", listener.local_addr().unwrap());
+    let reg = Arc::new(zte_timer::Registry::new());
     let st = Arc::new(Mutex::new(Store { reports: vec![], samples: HashMap::new(), biases: HashMap::new() }));
     for stream in listener.incoming() {
         if let Ok(mut s) = stream {
             let st = st.clone();
-            std::thread::spawn(move || handle(&mut s, &st));
+            let reg = reg.clone();
+            std::thread::spawn(move || handle(&mut s, &st, &reg));
         }
     }
 }

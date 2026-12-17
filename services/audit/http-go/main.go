@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	timer "zte-timer"
 )
 
 var hardDelete = map[string]struct{}{
@@ -566,7 +568,7 @@ func main() {
 		panic(err)
 	}
 	fmt.Printf("READY %s\n", ln.Addr().String())
-	srv := &http.Server{Handler: st}
+	srv := &http.Server{Handler: timer.Wrap(timer.NewRegistry(), st)}
 	if err := srv.Serve(ln); err != nil && err != http.ErrServerClosed {
 		panic(err)
 	}

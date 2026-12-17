@@ -9,7 +9,7 @@ A toxic office can lie in the product UI. Metrics and traces are how everyone el
 - `time(name)` — Dropwizard Timer: exponentially decaying histogram (size 1028, alpha 0.015) plus a Meter (count, mean rate, 1/5/15 EWMA on a 5s tick). Percentiles interpolate `q * (n - 1)` so p95 is not stuck at max on a quiet office. CQRS identity is `command.{Op}` / `query.{Op}`. Ids never enter the name or tags.
 - `count(name, n=1, **tags)` — errors (`{name}.error` with a low-cardinality `status` tag) and other counters. Not a substitute for `time`.
 - `span(name, **tags)` — same name as the timer. One OpenTelemetry Protocol (OTLP) span, not a nested SDK.
-- HTTP services call `observe_http` once in middleware (`time` plus `{name}.error` on 4xx/5xx). Handlers do not time per method.
+- HTTP services call `observe_http` once in middleware (`time` plus `{name}.error` on 4xx/5xx). Handlers do not time per method. Native Go/Rust HTTP wrap the same way and serve `GET /metrics` as `ZTE.TimerSnapshot`.
 
 **Default:** `NullObservabilityDriver` — the stub that goes nowhere. Pytest never needs Grafana.
 

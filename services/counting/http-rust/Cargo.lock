@@ -280,4 +280,12 @@ dependencies = [
  "png",
  "serde_json",
  "sha2",
+ "zte-timer",
+]
+
+[[package]]
+name = "zte-timer"
+version = "0.0.1"
+dependencies = [
+ "serde_json",
 ]

@@ -80,6 +80,10 @@ services/counting/shuffle/cpp/build/
 services/counting/shuffle/go/build/
 services/counting/shuffle/rust/target/
 
+# Go/Rust Timer
+services/observability/timer/go/build/
+services/observability/timer/rust/target/
+
 # Go/Rust counting HTTP
 services/counting/http-go/build/
 services/counting/http-rust/target/

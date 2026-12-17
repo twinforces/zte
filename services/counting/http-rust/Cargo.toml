@@ -12,3 +12,4 @@ base64 = "0.22"
 png = "0.17"
 serde_json = "1"
 sha2 = "0.10"
+zte-timer = { path = "../../observability/timer/rust" }

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Go and Rust Timer on CQRS HTTP
+
+**What:** Native Go and Rust CQRS HTTP share Python’s Timer: interpolated p95, 1/5/15 EWMA, `GET /metrics` as `ZTE.TimerSnapshot`. Ids stay off meter names.
+
+**Why:** Go and Rust must keep the same feature set. The Timer is an operational necessity, not a Python-only harness toy.
+
+**How:** `services/observability/timer/{go,rust}/`; Wrap/Guard on counting, registration, capture, audit HTTP; `pytest tests/harness/test_timer_polyglot.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Timer p95 interpolates; rates stay
 
 **What:** Timer p95/p99 use linear interpolation `q*(n-1)`. Dropwizard 1/5/15 EWMA rates are unchanged. Codahale UniformSnapshot `q*(n+1)` no longer pins p95 at max until 20 samples.

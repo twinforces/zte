@@ -8,6 +8,8 @@ import (
 	"net"
 	"net/http"
 	"strings"
+
+	timer "zte-timer"
 )
 
 var hardDelete = map[string]struct{}{
@@ -542,7 +544,7 @@ func main() {
 		panic(err)
 	}
 	fmt.Printf("READY %s\n", ln.Addr().String())
-	srv := &http.Server{Handler: &server{st: newCaptureStore()}}
+	srv := &http.Server{Handler: timer.Wrap(timer.NewRegistry(), &server{st: newCaptureStore()})}
 	if err := srv.Serve(ln); err != nil && err != http.ErrServerClosed {
 		panic(err)
 	}

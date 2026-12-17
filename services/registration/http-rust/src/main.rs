@@ -105,6 +105,7 @@ fn new_ledger() -> Ledger {
 }
 
 fn write_http(stream: &mut TcpStream, status: u16, reason: &str, headers: &[(&str, &str)], body: &[u8]) {
+    zte_timer::set_status(status);
     let mut h = format!("HTTP/1.1 {status} {reason}\r\nContent-Length: {}\r\nConnection: close\r\n", body.len());
     for (k, v) in headers {
         h.push_str(&format!("{k}: {v}\r\n"));
@@ -188,10 +189,23 @@ fn read_req(stream: &mut TcpStream) -> Option<(String, String, HashMap<String, S
     Some((method, path, headers, body))
 }
 
-fn handle(stream: &mut TcpStream, led: &Mutex<Ledger>) {
+fn handle(stream: &mut TcpStream, led: &Mutex<Ledger>, reg: &Arc<zte_timer::Registry>) {
     let Some((method, path, headers, body)) = read_req(stream) else {
         return;
     };
+    let path_only = path.split('?').next().unwrap_or(path.as_str());
+    if method == "GET" && path_only == "/metrics" {
+        let start = std::time::Instant::now();
+        write_json(
+            stream,
+            200,
+            &reg.export(),
+            &[("Cache-Control", "no-store")],
+        );
+        reg.observe("get.metrics", start.elapsed(), 200);
+        return;
+    }
+    let _g = zte_timer::Guard::start(Arc::clone(reg), &path, &method);
     if method == "GET" && path == "/health" {
         write_json(
             stream,
@@ -814,11 +828,13 @@ fn main() {
         .unwrap_or_else(|| "127.0.0.1:8000".into());
     let listener = TcpListener::bind(&listen).expect("bind");
     println!("READY {}", listener.local_addr().unwrap());
+    let reg = Arc::new(zte_timer::Registry::new());
     let led = Arc::new(Mutex::new(new_ledger()));
     for stream in listener.incoming() {
         if let Ok(mut s) = stream {
             let led = led.clone();
-            std::thread::spawn(move || handle(&mut s, &led));
+            let reg = reg.clone();
+            std::thread::spawn(move || handle(&mut s, &led, &reg));
         }
     }
 }

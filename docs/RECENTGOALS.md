@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Go and Rust Timer on CQRS HTTP (active)
+
+**What:** Load-bearing Go/Rust HTTP export the same Timer snapshot as Python.
+
+**Why:** Feature parity. Operators cannot fly a language that has no p95 or rates.
+
+**How:** `services/observability/timer/`; Wrap on four CQRS HTTP pairs; `pytest tests/harness/test_timer_polyglot.py`.
+
+**Hash:** pending
+
 ## Timer p95 interpolates; rates stay (active)
 
 **What:** p95 is a real percentile on small samples. 1/5/15 EWMA rates remain.
