@@ -8,7 +8,7 @@
 
 **How:** `services/counters/boring-image-rectangles/`; `pytest tests/harness/test_boring_image_rectangles.py`.
 
-**Hash:** pending
+**Hash:** `de6790b3f6a7902a2865cc6cc09d9d9ed6316933`
 
 ## FastAPI original prototype; Fabric behind LedgerDriver (active)
 
