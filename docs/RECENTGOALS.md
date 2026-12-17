@@ -8,7 +8,7 @@
 
 **How:** `RevokeHardwareKey`; Go/Rust/Python; [25-auth-piv.md](architecture/25-auth-piv.md).
 
-**Hash:** pending
+**Hash:** `31ead68d9ad4547290cb726cd827f8804132dc3d`
 
 ## Command×PIV meters and store-drift auditor (active)
 

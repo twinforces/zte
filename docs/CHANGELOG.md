@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Python / Go / Rust registration; [25-auth-piv.md](architecture/25-auth-piv.md); `pytest tests/harness/test_registration_http.py tests/harness/test_registration_http_native.py tests/harness/test_openapi_spec.py`.
 
-**Hash:** pending
+**Hash:** `31ead68d9ad4547290cb726cd827f8804132dc3d`
 
 ## 2026-12-17 — Command×PIV meters and store-drift auditor
 
