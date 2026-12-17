@@ -8,7 +8,7 @@
 
 **How:** `GET /queries/Aliveness`; `pytest tests/harness/test_oracle.py`.
 
-**Hash:** pending
+**Hash:** `05ebe7cab620866e4841264270ee1a06f8b40974`
 
 ## Scan disagreement alerts omit pair ids (active)
 

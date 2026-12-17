@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `oracle.alive`; `pytest tests/harness/test_oracle.py`.
 
-**Hash:** pending
+**Hash:** `05ebe7cab620866e4841264270ee1a06f8b40974`
 
 ## 2026-12-16 — Scan disagreement alerts omit pair ids
 
