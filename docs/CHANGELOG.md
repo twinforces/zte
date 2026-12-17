@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Occupancy agreement and shuffle in C++ Go Rust
+
+**What:** Independent C++ / Go / Rust CLIs match Python occupancy agreement (no average) and virtual shuffle order plus hash.
+
+**Why:** One Python adjudicator is a single stack that could certify. Counters were already three languages; agreement and shuffle were not.
+
+**How:** `services/counting/agree/`; `services/counting/shuffle/`; `pytest tests/harness/test_agree_polyglot.py tests/harness/test_shuffle_polyglot.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — We-did is a subsystem outline
 
 **What:** Public “we did this” is the running system by major piece. “Why you care” stays a separate section for the IC, money, and freeze arguments.

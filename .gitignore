@@ -69,3 +69,13 @@ services/counters/go/build/
 
 # Rust counter cargo target
 services/counters/rust/target/
+
+# Polyglot occupancy agreement
+services/counting/agree/cpp/build/
+services/counting/agree/go/build/
+services/counting/agree/rust/target/
+
+# Polyglot virtual shuffle
+services/counting/shuffle/cpp/build/
+services/counting/shuffle/go/build/
+services/counting/shuffle/rust/target/

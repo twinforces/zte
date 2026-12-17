@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Occupancy agreement and shuffle in C++ Go Rust (active)
+
+**What:** Agreement and virtual shuffle exist in C++, Go, and Rust as well as Python.
+
+**Why:** The bit-compare and the permutation must not live in only one language.
+
+**How:** `services/counting/agree/`; `services/counting/shuffle/`; polyglot pytest.
+
+**Hash:** pending
+
 ## We-did is a subsystem outline (active)
 
 **What:** We-did is what exists, by subsystem. Why is a second section.
