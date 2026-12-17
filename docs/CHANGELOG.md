@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — We-did is why it is cool
+
+**What:** Public “we did this” is a review: why the system is cool across roll, sunlight, paper cameras, triple count, canaries, freeze, and detection. Not three examples. Not a stack inventory.
+
+**Why:** Ledger, AirPrint, and canary were the altitude. The review has to cover the whole day.
+
+**How:** `docs/demo/implementation.html` `#did`.
+
+**Hash:** pending
+
 ## 2026-12-16 — We-did list is three claims
 
 **What:** Public implementation page “we did this” is ledger, AirPrint/AirScan (orientation and stray marks), and canaries. Cost is one line. The weeds stay in the election-order map.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## We-did is why it is cool (active)
+
+**What:** We-did is the cool review of the whole system.
+
+**Why:** Examples taught the altitude. The list still has to be complete.
+
+**How:** `docs/demo/implementation.html` `#did`.
+
+**Hash:** pending
+
 ## We-did list is three claims (active)
 
 **What:** We-did is ledger, print/scan, canary. Not a component list.

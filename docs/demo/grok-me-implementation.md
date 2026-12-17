@@ -28,13 +28,23 @@ https://twinforces.github.io/zte/implementation.html
 7. **Run election** — Door, paper, processed sheets. Canaries after image commit. Test ballots everyone subtracts.
 8. **Process ballots** — Virtual shuffle, triple occupancy, NIST hashes, RLA against paper, mulligan is government.
 
-### We did this
+### We did this (why it is cool)
 
-1. A computerized ledger. Every change records who, what, and when. A removal does not erase the row. Another write can reverse it.
-2. AirPrint and AirScan. Print ballots, scan them, orientation does not matter, stray marks outside the ovals are detected. The scanner is a camera.
-3. A canary system. A scarce few people can later point at one published sheet. Ordinary ballots stay secret.
+The roll is no longer a file someone can quietly rewrite. Every change has a who, a what, and a when. Taking someone off is another write, not an erase. One official cannot do it alone.
 
-Cost: SuperGrok, MIT, letter paper, a printer we already owned. Not a $20M company.
+The public can watch the same day without a shopping list of voters. You can check that they got your ballot. You do not get a receipt a boss can demand.
+
+Paper is still the record. Kitchen AirPrint / AirScan. Upside-down is still the same sheet. Stray ink is seen. The scanner is a camera. It does not get to announce a total.
+
+Two pictures have to agree on mark versus no-mark. Three counters have to agree after that. No average of a cheat. Lookalike names get a unique mark. Software does not read handwriting.
+
+Ordinary ballots stay secret. A scarce canary can later point at one published sheet. Test ballots are a public constant everyone subtracts.
+
+The roll freezes. Check-ins, paper in the box, and sheets that were imaged have to match while the box is still in the room.
+
+Software names the disagreement. A mulligan is still a government decision. Bad actors still pay.
+
+Cool because it runs on SuperGrok, MIT, letter paper, and a printer we already owned.
 
 ### We have not done this yet (by cost)
 
