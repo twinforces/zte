@@ -371,6 +371,7 @@ def create_app(
             if out["disagreement"] is not None:
                 app.state.writein_disagreements[crop_id] = out["disagreement"]
                 board.publish(out["disagreement"])
+                _official_alert(notify, "disagreement")
                 return _err(
                     "writein_disagreement",
                     "human write-in marks differ; no silent majority",
@@ -440,6 +441,7 @@ def create_app(
                     }
                     app.state.tampers[set_id] = tamper
                     board.publish(tamper)
+                    _official_alert(notify, "disagreement")
                 return _err(
                     "occupancy_tamper",
                     tamper["summary"],

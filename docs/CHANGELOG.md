@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Write-in and occupancy tamper alerts omit ids
+
+**What:** Human write-in splits and occupancy tamper send `ZTE.OfficialAlert` `disagreement`. Payload has no crop or set ids. Tamper shouts once. Push failure does not unwind.
+
+**Why:** A silent majority on a write-in, or swapped occupancy bits, must shout. A series per crop hides the office-wide rate.
+
+**How:** `_official_alert`; `pytest tests/harness/test_writein_http.py` `tests/harness/test_counting_http.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Aliveness query meters omit voter id
 
 **What:** `GET /queries/Aliveness` is official-only and returns a VRI-shaped `{alive}` body from `OracleDriver`. Meters are `query.Aliveness` and `alive.OracleDriver`. The voter id is not a tag.

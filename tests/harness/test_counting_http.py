@@ -258,6 +258,37 @@ def test_swapped_occupancy_after_agreement_is_tamper() -> None:
     assert again.json()["body"]["detected_at"] == listed.json()["body"]["detected_at"]
 
 
+def test_occupancy_tamper_official_alert_omits_set_id() -> None:
+    occ = MemoryOccupancy()
+    obs = MemoryObservabilityDriver()
+    inner = MemoryNotificationDriver()
+    client = TestClient(
+        _create_app()(occupancy=occ, observability=obs, notification_driver=inner)
+    )
+    _cmd(client, "RecordCounterReport", _report("cpp"))
+    _cmd(client, "RecordCounterReport", _report("go"))
+    assert _cmd(client, "RecordCounterReport", _report("rust")).status_code == 200
+    flipped = {
+        "ballot_id": "U-FIX-1",
+        "marks": [
+            {"option_id": "ada", "state": "mark"},
+            {"option_id": "dan", "state": "no_mark"},
+        ],
+    }
+    occ.put_agreed("set-1", [flipped])
+    r = client.get("/queries/OccupancyWires", params={"id": "set-1"})
+    assert r.status_code == 409
+    assert inner.sent[-1]["payload"]["kind"] == "disagreement"
+    assert "set-1" not in str(inner.sent[-1]["payload"])
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-1" not in blob
+    assert "U-FIX-1" not in blob
+    again = client.get("/queries/OccupancyWires", params={"id": "set-1"})
+    assert again.status_code == 409
+    kinds = [s["payload"]["kind"] for s in inner.sent]
+    assert kinds.count("disagreement") == 1
+
+
 def test_occupancy_wires_sha256_is_order_independent() -> None:
     a = occupancy_wires_doc("set-1", [WIRE, {**WIRE, "ballot_id": "U-FIX-2"}])
     b = occupancy_wires_doc("set-1", [{**WIRE, "ballot_id": "U-FIX-2"}, WIRE])

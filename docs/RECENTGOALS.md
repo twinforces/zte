@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Write-in and occupancy tamper alerts omit ids (active)
+
+**What:** Counting shouts official disagreement on write-in splits and occupancy tamper without ids on the meter.
+
+**Why:** DETECTED is not a CVR in a push.
+
+**How:** `_official_alert`; `pytest tests/harness/test_writein_http.py`.
+
+**Hash:** pending
+
 ## Aliveness query meters omit voter id (active)
 
 **What:** Official Aliveness lookups go through the oracle port. Observed meters omit the voter id.

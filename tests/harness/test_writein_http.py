@@ -14,6 +14,7 @@ from board import MemoryBulletinBoard
 from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST
 from layout import layout_ballot, paint_book_png
 from observability import MemoryObservabilityDriver
+from notify import MemoryNotificationDriver
 from writein import NOT_ON_LIST
 
 _APP = Path(__file__).resolve().parents[2] / "services" / "counting" / "app.py"
@@ -239,6 +240,46 @@ def test_human_split_is_detected() -> None:
     assert marks.json()["body"]["choice"] is None
     missing = client.get("/queries/WriteInDisagreement", params={"id": "no-such"})
     assert missing.status_code == 404
+
+
+def test_writein_disagreement_official_alert_omits_crop_id() -> None:
+    obs = MemoryObservabilityDriver()
+    inner = MemoryNotificationDriver()
+    client = TestClient(
+        _create_app()(observability=obs, notification_driver=inner)
+    )
+    book = _mayor()
+    cropped = _cmd(
+        client,
+        "CropOccupiedWriteIns",
+        {
+            "book": book,
+            "wire": _wire("mayor:write-in"),
+            "png_base64": base64.b64encode(_ink(book)).decode(),
+        },
+    )
+    cid = cropped.json()["crops"][0]["id"]
+    split = _cmd(
+        client,
+        "RecordWriteInMarks",
+        {
+            "crop_id": cid,
+            "registered": ["write-in-pat", "write-in-lee"],
+            "marks": [
+                {"actor_id": "a", "choice": "write-in-pat"},
+                {"actor_id": "b", "choice": NOT_ON_LIST},
+            ],
+        },
+    )
+    assert split.status_code == 409
+    assert inner.sent[-1]["payload"]["kind"] == "disagreement"
+    assert cid not in str(inner.sent[-1]["payload"])
+    names = [c["name"] for c in obs.counts]
+    assert "send.NotificationDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert cid not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
 
 
 def test_writein_disagreement_query_meter_omits_crop_id() -> None:
