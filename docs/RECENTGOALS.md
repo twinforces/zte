@@ -8,7 +8,7 @@
 
 **How:** `dw_timer.Histogram`; native `Histogram`; `pytest tests/harness/test_dw_timer.py`.
 
-**Hash:** pending
+**Hash:** `b6c45b01984f99114cea1e39a98c689f7f7b891d`
 
 ## Go and Rust Timer on CQRS HTTP (active)
 
