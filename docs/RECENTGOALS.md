@@ -8,7 +8,7 @@
 
 **How:** `ZTE_REDIS_URL`; `pytest tests/harness/test_bus.py`.
 
-**Hash:** pending
+**Hash:** `9666563fa2be696ed27fade2a7ddbc7a68a4901c`
 
 ## TWAIN Direct imaging omits device-id meters (active)
 

@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `bus.from_env`; `pytest tests/harness/test_bus.py`.
 
-**Hash:** pending
+**Hash:** `9666563fa2be696ed27fade2a7ddbc7a68a4901c`
 
 ## 2026-12-16 — TWAIN Direct imaging omits device-id meters
 
