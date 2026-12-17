@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — IPP Scan imaging omits device-id meters
+
+**What:** `IppScanImagingDriver` pulls PNG over IPP (`Get-Printer-Attributes`, `Create-Job`, `Get-Next-Document-Data`, `Cancel-Job`). `ScanNext` `source=ipp`. Totals are forbidden. Device `application/ipp` is not CQRS. Meters stay `emit_image.ImagingDriver` / `capabilities.ImagingDriver`. Device ids are not tags.
+
+**Why:** eSCL and TWAIN are not the only cameras. A series per scanner hides the office-wide rate.
+
+**How:** `services/capture/ipp_scan.py`; `pytest tests/harness/test_capture_ipp.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Redis Streams bus omits payload meters
 
 **What:** `RedisBusDriver` XADDs `{"json": payload}` onto the three `zte:` streams. `from_env` is Null without `ZTE_REDIS_URL` or without the redis package. Pytest injects a fake client. Meters stay `publish.BusDriver`. Payload ids and the URL host are not tags.

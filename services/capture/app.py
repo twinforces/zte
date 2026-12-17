@@ -40,6 +40,7 @@ from board import MemoryBulletinBoard, observe_board
 from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, observe_imaging, utc_now
 from twain import TwainDirectImagingDriver
+from ipp_scan import IppScanImagingDriver
 from object_store import MemoryObjectStore, observe_store, sha256_hex
 from layout import scrub_from_wire
 from qr_auth import bad_sheet_signature, duplicate_sheet_event
@@ -184,6 +185,7 @@ def create_app(
     hopper: LabHopperImagingDriver | None = None,
     escl: EsclImagingDriver | None = None,
     twain: TwainDirectImagingDriver | None = None,
+    ipp: IppScanImagingDriver | None = None,
     store: MemoryObjectStore | None = None,
     note_commitment: NoteFn | None = None,
     observability: Any | None = None,
@@ -204,6 +206,9 @@ def create_app(
     if twain is not None:
         twain.store = store
         twain = observe_imaging(twain, obs)
+    if ipp is not None:
+        ipp.store = store
+        ipp = observe_imaging(ipp, obs)
     if note_commitment is None:
         note_commitment = from_env()
     board = bulletin if bulletin is not None else MemoryBulletinBoard()
@@ -217,6 +222,7 @@ def create_app(
     app.state.hopper = hopper
     app.state.escl = escl
     app.state.twain = twain
+    app.state.ipp = ipp
     app.state.note_commitment = note_commitment
     app.state.observability = obs
     app.state.log = logsink
@@ -250,6 +256,8 @@ def create_app(
             imaging = "escl"
         elif twain is not None:
             imaging = "twain"
+        elif ipp is not None:
+            imaging = "ipp"
         else:
             imaging = "lab-hopper"
         return {
@@ -357,6 +365,14 @@ def create_app(
                     cap = twain.emit_image()
                 except Exception as e:
                     return _err("twain_failed", str(e), 409)
+            elif source == "ipp":
+                if ipp is None:
+                    return _err("no_ipp", "ZTE_IPP_SCAN_URL not set", 409)
+                ipp.scanner_role = role
+                try:
+                    cap = ipp.emit_image()
+                except Exception as e:
+                    return _err("ipp_failed", str(e), 409)
             else:
                 cap = hopper.emit_image()
                 if cap is None:
@@ -683,6 +699,8 @@ def create_app(
                 return {"body": escl.capabilities()}
             if twain is not None:
                 return {"body": twain.capabilities()}
+            if ipp is not None:
+                return {"body": ipp.capabilities()}
             return {
                 "body": {
                     "@type": "ZTE.ScannerCapabilities",
@@ -817,10 +835,14 @@ def create_app(
 def runtime_app() -> FastAPI:
     url = os.environ.get("ZTE_ESCL_URL", "").strip()
     twain_url = os.environ.get("ZTE_TWAIN_URL", "").strip()
+    ipp_url = os.environ.get("ZTE_IPP_SCAN_URL", "").strip()
     store = MemoryObjectStore()
     escl = EsclImagingDriver(url, store=store) if url else None
     twain = TwainDirectImagingDriver(twain_url, store=store) if twain_url else None
-    return create_app(escl=escl, twain=twain, store=store, bus_driver=bus_from_env())
+    ipp = IppScanImagingDriver(ipp_url, store=store) if ipp_url else None
+    return create_app(
+        escl=escl, twain=twain, ipp=ipp, store=store, bus_driver=bus_from_env()
+    )
 
 
 app = runtime_app()

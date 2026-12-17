@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## IPP Scan imaging omits device-id meters (active)
+
+**What:** Capture can pull a page from IPP Scan without putting the device id on the meter.
+
+**Why:** Device IPP is not CQRS. Pytest never needs a box.
+
+**How:** `ZTE_IPP_SCAN_URL`; `pytest tests/harness/test_capture_ipp.py`.
+
+**Hash:** pending
+
 ## Redis Streams bus omits payload meters (active)
 
 **What:** Live Redis Streams is an injected client. Unset URL stays Null.
