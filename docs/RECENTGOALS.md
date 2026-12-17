@@ -8,7 +8,7 @@
 
 **How:** `create_app(bus_driver=)`; `pytest tests/harness/test_publish_images.py`.
 
-**Hash:** pending
+**Hash:** `d083145b10cb821180c334b56abc0ffc75164ee0`
 
 ## BusDriver publish meters omit payload ids (active)
 
