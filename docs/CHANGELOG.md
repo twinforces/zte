@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — Zero trust is cybersecurity’s
+
+**What:** Public copy names cybersecurity as the source of “do not trust the operator.” It is not an unexplained civic slogan.
+
+**Why:** “The standard” with no owner fails a stranger.
+
+**How:** `docs/demo/implementation.html`; `docs/demo/grok-me-implementation.md`.
+
+**Hash:** pending
+
 ## 2026-12-16 — We-did in plain words
 
 **What:** Public we-did spells out pile of paper, photographs, marks, volunteer checkers, and a signed voter list. No project shorthand.

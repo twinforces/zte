@@ -8,7 +8,7 @@ Add this as a new section after “Try to break it.” Link the deep dive; do no
 
 Four weeks after the rules, the software exists. MIT. Laptop plus a $100/month Super account. Not a $20M company.
 
-Paper is still the record. Scanners still only take pictures. The election office is still a potentially toxic actor by default.
+Paper is still the record. Scanners still only take pictures. Cybersecurity does not trust the operator. This treats the election office the same way.
 
 **See the running surfaces, election-day order, and the cost lists:**
 https://twinforces.github.io/zte/implementation.html
@@ -30,7 +30,7 @@ https://twinforces.github.io/zte/implementation.html
 
 ### We did this
 
-People cannot agree to a government if they cannot see that the votes were counted honestly. Do not trust the election office by default. Check the work.
+People cannot agree to a government if they cannot see that the votes were counted honestly. In cybersecurity, you do not trust the operator. You check. This uses that rule on the election office.
 
 Finding the cheat is the point. Today nobody can see inside election day. When software names a cheat, people can still act while the paper ballots are in the room. If the public can watch paper ballots become a number, a dishonest office cannot hide in that step. Software does not get to decide a cheat was too small to care about.
 

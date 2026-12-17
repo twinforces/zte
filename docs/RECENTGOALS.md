@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Zero trust is cybersecurity’s (active)
+
+**What:** We-did attributes the no-trust rule to cybersecurity.
+
+**Why:** Whose standard has to be said.
+
+**How:** `docs/demo/implementation.html` `#did`.
+
+**Hash:** pending
+
 ## We-did in plain words (active)
 
 **What:** We-did uses ordinary words a stranger can read.
