@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/bus/bus.py`; `pytest tests/harness/test_bus.py`.
 
-**Hash:** pending
+**Hash:** `dfa7b628b887f230d51e81f622b08f551490c857`
 
 ## 2026-12-16 — RLA disagreement alerts omit ballot ids
 

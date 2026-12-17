@@ -8,7 +8,7 @@
 
 **How:** `BusDriver`; `pytest tests/harness/test_bus.py`.
 
-**Hash:** pending
+**Hash:** `dfa7b628b887f230d51e81f622b08f551490c857`
 
 ## RLA disagreement alerts omit ballot ids (active)
 
