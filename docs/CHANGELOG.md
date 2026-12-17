@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/observability/timer/{go,rust}/`; Wrap/Guard on counting, registration, capture, audit HTTP; `pytest tests/harness/test_timer_polyglot.py`.
 
-**Hash:** pending
+**Hash:** `6e22c5c9ca60608d9d6c474807c4f73da89db98c`
 
 ## 2026-12-17 — Timer p95 interpolates; rates stay
 

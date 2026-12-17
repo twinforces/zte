@@ -8,7 +8,7 @@
 
 **How:** `services/observability/timer/`; Wrap on four CQRS HTTP pairs; `pytest tests/harness/test_timer_polyglot.py`.
 
-**Hash:** pending
+**Hash:** `6e22c5c9ca60608d9d6c474807c4f73da89db98c`
 
 ## Timer p95 interpolates; rates stay (active)
 
