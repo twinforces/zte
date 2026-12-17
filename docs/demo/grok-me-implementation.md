@@ -30,15 +30,25 @@ https://twinforces.github.io/zte/implementation.html
 
 ### We did this
 
-Zero trust, paper as the record, and a count the public can check. That is the whole point.
+Consent of the governed is empty if the count is a secret owned by the counters. Zero trust is the standard. Trust-the-office is not.
 
-The roll is a ledger. Who, what, when. Another write, not an erase. Public counts catch a silent purge. Ordinary people get an ACK, not a receipt someone else can buy.
+Detection is the point. Today the day is a black box. Naming the cheat loops people back in while the paper is still in the room. If the public can watch the paper become a number, a dishonest office cannot hide inside that step. Software does not get to decide a cheat was too small to care about.
 
-Paper is ground truth. Scan is stack to image. Count is image to bits. Two pictures, then three counters. No average. Upside-down still counts. Extra ink is seen. The scanner does not announce a total.
+The roll is a ledger, the same idea as money: who, what, when, signed. You do not erase a bad line. You write an adjustment. If that write is wrong, you write another. A silent, irreversible purge of one last-name pattern is the failure this exists to make loud the same day.
 
-The day is not a black box. The roll freezes. Door, paper, and imaged sheets have to match in the room. Canaries and test ballots let people check the paper-to-number step. Detection names the cheat while the paper is still there.
+Five seats sign: government, parties, civic, and auditor. One person cannot rewrite the roll.
 
-Cool because it runs on letter paper, a printer we already owned, and MIT software. No magic. The cameras only accelerate. They are not the record.
+Public counts and name frequencies let anyone see whether a cohort vanished. Ordinary people get an ACK, not a list of marks, so a boss cannot buy the receipt. Lookalike names on the ballot get an official mark.
+
+Paper is the record. Scanning is stack to image. Counting is image to bits. Two small problems, interchangeable cameras, interchangeable counters. Races share a letter sheet. Scanners and counters live at the county. Sheets may go in upside-down. Extra ink is seen.
+
+Two pictures agree on mark versus empty. Three counters have to say the same thing after that. You cannot average yes, yes, and no. Write-in boxes are cropped for humans later.
+
+Keeping every sheet forever secret was more privacy than the count needed. A scarce canary can later point at one published image, so the paper-to-number step is no longer owned by one office. Hourly envelopes work when the precinct has no network. Identified test ballots are a second audit even if nobody draws a canary.
+
+The roll freezes. Dead and ineligible names on a live file are how you never get to 100%. You publish a cutoff, notify people who were removed, and let the living file a provisional and get back on. Door, paper in the box, and sheets that were actually imaged have to match in the room, because “the tape moved faster than the feed” is a claim you should be able to check. Cameras and counters are acceleration. If you throw away the paper because you already scanned, you threw away the record.
+
+Cool because it is ordinary parts: letter paper, a printer, existing scan protocols, a signed ledger, MIT so any vendor can take a piece. Security lives in the protocol because computers get owned. There is no magic.
 
 ### We have not done this yet (by cost)
 

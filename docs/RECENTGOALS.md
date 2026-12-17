@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## We-did Hemingway cut (active)
+
+**What:** We-did is the previous copy with unneeded sentences removed.
+
+**Why:** Cut fat, not the argument.
+
+**How:** `docs/demo/implementation.html` `#did`.
+
+**Hash:** pending
+
 ## We-did is one argument (active)
 
 **What:** We-did is the public point, not the interview.

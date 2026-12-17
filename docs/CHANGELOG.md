@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — We-did Hemingway cut
+
+**What:** Restored the long we-did, then dropped sentences a public reader does not need. Kept the claims. Cut origin stories, leftovers, and asides.
+
+**Why:** Three bullets over-cut. A transcript under-cut. Each remaining sentence has to earn its keep.
+
+**How:** `docs/demo/implementation.html` `#did`; `docs/demo/grok-me-implementation.md`.
+
+**Hash:** pending
+
 ## 2026-12-16 — We-did is one argument
 
 **What:** Public we-did is ledger, paper split from count, and an open day. Interview asides are out.
