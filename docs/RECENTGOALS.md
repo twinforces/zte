@@ -8,7 +8,7 @@
 
 **How:** `create_app(notification_driver=)`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `2b6725e7af7f7de809c9a9eee5b74011be592caa`
 
 ## Write-in and occupancy tamper alerts omit ids (active)
 

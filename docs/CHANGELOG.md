@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `_official_alert`; `pytest tests/harness/test_rla_sample.py`.
 
-**Hash:** pending
+**Hash:** `2b6725e7af7f7de809c9a9eee5b74011be592caa`
 
 ## 2026-12-16 — Write-in and occupancy tamper alerts omit ids
 
