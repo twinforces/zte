@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Counting HTTP in Rust
+
+**What:** Occupancy agreement, occupancy wires, virtual shuffle, mulligan, and write-in CQRS HTTP run in Rust as well as Go.
+
+**Why:** Election-day counting HTTP cannot live in only one compiled language.
+
+**How:** `services/counting/http-rust/`; `pytest tests/harness/test_counting_http_go.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Leftover CQRS HTTP in Go and Rust
 
 **What:** Audit RLA/observer, counting write-ins, capture commit/publish, and registration canary/election-definition CQRS HTTP run in Go (and Rust where that service already had a native binary). Python is tests only.

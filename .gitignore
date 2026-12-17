@@ -80,8 +80,9 @@ services/counting/shuffle/cpp/build/
 services/counting/shuffle/go/build/
 services/counting/shuffle/rust/target/
 
-# Go counting HTTP
+# Go/Rust counting HTTP
 services/counting/http-go/build/
+services/counting/http-rust/target/
 
 # Go/Rust registration, capture, and audit HTTP
 services/registration/http-go/build/

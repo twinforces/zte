@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Counting HTTP in Rust (active)
+
+**What:** Load-bearing counting CQRS HTTP is Go and Rust.
+
+**Why:** Network services under load belong in Go or Rust. Counting had only Go.
+
+**How:** `services/counting/http-{go,rust}/`; `pytest tests/harness/test_counting_http_go.py`.
+
+**Hash:** pending
+
 ## Leftover CQRS HTTP in Go and Rust (active)
 
 **What:** Remaining election-day CQRS HTTP is Go/Rust: audit, write-ins, commit/publish, canaries, contests.

@@ -1,25 +1,17 @@
-"""Go counting CQRS HTTP under load. Python is tests only."""
+"""Go/Rust counting CQRS HTTP under load. Python is tests only."""
 
 from __future__ import annotations
 
 import base64
 import json
-import shutil
-import socket
-import subprocess
-import time
 from copy import deepcopy
-from pathlib import Path
 
 import httpx
 import pytest
 
+from native_cqrs import ROOT, need_bin, spawn
 from occupancy import occupancy_wires_doc
 from virtual_shuffle import virtual_shuffle
-
-ROOT = Path(__file__).resolve().parents[2]
-BIN = ROOT / "services" / "counting" / "http-go" / "build" / "zte-counting-go"
-BUILD = ROOT / "services" / "counting" / "http-go" / "build.sh"
 
 WIRE = {
     "ballot_id": "U-FIX-1",
@@ -29,53 +21,24 @@ WIRE = {
     ],
 }
 
-
-def _need() -> Path:
-    if BIN.is_file():
-        return BIN
-    if not shutil.which("go"):
-        pytest.skip("go toolchain missing")
-    subprocess.run(["/bin/sh", str(BUILD)], check=True, cwd=ROOT)
-    assert BIN.is_file()
-    return BIN
-
-
-def _free_port() -> int:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+BINS = {
+    "go": (
+        ROOT / "services" / "counting" / "http-go" / "build" / "zte-counting-go",
+        ROOT / "services" / "counting" / "http-go" / "build.sh",
+        "go",
+    ),
+    "rust": (
+        ROOT / "services" / "counting" / "http-rust" / "target" / "release" / "zte-counting-rust",
+        ROOT / "services" / "counting" / "http-rust" / "build.sh",
+        "cargo",
+    ),
+}
 
 
-@pytest.fixture
-def counting_go():
-    port = _free_port()
-    proc = subprocess.Popen(
-        [str(_need()), "-listen", f"127.0.0.1:{port}"],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    ready = False
-    deadline = time.time() + 8
-    while time.time() < deadline:
-        line = proc.stdout.readline() if proc.stdout else ""
-        if line.startswith("READY"):
-            ready = True
-            break
-        if proc.poll() is not None:
-            err = proc.stderr.read() if proc.stderr else ""
-            pytest.fail(f"go counting exited: {err}")
-    if not ready:
-        proc.kill()
-        pytest.fail("go counting never printed READY")
-    try:
-        yield f"http://127.0.0.1:{port}"
-    finally:
-        proc.terminate()
-        try:
-            proc.wait(timeout=3)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+@pytest.fixture(params=["go", "rust"])
+def counting(request):
+    path, build, tool = BINS[request.param]
+    yield from spawn(need_bin(path, build, tool))
 
 
 def _cmd(base: str, name: str, body: dict, headers: dict | None = None) -> httpx.Response:
@@ -96,16 +59,16 @@ def _report(counter_id: str, set_id: str = "set-1", *, flip: bool = False) -> di
     return {"counter_id": counter_id, "image_set_id": set_id, "wires": [wire]}
 
 
-def test_go_health_xml_hard_delete(counting_go: str) -> None:
-    h = httpx.get(f"{counting_go}/health", timeout=5).json()
+def test_health_xml_hard_delete(counting: str) -> None:
+    h = httpx.get(f"{counting}/health", timeout=5).json()
     assert h["ok"] is True
     assert h["service"] == "counting"
-    assert h["runtime"] == "go"
-    bad = _cmd(counting_go, "HardDeleteVoter", {"id": "x"})
+    assert h["runtime"] in ("go", "rust")
+    bad = _cmd(counting, "HardDeleteVoter", {"id": "x"})
     assert bad.status_code == 400
     assert bad.json()["code"] == "hard_delete_forbidden"
     xml = httpx.post(
-        f"{counting_go}/commands/RecordCounterReport",
+        f"{counting}/commands/RecordCounterReport",
         content=b"<cvr/>",
         headers={"Content-Type": "application/xml"},
         timeout=5,
@@ -114,35 +77,35 @@ def test_go_health_xml_hard_delete(counting_go: str) -> None:
     assert xml.json()["code"] == "xml_forbidden"
 
 
-def test_go_occupancy_agreement_matches_python_hash(counting_go: str) -> None:
+def test_occupancy_agreement_matches_python_hash(counting: str) -> None:
     for cid in ("cpp", "go", "rust"):
-        r = _cmd(counting_go, "RecordCounterReport", _report(cid))
+        r = _cmd(counting, "RecordCounterReport", _report(cid))
         assert r.status_code == 200, r.text
-    agr = httpx.get(f"{counting_go}/queries/CounterAgreement", params={"id": "set-1"}, timeout=5)
+    agr = httpx.get(f"{counting}/queries/CounterAgreement", params={"id": "set-1"}, timeout=5)
     assert agr.status_code == 200
     body = agr.json()["body"]
     assert body["status"] == "agreed"
     expect = occupancy_wires_doc("set-1", [WIRE])
     assert body["occupancy_sha256"] == expect["wires_sha256"]
-    wires = httpx.get(f"{counting_go}/queries/OccupancyWires", params={"id": "set-1"}, timeout=5)
+    wires = httpx.get(f"{counting}/queries/OccupancyWires", params={"id": "set-1"}, timeout=5)
     assert wires.status_code == 200
     assert wires.json()["body"]["wires_sha256"] == expect["wires_sha256"]
     assert wires.headers.get("cache-control") == "no-store"
 
 
-def test_go_occupancy_disagreement_no_average(counting_go: str) -> None:
-    assert _cmd(counting_go, "RecordCounterReport", _report("cpp")).status_code == 200
-    assert _cmd(counting_go, "RecordCounterReport", _report("go")).status_code == 200
-    third = _cmd(counting_go, "RecordCounterReport", _report("rust", flip=True))
+def test_occupancy_disagreement_no_average(counting: str) -> None:
+    assert _cmd(counting, "RecordCounterReport", _report("cpp")).status_code == 200
+    assert _cmd(counting, "RecordCounterReport", _report("go")).status_code == 200
+    third = _cmd(counting, "RecordCounterReport", _report("rust", flip=True))
     assert third.status_code == 409
     assert third.json()["code"] == "counter_disagreement"
     assert "winner" not in json.dumps(third.json())
-    occ = httpx.get(f"{counting_go}/queries/OccupancyWires", params={"id": "set-1"}, timeout=5)
+    occ = httpx.get(f"{counting}/queries/OccupancyWires", params={"id": "set-1"}, timeout=5)
     assert occ.status_code == 409
     assert occ.json()["code"] == "counter_disagreement"
 
 
-def test_go_shuffle_matches_python(counting_go: str) -> None:
+def test_shuffle_matches_python(counting: str) -> None:
     items = ["sheet-a", "sheet-b", "sheet-c", "sheet-d", "sheet-e"]
     py = virtual_shuffle(
         items,
@@ -152,7 +115,7 @@ def test_go_shuffle_matches_python(counting_go: str) -> None:
         shuffled_at="2026-12-16T00:00:00Z",
     )
     r = _cmd(
-        counting_go,
+        counting,
         "RecordVirtualShuffle",
         {
             "seed": "seed-1",
@@ -203,9 +166,9 @@ def _wire(*marked: str) -> dict:
     }
 
 
-def test_go_writein_crop_and_humans(counting_go: str) -> None:
+def test_writein_crop_and_humans(counting: str) -> None:
     empty = _cmd(
-        counting_go,
+        counting,
         "CropOccupiedWriteIns",
         {
             "book": BOOK,
@@ -216,7 +179,7 @@ def test_go_writein_crop_and_humans(counting_go: str) -> None:
     assert empty.status_code == 200, empty.text
     assert empty.json()["crops"] == []
     cropped = _cmd(
-        counting_go,
+        counting,
         "CropOccupiedWriteIns",
         {
             "book": BOOK,
@@ -228,11 +191,11 @@ def test_go_writein_crop_and_humans(counting_go: str) -> None:
     crops = cropped.json()["crops"]
     assert len(crops) == 1
     cid = crops[0]["id"]
-    png = httpx.get(f"{counting_go}/writein-crops/{cid}", timeout=5)
+    png = httpx.get(f"{counting}/writein-crops/{cid}", timeout=5)
     assert png.status_code == 200
     assert png.headers["content-type"].startswith("image/png")
     agree = _cmd(
-        counting_go,
+        counting,
         "RecordWriteInMarks",
         {
             "crop_id": cid,
@@ -246,10 +209,10 @@ def test_go_writein_crop_and_humans(counting_go: str) -> None:
     assert agree.status_code == 200, agree.text
     assert agree.json()["body"]["status"] == "agreed"
     assert agree.json()["body"]["choice"] == "ada"
-    listed = httpx.get(f"{counting_go}/queries/WriteInMarks", params={"id": cid}, timeout=5)
+    listed = httpx.get(f"{counting}/queries/WriteInMarks", params={"id": cid}, timeout=5)
     assert listed.status_code == 200
     cid2 = _cmd(
-        counting_go,
+        counting,
         "CropOccupiedWriteIns",
         {
             "book": BOOK,
@@ -258,7 +221,7 @@ def test_go_writein_crop_and_humans(counting_go: str) -> None:
         },
     ).json()["crops"][0]["id"]
     split = _cmd(
-        counting_go,
+        counting,
         "RecordWriteInMarks",
         {
             "crop_id": cid2,
