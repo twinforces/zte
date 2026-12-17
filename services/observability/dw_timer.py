@@ -1,4 +1,8 @@
-"""Dropwizard Timer crib: decaying reservoir + linear percentiles + EWMA rates.
+"""Dropwizard Timer crib: Histogram + Meter.
+
+Histogram is the decaying reservoir and percentiles. Meter is mark + 1/5/15 EWMA.
+Timer is composition: update the histogram, mark the meter. Rates are not a
+fused Timer formula.
 
 metrics-core 4.2 ExponentiallyDecayingReservoir (Cormode forward decay,
 size 1028, alpha 0.015). Percentiles use pos = q * (n - 1), not Codahale
@@ -173,6 +177,40 @@ class Meter:
 
 
 @dataclass(frozen=True)
+class HistogramSnapshot:
+    count: int
+    min: int
+    max: int
+    mean: float
+    p95: float
+    p99: float
+
+
+class Histogram:
+    """Dropwizard Histogram: decaying reservoir. No rates."""
+
+    def __init__(self) -> None:
+        self.reservoir = ExponentiallyDecayingReservoir()
+
+    def update(self, value: int) -> None:
+        self.reservoir.update(int(value))
+
+    def snapshot(self) -> HistogramSnapshot:
+        vals = sorted(self.reservoir.values())
+        if not vals:
+            return HistogramSnapshot(0, 0, 0, 0.0, 0.0, 0.0)
+        total = float(sum(vals))
+        return HistogramSnapshot(
+            count=len(vals),
+            min=vals[0],
+            max=vals[-1],
+            mean=total / len(vals),
+            p95=interpolated_quantile(vals, 0.95),
+            p99=interpolated_quantile(vals, 0.99),
+        )
+
+
+@dataclass(frozen=True)
 class TimerSnapshot:
     count: int
     min: int
@@ -187,10 +225,10 @@ class TimerSnapshot:
 
 
 class Timer:
-    """Dropwizard Timer: histogram + Meter. Durations are nanoseconds."""
+    """Dropwizard Timer: Histogram plus Meter. Durations are nanoseconds."""
 
     def __init__(self) -> None:
-        self.reservoir = ExponentiallyDecayingReservoir()
+        self.histogram = Histogram()
         self.meter = Meter()
         self._lock = threading.Lock()
 
@@ -201,31 +239,27 @@ class Timer:
     def update(self, duration_ns: int) -> None:
         with self._lock:
             self.meter.mark(1)
-        self.reservoir.update(int(duration_ns))
+        self.histogram.update(int(duration_ns))
 
     def tick(self) -> None:
         self.meter.tick()
 
     def snapshot(self) -> TimerSnapshot:
         self.meter.tick_if_necessary()
-        vals = sorted(self.reservoir.values())
-        n = self.meter.count
+        h = self.histogram.snapshot()
         rates = (
             self.meter.mean_rate(),
             self.meter.m1.rate,
             self.meter.m5.rate,
             self.meter.m15.rate,
         )
-        if not vals:
-            return TimerSnapshot(n, 0, 0, 0.0, 0.0, 0.0, *rates)
-        total = float(sum(vals))
         return TimerSnapshot(
-            count=n,
-            min=vals[0],
-            max=vals[-1],
-            mean=total / len(vals),
-            p95=interpolated_quantile(vals, 0.95),
-            p99=interpolated_quantile(vals, 0.99),
+            count=self.meter.count,
+            min=h.min,
+            max=h.max,
+            mean=h.mean,
+            p95=h.p95,
+            p99=h.p99,
             mean_rate=rates[0],
             m1_rate=rates[1],
             m5_rate=rates[2],

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Timer is Histogram plus Meter (active)
+
+**What:** Timer is Histogram + Meter in Python, Go, and Rust.
+
+**Why:** Adding rate is composition (`mark`), not a new percentile.
+
+**How:** `dw_timer.Histogram`; native `Histogram`; `pytest tests/harness/test_dw_timer.py`.
+
+**Hash:** pending
+
 ## Go and Rust Timer on CQRS HTTP (active)
 
 **What:** Load-bearing Go/Rust HTTP export the same Timer snapshot as Python.

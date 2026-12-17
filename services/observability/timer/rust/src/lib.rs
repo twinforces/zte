@@ -1,4 +1,4 @@
-//! Dropwizard-shaped Timer: interpolated p95, 1/5/15 EWMA. Python is tests only.
+//! Dropwizard-shaped Timer: Histogram plus Meter. Python is tests only.
 use serde_json::{json, Value};
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -230,59 +230,83 @@ impl Reservoir {
     }
 }
 
-pub struct Timer {
+pub struct HistSnapshot {
+    pub count: i64,
+    pub min: i64,
+    pub max: i64,
+    pub mean: f64,
+    pub p95: f64,
+    pub p99: f64,
+}
+
+pub struct Histogram {
     res: Reservoir,
+}
+
+impl Histogram {
+    pub fn new() -> Self {
+        Self {
+            res: Reservoir::new(),
+        }
+    }
+    pub fn update(&mut self, value: i64) {
+        self.res.update(value);
+    }
+    pub fn snapshot(&mut self) -> HistSnapshot {
+        let mut vals = self.res.snapshot();
+        vals.sort_unstable();
+        if vals.is_empty() {
+            return HistSnapshot {
+                count: 0,
+                min: 0,
+                max: 0,
+                mean: 0.0,
+                p95: 0.0,
+                p99: 0.0,
+            };
+        }
+        let sum: i64 = vals.iter().sum();
+        HistSnapshot {
+            count: vals.len() as i64,
+            min: vals[0],
+            max: *vals.last().unwrap(),
+            mean: sum as f64 / vals.len() as f64,
+            p95: interpolated_quantile(&vals, 0.95),
+            p99: interpolated_quantile(&vals, 0.99),
+        }
+    }
+}
+
+pub struct Timer {
+    pub histogram: Histogram,
     pub meter: Meter,
 }
 
 impl Timer {
     pub fn new() -> Self {
         Self {
-            res: Reservoir::new(),
+            histogram: Histogram::new(),
             meter: Meter::new(),
         }
     }
     pub fn update(&mut self, duration_ns: i64) {
         self.meter.mark(1);
-        self.res.update(duration_ns);
+        self.histogram.update(duration_ns);
     }
     pub fn snapshot(&mut self) -> Snapshot {
         self.meter.tick_if_necessary();
-        let mut vals = self.res.snapshot();
-        vals.sort_unstable();
-        let n = self.meter.count;
-        let rates = (
-            self.meter.mean_rate(),
-            self.meter.m1_rate(),
-            self.meter.m5_rate(),
-            self.meter.m15_rate(),
-        );
-        if vals.is_empty() {
-            return Snapshot {
-                count: n,
-                min: 0,
-                max: 0,
-                mean: 0.0,
-                p95: 0.0,
-                p99: 0.0,
-                mean_rate: rates.0,
-                m1_rate: rates.1,
-                m5_rate: rates.2,
-                m15_rate: rates.3,
-            };
-        }
-        let sum: i64 = vals.iter().sum();
+        let h = self.histogram.snapshot();
         Snapshot {
-            count: n,
-            min: vals[0],
-            max: *vals.last().unwrap(),
-            mean: sum as f64 / vals.len() as f64,
-            p95: interpolated_quantile(&vals, 0.95),
-            p99: interpolated_quantile(&vals, 0.99),
-            mean_rate: rates.0,
-            m1_rate: rates.1,
-            m5_rate: rates.2,
-            m15_rate: rates.3,
+            count: self.meter.count,
+            min: h.min,
+            max: h.max,
+            mean: h.mean,
+            p95: h.p95,
+            p99: h.p99,
+            mean_rate: self.meter.mean_rate(),
+            m1_rate: self.meter.m1_rate(),
+            m5_rate: self.meter.m5_rate(),
+            m15_rate: self.meter.m15_rate(),
         }
     }
 }

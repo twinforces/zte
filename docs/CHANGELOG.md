@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Timer is Histogram plus Meter
+
+**What:** Timer is composition of Histogram (durations, p95/p99) and Meter (`mark`, 1/5/15 EWMA). Python, Go, and Rust match.
+
+**Why:** Dropwizard rates are a mark next to a histogram, not a fused Timer formula.
+
+**How:** `dw_timer.Histogram`; `timer/{go,rust}` `Histogram`; `pytest tests/harness/test_dw_timer.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Go and Rust Timer on CQRS HTTP
 
 **What:** Native Go and Rust CQRS HTTP share Python’s Timer: interpolated p95, 1/5/15 EWMA, `GET /metrics` as `ZTE.TimerSnapshot`. Ids stay off meter names.

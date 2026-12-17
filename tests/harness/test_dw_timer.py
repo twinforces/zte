@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from dw_timer import Meter, Timer, interpolated_quantile
+from dw_timer import Histogram, Meter, Timer, interpolated_quantile
 
 
 def test_p95_moves_before_twenty_samples() -> None:
@@ -34,6 +34,28 @@ def test_empty_timer_quantile_is_zero() -> None:
     assert empty.m1_rate == 0.0
     assert empty.m5_rate == 0.0
     assert empty.m15_rate == 0.0
+
+
+def test_histogram_has_percentiles_not_rates() -> None:
+    h = Histogram()
+    for ns in range(1, 20):
+        h.update(ns)
+    snap = h.snapshot()
+    assert snap.p95 == pytest.approx(18.1)
+    assert snap.p95 < snap.max
+    assert not hasattr(snap, "m1_rate")
+    assert not hasattr(snap, "mean_rate")
+
+
+def test_timer_is_histogram_plus_meter() -> None:
+    t = Timer()
+    t.histogram.update(1)
+    t.meter.mark(1)
+    t.meter.tick()
+    snap = t.snapshot()
+    assert snap.count == 1
+    assert snap.p95 == 1
+    assert snap.m1_rate == pytest.approx(0.2)
 
 
 def test_ewma_one_tick_is_events_over_five_seconds() -> None:

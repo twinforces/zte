@@ -217,7 +217,48 @@ func (r *reservoir) rescaleIfNeeded() {
 	r.count = len(r.values)
 }
 
-// Snapshot is one Timer face for /metrics and OTLP.
+// HistSnapshot is duration stats. No rates.
+type HistSnapshot struct {
+	Count int
+	Min   int
+	Max   int
+	Mean  float64
+	P95   float64
+	P99   float64
+}
+
+// Histogram is a decaying reservoir. Rates live on Meter.
+type Histogram struct {
+	res *reservoir
+}
+
+func NewHistogram() *Histogram {
+	return &Histogram{res: newReservoir()}
+}
+
+func (h *Histogram) Update(value int) { h.res.update(value) }
+
+func (h *Histogram) Snapshot() HistSnapshot {
+	vals := h.res.snapshot()
+	sortInts(vals)
+	if len(vals) == 0 {
+		return HistSnapshot{}
+	}
+	sum := 0
+	for _, v := range vals {
+		sum += v
+	}
+	return HistSnapshot{
+		Count: len(vals),
+		Min:   vals[0],
+		Max:   vals[len(vals)-1],
+		Mean:  float64(sum) / float64(len(vals)),
+		P95:   InterpolatedQuantile(vals, 0.95),
+		P99:   InterpolatedQuantile(vals, 0.99),
+	}
+}
+
+// Snapshot is Histogram plus Meter for /metrics and OTLP.
 type Snapshot struct {
 	Count    int     `json:"count"`
 	Min      int     `json:"min"`
@@ -231,50 +272,40 @@ type Snapshot struct {
 	M15Rate  float64 `json:"m15_rate"`
 }
 
-// Timer is a decaying histogram plus a Meter.
+// Timer is Histogram plus Meter. Update records duration; Mark records rate.
 type Timer struct {
-	res  *reservoir
+	hist *Histogram
 	met  *Meter
 	lock sync.Mutex
 }
 
 func NewTimer() *Timer {
-	return &Timer{res: newReservoir(), met: NewMeter()}
+	return &Timer{hist: NewHistogram(), met: NewMeter()}
 }
 
 func (t *Timer) Update(durationNs int64) {
 	t.lock.Lock()
 	t.met.Mark(1)
 	t.lock.Unlock()
-	t.res.update(int(durationNs))
+	t.hist.Update(int(durationNs))
 }
 
 func (t *Timer) Tick() { t.met.Tick() }
 
 func (t *Timer) Snapshot() Snapshot {
 	t.met.tickIfNecessary()
-	vals := t.res.snapshot()
-	sortInts(vals)
-	n := t.met.Count()
-	rates := [4]float64{t.met.MeanRate(), t.met.M1(), t.met.M5(), t.met.M15()}
-	if len(vals) == 0 {
-		return Snapshot{Count: n, MeanRate: rates[0], M1Rate: rates[1], M5Rate: rates[2], M15Rate: rates[3]}
-	}
-	sum := 0
-	for _, v := range vals {
-		sum += v
-	}
+	h := t.hist.Snapshot()
 	return Snapshot{
-		Count:    n,
-		Min:      vals[0],
-		Max:      vals[len(vals)-1],
-		Mean:     float64(sum) / float64(len(vals)),
-		P95:      InterpolatedQuantile(vals, 0.95),
-		P99:      InterpolatedQuantile(vals, 0.99),
-		MeanRate: rates[0],
-		M1Rate:   rates[1],
-		M5Rate:   rates[2],
-		M15Rate:  rates[3],
+		Count:    t.met.Count(),
+		Min:      h.Min,
+		Max:      h.Max,
+		Mean:     h.Mean,
+		P95:      h.P95,
+		P99:      h.P99,
+		MeanRate: t.met.MeanRate(),
+		M1Rate:   t.met.M1(),
+		M5Rate:   t.met.M5(),
+		M15Rate:  t.met.M15(),
 	}
 }
 
