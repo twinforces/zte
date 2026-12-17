@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## RLA disagreement alerts omit ballot ids (active)
+
+**What:** Audit shouts official disagreement on paper splits without ballot ids on the meter.
+
+**Why:** DETECTED is not a CVR in a push.
+
+**How:** `create_app(notification_driver=)`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## Write-in and occupancy tamper alerts omit ids (active)
 
 **What:** Counting shouts official disagreement on write-in splits and occupancy tamper without ids on the meter.

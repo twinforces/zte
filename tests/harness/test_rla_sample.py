@@ -17,6 +17,7 @@ from occupancy import (
     from_env as occupancy_from_env,
 )
 from observability import MemoryObservabilityDriver
+from notify import MemoryNotificationDriver
 from rla import comparison_n, permute_ids
 from virtual_shuffle import permute_committed
 from uuidv7 import uuid_version
@@ -387,6 +388,55 @@ def test_rla_paper_disagreement_query_meter_omits_ids() -> None:
     assert sid not in blob
     assert u3 not in blob
     assert "set-cmp" not in blob
+
+
+def test_rla_paper_disagreement_official_alert_omits_ids() -> None:
+    occ = MemoryOccupancy()
+    occ.put_agreed("set-cmp", [_wire(u, "dan") for u in IDS])
+    obs = MemoryObservabilityDriver()
+    inner = MemoryNotificationDriver()
+    client = TestClient(
+        _create_app()(occupancy=occ, observability=obs, notification_driver=inner)
+    )
+    rec = _cmd(
+        client,
+        "DrawRLASample",
+        {
+            "seed": "beacon-4",
+            "alpha": ALPHA,
+            "diluted_margin": MARGIN,
+            "image_set_id": "set-cmp",
+            "ids": IDS,
+        },
+    ).json()["body"]
+    sid = rec["id"]
+    u3 = rec["order"][2]
+    split = _cmd(
+        client,
+        "RecordRLAComparison",
+        {
+            "sample_id": sid,
+            "ballot_id": u3,
+            "paper_marks": [
+                {"actor_id": "a", "wire": _wire(u3, "dan")},
+                {"actor_id": "b", "wire": _wire(u3, "ada")},
+            ],
+        },
+    )
+    assert split.status_code == 409
+    assert inner.sent[-1]["payload"]["kind"] == "disagreement"
+    assert sid not in str(inner.sent[-1]["payload"])
+    assert u3 not in str(inner.sent[-1]["payload"])
+    names = [c["name"] for c in obs.counts]
+    assert "send.NotificationDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert sid not in blob
+    assert u3 not in blob
+    assert "set-cmp" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+    h = TestClient(_create_app()()).get("/health").json()
+    assert h["notification"] == "NullNotificationDriver"
 
 
 def test_paper_matches_cvr_and_mismatch_is_detected() -> None:

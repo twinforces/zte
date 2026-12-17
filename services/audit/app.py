@@ -19,12 +19,14 @@ _REG = _HERE.parent / "registration"
 _OBS = _HERE.parent / "observability"
 _BB = _HERE.parent / "bulletin-board"
 _COUNT = _HERE.parent / "counting"
-for p in (_HERE, _REG, _OBS, _BB, _COUNT):
+_NOTIFY = _HERE.parent / "notification"
+for p in (_HERE, _REG, _OBS, _BB, _COUNT, _NOTIFY):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
 from board import MemoryBulletinBoard, observe_board
 from gelf import from_env as log_from_env
+from notify import NullNotificationDriver, observe_notify
 from observability import from_env as obs_from_env, observe_http
 from occupancy import (
     from_env as occupancy_from_env,
@@ -45,6 +47,16 @@ HARD_DELETE_NAMES = {
 }
 
 
+def _official_alert(notify: Any, kind: str) -> None:
+    try:
+        notify.send(
+            "official",
+            {"@type": "ZTE.OfficialAlert", "kind": kind, "at": utc_now()},
+        )
+    except Exception:
+        return
+
+
 def _err(code: str, message: str, status: int, extra: dict | None = None) -> JSONResponse:
     content: dict[str, Any] = {"@type": "ZTE.Error", "code": code, "message": message}
     if extra:
@@ -58,6 +70,7 @@ def create_app(
     bulletin: Any | None = None,
     occupancy: Any | None = None,
     log: Any | None = None,
+    notification_driver: Any | None = None,
 ) -> FastAPI:
     obs = observability if observability is not None else obs_from_env()
     logsink = log if log is not None else log_from_env()
@@ -65,11 +78,14 @@ def create_app(
     board = observe_board(board, obs)
     occ = occupancy if occupancy is not None else occupancy_from_env(obs)
     occ = observe_occupancy(occ, obs)
+    notify = notification_driver or NullNotificationDriver()
+    notify = observe_notify(notify, obs)
     app = FastAPI(title="ZTE audit")
     app.state.observability = obs
     app.state.log = logsink
     app.state.bulletin = board
     app.state.occupancy = occ
+    app.state.notification = notify
     app.state.reports: list[dict] = []
     app.state.samples: dict[str, dict] = {}
     app.state.comparisons: dict[str, dict] = {}
@@ -90,6 +106,7 @@ def create_app(
         }
         app.state.tampers[set_id] = tamper
         board.publish(tamper)
+        _official_alert(notify, "disagreement")
         return tamper
 
     def _openapi() -> dict:
@@ -106,6 +123,7 @@ def create_app(
             "rla_samples": len(app.state.samples),
             "observability": type(obs).__name__,
             "bulletin": type(board).__name__,
+            "notification": type(getattr(notify, "inner", notify)).__name__,
         }
 
     @app.middleware("http")
@@ -324,6 +342,7 @@ def create_app(
                 board.publish(rec)
                 board.publish(out["disagreement"])
                 app.state.discrepancies[key] = out["disagreement"]
+                _official_alert(notify, "disagreement")
                 return _err(
                     "rla_discrepancy",
                     out["disagreement"]["summary"],
@@ -333,6 +352,7 @@ def create_app(
             if out["status"] == "paper_disagreed":
                 app.state.paper_splits[key] = out["disagreement"]
                 board.publish(out["disagreement"])
+                _official_alert(notify, "disagreement")
                 return _err(
                     "paper_disagreement",
                     out["disagreement"]["summary"],

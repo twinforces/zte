@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — RLA disagreement alerts omit ballot ids
+
+**What:** Audit `RecordRLAComparison` paper splits and CVR mismatches send `ZTE.OfficialAlert` `disagreement`. Occupancy tamper shouts once. Payload has no sample or ballot ids. Push failure does not unwind.
+
+**Why:** Paper vs CVR must shout. A series per sheet hides the office-wide rate. APNs is not an audit dependency.
+
+**How:** `_official_alert`; `pytest tests/harness/test_rla_sample.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Write-in and occupancy tamper alerts omit ids
 
 **What:** Human write-in splits and occupancy tamper send `ZTE.OfficialAlert` `disagreement`. Payload has no crop or set ids. Tamper shouts once. Push failure does not unwind.
