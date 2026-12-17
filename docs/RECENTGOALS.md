@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## BusDriver publish meters omit payload ids (active)
+
+**What:** Fan-out goes through a Null/Memory port. Observed meters omit payload ids.
+
+**Why:** Pytest must not boot Redis. Counties will change the broker.
+
+**How:** `BusDriver`; `pytest tests/harness/test_bus.py`.
+
+**Hash:** pending
+
 ## RLA disagreement alerts omit ballot ids (active)
 
 **What:** Audit shouts official disagreement on paper splits without ballot ids on the meter.

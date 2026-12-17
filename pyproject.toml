@@ -18,6 +18,7 @@ pythonpath = [
     "services/observability",
     "services/notification",
     "services/oracle",
+    "services/bus",
     "services/counting",
     "services/audit",
     "tests/harness",

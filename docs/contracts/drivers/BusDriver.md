@@ -1,0 +1,16 @@
+# BusDriver
+
+## Why
+
+Image-set ready and counter jobs need fan-out. Redis Streams will change. CQRS handlers must not import a Redis SDK. The bus is not the ledger and not OpenSearch.
+
+## Contract
+
+- `publish(stream, payload)` — stream is one of `zte:image-set-ready`, `zte:counter-jobs`, `zte:canary-tokens`.
+- CQRS HTTP remains the command/query surface. The bus is fan-out only.
+
+**Default:** `NullBusDriver`. Pytest uses `MemoryBusDriver`. Live Redis Streams later (`AOF` + replica before a real election).
+
+Meters wrap the port as `publish.BusDriver` (`ObservedBusDriver`). Publish failures also `count(publish.BusDriver.error)`. Stream names, set ids, and ballot ids are not tags.
+
+**Forbidden:** importing Redis from a handler; using the bus as a second API; mixing cache keys with election streams.

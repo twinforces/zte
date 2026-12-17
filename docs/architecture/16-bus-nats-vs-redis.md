@@ -6,7 +6,7 @@ The comparison below stays so we remember why. CQRS HTTP remains the command/que
 
 Namespaces: prefix stream and key names (`zte:`). Do not mix cache scratch keys with election streams. AOF + replica is required before any real election. At-least-once delivery plus command idempotency keys.
 
-CQRS HTTP remains the command/query surface. A bus is for fan-out (image-set ready, counter jobs, GELF-adjacent hooks), not a second API.
+CQRS HTTP remains the command/query surface. A bus is for fan-out (image-set ready, counter jobs, GELF-adjacent hooks), not a second API. The port is `BusDriver` ([BusDriver.md](../contracts/drivers/BusDriver.md)). Default Null. Pytest never boots Redis.
 
 ## NATS (including JetStream)
 

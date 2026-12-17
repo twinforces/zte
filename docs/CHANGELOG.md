@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — BusDriver publish meters omit payload ids
+
+**What:** `publish` accepts three `zte:` stream names. Default is Null. Memory for pytest. Meters are `publish.BusDriver`. Stream names and payload ids are not tags.
+
+**Why:** Redis Streams will change. Handlers must not import a Redis SDK. The bus is not a second CQRS API.
+
+**How:** `services/bus/bus.py`; `pytest tests/harness/test_bus.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — RLA disagreement alerts omit ballot ids
 
 **What:** Audit `RecordRLAComparison` paper splits and CVR mismatches send `ZTE.OfficialAlert` `disagreement`. Occupancy tamper shouts once. Payload has no sample or ballot ids. Push failure does not unwind.
