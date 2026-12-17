@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `docs/demo/implementation.html` `#did`; `docs/demo/grok-me-implementation.md`.
 
-**Hash:** pending
+**Hash:** `e7423dbc267bb30fa1cc232102b5f2344c990555`
 
 ## 2026-12-16 — We-did is why we built it
 
