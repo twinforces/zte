@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `_official_alert`; `pytest tests/harness/test_writein_http.py` `tests/harness/test_counting_http.py`.
 
-**Hash:** pending
+**Hash:** `6f9f532e84a911c38f8ee011b194ba5d5e85209e`
 
 ## 2026-12-16 — Aliveness query meters omit voter id
 
