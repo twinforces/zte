@@ -39,6 +39,7 @@ if str(_BB) not in sys.path:
 from board import MemoryBulletinBoard, observe_board
 from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, observe_imaging, utc_now
+from twain import TwainDirectImagingDriver
 from object_store import MemoryObjectStore, observe_store, sha256_hex
 from layout import scrub_from_wire
 from qr_auth import bad_sheet_signature, duplicate_sheet_event
@@ -182,6 +183,7 @@ def create_app(
     *,
     hopper: LabHopperImagingDriver | None = None,
     escl: EsclImagingDriver | None = None,
+    twain: TwainDirectImagingDriver | None = None,
     store: MemoryObjectStore | None = None,
     note_commitment: NoteFn | None = None,
     observability: Any | None = None,
@@ -199,6 +201,9 @@ def create_app(
     if escl is not None:
         escl.store = store
         escl = observe_imaging(escl, obs)
+    if twain is not None:
+        twain.store = store
+        twain = observe_imaging(twain, obs)
     if note_commitment is None:
         note_commitment = from_env()
     board = bulletin if bulletin is not None else MemoryBulletinBoard()
@@ -211,6 +216,7 @@ def create_app(
     app.state.store = store
     app.state.hopper = hopper
     app.state.escl = escl
+    app.state.twain = twain
     app.state.note_commitment = note_commitment
     app.state.observability = obs
     app.state.log = logsink
@@ -240,7 +246,12 @@ def create_app(
 
     @app.get("/health")
     def health() -> dict:
-        imaging = "escl" if escl is not None else "lab-hopper"
+        if escl is not None:
+            imaging = "escl"
+        elif twain is not None:
+            imaging = "twain"
+        else:
+            imaging = "lab-hopper"
         return {
             "ok": True,
             "imaging": imaging,
@@ -338,6 +349,14 @@ def create_app(
                     cap = escl.emit_image()
                 except Exception as e:
                     return _err("escl_failed", str(e), 409)
+            elif source == "twain":
+                if twain is None:
+                    return _err("no_twain", "ZTE_TWAIN_URL not set", 409)
+                twain.scanner_role = role
+                try:
+                    cap = twain.emit_image()
+                except Exception as e:
+                    return _err("twain_failed", str(e), 409)
             else:
                 cap = hopper.emit_image()
                 if cap is None:
@@ -660,19 +679,21 @@ def create_app(
                 }
             }
         if name == "ScannerCapabilities":
-            if escl is None:
-                return {
-                    "body": {
-                        "@type": "ZTE.ScannerCapabilities",
-                        "device_id": hopper.device_id,
-                        "make_and_model": "lab-hopper",
-                        "document_formats": ["image/png"],
-                        "input_sources": ["Lab"],
-                        "x_resolutions": [300],
-                        "has_totals": False,
-                    }
+            if escl is not None:
+                return {"body": escl.capabilities()}
+            if twain is not None:
+                return {"body": twain.capabilities()}
+            return {
+                "body": {
+                    "@type": "ZTE.ScannerCapabilities",
+                    "device_id": hopper.device_id,
+                    "make_and_model": "lab-hopper",
+                    "document_formats": ["image/png"],
+                    "input_sources": ["Lab"],
+                    "x_resolutions": [300],
+                    "has_totals": False,
                 }
-            return {"body": escl.capabilities()}
+            }
         if name == "ImageSet":
             return {
                 "body": {
@@ -795,9 +816,11 @@ def create_app(
 
 def runtime_app() -> FastAPI:
     url = os.environ.get("ZTE_ESCL_URL", "").strip()
+    twain_url = os.environ.get("ZTE_TWAIN_URL", "").strip()
     store = MemoryObjectStore()
     escl = EsclImagingDriver(url, store=store) if url else None
-    return create_app(escl=escl, store=store)
+    twain = TwainDirectImagingDriver(twain_url, store=store) if twain_url else None
+    return create_app(escl=escl, twain=twain, store=store)
 
 
 app = runtime_app()

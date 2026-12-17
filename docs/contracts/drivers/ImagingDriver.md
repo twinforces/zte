@@ -4,7 +4,7 @@
 
 A scanner that returns totals cannot be audited against paper independently. This port is a camera. Any sheet-fed document scanner that meets the 300 dpi qualification floor in [19-wire-ballot.md](../../architecture/19-wire-ballot.md) may implement it. Counting is not this port.
 
-**Live impl:** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan (`services/capture/escl.py`). Device HTTP+XML. Stored object is PNG. The device is not the ICD: Epson leftover jobs stay `Processing` until DELETE; follow the box. Tests use `LabHopperImagingDriver`. [TWAIN Direct](https://twaindirect.org/) or IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) are fine twins. Registration does not speak to scanners. Sources: [REFERENCES.md](../../sources/REFERENCES.md).
+**Live impl:** [eSCL](https://mopria.org/mopria-escl-specification) / AirScan (`services/capture/escl.py`). Device HTTP+XML. Stored object is PNG. The device is not the ICD: Epson leftover jobs stay `Processing` until DELETE; follow the box. Tests use `LabHopperImagingDriver`. [TWAIN Direct](https://twaindirect.org/) (`services/capture/twain.py`, HTTPS JSON, `ZTE_TWAIN_URL`) is a twin. IPP Scan ([PWG 5100.17](https://ftp.pwg.org/pub/pwg/candidates/cs-ippscan10-20140918-5100.17.pdf)) remains an optional twin. Registration does not speak to scanners. Sources: [REFERENCES.md](../../sources/REFERENCES.md).
 
 ## Contract
 

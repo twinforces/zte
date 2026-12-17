@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## TWAIN Direct imaging omits device-id meters (active)
+
+**What:** Capture can pull a page from TWAIN Direct JSON without putting the device id on the meter.
+
+**Why:** The twin is HTTPS JSON. Pytest never needs a box.
+
+**How:** `ZTE_TWAIN_URL`; `pytest tests/harness/test_capture_twain.py`.
+
+**Hash:** pending
+
 ## PublishImages counter-jobs omit set-id meters (active)
 
 **What:** Capture fans out counter-jobs at publish without putting the set id on the meter.

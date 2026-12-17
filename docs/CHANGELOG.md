@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — TWAIN Direct imaging omits device-id meters
+
+**What:** `TwainDirectImagingDriver` pulls PNG over HTTPS JSON (`/privet/info`, session create/start/close). `ScanNext` `source=twain`. Totals are forbidden. Meters stay `emit_image.ImagingDriver` / `capabilities.ImagingDriver`. Device ids are not tags.
+
+**Why:** eSCL is not the only camera. Device JSON is not CQRS. A series per scanner hides the office-wide rate.
+
+**How:** `services/capture/twain.py`; `pytest tests/harness/test_capture_twain.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — PublishImages counter-jobs omit set-id meters
 
 **What:** Successful `PublishImages` also fans out `zte:counter-jobs` with `{kind: count, image_set_id}`. Set ids may sit in the payload. Meters stay `publish.BusDriver`. Bus failure does not unwind. Counters start at publish, not after occupancy agreement.
