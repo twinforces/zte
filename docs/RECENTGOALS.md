@@ -8,7 +8,7 @@
 
 **How:** `dw_timer.py`; `pytest tests/harness/test_dw_timer.py`.
 
-**Hash:** pending
+**Hash:** `429e79b826543c11c98940f9b94e414ec9c15ee8`
 
 ## Counting HTTP in Rust (active)
 

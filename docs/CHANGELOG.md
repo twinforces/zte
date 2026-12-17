@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `dw_timer.interpolated_quantile`; `pytest tests/harness/test_dw_timer.py`.
 
-**Hash:** pending
+**Hash:** `429e79b826543c11c98940f9b94e414ec9c15ee8`
 
 ## 2026-12-17 — Counting HTTP in Rust
 
