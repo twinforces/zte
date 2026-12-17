@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## PublishImages counter-jobs omit set-id meters (active)
+
+**What:** Capture fans out counter-jobs at publish without putting the set id on the meter.
+
+**Why:** Agreement is not a job start. Fan-out is not Redis in pytest.
+
+**How:** `fanout`; `pytest tests/harness/test_publish_images.py`.
+
+**Hash:** pending
+
 ## LoadCanaryEnvelope bus omits precinct (active)
 
 **What:** Registration fans out canary-tokens without putting precinct or slip ids on the meter.

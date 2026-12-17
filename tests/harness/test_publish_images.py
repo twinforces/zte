@@ -143,8 +143,12 @@ def test_publish_images_bus_omits_set_id() -> None:
         json={"body": {"image_set_id": "set-secret"}},
     )
     assert pub.status_code == 200
-    assert inner.messages[-1]["stream"] == "zte:image-set-ready"
-    assert inner.messages[-1]["payload"]["kind"] == "ready"
+    streams = [m["stream"] for m in inner.messages]
+    assert "zte:image-set-ready" in streams
+    assert "zte:counter-jobs" in streams
+    jobs = [m for m in inner.messages if m["stream"] == "zte:counter-jobs"]
+    assert jobs[-1]["payload"]["kind"] == "count"
+    assert "set-secret" in str(jobs[-1]["payload"])
     names = [c["name"] for c in obs.counts]
     assert "publish.BusDriver" in names
     blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)

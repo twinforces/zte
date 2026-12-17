@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — PublishImages counter-jobs omit set-id meters
+
+**What:** Successful `PublishImages` also fans out `zte:counter-jobs` with `{kind: count, image_set_id}`. Set ids may sit in the payload. Meters stay `publish.BusDriver`. Bus failure does not unwind. Counters start at publish, not after occupancy agreement.
+
+**Why:** Independent counters need a job without importing Redis. A series per image set hides the office-wide rate.
+
+**How:** `fanout`; `pytest tests/harness/test_publish_images.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — LoadCanaryEnvelope bus omits precinct
 
 **What:** Successful `LoadCanaryEnvelope` fans out `zte:canary-tokens`. Payload is `{kind: hour, stuffed}`. Precinct and slip ids are not in the payload or meters. Meters stay `publish.BusDriver`. Bus failure does not unwind the envelope insert.

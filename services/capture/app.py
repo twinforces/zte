@@ -637,6 +637,11 @@ def create_app(
                 "zte:image-set-ready",
                 {"kind": "ready", "image_set_id": set_id},
             )
+            fanout(
+                bus,
+                "zte:counter-jobs",
+                {"kind": "count", "image_set_id": set_id},
+            )
             return {"accepted": True, "status": "accepted", "body": doc}
         return _err("unknown_command", f"no handler for {name}", 404)
 
