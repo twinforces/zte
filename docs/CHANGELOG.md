@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `fanout`; `pytest tests/harness/test_publish_images.py`.
 
-**Hash:** pending
+**Hash:** `9ebbefb1ddbbaa038a925c3887aac13ac766ff16`
 
 ## 2026-12-16 — LoadCanaryEnvelope bus omits precinct
 
