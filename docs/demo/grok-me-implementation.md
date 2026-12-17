@@ -19,36 +19,42 @@ https://twinforces.github.io/zte/implementation.html
 
 ### In election order (what the code actually does)
 
-1. **Register** — 3-of-5 writes. Soft-delete keeps the row. Public counts and name frequencies. ACK only for ordinary voters.
-2. **Build candidates** — Contests, options, official emoji sequences. Write-in ovals are cropped for humans. No handwriting OCR.
+1. **Register** — 3-of-5 writes today. Clerk-only register is still owed. Soft-delete keeps the row. Public counts and name frequencies. ACK only for ordinary voters.
+2. **Build candidates** — Contests, options, official emoji sequences. Write-in ovals are cropped for humans. No handwriting OCR. No live write-in desk this release.
 3. **Setup ballots** — Per-precinct styles, packed letter pages, signed QR, AirPrint. Poison pack is lab paper, not inventory.
-4. **Setup personnel** — Five seats. Passkeys are a labeled placeholder. PIV is the real writer rule. Observer notes are not the total.
-5. **Setup precinct hardware** — eSCL, TWAIN Direct, IPP Scan, or a lab PNG hopper. Dual-scan agrees on mark/no-mark. C++ / Go / Rust counters.
-6. **Freeze rolls** — Published cutoff. Check-in mirror does not take post-cutoff facts.
-7. **Run election** — Door, paper, processed sheets. Canaries after image commit. Test ballots everyone subtracts.
-8. **Process ballots** — Virtual shuffle, triple occupancy, NIST hashes, RLA against paper, mulligan is government.
+4. **Setup personnel** — Five seats. Passkeys are a labeled placeholder. PIV is the real writer rule. Observer notes are not the total. Precinct staff: limited powers, not all.
+5. **Setup precinct hardware** — eSCL, TWAIN Direct, IPP Scan, or a lab PNG hopper. Dual-scan agrees on mark/no-mark. C++ / Go / Rust counters. County office, not a magic precinct tabulator.
+6. **Freeze rolls** — Published cutoff. Check-in mirror does not take post-cutoff facts. Living people who were removed can provisional and re-add.
+7. **Run election** — Door, paper, processed sheets. Canaries after image commit. Hourly envelopes without a network. Test ballots everyone subtracts.
+8. **Process ballots** — Virtual shuffle, triple occupancy, NIST hashes, RLA against paper. Software detects. Prosecution and a fine are the next step.
 
-### We did this (why it is cool)
+### We did this (why it exists)
 
-The roll is no longer a file someone can quietly rewrite. Every change has a who, a what, and a when. Taking someone off is another write, not an erase. One official cannot do it alone.
+Last cycle is already history. This is built for the next one. Mail-in is not the repair. Consent of the governed is empty if the count is a secret owned by the counters. “Most secure ever” is not an argument the same week a scanner CVE hits the inbox. Zero trust is the standard. Trust-the-office is not.
 
-The public can watch the same day without a shopping list of voters. You can check that they got your ballot. You do not get a receipt a boss can demand.
+Detection is the point. Naming the cheat loops people back in while the paper is still in the room. Software does not get to decide a cheat was too small to care about.
 
-Paper is still the record. Kitchen AirPrint / AirScan. Upside-down is still the same sheet. Stray ink is seen. The scanner is a camera. It does not get to announce a total.
+The roll is a ledger, the same idea as money: who, what, when, signed. You write an adjustment. You do not erase. A silent, irreversible purge of one last-name pattern is the failure this exists to make loud.
 
-Two pictures have to agree on mark versus no-mark. Three counters have to agree after that. No average of a cheat. Lookalike names get a unique mark. Software does not read handwriting.
+Five seats because government is a permanent seat. Routine clerk work should not grow extra signatures. Precinct staff get some powers, not the whole console.
 
-Ordinary ballots stay secret. A scarce canary can later point at one published sheet. Test ballots are a public constant everyone subtracts.
+Public counts catch a vanished cohort. Ordinary people get an ACK, not a receipt a boss can buy. Lookalike names get an official mark.
 
-The roll freezes. Check-ins, paper in the box, and sheets that were imaged have to match while the box is still in the room.
+Paper is the record. Scan is stack to image. Count is image to bits. Packed letter sheets. County cameras. Kitchen AirPrint / AirScan was hardware we already owned. Upside-down still counts. Extra ink is seen.
 
-Software names the disagreement. A mulligan is still a government decision. Bad actors still pay.
+Two pictures, then three counters. No average of yes, yes, and no. Write-ins wait for humans later.
 
-Cool because it runs on SuperGrok, MIT, letter paper, and a printer we already owned.
+Total secrecy of every sheet was more than the count needed. A scarce canary, plus an hourly envelope with no network, plus identified test ballots, make paper-to-number watchable outside one office.
+
+The roll freezes so the living can fix a bad removal. Door, paper, and imaged sheets have to match in the room. Cameras accelerate. They are not the record.
+
+Meters exist because a twice-a-year high-volume operation without them is how you miss the fire.
+
+Cool because it is ordinary parts, MIT, no magic, no company. Security lives in the protocol because computers get owned. The hard part is getting people who won under the old process to adopt a louder one.
 
 ### We have not done this yet (by cost)
 
-- **$0 time** — Native Swift/Kotlin apps. Live PIV verify. Mail ballots. Production Redis consumers.
+- **$0 time** — Native Swift/Kotlin apps. Clerk-only register. Precinct-limited powers. Write-in review desk. Live PIV verify. Mail ballots. Production Redis consumers.
 - **Hundreds of dollars** — App Store, Play, Apple/Google push.
 - **Optional cloud bill** — Hosted Redis/OpenSearch if a county will not run the laptop stack.
 - **County money** — Real PIV cards, physical collator, precinct scanners, observers.

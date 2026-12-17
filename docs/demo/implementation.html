@@ -102,9 +102,11 @@
         <h2>What you are looking at</h2>
         <p class="lede">
           The election office is treated as a potentially toxic actor by default.
+          That is zero trust, the same default every other serious system already uses.
           Ordinary ballots stay secret. Scanners produce images, not totals.
-          Counting is a separate triple. Detection is enough: software names the cheat;
-          a mulligan is a government decision; bad actors still pay.
+          Counting is a separate triple. Detection is enough: it puts humans back
+          in the room. Software names the cheat. Prosecution and a fine are the
+          next step. “Too small to matter” is not a result.
         </p>
         <figure>
           <img src="shots/01-public-board.png" alt="Public board: aggregates and name frequencies, no marks" />
@@ -124,7 +126,7 @@
 
         <h3>1. Register</h3>
         <ul class="tight">
-          <li>Create a voter record. Three of five seats must endorse it (government plus parties plus civic plus auditor). One person cannot silently write the roll.</li>
+          <li>Create a voter record. Today the command still waits on three of five seats (government plus parties plus civic plus auditor). One person cannot silently rewrite the roll. Clerk-only register, without extra observer ink counties do not already require, is still owed. Precinct staff get some powers, not the whole console.</li>
           <li>Remove someone by setting valid=false. The row stays. There is no hard-delete button. That would be a bug.</li>
           <li>Public sees active count, removed count, and name-frequency tables the same day.</li>
           <li>A voter can look up their own record id and get an ACK only: “You voted. We got it.” No contest list, no marks, no name on that screen.</li>
@@ -222,7 +224,7 @@
           <li>Each counter sees a virtual shuffle of the committed images. Same paper, different order.</li>
           <li>Three occupancy reports. Disagreement shouts. There is no average of cheats.</li>
           <li>NIST Cast Vote Record and Election Results Reporting hashes hang off the occupancy bits. Frozen timestamp. No voter ids on ordinary CVRs.</li>
-          <li>Occupied write-in ovals go to humans on a pre-registered list. Parallel humans who split are disagreement, not a majority vote in software.</li>
+          <li>Occupied write-in ovals are cropped for humans. A later review desk (several people, one key each) is not in this release. Software does not train on handwriting.</li>
           <li>Risk-limiting audit: public seed, expandable sample, paper vs agreed occupancy. A clerk cannot paste a CVR to win the comparison. Occupancy tamper has its own event.</li>
           <li>Trigger mulligan records a government decision. Software does not void a contest because a detector fired.</li>
           <li>Optional gRPC binding: same command and query names, documents still JSON. REST remains what browsers and the bulletin board speak.</li>
@@ -240,54 +242,86 @@
       <section id="did">
         <h2>We did this</h2>
         <p class="lede">
-          Why this is cool. That is the review. The map above is how a county already
-          runs a day. This is why anyone should care that the software exists.
+          Last cycle is already history. This is built for the next one. Mail-in
+          is not the repair. Consent of the governed is empty if the count is a
+          secret owned by the counters. “Most secure ever” is not an argument
+          the same week a scanner CVE hits the inbox. Zero trust is the standard.
+          Trust-the-office is not.
         </p>
         <ul class="tight">
           <li>
-            The roll is no longer a file someone can quietly rewrite. Every change
-            has a who, a what, and a when. Taking someone off the list is another
-            write, not an erase. One official cannot do it alone.
+            Detection is the point. Today the day is a black box. Naming the cheat
+            loops people back in while the paper is still in the room. If the public
+            can watch the paper become a number, a dishonest office cannot hide
+            inside that step. Software does not get to decide a cheat was too small
+            to care about. A detector should feed a prosecutor and a fine.
           </li>
           <li>
-            The public can watch the same day — how many people, how many removals,
-            whether a last-name cohort just vanished — without getting a shopping
-            list of voters. You can check that they got your ballot. You do not get
-            a receipt a boss can demand.
+            The roll is a ledger, the same idea as money: who, what, when, signed.
+            You do not erase a bad line. You write an adjustment. If that write is
+            wrong, you write another. Voting should be at least as serious as cash.
+            A silent, irreversible purge of one last-name pattern is the failure
+            this exists to make loud the same day.
           </li>
           <li>
-            Paper is still the record. We print real letter ballots and scan them
-            on a kitchen AirPrint / AirScan box. Upside-down still counts as the
-            same sheet. Ink outside the ovals is seen. The scanner is a camera.
-            It does not get to announce a total.
+            Five seats because government is a permanent seat, and the rest of the
+            table is parties, civic, and auditor. Routine clerk work should not grow
+            extra signatures counties do not already require. Precinct staff get some
+            powers, not the whole console. Those knobs are still owed.
           </li>
           <li>
-            Two pictures have to agree on mark versus no-mark. Three independent
-            counters have to agree after that. There is no average of a cheat.
-            Lookalike names get a unique mark on the paper. Handwriting is for
-            humans. Software does not read it.
+            Voter files used to be public, and parties still have them. Public counts
+            and name frequencies let anyone see whether a cohort vanished. Ordinary
+            people get an ACK, not a list of marks, so a boss cannot buy the receipt.
+            Lookalike names on the ballot get an official mark so a grifter cannot
+            steal a line the courts will not throw off.
           </li>
           <li>
-            Ordinary ballots stay secret. A scarce canary can later point at one
-            published sheet, so a dishonest count has a trap, not a press release.
-            Identified test ballots are a public constant everyone subtracts.
+            Paper is the record. Scanning is stack to image. Counting is image to
+            bits. Two small problems, interchangeable cameras, interchangeable
+            counters. Races share a letter sheet because that is how counties already
+            print, and they will not ship a truck of empty paper. Scanners and
+            counters live at the county. Kitchen AirPrint / AirScan was hardware we
+            already owned. Sheets go in upside-down because paper handling is the
+            hard part. Extra ink is seen because people have used finder marks to
+            sell votes.
           </li>
           <li>
-            Election day is not a live nationwide rewrite. The roll freezes.
-            Check-ins, paper in the box, and sheets that were actually imaged have
-            to match while the box is still in the room. If they do not, it shouts
-            then, not after the trucks leave.
+            Two pictures agree on mark versus empty. Three counters have to say the
+            same thing after that. You cannot average yes, yes, and no. Write-in
+            boxes are cropped for humans later. This release does not train a
+            recognizer and does not staff a live write-in desk.
           </li>
           <li>
-            A closer race pulls more paper. Software names the disagreement.
-            Re-running the contest is still a government decision. Bad actors
-            still pay even if nobody mulligans.
+            Keeping every sheet forever secret was more privacy than the count
+            needed. A scarce canary can later point at one published image, so the
+            paper-to-number step is no longer owned by one office. That matters when
+            the people who collect the box have a long history of collecting it for
+            themselves. Hourly envelopes work when the precinct has no network.
+            Identified test ballots are a second audit even if nobody draws a canary.
+          </li>
+          <li>
+            The roll freezes. Dead and ineligible names on a live file are how you
+            never get to 100%. You publish a cutoff, notify people who were removed,
+            and let the living file a provisional and get back on. A black-box list
+            nobody can contest is why offices refuse the list. Door, paper in the
+            box, and sheets that were actually imaged have to match in the room,
+            because “the tape moved faster than the feed” is a claim you should be
+            able to check. Cameras and counters are acceleration. If you throw away
+            the paper because you already scanned, you threw away the record.
+          </li>
+          <li>
+            Meters and logs exist because a twice-a-year high-volume operation
+            without them is how you miss the fire. Grafana and Graylog are not
+            decoration.
           </li>
         </ul>
         <p class="lede">
-          Cool because it runs on SuperGrok, MIT, letter paper, and a printer we
-          already owned — and because you can give the software away instead of
-          spending two years selling “change” to people who like the old machine.
+          Cool because it is ordinary parts: letter paper, a printer, existing scan
+          protocols, a signed ledger, MIT so any vendor can take a piece. Security
+          lives in the protocol because computers get owned. There is no magic, and
+          no company attached. The hard part is not the stack. It is getting people
+          who won under the old process to adopt a louder one.
         </p>
       </section>
 
@@ -305,6 +339,8 @@
               <td class="cost">$0 (time)</td>
               <td>
                 Native Swift iOS and Kotlin Android ACK apps. Demo is web-only on purpose.
+                Clerk-only register without extra observer ink; precinct-limited command set.
+                A later human write-in review desk.
                 Richer canary personal view (linkable by design; ordinary voters never get it).
                 Live Redis consumer groups in pytest-free production wiring.
                 Verify PIV signatures instead of a seat dropdown.

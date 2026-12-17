@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## We-did is why we built it (active)
+
+**What:** Public we-did is the reasons, in original prose.
+
+**Why:** Interview was for understanding, not for quoting.
+
+**How:** `docs/demo/implementation.html` `#did`.
+
+**Hash:** pending
+
 ## We-did is why it is cool (active)
 
 **What:** We-did is the cool review of the whole system.

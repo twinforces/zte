@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — We-did is why we built it
+
+**What:** Public we-did restated from the interview reasons: future-facing, zero trust, ledger-as-money, detection into prosecution, canaries because total secrecy was over-specified. Not a verbatim quote sheet.
+
+**Why:** The review had the stack. It did not have why those picks exist.
+
+**How:** `docs/demo/implementation.html` `#did`; `docs/demo/grok-me-implementation.md`.
+
+**Hash:** pending
+
 ## 2026-12-16 — We-did is why it is cool
 
 **What:** Public “we did this” is a review: why the system is cool across roll, sunlight, paper cameras, triple count, canaries, freeze, and detection. Not three examples. Not a stack inventory.
