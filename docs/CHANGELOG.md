@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/load/go/`; `pytest tests/harness/test_load_go.py`.
 
-**Hash:** pending
+**Hash:** `503c669c21319c14fb88e6e47af1c1c88ba574c2`
 
 ## 2026-12-17 — Mark success or error; alert on error_rate
 
