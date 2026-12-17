@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — We-did is a subsystem outline
+
+**What:** Public “we did this” is the running system by major piece. “Why you care” stays a separate section for the IC, money, and freeze arguments.
+
+**Why:** The last two days were easy to lose in protocol weeds. Readers need the outline first.
+
+**How:** `docs/demo/implementation.html` `#did` / `#why`; `docs/demo/grok-me-implementation.md`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Why this was necessary
 
 **What:** Public section retitled. Five-role rule out. Intelligence Community link, money-grade books (Pacioli 1494), scan/count split, yard-sign audit, freeze as existing plus a transparent USG list.

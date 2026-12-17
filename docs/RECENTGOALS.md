@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## We-did is a subsystem outline (active)
+
+**What:** We-did is what exists, by subsystem. Why is a second section.
+
+**Why:** Implementation details are not the public outline.
+
+**How:** `docs/demo/implementation.html` `#did`.
+
+**Hash:** pending
+
 ## Why this was necessary (active)
 
 **What:** The public section is why the work was necessary.
