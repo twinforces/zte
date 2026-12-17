@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/ssl-platform/rust/`; Go orchestrator; [ops/ssl-platform.md](ops/ssl-platform.md); `pytest tests/harness/test_ssl_platform.py`.
 
-**Hash:** pending
+**Hash:** `071e530f988a063f8c628fcd0332d8f8a1a69539`
 
 ## 2026-12-17 — Wycheproof on the host TLS libraries
 

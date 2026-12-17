@@ -8,7 +8,7 @@
 
 **How:** `services/ssl-platform/rust/`; [31](architecture/31-ssl-platform.md).
 
-**Hash:** pending
+**Hash:** `071e530f988a063f8c628fcd0332d8f8a1a69539`
 
 ## Wycheproof on the host TLS libraries (active)
 
