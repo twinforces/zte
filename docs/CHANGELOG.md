@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/registration/http-go/` `http-rust/`; `services/capture/http-go/` `http-rust/`; `pytest tests/harness/test_registration_http_native.py tests/harness/test_capture_http_native.py`.
 
-**Hash:** pending
+**Hash:** `6844f6ffae7675b4066c1bc155fd8be7f01cfdb6`
 
 ## 2026-12-16 — Counting HTTP in Go
 

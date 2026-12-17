@@ -8,7 +8,7 @@
 
 **How:** `services/registration/http-{go,rust}/`; `services/capture/http-{go,rust}/`; native pytest.
 
-**Hash:** pending
+**Hash:** `6844f6ffae7675b4066c1bc155fd8be7f01cfdb6`
 
 ## Counting HTTP in Go (active)
 
