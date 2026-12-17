@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — FastAPI is original prototype; Fabric is a LedgerDriver plug
+
+**What:** FastAPI `app.py` files are labeled original prototype / pytest host. Fabric stays behind `LedgerDriver` as a test/harness client of a pluggable ink port.
+
+**Why:** “Leftover” sounded like forgotten production. Handlers must not import Fabric; another crypto ledger can implement the same JSON.
+
+**How:** `app.py` module docs; [05-drivers.md](architecture/05-drivers.md) / [LedgerDriver.md](contracts/drivers/LedgerDriver.md); [17-languages.md](architecture/17-languages.md).
+
+**Hash:** pending
+
 ## 2026-12-17 — Go load cannon for election-day hot paths
 
 **What:** `zte-load` hits counting occupancy triples, capture door/scan, and registration public reads. JSON summary is requests, errors, error_rate, p95, rps. Ids stay off the series.

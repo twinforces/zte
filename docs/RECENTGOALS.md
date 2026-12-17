@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## FastAPI original prototype; Fabric behind LedgerDriver (active)
+
+**What:** FastAPI is the original prototype. Fabric is a `LedgerDriver` plug in the test harness.
+
+**Why:** Pluggable ink. Prototype is not election-night HTTP.
+
+**How:** `app.py` labels; LedgerDriver contract; 17-languages.
+
+**Hash:** pending
+
 ## Go load cannon for election-day hot paths (active)
 
 **What:** One Go generator against capture, counting, and registration reads.

@@ -1,7 +1,8 @@
-"""Audit CQRS HTTP: observer intake and RLA sample. Not a tally. Not a veto.
+"""Audit CQRS HTTP original prototype: observer intake and RLA sample.
 
-Full observer narrative stays permissioned. RLA seed and sample list are public.
-Alpha is a knob. Do not invent a second observer-body type. No XML.
+Load-bearing HTTP is Go and Rust. This FastAPI file is the pytest host.
+Not a tally. Not a veto. Full observer narrative stays permissioned. RLA seed
+and sample list are public. Alpha is a knob. No XML.
 """
 
 from __future__ import annotations

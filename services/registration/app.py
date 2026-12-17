@@ -1,8 +1,8 @@
-"""Registration CQRS HTTP (REST + JSON only).
+"""Registration CQRS HTTP original prototype (REST + JSON only).
 
-Why FastAPI: one file a tired person can grep. Why no hard-delete handler:
-shipping one is a bug. Why pending-then-endorse: 3-of-5 is co-signature of a
-ledger mutation, not a clerk UPDATE.
+Load-bearing HTTP is Go and Rust. This FastAPI file is the pytest host.
+Why no hard-delete handler: shipping one is a bug. Why pending-then-endorse:
+3-of-5 is co-signature of a ledger mutation, not a clerk UPDATE.
 """
 
 from __future__ import annotations

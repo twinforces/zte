@@ -1,8 +1,8 @@
-"""Counting CQRS HTTP: occupancy reports, agreement, mulligan.
+"""Counting CQRS HTTP original prototype: occupancy reports, agreement, mulligan.
 
-Why FastAPI: one file a tired person can grep. Why no average: a cheating
-stack must shout. Why TriggerMulligan records a decision: software does not
-void a contest because a detector fired. No XML on this wire.
+Load-bearing HTTP is Go and Rust. This FastAPI file is the pytest host.
+Why no average: a cheating stack must shout. Why TriggerMulligan records a
+decision: software does not void a contest because a detector fired. No XML.
 """
 
 from __future__ import annotations

@@ -19,7 +19,7 @@ Worth doing **later**, not instead:
 - Practical shape: protobuf + Connect or grpc-gateway so one IDL emits gRPC **and** JSON. If a type cannot be expressed as the JSON we already publish, the proto is wrong.
 - Cost: browsers need a proxy; public bulletin board stays JSON; debugging a county laptop is `curl` unless we keep REST.
 
-**REST + JSON remains required.** The optional gRPC binding is `docs/contracts/grpc/zte-cqrs.proto` (`Command` / `Query` RPCs; election documents in `json_body`). Python forwards to FastAPI so meters stay `command.{Op}` / `query.{Op}`. Do not put ids on RPC names. Public bulletin board stays JSON.
+**REST + JSON remains required.** The optional gRPC binding is `docs/contracts/grpc/zte-cqrs.proto` (`Command` / `Query` RPCs; election documents in `json_body`). The original FastAPI prototype still forwards gRPC in tests so meters stay `command.{Op}` / `query.{Op}`. Do not put ids on RPC names. Public bulletin board stays JSON.
 
 ## Rules
 

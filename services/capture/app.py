@@ -1,4 +1,8 @@
-"""Capture CQRS HTTP: images only. No scanner totals. No XML on this wire."""
+"""Capture CQRS HTTP original prototype: images only.
+
+Load-bearing HTTP is Go and Rust. This FastAPI file is the pytest host.
+No scanner totals. No XML on this wire.
+"""
 
 from __future__ import annotations
 
