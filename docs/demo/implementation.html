@@ -240,47 +240,29 @@
       <section id="did">
         <h2>We did this</h2>
         <p class="lede">
-          Organized by what it cost, not by git commit. The 2020 version of this story
-          was a $20M company. This version is a SuperGrok bill and a laptop that already
-          printed 12 million textbooks a year of operational scars.
+          Three things a lay person can hold. The election-order list above is the map.
+          This is the claim.
         </p>
-        <table>
-          <thead>
-            <tr><th>Cost</th><th>What shipped</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="cost">$100 / month</td>
-              <td>Grok Super. Rules drafted, academic and follower attacks run, then implementation against those rules.</td>
-            </tr>
-            <tr>
-              <td class="cost">$0 license</td>
-              <td>MIT. Code at github.com/twinforces/zte. Anyone can copy it. There is no product to sell to people who like the old machine.</td>
-            </tr>
-            <tr>
-              <td class="cost">$0 extra hardware</td>
-              <td>Kitchen Epson for AirPrint + AirScan. Letter paper. Hands still shuffle. No vendor tabulator as ground truth.</td>
-            </tr>
-            <tr>
-              <td class="cost">Laptop time</td>
-              <td>
-                64 Python harness files with red-team fixtures. C++ / Go / Rust occupancy binaries.
-                FastAPI CQRS for registration, capture, counting, audit.
-                DuckDB working set. Fabric 2.5.16 native lab (Crypto Fairy plumbing, not the public offer).
-                OpenSearch bulletin + Grafana timers. GELF. Redis Streams port (pytest never boots Redis).
-                eSCL, TWAIN Direct, and IPP Scan camera twins. gRPC second binding.
-                Web ACK board and official console.
-              </td>
-            </tr>
-            <tr>
-              <td class="cost">Already owned ops</td>
-              <td>
-                grafana-relay (metricsd-shaped accumulator + tattle, MIT) so cron jobs that quit still get a one-minute flush.
-                That is textbook-warehouse muscle, not election magic.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <ol class="tight">
+          <li>
+            A computerized ledger. Every change records who, what, and when.
+            A removal does not erase the row. Another write can reverse it.
+          </li>
+          <li>
+            AirPrint and AirScan on a kitchen printer. We print ballots, scan them,
+            and check that orientation does not matter — right-way or upside-down
+            is still the same sheet. Stray marks outside the ovals are detected.
+            The scanner is a camera, not a counting machine.
+          </li>
+          <li>
+            A canary system. A scarce few people can later point at one published
+            sheet. Ordinary ballots stay secret.
+          </li>
+        </ol>
+        <p class="lede">
+          Cost of that software: SuperGrok, MIT, letter paper, and a printer we already owned.
+          Not a $20M company.
+        </p>
       </section>
 
       <section id="not-yet">

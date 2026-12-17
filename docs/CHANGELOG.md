@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — We-did list is three claims
+
+**What:** Public implementation page “we did this” is ledger, AirPrint/AirScan (orientation and stray marks), and canaries. Cost is one line. The weeds stay in the election-order map.
+
+**Why:** A victory lap is who/what/when, paper in and out of a kitchen MFP, and a scarce public check. It is not a stack inventory.
+
+**How:** `docs/demo/implementation.html`.
+
+**Hash:** pending
+
 ## 2026-12-16 — Implementation gallery in election order
 
 **What:** Public stills site gains `implementation.html`: every shipped feature in register → candidates → ballots → personnel → hardware → freeze → run → process order, plus we-did / not-yet lists by cost. Existing screenshots reused. Paste copy for grok.me.

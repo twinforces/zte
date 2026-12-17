@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## We-did list is three claims (active)
+
+**What:** We-did is ledger, print/scan, canary. Not a component list.
+
+**Why:** Lay readers should leave with three sentences.
+
+**How:** `docs/demo/implementation.html` `#did`.
+
+**Hash:** pending
+
 ## Implementation gallery in election order (active)
 
 **What:** Docs website explains the running system in election order and by cost.

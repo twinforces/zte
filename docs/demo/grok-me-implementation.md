@@ -28,12 +28,13 @@ https://twinforces.github.io/zte/implementation.html
 7. **Run election** — Door, paper, processed sheets. Canaries after image commit. Test ballots everyone subtracts.
 8. **Process ballots** — Virtual shuffle, triple occupancy, NIST hashes, RLA against paper, mulligan is government.
 
-### We did this (by cost)
+### We did this
 
-- **$100/month** — SuperGrok. Rules, red team, then code in several languages.
-- **$0 license** — MIT. Give it away.
-- **$0 extra hardware** — Kitchen Epson and letter paper.
-- **Laptop time** — Harness tests, three counters, CQRS HTTP, Fabric lab, Grafana, gRPC binding, web demo.
+1. A computerized ledger. Every change records who, what, and when. A removal does not erase the row. Another write can reverse it.
+2. AirPrint and AirScan. Print ballots, scan them, orientation does not matter, stray marks outside the ovals are detected. The scanner is a camera.
+3. A canary system. A scarce few people can later point at one published sheet. Ordinary ballots stay secret.
+
+Cost: SuperGrok, MIT, letter paper, a printer we already owned. Not a $20M company.
 
 ### We have not done this yet (by cost)
 
