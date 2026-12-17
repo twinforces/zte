@@ -1,5 +1,6 @@
-//! Voter-list CQRS HTTP in Rust. Python remains the harness.
+//! Voter-list CQRS HTTP in Rust. Python is tests only.
 use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::env;
 use std::io::{Read, Write};
@@ -25,6 +26,11 @@ struct Proposal {
     sigs: HashMap<String, String>,
 }
 
+struct CanaryEnv {
+    stuffed: usize,
+    remaining: usize,
+}
+
 struct Ledger {
     seats: HashMap<String, String>,
     proposals: HashMap<String, Proposal>,
@@ -32,6 +38,27 @@ struct Ledger {
     frozen: HashMap<String, Voter>,
     cutoff: Option<String>,
     idem: HashMap<String, Value>,
+    contests: HashMap<String, Value>,
+    envelopes: HashMap<String, CanaryEnv>,
+    slips: HashMap<String, bool>,
+    claims: HashMap<String, Value>,
+    committed_u: HashMap<String, bool>,
+    challenges: HashMap<String, bool>,
+}
+
+fn bind_sha(coupon: &str, printed: &str) -> String {
+    let mut h = Sha256::new();
+    h.update(b"ZTE.CanaryBind\n");
+    h.update(coupon.as_bytes());
+    h.update(printed.as_bytes());
+    format!("{:x}", h.finalize())
+}
+
+fn coupon_sha(coupon: &str) -> String {
+    let mut h = Sha256::new();
+    h.update(b"ZTE.CanaryCoupon\n");
+    h.update(coupon.as_bytes());
+    format!("{:x}", h.finalize())
 }
 
 fn utc_now() -> String {
@@ -68,6 +95,12 @@ fn new_ledger() -> Ledger {
         frozen: HashMap::new(),
         cutoff: None,
         idem: HashMap::new(),
+        contests: HashMap::new(),
+        envelopes: HashMap::new(),
+        slips: HashMap::new(),
+        claims: HashMap::new(),
+        committed_u: HashMap::new(),
+        challenges: HashMap::new(),
     }
 }
 
@@ -89,6 +122,7 @@ fn write_json(stream: &mut TcpStream, status: u16, v: &Value, extra: &[(&str, &s
         200 => "OK",
         400 => "Bad Request",
         401 => "Unauthorized",
+        403 => "Forbidden",
         404 => "Not Found",
         409 => "Conflict",
         _ => "Error",
@@ -205,7 +239,19 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
         }
     }
     let seat = l.seats.get(&actor).cloned().unwrap_or_default();
-    if ["RegisterVoter", "SoftDeleteVoter", "EndorsePending", "PublishRollCutoff"].contains(&name)
+    if [
+        "RegisterVoter",
+        "SoftDeleteVoter",
+        "EndorsePending",
+        "PublishRollCutoff",
+        "EnrollHardwareKey",
+        "DefineContest",
+        "DefineOption",
+        "IssueBallotSheet",
+        "LoadCanaryEnvelope",
+        "NoteImageCommitment",
+    ]
+    .contains(&name)
         && seat.is_empty()
     {
         err(stream, 401, "unknown_actor", "actor_key_id is not an enrolled seat");
@@ -341,15 +387,184 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
             }
             write_json(stream, 200, &out, &[]);
         }
+        "EnrollHardwareKey" => {
+            let out = json!({"accepted":true,"ledger_tx_id":uuidv7()});
+            write_json(stream, 200, &out, &[]);
+        }
+        "BeginPasskeyChallenge" => {
+            let ch = uuidv7();
+            l.challenges.insert(ch.clone(), true);
+            write_json(
+                stream,
+                200,
+                &json!({"accepted":true,"challenge":ch,"placeholder":true}),
+                &[],
+            );
+        }
+        "DefineContest" => {
+            if seat != "gov" {
+                err(stream, 403, "gov_required", "election definition needs the government seat");
+                return;
+            }
+            let kind = s(b.get("kind"));
+            if !["candidate_office", "initiative", "proposition"].contains(&kind.as_str()) {
+                err(stream, 400, "bad_kind", "kind must be candidate_office, initiative, or proposition");
+                return;
+            }
+            if kind == "candidate_office" && s(b.get("name")).is_empty() {
+                err(stream, 400, "missing_field", "body.name required");
+                return;
+            }
+            let cid = uuidv7();
+            l.contests.insert(
+                cid.clone(),
+                json!({"id":cid,"name":s(b.get("name")),"kind":kind,"valid":true}),
+            );
+            write_json(
+                stream,
+                200,
+                &json!({"accepted":true,"status":"accepted","ledger_tx_id":cid,"contest_id":cid}),
+                &[],
+            );
+        }
+        "IssueBallotSheet" => {
+            if seat != "gov" {
+                err(stream, 403, "gov_required", "election definition needs the government seat");
+                return;
+            }
+            let code = uuidv7();
+            write_json(
+                stream,
+                200,
+                &json!({"accepted":true,"status":"accepted","ledger_tx_id":code,"printed_code":code}),
+                &[],
+            );
+        }
+        "LoadCanaryEnvelope" => {
+            let precinct = s(b.get("precinct_id"));
+            let hour = s(b.get("hour_window_start"));
+            let slips = b.get("slip_ids").and_then(|x| x.as_array()).cloned().unwrap_or_default();
+            if precinct.is_empty() || hour.is_empty() {
+                err(stream, 400, "missing_field", "body.precinct_id and hour_window_start required");
+                return;
+            }
+            if slips.is_empty() {
+                err(stream, 400, "missing_field", "body.slip_ids must be a non-empty list");
+                return;
+            }
+            let key = format!("{precinct}|{hour}");
+            if l.envelopes.contains_key(&key) {
+                err(stream, 409, "envelope_exists", "this hour is already stuffed; unused slips do not carry");
+                return;
+            }
+            for x in &slips {
+                l.slips.insert(format!("{}|{key}", s(Some(x))), false);
+            }
+            let n = slips.len();
+            l.envelopes.insert(
+                key,
+                CanaryEnv {
+                    stuffed: n,
+                    remaining: n,
+                },
+            );
+            let out = json!({"accepted":true,"ledger_tx_id":uuidv7(),"stuffed":n,"remaining":n});
+            if !idem.is_empty() {
+                l.idem.insert(idem, out.clone());
+            }
+            write_json(stream, 200, &out, &[]);
+        }
+        "RecordCanaryClaim" => {
+            let precinct = s(b.get("precinct_id"));
+            let hour = s(b.get("hour_window_start"));
+            let slip = s(b.get("slip_id"));
+            let coupon = s(b.get("coupon_c"));
+            let printed = s(b.get("printed_code"));
+            if precinct.is_empty() || hour.is_empty() || slip.is_empty() || coupon.is_empty() || printed.is_empty() {
+                err(stream, 400, "missing_field", "coupon_c, printed_code, slip_id, precinct_id, hour_window_start required");
+                return;
+            }
+            let key = format!("{precinct}|{hour}");
+            if !l.envelopes.contains_key(&key) {
+                err(stream, 409, "no_envelope", "LoadCanaryEnvelope first");
+                return;
+            }
+            if l.envelopes[&key].remaining < 1 {
+                err(stream, 409, "envelope_empty", "this hour is done");
+                return;
+            }
+            let sk = format!("{slip}|{key}");
+            match l.slips.get(&sk).copied() {
+                None => {
+                    err(stream, 409, "bad_slip", "slip is not in this hour's envelope");
+                    return;
+                }
+                Some(true) => {
+                    err(stream, 409, "slip_used", "that slip is already claimed");
+                    return;
+                }
+                Some(false) => {}
+            }
+            let csha = coupon_sha(&coupon);
+            let bind = bind_sha(&coupon, &printed);
+            if l.claims.values().any(|c| s(c.get("coupon_sha256")) == csha || s(c.get("bind_sha256")) == bind) {
+                err(stream, 409, "coupon_spent", "C is single-use");
+                return;
+            }
+            let cid = uuidv7();
+            l.slips.insert(sk, true);
+            l.envelopes.get_mut(&key).unwrap().remaining -= 1;
+            l.claims.insert(
+                cid.clone(),
+                json!({"id":cid,"bind_sha256":bind,"coupon_sha256":csha,"claimed_at":utc_now()}),
+            );
+            let out = json!({"accepted":true,"ledger_tx_id":cid,"claim_id":cid,"bind_sha256":bind});
+            if !idem.is_empty() {
+                l.idem.insert(idem, out.clone());
+            }
+            write_json(stream, 200, &out, &[]);
+        }
+        "NoteImageCommitment" => {
+            let printed = s(b.get("printed_code"));
+            if printed.is_empty() {
+                err(stream, 400, "missing_field", "body.printed_code required");
+                return;
+            }
+            l.committed_u.insert(printed.clone(), true);
+            write_json(
+                stream,
+                200,
+                &json!({"accepted":true,"ledger_tx_id":uuidv7(),"printed_code":printed}),
+                &[],
+            );
+        }
         _ => err(stream, 404, "unknown_command", &format!("no handler for {name}")),
     }
+}
+
+fn url_decode(raw: &str) -> String {
+    let b = raw.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let Ok(v) = u8::from_str_radix(&raw[i + 1..i + 3], 16) {
+                out.push(v);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(if b[i] == b'+' { b' ' } else { b[i] });
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
 }
 
 fn qmap(qs: &str) -> HashMap<String, String> {
     let mut m = HashMap::new();
     for part in qs.split('&') {
         if let Some((k, v)) = part.split_once('=') {
-            m.insert(k.to_string(), v.to_string());
+            m.insert(url_decode(k), url_decode(v));
         }
     }
     m
@@ -472,6 +687,121 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 &json!({"as_of":as_of,"body":{"@type":"ZTE.PrecinctMirror","precinct_id":precinct,"cutoff_at":l.cutoff,"voters":voters}}),
                 &[("Cache-Control", "no-store")],
             );
+        }
+        "ListPendingProposals" => {
+            let actor = actor.unwrap_or_default();
+            if !l.seats.contains_key(&actor) {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            let mut items = Vec::new();
+            for (id, p) in &l.proposals {
+                if p.status != "pending" {
+                    continue;
+                }
+                let seats: Vec<String> = p.sigs.keys().cloned().collect();
+                items.push(json!({
+                    "id":id,"command_name":p.command,"status":p.status,
+                    "signatures":p.sigs.len(),"signed_seat_ids":seats,"m":M
+                }));
+            }
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.PendingProposalList","proposals":items}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "ListContests" => {
+            let actor = actor.clone().unwrap_or_default();
+            if !l.seats.contains_key(&actor) {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            let rows: Vec<Value> = l.contests.values().cloned().collect();
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.ContestList","contests":rows}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "NextPrintedCode" => {
+            let actor = actor.clone().unwrap_or_default();
+            if !l.seats.contains_key(&actor) {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.PrintedCode","printed_code":uuidv7(),"uuid_version":4}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "Eligibility" => {
+            let actor = actor.clone().unwrap_or_default();
+            if !l.seats.contains_key(&actor) {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            let id = q.get("id").cloned().unwrap_or_default();
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"VRI.VoterRecordsResponse","id":id}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "Aliveness" => {
+            let actor = actor.unwrap_or_default();
+            if !l.seats.contains_key(&actor) {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"VRI.VoterRecordsResponse","alive":true}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "CanaryEnvelopeStatus" => {
+            let precinct = q.get("precinct_id").cloned().unwrap_or_default();
+            let hour = q.get("hour_window_start").cloned().unwrap_or_default();
+            if precinct.is_empty() || hour.is_empty() {
+                err(stream, 400, "missing_field", "precinct_id and hour_window_start required");
+                return;
+            }
+            let Some(env) = l.envelopes.get(&format!("{precinct}|{hour}")) else {
+                err(stream, 404, "not_found", "no envelope this hour");
+                return;
+            };
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.CanaryEnvelopeStatus","precinct_id":precinct,"hour_window_start":hour,"stuffed":env.stuffed,"remaining":env.remaining,"claimed":env.stuffed-env.remaining}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "CanaryPage" => {
+            let id = q.get("id").cloned().unwrap_or_default();
+            if id.is_empty() {
+                err(stream, 400, "missing_id", "id is checksum_id");
+                return;
+            }
+            for c in l.claims.values() {
+                if s(c.get("checksum_id")) == id && !s(c.get("revealed_at")).is_empty() {
+                    write_json(
+                        stream,
+                        200,
+                        &json!({"as_of":as_of,"body":{"@type":"ZTE.CanaryPage","checksum_id":id,"revealed_at":c.get("revealed_at")}}),
+                        &[("Cache-Control", "no-store")],
+                    );
+                    return;
+                }
+            }
+            err(stream, 404, "not_found", "no public canary page");
         }
         _ => err(stream, 404, "unknown_query", &format!("no handler for {name}")),
     }

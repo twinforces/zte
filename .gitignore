@@ -83,8 +83,10 @@ services/counting/shuffle/rust/target/
 # Go counting HTTP
 services/counting/http-go/build/
 
-# Go/Rust registration and capture HTTP
+# Go/Rust registration, capture, and audit HTTP
 services/registration/http-go/build/
 services/registration/http-rust/target/
 services/capture/http-go/build/
 services/capture/http-rust/target/
+services/audit/http-go/build/
+services/audit/http-rust/target/

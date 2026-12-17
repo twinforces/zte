@@ -50,6 +50,18 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.putObject(w, r)
 		return
 	}
+	if r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/public/objects/") {
+		sha := strings.TrimPrefix(r.URL.Path, "/public/objects/")
+		s.st.mu.Lock()
+		_, pub := s.st.published[sha]
+		s.st.mu.Unlock()
+		if !pub {
+			errJSON(w, http.StatusNotFound, "not_public", sha)
+			return
+		}
+		s.getObject(w, sha)
+		return
+	}
 	if r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/objects/") {
 		s.getObject(w, strings.TrimPrefix(r.URL.Path, "/objects/"))
 		return
@@ -329,6 +341,90 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		}
 		s.st.substitutions = append(s.st.substitutions, rec)
 		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "body": rec})
+	case "CommitImagePair":
+		shaA := str(body["png_sha256_a"])
+		shaB := str(body["png_sha256_b"])
+		book, _ := body["book"].(map[string]any)
+		if shaA == "" || shaB == "" {
+			errJSON(w, http.StatusBadRequest, "missing_png", "body.png_sha256_a and png_sha256_b required")
+			return
+		}
+		if book == nil {
+			errJSON(w, http.StatusBadRequest, "missing_book", "body.book (ZTE.BallotBook) required")
+			return
+		}
+		if _, ok := s.st.objects[shaA]; !ok {
+			errJSON(w, http.StatusNotFound, "missing_object", shaA)
+			return
+		}
+		if _, ok := s.st.objects[shaB]; !ok {
+			errJSON(w, http.StatusNotFound, "missing_object", shaB)
+			return
+		}
+		wa, _ := body["wire_a"].(map[string]any)
+		wb, _ := body["wire_b"].(map[string]any)
+		if wa == nil || wb == nil {
+			errJSON(w, http.StatusBadRequest, "missing_wires", "native capture HTTP compares wire_a and wire_b")
+			return
+		}
+		pairID := or(str(body["pair_id"]), shaA)
+		if wireFP(wa) != wireFP(wb) {
+			rec := map[string]any{
+				"@type": "ZTE.ScanDisagreement", "pair_id": pairID,
+				"png_sha256_a": shaA, "png_sha256_b": shaB, "detected_at": utcNow(),
+			}
+			s.st.disagreements = append(s.st.disagreements, rec)
+			writeJSON(w, http.StatusConflict, map[string]any{
+				"@type": "ZTE.Error", "code": "scan_disagreement", "message": "cameras disagree", "body": rec,
+			})
+			return
+		}
+		comm := map[string]any{
+			"@type": "ZTE.ImageCommitment", "pair_id": pairID, "png_sha256": shaA,
+			"png_sha256_a": shaA, "png_sha256_b": shaB, "committed_at": utcNow(), "wire": wa,
+		}
+		s.st.commitments = append(s.st.commitments, comm)
+		sub := map[string]any{
+			"@type": "ZTE.ImageSubstitution", "original_png_sha256": shaA, "cleaned_png_sha256": shaA,
+			"substituted_at": utcNow(), "note": "Original is never deleted; public sees cleaned only.",
+		}
+		s.st.substitutions = append(s.st.substitutions, sub)
+		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "body": comm})
+	case "PublishImages":
+		setID := strings.TrimSpace(str(body["image_set_id"]))
+		if setID == "" {
+			setID = utcNow()
+		}
+		if len(s.st.commitments) == 0 {
+			errJSON(w, http.StatusConflict, "nothing_to_publish", "CommitImagePair first")
+			return
+		}
+		sheets := []map[string]any{}
+		for _, c := range s.st.commitments {
+			orig := str(c["png_sha256"])
+			var sub map[string]any
+			for i := len(s.st.substitutions) - 1; i >= 0; i-- {
+				if str(s.st.substitutions[i]["original_png_sha256"]) == orig {
+					sub = s.st.substitutions[i]
+					break
+				}
+			}
+			if sub == nil {
+				errJSON(w, http.StatusConflict, "missing_substitution", "every commitment needs a canonical substitution")
+				return
+			}
+			cleaned := str(sub["cleaned_png_sha256"])
+			s.st.published[cleaned] = struct{}{}
+			sheets = append(sheets, map[string]any{
+				"pair_id": c["pair_id"], "cleaned_png_sha256": cleaned,
+				"original_png_sha256": orig, "committed_at": c["committed_at"],
+			})
+		}
+		doc := map[string]any{
+			"@type": "ZTE.PublishedImageSet", "as_of": utcNow(), "image_set_id": setID, "sheets": sheets,
+		}
+		s.st.publishedSets[setID] = doc
+		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "body": doc})
 	default:
 		errJSON(w, http.StatusNotFound, "unknown_command", "no handler for "+name)
 	}
@@ -355,9 +451,66 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 		}})
 	case "PrecinctClose":
 		writeJSON(w, http.StatusOK, map[string]any{"body": precinctCloseJSON(s.st)})
+	case "PublishedImageSet":
+		id := strings.TrimSpace(r.URL.Query().Get("id"))
+		if id == "" {
+			for _, v := range s.st.publishedSets {
+				writeJSON(w, http.StatusOK, map[string]any{"body": v})
+				return
+			}
+			errJSON(w, http.StatusNotFound, "unknown_set", "none")
+			return
+		}
+		doc, ok := s.st.publishedSets[id]
+		if !ok {
+			errJSON(w, http.StatusNotFound, "unknown_set", id)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"body": doc})
+	case "ScanDisagreement":
+		s.lastEvent(w, s.st.disagreements, r.URL.Query().Get("id"), "unknown_disagreement")
+	case "StrayMarkEvent":
+		s.lastEvent(w, s.st.strays, r.URL.Query().Get("id"), "unknown_stray")
+	case "DuplicateSheetEvent":
+		s.lastEvent(w, s.st.duplicates, r.URL.Query().Get("id"), "unknown_duplicate_sheet")
+	case "BadSheetSignature":
+		s.lastEvent(w, s.st.badSigs, r.URL.Query().Get("id"), "unknown_bad_signature")
+	case "ImageSubstitution":
+		s.lastEvent(w, s.st.substitutions, r.URL.Query().Get("id"), "unknown_substitution")
 	default:
 		errJSON(w, http.StatusNotFound, "unknown_query", "no handler for "+name)
 	}
+}
+
+func (s *server) lastEvent(w http.ResponseWriter, rows []map[string]any, id, missing string) {
+	key := strings.TrimSpace(id)
+	if len(rows) == 0 {
+		errJSON(w, http.StatusNotFound, missing, or(key, "none"))
+		return
+	}
+	if key == "" {
+		writeJSON(w, http.StatusOK, map[string]any{"body": rows[len(rows)-1]})
+		return
+	}
+	for i := len(rows) - 1; i >= 0; i-- {
+		r := rows[i]
+		if str(r["pair_id"]) == key || str(r["png_sha256"]) == key || str(r["printed_code"]) == key || str(r["original_png_sha256"]) == key || str(r["cleaned_png_sha256"]) == key {
+			writeJSON(w, http.StatusOK, map[string]any{"body": r})
+			return
+		}
+	}
+	errJSON(w, http.StatusNotFound, missing, key)
+}
+
+func wireFP(w map[string]any) string {
+	bid := str(w["ballot_id"])
+	marks, _ := w["marks"].([]any)
+	parts := []string{}
+	for _, m := range marks {
+		mm, _ := m.(map[string]any)
+		parts = append(parts, str(mm["option_id"])+"="+str(mm["state"]))
+	}
+	return bid + ":" + strings.Join(parts, ",")
 }
 
 func or(a, b string) string {

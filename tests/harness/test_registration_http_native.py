@@ -1,8 +1,10 @@
-"""Go/Rust voter-list CQRS HTTP. Python remains the harness."""
+"""Go/Rust voter-list CQRS HTTP. Python is tests only."""
 
 from __future__ import annotations
 
+import hashlib
 import uuid
+
 import httpx
 import pytest
 
@@ -122,3 +124,65 @@ def test_cutoff_hides_new_from_mirror(reg: str) -> None:
     assert old in ids
     assert new not in ids
     assert mirror["cutoff_at"] == "2026-12-15T20:00:01Z"
+
+
+def test_define_contest_gov_only(reg: str) -> None:
+    denied = _cmd(
+        reg,
+        "DefineContest",
+        "party-a",
+        {"kind": "candidate_office", "name": "Mayor"},
+    )
+    assert denied.status_code == 403
+    assert denied.json()["code"] == "gov_required"
+    ok = _cmd(
+        reg,
+        "DefineContest",
+        "gov",
+        {"kind": "candidate_office", "name": "Mayor"},
+    )
+    assert ok.status_code == 200, ok.text
+    listed = httpx.get(
+        f"{reg}/queries/ListContests",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    )
+    assert listed.status_code == 200
+    names = [c["name"] for c in listed.json()["body"]["contests"]]
+    assert "Mayor" in names
+
+
+def test_canary_bind_matches_python(reg: str) -> None:
+    stuffed = _cmd(
+        reg,
+        "LoadCanaryEnvelope",
+        "gov",
+        {
+            "precinct_id": "p1",
+            "hour_window_start": "2026-12-17T08:00:00Z",
+            "slip_ids": ["slip-1"],
+        },
+    )
+    assert stuffed.status_code == 200, stuffed.text
+    status = httpx.get(
+        f"{reg}/queries/CanaryEnvelopeStatus",
+        params={"precinct_id": "p1", "hour_window_start": "2026-12-17T08:00:00Z"},
+        timeout=5,
+    )
+    assert status.status_code == 200
+    assert status.json()["body"]["remaining"] == 1
+    claim = _cmd(
+        reg,
+        "RecordCanaryClaim",
+        "gov",
+        {
+            "precinct_id": "p1",
+            "hour_window_start": "2026-12-17T08:00:00Z",
+            "slip_id": "slip-1",
+            "coupon_c": "secret-c",
+            "printed_code": "U-CANARY-1",
+        },
+    )
+    assert claim.status_code == 200, claim.text
+    expect = hashlib.sha256(b"ZTE.CanaryBind\n" + b"secret-c" + b"U-CANARY-1").hexdigest()
+    assert claim.json()["bind_sha256"] == expect

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Leftover CQRS HTTP in Go and Rust (active)
+
+**What:** Remaining election-day CQRS HTTP is Go/Rust: audit, write-ins, commit/publish, canaries, contests.
+
+**Why:** Python is tests only. Network services under load belong in Go or Rust.
+
+**How:** `services/audit/http-{go,rust}/`; leftover handlers on counting/capture/registration natives; pytest native suites.
+
+**Hash:** pending
+
 ## Voter-list and scanning HTTP in Go and Rust (active)
 
 **What:** Load-bearing voter-list and scanning CQRS HTTP are Go and Rust.

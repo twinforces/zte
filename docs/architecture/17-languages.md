@@ -26,7 +26,7 @@ Independent codebases, in order: **C++**, **Go**, **Rust**. They consume the sam
 
 Occupancy CLIs: C++, Go, and Rust under `services/counters/`. They emit `ZTE.WireBallot` bits, not CVR yet. Shared LCD: `services/counters/lcd/` SHA-256 of stored file bytes and packed-gray rectangle copy. `pytest tests/harness/test_lcd_sha256.py`.
 
-Network services under load are Go and Rust. Python FastAPI stays the harness copy. Counting: `services/counting/http-go/`. Voter list: `services/registration/http-go/` and `http-rust/`. Scanning: `services/capture/http-go/` and `http-rust/`. Dual-scan wire-read and Fabric ink still sit on the Python copies until ported. `pytest tests/harness/test_counting_http_go.py tests/harness/test_registration_http_native.py tests/harness/test_capture_http_native.py`.
+Network services under load are Go and Rust. Python is tests only (pytest, Playwright, Fabric/eSCL/OpenCV leftovers). Counting CQRS: `services/counting/http-go/` (write-ins included). Voter list: `services/registration/http-go/` and `http-rust/` (roll, canaries, election definition). Scanning: `services/capture/http-go/` and `http-rust/` (hopper, door logs, `CommitImagePair` on supplied wires, publish). Audit: `services/audit/http-go/` and `http-rust/` (observer index, RLA draw). Dual-scan pixel/OpenCV, Fabric ink, print PNG/PDF, and occupancy-tamper mutation still sit on the Python copies until ported. `pytest tests/harness/test_counting_http_go.py tests/harness/test_registration_http_native.py tests/harness/test_capture_http_native.py tests/harness/test_audit_http_native.py`.
 
 ## Mobile
 

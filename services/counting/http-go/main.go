@@ -1,5 +1,5 @@
 // Counting CQRS HTTP in Go. Same JSON as the Python first copy.
-// Python remains the harness. This process is what should sit under load.
+// Python is tests only. This process is what should sit under load.
 package main
 
 import (
@@ -37,6 +37,11 @@ type store struct {
 	disagreed     map[string]bool
 	shuffles      map[string]map[string]any
 	mulligans     []map[string]any
+	writeinCrops  map[string]map[string]any
+	writeinPNG    map[string][]byte
+	writeinMarks  map[string]map[string]any
+	writeinDis    map[string]map[string]any
+	tampers       map[string]map[string]any
 }
 
 func utcNow() string {
@@ -72,6 +77,20 @@ func (s *store) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	ct := r.Header.Get("Content-Type")
 	if strings.Contains(strings.ToLower(ct), "xml") {
 		errJSON(w, http.StatusBadRequest, "xml_forbidden", "XML is not on the ZTE wire", nil)
+		return
+	}
+	if r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/writein-crops/") {
+		cid := strings.TrimPrefix(r.URL.Path, "/writein-crops/")
+		s.mu.Lock()
+		png, ok := s.writeinPNG[cid]
+		s.mu.Unlock()
+		if !ok {
+			errJSON(w, http.StatusNotFound, "unknown_crop", cid, nil)
+			return
+		}
+		w.Header().Set("Content-Type", "image/png")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(png)
 		return
 	}
 	if strings.HasPrefix(r.URL.Path, "/commands/") && r.Method == http.MethodPost {
@@ -110,6 +129,10 @@ func (s *store) command(w http.ResponseWriter, r *http.Request, name string) {
 		s.recordShuffle(w, wrap.Body)
 	case "TriggerMulligan":
 		s.recordMulligan(w, wrap.Body)
+	case "CropOccupiedWriteIns":
+		s.cropOccupied(w, wrap.Body)
+	case "RecordWriteInMarks":
+		s.recordWriteIn(w, wrap.Body)
 	default:
 		errJSON(w, http.StatusNotFound, "unknown_command", "no handler for "+name, nil)
 	}
@@ -259,6 +282,93 @@ func (s *store) recordMulligan(w http.ResponseWriter, raw json.RawMessage) {
 	writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "body": rec})
 }
 
+func (s *store) cropOccupied(w http.ResponseWriter, raw json.RawMessage) {
+	var body struct {
+		Book map[string]any `json:"book"`
+		Wire map[string]any `json:"wire"`
+		B64  string         `json:"png_base64"`
+	}
+	if err := json.Unmarshal(raw, &body); err != nil {
+		errJSON(w, http.StatusBadRequest, "bad_json", err.Error(), nil)
+		return
+	}
+	if body.Book == nil || body.Wire == nil || strings.TrimSpace(body.B64) == "" {
+		errJSON(w, http.StatusBadRequest, "missing_field", "body.book, wire, and png_base64 required", nil)
+		return
+	}
+	png, err := decodePNG64(body.B64)
+	if err != nil {
+		errJSON(w, http.StatusBadRequest, "bad_png", "png_base64 is not base64", nil)
+		return
+	}
+	if len(png) < 4 || string(png[:4]) != "\x89PNG" {
+		errJSON(w, http.StatusBadRequest, "not_png", "camera ingest is PNG", nil)
+		return
+	}
+	listed, blobs, err := cropWriteIns(body.Book, body.Wire, png)
+	if err != nil {
+		errJSON(w, http.StatusBadRequest, "crop_failed", err.Error(), nil)
+		return
+	}
+	s.mu.Lock()
+	for _, rec := range listed {
+		id := fmt.Sprint(rec["id"])
+		s.writeinCrops[id] = rec
+		s.writeinPNG[id] = blobs[id]
+	}
+	s.mu.Unlock()
+	writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "crops": listed})
+}
+
+func (s *store) recordWriteIn(w http.ResponseWriter, raw json.RawMessage) {
+	var body struct {
+		CropID     string `json:"crop_id"`
+		Registered []any  `json:"registered"`
+		Marks      []any  `json:"marks"`
+		DecidedAt  string `json:"decided_at"`
+	}
+	if err := json.Unmarshal(raw, &body); err != nil {
+		errJSON(w, http.StatusBadRequest, "bad_json", err.Error(), nil)
+		return
+	}
+	cid := strings.TrimSpace(body.CropID)
+	if cid == "" {
+		errJSON(w, http.StatusBadRequest, "missing_field", "body.crop_id required", nil)
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, ok := s.writeinCrops[cid]; !ok {
+		errJSON(w, http.StatusNotFound, "unknown_crop", cid, nil)
+		return
+	}
+	stamp := body.DecidedAt
+	if stamp == "" {
+		stamp = utcNow()
+	}
+	out, err := resolveWriteIn(body.Marks, stringList(body.Registered), cid, stamp)
+	if err != nil {
+		errJSON(w, http.StatusBadRequest, "bad_marks", err.Error(), nil)
+		return
+	}
+	if existing := s.writeinMarks[cid]; existing != nil {
+		if fmt.Sprint(existing["status"]) == fmt.Sprint(out["status"]) && fmt.Sprint(existing["choice"]) == fmt.Sprint(out["choice"]) {
+			writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "body": existing})
+			return
+		}
+		errJSON(w, http.StatusConflict, "duplicate_marks", "that crop already has a different human resolution", nil)
+		return
+	}
+	s.writeinMarks[cid] = out
+	if out["disagreement"] != nil {
+		dis := out["disagreement"].(map[string]any)
+		s.writeinDis[cid] = dis
+		errJSON(w, http.StatusConflict, "writein_disagreement", "human write-in marks differ; no silent majority", map[string]any{"body": dis})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "body": out})
+}
+
 func (s *store) query(w http.ResponseWriter, r *http.Request, name string) {
 	id := strings.TrimSpace(r.URL.Query().Get("id"))
 	s.mu.Lock()
@@ -331,6 +441,39 @@ func (s *store) query(w http.ResponseWriter, r *http.Request, name string) {
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"body": s.mulligans[len(s.mulligans)-1]})
+	case "OccupancyTamper":
+		if id == "" {
+			errJSON(w, http.StatusBadRequest, "missing_id", "query id is the image_set_id", nil)
+			return
+		}
+		rec := s.tampers[id]
+		if rec == nil {
+			errJSON(w, http.StatusNotFound, "unknown_tamper", id, nil)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"body": rec})
+	case "WriteInMarks":
+		if id == "" {
+			errJSON(w, http.StatusBadRequest, "missing_id", "query id is the crop_id", nil)
+			return
+		}
+		rec := s.writeinMarks[id]
+		if rec == nil {
+			errJSON(w, http.StatusNotFound, "unknown_writein_marks", id, nil)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"body": rec})
+	case "WriteInDisagreement":
+		if id == "" {
+			errJSON(w, http.StatusBadRequest, "missing_id", "query id is the crop_id", nil)
+			return
+		}
+		rec := s.writeinDis[id]
+		if rec == nil {
+			errJSON(w, http.StatusNotFound, "unknown_writein_disagreement", id, nil)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"body": rec})
 	default:
 		errJSON(w, http.StatusNotFound, "unknown_query", "no handler for "+name, nil)
 	}
@@ -346,6 +489,11 @@ func main() {
 		wires:         map[string][]any{},
 		disagreed:     map[string]bool{},
 		shuffles:      map[string]map[string]any{},
+		writeinCrops:  map[string]map[string]any{},
+		writeinPNG:    map[string][]byte{},
+		writeinMarks:  map[string]map[string]any{},
+		writeinDis:    map[string]map[string]any{},
+		tampers:       map[string]map[string]any{},
 	}
 	ln, err := net.Listen("tcp", *listen)
 	if err != nil {

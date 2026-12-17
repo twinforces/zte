@@ -35,8 +35,20 @@ type ledger struct {
 	voters   map[string]*voter
 	frozen   map[string]*voter
 	cutoff   string
-	idem     map[string]map[string]any
-	facts    []map[string]any
+	idem       map[string]map[string]any
+	facts      []map[string]any
+	contests   map[string]map[string]any
+	envelopes  map[string]*canaryEnv
+	slips      map[string]bool
+	claims     map[string]map[string]any
+	committedU map[string]bool
+	challenges map[string]bool
+}
+
+type canaryEnv struct {
+	precinct, hour string
+	stuffed, remaining int
+	slipIDs []string
 }
 
 func newLedger() *ledger {
@@ -49,7 +61,13 @@ func newLedger() *ledger {
 		proposals: map[string]*proposal{},
 		voters:    map[string]*voter{},
 		frozen:    map[string]*voter{},
-		idem:      map[string]map[string]any{},
+		idem:       map[string]map[string]any{},
+		contests:   map[string]map[string]any{},
+		envelopes:  map[string]*canaryEnv{},
+		slips:      map[string]bool{},
+		claims:     map[string]map[string]any{},
+		committedU: map[string]bool{},
+		challenges: map[string]bool{},
 	}
 }
 

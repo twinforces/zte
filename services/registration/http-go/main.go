@@ -78,6 +78,8 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 	seat := s.ledger.seatFor(actor)
 	needsSeat := map[string]bool{
 		"RegisterVoter": true, "SoftDeleteVoter": true, "EndorsePending": true, "PublishRollCutoff": true,
+		"EnrollHardwareKey": true, "DefineContest": true, "DefineOption": true, "IssueBallotSheet": true,
+		"LoadCanaryEnvelope": true, "NoteImageCommitment": true,
 	}
 	if needsSeat[name] && seat == "" {
 		errJSON(w, http.StatusUnauthorized, "unknown_actor", "actor_key_id is not an enrolled seat")
@@ -135,6 +137,51 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 			s.ledger.idem[idem] = out
 		}
 		writeJSON(w, http.StatusOK, out)
+	case "EnrollHardwareKey":
+		tx := uuidv7()
+		out := map[string]any{"accepted": true, "ledger_tx_id": tx}
+		writeJSON(w, http.StatusOK, out)
+	case "BeginPasskeyChallenge":
+		ch := uuidv7()
+		s.ledger.challenges[ch] = true
+		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "challenge": ch, "placeholder": true})
+	case "DefineContest":
+		if seat != "gov" {
+			errJSON(w, http.StatusForbidden, "gov_required", "election definition needs the government seat")
+			return
+		}
+		kind := str(env.Body["kind"])
+		if kind != "candidate_office" && kind != "initiative" && kind != "proposition" {
+			errJSON(w, http.StatusBadRequest, "bad_kind", "kind must be candidate_office, initiative, or proposition")
+			return
+		}
+		if kind == "candidate_office" && str(env.Body["name"]) == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "body.name required")
+			return
+		}
+		cid := uuidv7()
+		s.ledger.contests[cid] = map[string]any{"id": cid, "name": str(env.Body["name"]), "kind": kind, "valid": true}
+		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "ledger_tx_id": cid, "contest_id": cid})
+	case "IssueBallotSheet":
+		if seat != "gov" {
+			errJSON(w, http.StatusForbidden, "gov_required", "election definition needs the government seat")
+			return
+		}
+		code := uuidv7()
+		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "ledger_tx_id": code, "printed_code": code})
+	case "LoadCanaryEnvelope":
+		s.loadCanary(w, env.Body, idem)
+	case "RecordCanaryClaim":
+		s.claimCanary(w, env.Body, idem)
+	case "NoteImageCommitment":
+		printed := str(env.Body["printed_code"])
+		if printed == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "body.printed_code required")
+			return
+		}
+		s.ledger.committedU[printed] = true
+		tx := uuidv7()
+		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "ledger_tx_id": tx, "printed_code": printed})
 	default:
 		errJSON(w, http.StatusNotFound, "unknown_command", "no handler for "+name)
 	}
@@ -228,6 +275,84 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 				"created_at": v.CreatedAt,
 			},
 		})
+	case "ListPendingProposals":
+		if s.ledger.seatFor(actor) == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		items := []map[string]any{}
+		for _, p := range s.ledger.proposals {
+			if p.Status != "pending" {
+				continue
+			}
+			seats := []string{}
+			for seat := range p.Sigs {
+				seats = append(seats, seat)
+			}
+			items = append(items, map[string]any{
+				"id": p.ID, "command_name": p.Command, "status": p.Status,
+				"signatures": len(p.Sigs), "signed_seat_ids": seats, "m": endorsementM,
+			})
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{"@type": "ZTE.PendingProposalList", "proposals": items}})
+	case "ListContests":
+		if s.ledger.seatFor(actor) == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		rows := []map[string]any{}
+		for _, c := range s.ledger.contests {
+			rows = append(rows, c)
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{"@type": "ZTE.ContestList", "contests": rows}})
+	case "NextPrintedCode":
+		if s.ledger.seatFor(actor) == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{"@type": "ZTE.PrintedCode", "printed_code": uuidv7(), "uuid_version": 4}})
+	case "Eligibility":
+		if s.ledger.seatFor(actor) == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{"@type": "VRI.VoterRecordsResponse", "id": id}})
+	case "Aliveness":
+		if s.ledger.seatFor(actor) == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{"@type": "VRI.VoterRecordsResponse", "alive": true}})
+	case "CanaryEnvelopeStatus":
+		hour := strings.TrimSpace(r.URL.Query().Get("hour_window_start"))
+		if precinct == "" || hour == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "precinct_id and hour_window_start required")
+			return
+		}
+		env := s.ledger.envelopes[precinct+"|"+hour]
+		if env == nil {
+			errJSON(w, http.StatusNotFound, "not_found", "no envelope this hour")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{
+			"@type": "ZTE.CanaryEnvelopeStatus", "precinct_id": precinct, "hour_window_start": hour,
+			"stuffed": env.stuffed, "remaining": env.remaining, "claimed": env.stuffed - env.remaining,
+		}})
+	case "CanaryPage":
+		if id == "" {
+			errJSON(w, http.StatusBadRequest, "missing_id", "id is checksum_id")
+			return
+		}
+		for _, c := range s.ledger.claims {
+			if str(c["checksum_id"]) == id && str(c["revealed_at"]) != "" {
+				writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{
+					"@type": "ZTE.CanaryPage", "checksum_id": id, "revealed_at": c["revealed_at"],
+				}})
+				return
+			}
+		}
+		errJSON(w, http.StatusNotFound, "not_found", "no public canary page")
+		return
 	case "PrecinctMirror":
 		if precinct == "" {
 			errJSON(w, http.StatusBadRequest, "missing_precinct", "precinct_id query required")

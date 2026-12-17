@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Leftover CQRS HTTP in Go and Rust
+
+**What:** Audit RLA/observer, counting write-ins, capture commit/publish, and registration canary/election-definition CQRS HTTP run in Go (and Rust where that service already had a native binary). Python is tests only.
+
+**Why:** Election-day millions of operations are not a Python network service. The leftover FastAPI commands were still the production path.
+
+**How:** `services/audit/http-{go,rust}/`; counting `writein.go`; capture `CommitImagePair`/`PublishImages`; registration `canary.go` plus Rust leftovers. `pytest tests/harness/test_audit_http_native.py tests/harness/test_counting_http_go.py tests/harness/test_capture_http_native.py tests/harness/test_registration_http_native.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Voter-list and scanning HTTP in Go and Rust
 
 **What:** Registration 3-of-5 roll CQRS and capture PNG hopper / door-log CQRS run in Go and Rust. Python FastAPI stays the harness.

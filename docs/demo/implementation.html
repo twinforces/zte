@@ -250,7 +250,7 @@
             Removals stay in the book. The public sees counts and how often names appear,
             not a shopping list of voters. An ordinary person gets “we received your ballot.”
             The list can stop changing before election day. Check-in uses that frozen copy.
-            The network service under load is Go and Rust; Python stays the test harness.
+            The network service under load is Go and Rust; Python is tests only.
           </li>
           <li>
             <strong>Ballot definition and print.</strong> Clerks set contests, candidates, and measures.
@@ -262,14 +262,14 @@
             <strong>Scanning.</strong> Cameras take photographs. They do not announce a total.
             Two photographs have to agree on marked versus empty. Upside-down still counts.
             Ink outside the bubbles is noticed. Ordinary office scanners work.
-            The scanning network service under load is Go and Rust; Python stays the test harness.
+            The scanning network service under load is Go and Rust; Python is tests only.
           </li>
           <li>
             <strong>Counting.</strong> Three separate programs (C++, Go, Rust) read the photographs.
             Each sees the sheets in a different order. They have to agree. There is no average.
             Saying they agreed, and shuffling the photographs, is also C++, Go, and Rust
-            (plus a Python first copy). The counting network service under load is Go;
-            Python stays the test harness. The bits feed the standard US result formats.
+            (plus a Python first copy).             The counting network service under load is Go;
+            Python is tests only. The bits feed the standard US result formats.
             Handwritten names are cut out for people.
           </li>
           <li>
@@ -287,6 +287,7 @@
             Observers file notes that are evidence, not the total. A paper sample is drawn from a
             public seed and compared to the agreed photographs. Software names a cheat.
             Re-running a race is a recorded government decision.
+            The audit network service under load is Go and Rust; Python is tests only.
           </li>
           <li>
             <strong>Watching the shop.</strong> Rates and error logs exist so a twice-a-year

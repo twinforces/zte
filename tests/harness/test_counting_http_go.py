@@ -1,7 +1,8 @@
-"""Go counting CQRS HTTP under load. Python remains the harness."""
+"""Go counting CQRS HTTP under load. Python is tests only."""
 
 from __future__ import annotations
 
+import base64
 import json
 import shutil
 import socket
@@ -165,3 +166,109 @@ def test_go_shuffle_matches_python(counting_go: str) -> None:
     rec = r.json()["body"]
     assert rec["order"] == py["record"]["order"]
     assert rec["order_sha256"] == py["record"]["order_sha256"]
+
+
+PNG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
+    "0000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082"
+)
+
+BOOK = {
+    "faces": [
+        {
+            "page": 1,
+            "write_in_boxes": [
+                {
+                    "option_id": "mayor:write-in",
+                    "contest_id": "mayor",
+                    "x": 0,
+                    "y": 0,
+                    "width": 1,
+                    "height": 1,
+                }
+            ],
+        }
+    ]
+}
+
+
+def _wire(*marked: str) -> dict:
+    ids = ["ada", "dan", "mayor:write-in"]
+    return {
+        "ballot_id": "U-FIX-1",
+        "marks": [
+            {"option_id": oid, "state": "mark" if oid in marked else "no_mark"}
+            for oid in ids
+        ],
+    }
+
+
+def test_go_writein_crop_and_humans(counting_go: str) -> None:
+    empty = _cmd(
+        counting_go,
+        "CropOccupiedWriteIns",
+        {
+            "book": BOOK,
+            "wire": _wire("dan"),
+            "png_base64": base64.b64encode(PNG).decode(),
+        },
+    )
+    assert empty.status_code == 200, empty.text
+    assert empty.json()["crops"] == []
+    cropped = _cmd(
+        counting_go,
+        "CropOccupiedWriteIns",
+        {
+            "book": BOOK,
+            "wire": _wire("mayor:write-in"),
+            "png_base64": base64.b64encode(PNG).decode(),
+        },
+    )
+    assert cropped.status_code == 200, cropped.text
+    crops = cropped.json()["crops"]
+    assert len(crops) == 1
+    cid = crops[0]["id"]
+    png = httpx.get(f"{counting_go}/writein-crops/{cid}", timeout=5)
+    assert png.status_code == 200
+    assert png.headers["content-type"].startswith("image/png")
+    agree = _cmd(
+        counting_go,
+        "RecordWriteInMarks",
+        {
+            "crop_id": cid,
+            "registered": ["ada", "not_on_list"],
+            "marks": [
+                {"actor_id": "a", "choice": "ada"},
+                {"actor_id": "b", "choice": "ada"},
+            ],
+        },
+    )
+    assert agree.status_code == 200, agree.text
+    assert agree.json()["body"]["status"] == "agreed"
+    assert agree.json()["body"]["choice"] == "ada"
+    listed = httpx.get(f"{counting_go}/queries/WriteInMarks", params={"id": cid}, timeout=5)
+    assert listed.status_code == 200
+    cid2 = _cmd(
+        counting_go,
+        "CropOccupiedWriteIns",
+        {
+            "book": BOOK,
+            "wire": _wire("mayor:write-in"),
+            "png_base64": base64.b64encode(PNG).decode(),
+        },
+    ).json()["crops"][0]["id"]
+    split = _cmd(
+        counting_go,
+        "RecordWriteInMarks",
+        {
+            "crop_id": cid2,
+            "registered": ["ada", "not_on_list"],
+            "marks": [
+                {"actor_id": "a", "choice": "ada"},
+                {"actor_id": "b", "choice": "not_on_list"},
+            ],
+        },
+    )
+    assert split.status_code == 409
+    assert split.json()["code"] == "writein_disagreement"
+    assert "majority" in split.json()["message"]

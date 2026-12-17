@@ -1,4 +1,4 @@
-"""Go/Rust scanning CQRS HTTP. Python remains the harness."""
+"""Go/Rust scanning CQRS HTTP. Python is tests only."""
 
 from __future__ import annotations
 
@@ -98,3 +98,59 @@ def test_door_logs(cap: str) -> None:
     assert close["people"]["checked_in"] == 1
     assert close["sheets"]["supplied"] == 1
     assert close["sheets"]["unused"] == 10
+
+
+def _wire(state: str) -> dict:
+    return {
+        "ballot_id": "U-1",
+        "marks": [{"option_id": "dan", "state": state}],
+    }
+
+
+def test_commit_pair_publish_public_object(cap: str) -> None:
+    a = httpx.put(f"{cap}/objects", content=PNG, headers={"Content-Type": "image/png"}, timeout=5)
+    b = httpx.put(f"{cap}/objects", content=PNG_B, headers={"Content-Type": "image/png"}, timeout=5)
+    sha_a = a.json()["png_sha256"]
+    sha_b = b.json()["png_sha256"]
+    book = {"faces": []}
+    missing = _cmd(
+        cap,
+        "CommitImagePair",
+        {"png_sha256_a": sha_a, "png_sha256_b": sha_b, "book": book},
+    )
+    assert missing.status_code == 400
+    assert missing.json()["code"] == "missing_wires"
+    disagree = _cmd(
+        cap,
+        "CommitImagePair",
+        {
+            "png_sha256_a": sha_a,
+            "png_sha256_b": sha_b,
+            "book": book,
+            "wire_a": _wire("mark"),
+            "wire_b": _wire("no_mark"),
+        },
+    )
+    assert disagree.status_code == 409
+    assert disagree.json()["code"] == "scan_disagreement"
+    ok = _cmd(
+        cap,
+        "CommitImagePair",
+        {
+            "png_sha256_a": sha_a,
+            "png_sha256_b": sha_b,
+            "book": book,
+            "pair_id": "pair-1",
+            "wire_a": _wire("mark"),
+            "wire_b": _wire("mark"),
+        },
+    )
+    assert ok.status_code == 200, ok.text
+    pub = _cmd(cap, "PublishImages", {"image_set_id": "set-1"})
+    assert pub.status_code == 200, pub.text
+    listed = httpx.get(f"{cap}/queries/PublishedImageSet", params={"id": "set-1"}, timeout=5)
+    assert listed.status_code == 200
+    cleaned = listed.json()["body"]["sheets"][0]["cleaned_png_sha256"]
+    public = httpx.get(f"{cap}/public/objects/{cleaned}", timeout=5)
+    assert public.status_code == 200
+    assert public.headers["content-type"].startswith("image/png")

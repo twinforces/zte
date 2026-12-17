@@ -19,13 +19,13 @@ https://twinforces.github.io/zte/implementation.html
 
 ### We did this (by major piece)
 
-- **Voter list.** Signed book of who is on, who came off, who wrote it, and when. Removals stay. Public counts and name frequencies. Ordinary people get “we received your ballot.” The list can freeze; check-in uses that copy. Network service under load is Go and Rust; Python is the test harness.
+- **Voter list.** Signed book of who is on, who came off, who wrote it, and when. Removals stay. Public counts and name frequencies. Ordinary people get “we received your ballot.” The list can freeze; check-in uses that copy. Network service under load is Go and Rust; Python is tests only.
 - **Ballot definition and print.** Contests, candidates, measures. Lookalike names get a published symbol. Write-in is a bubble for humans later. Ordinary printer. Signed code on each sheet.
-- **Scanning.** Photographs only. Two pictures agree on marked versus empty. Upside-down still counts. Extra ink is noticed. Ordinary office scanners. Network service under load is Go and Rust; Python is the test harness.
-- **Counting.** Three separate programs (C++, Go, Rust). Different order each. They have to agree. No average. Agreement and shuffle also exist in C++, Go, and Rust. The counting network service under load is Go; Python is the test harness. Standard US result formats. Handwriting cut out for people.
+- **Scanning.** Photographs only. Two pictures agree on marked versus empty. Upside-down still counts. Extra ink is noticed. Ordinary office scanners. Network service under load is Go and Rust; Python is tests only.
+- **Counting.** Three separate programs (C++, Go, Rust). Different order each. They have to agree. No average. Agreement and shuffle also exist in C++, Go, and Rust. The counting network service under load is Go; Python is tests only. Standard US result formats. Handwriting cut out for people.
 - **Volunteer checkers and known test sheets.** A few voters can later point at one published photograph. Hourly paper envelopes with no internet. Known test ballots everyone subtracts.
 - **Election-day close.** Door, paper in the box, and photographs have to match in the room. Spoils and walk-aways are logs. Paper can be mixed before it is photographed.
-- **Public board and audit.** Photographs and detections are public. Observer notes are evidence, not the total. Paper sample from a public seed. Software names a cheat. Re-run is a recorded government decision.
+- **Public board and audit.** Photographs and detections are public. Observer notes are evidence, not the total. Paper sample from a public seed. Software names a cheat. Re-run is a recorded government decision. Network service under load is Go and Rust; Python is tests only.
 - **Watching the shop.** Rates and error logs, no voter names on the charts.
 
 ### In election order (what the code actually does)

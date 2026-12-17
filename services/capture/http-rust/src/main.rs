@@ -1,7 +1,7 @@
-//! Scanning CQRS HTTP in Rust. Python remains the harness.
+//! Scanning CQRS HTTP in Rust. Python is tests only.
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::env;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -12,6 +12,11 @@ struct Store {
     objects: HashMap<String, Vec<u8>>,
     hopper: Vec<Vec<u8>>,
     captures: Vec<Value>,
+    commitments: Vec<Value>,
+    disagreements: Vec<Value>,
+    strays: Vec<Value>,
+    duplicates: Vec<Value>,
+    bad_sigs: Vec<Value>,
     substitutions: Vec<Value>,
     check_ins: Vec<String>,
     issued: Vec<Value>,
@@ -19,6 +24,22 @@ struct Store {
     voids: Vec<Value>,
     provisionals: Vec<String>,
     unused: i64,
+    published: HashSet<String>,
+    published_sets: HashMap<String, Value>,
+}
+
+fn wire_fp(w: &Value) -> String {
+    let bid = s(w.get("ballot_id"));
+    let parts: Vec<String> = w
+        .get("marks")
+        .and_then(|m| m.as_array())
+        .map(|arr| {
+            arr.iter()
+                .map(|m| format!("{}={}", s(m.get("option_id")), s(m.get("state"))))
+                .collect()
+        })
+        .unwrap_or_default();
+    format!("{bid}:{}", parts.join(","))
 }
 
 fn utc_now() -> String {
@@ -141,6 +162,25 @@ fn handle(stream: &mut TcpStream, st: &Mutex<Store>) {
         write_json(stream, 200, &json!({"object_store_id":dig,"png_sha256":dig}), &[]);
         return;
     }
+    if method == "GET" && path.starts_with("/public/objects/") {
+        let sha = path.trim_start_matches("/public/objects/");
+        let g = st.lock().unwrap();
+        if !g.published.contains(sha) {
+            err(stream, 404, "not_public", sha);
+            return;
+        }
+        match g.objects.get(sha) {
+            Some(data) => write_http(
+                stream,
+                200,
+                "OK",
+                &[("Content-Type", "image/png".into())],
+                data,
+            ),
+            None => err(stream, 404, "missing_object", sha),
+        }
+        return;
+    }
     if method == "GET" && path.starts_with("/objects/") {
         let sha = path.trim_start_matches("/objects/");
         let g = st.lock().unwrap();
@@ -161,8 +201,9 @@ fn handle(stream: &mut TcpStream, st: &Mutex<Store>) {
         return;
     }
     if method == "GET" && path.starts_with("/queries/") {
-        let name = path[9..].split('?').next().unwrap_or("");
-        query(stream, st, name);
+        let rest = &path[9..];
+        let (name, qs) = rest.split_once('?').unwrap_or((rest, ""));
+        query(stream, st, name, qs);
         return;
     }
     err(stream, 404, "not_found", &path);
@@ -399,11 +440,132 @@ fn command(stream: &mut TcpStream, st: &Mutex<Store>, name: &str, body: &[u8]) {
             g.substitutions.push(rec.clone());
             write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":rec}), &[]);
         }
+        "CommitImagePair" => {
+            let sha_a = s(b.get("png_sha256_a"));
+            let sha_b = s(b.get("png_sha256_b"));
+            if sha_a.is_empty() || sha_b.is_empty() {
+                err(stream, 400, "missing_png", "body.png_sha256_a and png_sha256_b required");
+                return;
+            }
+            if !b.get("book").map(|x| x.is_object()).unwrap_or(false) {
+                err(stream, 400, "missing_book", "body.book (ZTE.BallotBook) required");
+                return;
+            }
+            if !g.objects.contains_key(&sha_a) {
+                err(stream, 404, "missing_object", &sha_a);
+                return;
+            }
+            if !g.objects.contains_key(&sha_b) {
+                err(stream, 404, "missing_object", &sha_b);
+                return;
+            }
+            let Some(wa) = b.get("wire_a").filter(|x| x.is_object()) else {
+                err(stream, 400, "missing_wires", "native capture HTTP compares wire_a and wire_b");
+                return;
+            };
+            let Some(wb) = b.get("wire_b").filter(|x| x.is_object()) else {
+                err(stream, 400, "missing_wires", "native capture HTTP compares wire_a and wire_b");
+                return;
+            };
+            let pair_id = {
+                let p = s(b.get("pair_id"));
+                if p.is_empty() { sha_a.clone() } else { p }
+            };
+            if wire_fp(wa) != wire_fp(wb) {
+                let rec = json!({
+                    "@type":"ZTE.ScanDisagreement","pair_id":pair_id,
+                    "png_sha256_a":sha_a,"png_sha256_b":sha_b,"detected_at":utc_now()
+                });
+                g.disagreements.push(rec.clone());
+                write_json(
+                    stream,
+                    409,
+                    &json!({"@type":"ZTE.Error","code":"scan_disagreement","message":"cameras disagree","body":rec}),
+                    &[],
+                );
+                return;
+            }
+            let comm = json!({
+                "@type":"ZTE.ImageCommitment","pair_id":pair_id,"png_sha256":sha_a,
+                "png_sha256_a":sha_a,"png_sha256_b":sha_b,"committed_at":utc_now(),"wire":wa
+            });
+            g.commitments.push(comm.clone());
+            g.substitutions.push(json!({
+                "@type":"ZTE.ImageSubstitution","original_png_sha256":sha_a,"cleaned_png_sha256":sha_a,
+                "substituted_at":utc_now(),"note":"Original is never deleted; public sees cleaned only."
+            }));
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":comm}), &[]);
+        }
+        "PublishImages" => {
+            let mut set_id = s(b.get("image_set_id"));
+            if set_id.trim().is_empty() {
+                set_id = utc_now();
+            }
+            if g.commitments.is_empty() {
+                err(stream, 409, "nothing_to_publish", "CommitImagePair first");
+                return;
+            }
+            let mut sheets = Vec::new();
+            let mut cleaned_ids = Vec::new();
+            for c in &g.commitments {
+                let orig = s(c.get("png_sha256"));
+                let sub = g.substitutions.iter().rev().find(|x| s(x.get("original_png_sha256")) == orig);
+                let Some(sub) = sub else {
+                    err(stream, 409, "missing_substitution", "every commitment needs a canonical substitution");
+                    return;
+                };
+                let cleaned = s(sub.get("cleaned_png_sha256"));
+                cleaned_ids.push(cleaned.clone());
+                sheets.push(json!({
+                    "pair_id":c.get("pair_id"),"cleaned_png_sha256":cleaned,
+                    "original_png_sha256":orig,"committed_at":c.get("committed_at")
+                }));
+            }
+            for cleaned in cleaned_ids {
+                g.published.insert(cleaned);
+            }
+            let doc = json!({
+                "@type":"ZTE.PublishedImageSet","as_of":utc_now(),"image_set_id":set_id,"sheets":sheets
+            });
+            g.published_sets.insert(set_id, doc.clone());
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":doc}), &[]);
+        }
         _ => err(stream, 404, "unknown_command", &format!("no handler for {name}")),
     }
 }
 
-fn query(stream: &mut TcpStream, st: &Mutex<Store>, name: &str) {
+fn qmap(qs: &str) -> HashMap<String, String> {
+    let mut m = HashMap::new();
+    for part in qs.split('&') {
+        if let Some((k, v)) = part.split_once('=') {
+            m.insert(k.to_string(), v.to_string());
+        }
+    }
+    m
+}
+
+fn last_event(stream: &mut TcpStream, rows: &[Value], id: &str, missing: &str) {
+    if rows.is_empty() {
+        err(stream, 404, missing, if id.is_empty() { "none" } else { id });
+        return;
+    }
+    if id.is_empty() {
+        write_json(stream, 200, &json!({"body": rows.last()}), &[("Cache-Control", "no-store".into())]);
+        return;
+    }
+    if let Some(rec) = rows.iter().rev().find(|r| {
+        s(r.get("pair_id")) == id
+            || s(r.get("id")) == id
+            || s(r.get("original_png_sha256")) == id
+    }) {
+        write_json(stream, 200, &json!({"body": rec}), &[("Cache-Control", "no-store".into())]);
+    } else {
+        err(stream, 404, missing, id);
+    }
+}
+
+fn query(stream: &mut TcpStream, st: &Mutex<Store>, name: &str, qs: &str) {
+    let q = qmap(qs);
     let g = st.lock().unwrap();
     match name {
         "ListCaptures" => write_json(
@@ -421,7 +583,7 @@ fn query(stream: &mut TcpStream, st: &Mutex<Store>, name: &str) {
         "ImageSet" => write_json(
             stream,
             200,
-            &json!({"body":{"@type":"ZTE.ImageSet","commitments":[],"disagreements":[],"stray_marks":[],"duplicate_sheets":[],"bad_signatures":[],"substitutions":g.substitutions}}),
+            &json!({"body":{"@type":"ZTE.ImageSet","commitments":g.commitments,"disagreements":g.disagreements,"stray_marks":g.strays,"duplicate_sheets":g.duplicates,"bad_signatures":g.bad_sigs,"substitutions":g.substitutions}}),
             &[("Cache-Control", "no-store".into())],
         ),
         "PrecinctClose" => {
@@ -432,6 +594,26 @@ fn query(stream: &mut TcpStream, st: &Mutex<Store>, name: &str) {
                 &[("Cache-Control", "no-store".into())],
             );
         }
+        "PublishedImageSet" => {
+            let id = q.get("id").cloned().unwrap_or_default();
+            if id.is_empty() {
+                if let Some(v) = g.published_sets.values().next() {
+                    write_json(stream, 200, &json!({"body": v}), &[("Cache-Control", "no-store".into())]);
+                    return;
+                }
+                err(stream, 404, "unknown_set", "none");
+                return;
+            }
+            match g.published_sets.get(&id) {
+                Some(v) => write_json(stream, 200, &json!({"body": v}), &[("Cache-Control", "no-store".into())]),
+                None => err(stream, 404, "unknown_set", &id),
+            }
+        }
+        "ScanDisagreement" => last_event(stream, &g.disagreements, &q.get("id").cloned().unwrap_or_default(), "unknown_disagreement"),
+        "StrayMarkEvent" => last_event(stream, &g.strays, &q.get("id").cloned().unwrap_or_default(), "unknown_stray"),
+        "DuplicateSheetEvent" => last_event(stream, &g.duplicates, &q.get("id").cloned().unwrap_or_default(), "unknown_duplicate_sheet"),
+        "BadSheetSignature" => last_event(stream, &g.bad_sigs, &q.get("id").cloned().unwrap_or_default(), "unknown_bad_signature"),
+        "ImageSubstitution" => last_event(stream, &g.substitutions, &q.get("id").cloned().unwrap_or_default(), "unknown_substitution"),
         _ => err(stream, 404, "unknown_query", &format!("no handler for {name}")),
     }
 }
@@ -447,6 +629,11 @@ fn main() {
         objects: HashMap::new(),
         hopper: Vec::new(),
         captures: Vec::new(),
+        commitments: Vec::new(),
+        disagreements: Vec::new(),
+        strays: Vec::new(),
+        duplicates: Vec::new(),
+        bad_sigs: Vec::new(),
         substitutions: Vec::new(),
         check_ins: Vec::new(),
         issued: Vec::new(),
@@ -454,6 +641,8 @@ fn main() {
         voids: Vec::new(),
         provisionals: Vec::new(),
         unused: 0,
+        published: HashSet::new(),
+        published_sets: HashMap::new(),
     }));
     for stream in listener.incoming() {
         if let Ok(mut s) = stream {

@@ -46,12 +46,16 @@ type captureStore struct {
 	provisionals  []string
 	unused        int
 	role          string
+	published     map[string]struct{}
+	publishedSets map[string]map[string]any
 }
 
 func newCaptureStore() *captureStore {
 	return &captureStore{
-		objects: map[string][]byte{},
-		role:    "a",
+		objects:       map[string][]byte{},
+		role:          "a",
+		published:     map[string]struct{}{},
+		publishedSets: map[string]map[string]any{},
 	}
 }
 
