@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [ops/bootstrap.md](ops/bootstrap.md).
 
-**Hash:** pending
+**Hash:** `e77fffc719984e1a833fa7b43f8a8b8e1a7930f0`
 
 ## 2026-12-17 — rustls platform TLS check
 

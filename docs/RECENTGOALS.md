@@ -8,7 +8,7 @@
 
 **How:** `scripts/doctor.sh`; `scripts/bootstrap.sh`; [ops/bootstrap.md](ops/bootstrap.md).
 
-**Hash:** pending
+**Hash:** `e77fffc719984e1a833fa7b43f8a8b8e1a7930f0`
 
 ## rustls platform TLS check (active)
 
