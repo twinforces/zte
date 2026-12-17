@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `docs/demo/implementation.html` `#did`; `docs/demo/grok-me-implementation.md`.
 
-**Hash:** pending
+**Hash:** `8604a738786c13ee8bac47835e6fc03e32b441d1`
 
 ## 2026-12-16 — We-did Hemingway cut
 

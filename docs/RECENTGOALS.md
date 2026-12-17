@@ -8,7 +8,7 @@
 
 **How:** `docs/demo/implementation.html` `#did`.
 
-**Hash:** pending
+**Hash:** `8604a738786c13ee8bac47835e6fc03e32b441d1`
 
 ## We-did Hemingway cut (active)
 
