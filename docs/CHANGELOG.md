@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/capture/ipp_scan.py`; `pytest tests/harness/test_capture_ipp.py`.
 
-**Hash:** pending
+**Hash:** `a0dfa39aa38cee44f622dd72b61af63620004387`
 
 ## 2026-12-16 — Redis Streams bus omits payload meters
 
