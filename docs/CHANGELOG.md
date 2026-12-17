@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `revoked_cache.py`; Go `revoked.go`; Rust `Revoked`; `ZTE_REVOKE_CACHE_TTL_SECONDS` start 5; `pytest tests/harness/test_revoked_cache.py`.
 
-**Hash:** pending
+**Hash:** `e75725105e986236b2574c8aa50957dec73e4627`
 
 ## 2026-12-17 — RevokeHardwareKey
 

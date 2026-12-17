@@ -8,7 +8,7 @@
 
 **How:** `RevokedCache`; `ZTE_REVOKE_CACHE_TTL_SECONDS`; [25-auth-piv.md](architecture/25-auth-piv.md).
 
-**Hash:** pending
+**Hash:** `e75725105e986236b2574c8aa50957dec73e4627`
 
 ## RevokeHardwareKey (active)
 
