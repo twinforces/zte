@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — rustls platform TLS check
+
+**What:** `zte-ssl-platform` runs a rustls/ring sibling: tamper handshake plus the same Wycheproof files. Python remains OpenSSL.
+
+**Why:** Go `crypto/tls` and rustls are not OS SSL. A `goto fail` in one must not hide in the other.
+
+**How:** `services/ssl-platform/rust/`; Go orchestrator; [ops/ssl-platform.md](ops/ssl-platform.md); `pytest tests/harness/test_ssl_platform.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Wycheproof on the host TLS libraries
 
 **What:** `zte-ssl-platform` runs C2SP Wycheproof ECDSA P-256 and RSA-2048 SHA-256 vectors through this box’s Go `crypto` and `openssl dgst -verify`.

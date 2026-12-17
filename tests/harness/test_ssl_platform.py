@@ -28,6 +28,10 @@ def test_platform_rejects_invalid_signature() -> None:
     ossl = body["openssl"]
     if ossl.get("present"):
         assert ossl["invalid_signature_rejected"] is True
+    rustls = body["rustls"]
+    assert rustls["present"] is True
+    assert rustls["ok"] is True
+    assert rustls.get("provider") == "rustls/ring"
     wp = body["wycheproof"]
     assert wp["ok"] is True
     files = {s["file"] for s in wp["suites"]}

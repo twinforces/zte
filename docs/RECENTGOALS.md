@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## rustls platform TLS check (active)
+
+**What:** rustls/ring reject-invalid + Wycheproof, orchestrated by `zte-ssl-platform`. Python is OpenSSL.
+
+**Why:** Production HTTP is Go and Rust. They are different libraries, not the OS.
+
+**How:** `services/ssl-platform/rust/`; [31](architecture/31-ssl-platform.md).
+
+**Hash:** pending
+
 ## Wycheproof on the host TLS libraries (active)
 
 **What:** C2SP Wycheproof vectors through this host’s Go crypto and OpenSSL, plus the tamper handshake.

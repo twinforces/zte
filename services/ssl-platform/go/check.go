@@ -1,12 +1,14 @@
 package main
 
 import (
+	"bytes"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/json"
 	"encoding/pem"
 	"fmt"
 	"io"
@@ -24,8 +26,18 @@ type Report struct {
 	OK         bool             `json:"ok"`
 	GoTLS      GoTLS            `json:"go_tls"`
 	OpenSSL    *OpenSSLReport   `json:"openssl"`
+	Rustls     *RustlsReport    `json:"rustls"`
 	Wycheproof WycheproofReport `json:"wycheproof"`
 	Note       string           `json:"note"`
+}
+
+// RustlsReport is the sibling rustls/ring checker. Not OS libssl.
+type RustlsReport struct {
+	Present  bool            `json:"present"`
+	OK       bool            `json:"ok"`
+	Provider string          `json:"provider,omitempty"`
+	Detail   string          `json:"detail,omitempty"`
+	Body     json.RawMessage `json:"body,omitempty"`
 }
 
 type GoTLS struct {
@@ -44,7 +56,7 @@ type OpenSSLReport struct {
 func run() (Report, error) {
 	rep := Report{
 		Type: "ZTE.SslPlatform",
-		Note: "Invalid signatures must fail. A completed handshake is not this test. FIPS CAVP is not this test. Wycheproof is other people's vectors on this host.",
+		Note: "Invalid signatures must fail. Go crypto/tls and rustls/ring are not OS libssl. Python ssl is OpenSSL. FIPS CAVP is not this test.",
 	}
 
 	caKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
@@ -101,11 +113,75 @@ func run() (Report, error) {
 		}
 	}
 	rep.Wycheproof = runWycheproof(ossl)
+	rep.Rustls = probeRustls()
 	rep.OK = rep.GoTLS.ValidHandshake && rep.GoTLS.InvalidSignatureRejected && rep.Wycheproof.OK
 	if rep.OpenSSL.Present && !rep.OpenSSL.InvalidSignatureRejected {
 		rep.OK = false
 	}
+	if rep.Rustls.Present && !rep.Rustls.OK {
+		rep.OK = false
+	}
 	return rep, nil
+}
+
+func probeRustls() *RustlsReport {
+	bin := rustlsBin()
+	if bin == "" {
+		return &RustlsReport{Present: false, Detail: "zte-ssl-platform-rust not built (cargo)"}
+	}
+	cmd := exec.Command(bin)
+	out, err := cmd.Output()
+	rep := &RustlsReport{Present: true, Body: json.RawMessage(bytes.TrimSpace(out))}
+	if err != nil {
+		if ee, ok := err.(*exec.ExitError); ok {
+			rep.Detail = string(bytes.TrimSpace(ee.Stderr))
+			var body map[string]any
+			if json.Unmarshal(out, &body) == nil {
+				rep.OK, _ = body["ok"].(bool)
+				if p, ok := body["provider"].(string); ok {
+					rep.Provider = p
+				}
+			}
+			return rep
+		}
+		rep.OK = false
+		rep.Detail = err.Error()
+		return rep
+	}
+	var body map[string]any
+	if err := json.Unmarshal(out, &body); err != nil {
+		rep.OK = false
+		rep.Detail = err.Error()
+		return rep
+	}
+	rep.OK, _ = body["ok"].(bool)
+	if p, ok := body["provider"].(string); ok {
+		rep.Provider = p
+	}
+	return rep
+}
+
+func rustlsBin() string {
+	if p := os.Getenv("ZTE_SSL_PLATFORM_RUST"); p != "" {
+		if _, err := os.Stat(p); err == nil {
+			return p
+		}
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	dir := filepath.Dir(exe)
+	cands := []string{
+		filepath.Join(dir, "zte-ssl-platform-rust"),
+		filepath.Join(dir, "..", "..", "rust", "target", "release", "zte-ssl-platform-rust"),
+	}
+	for _, p := range cands {
+		if st, err := os.Stat(p); err == nil && !st.IsDir() {
+			return p
+		}
+	}
+	return ""
 }
 
 func createCert(pub *ecdsa.PrivateKey, parent *x509.Certificate, parentKey *ecdsa.PrivateKey, isCA bool, cn string) ([]byte, error) {

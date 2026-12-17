@@ -81,6 +81,10 @@ services/counting/shuffle/cpp/build/
 services/counting/shuffle/go/build/
 services/counting/shuffle/rust/target/
 
+# TLS platform (Go orchestrator + rustls sibling)
+services/ssl-platform/go/build/
+services/ssl-platform/rust/target/
+
 # Go load cannon
 services/load/go/build/
 
