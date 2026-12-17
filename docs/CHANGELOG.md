@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `dw_timer.error_rate`; `observe_http` `{name}.success`; native Registry success/error meters; `zte_timer_error_rate`; `pytest tests/harness/test_dw_timer.py tests/harness/test_timer_polyglot.py tests/harness/test_observability.py tests/harness/test_grafana_timers.py`.
 
-**Hash:** pending
+**Hash:** `1f3dbbc49fbc22f919602f03f7b563c5c64aaa51`
 
 ## 2026-12-17 — Timer is Histogram plus Meter
 

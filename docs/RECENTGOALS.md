@@ -8,7 +8,7 @@
 
 **How:** `error_rate`; native `/metrics`; Grafana `zte_timer_error_rate`; pytest timer + observability + grafana timers.
 
-**Hash:** pending
+**Hash:** `1f3dbbc49fbc22f919602f03f7b563c5c64aaa51`
 
 ## Timer is Histogram plus Meter (active)
 
