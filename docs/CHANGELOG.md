@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-16 — PublishImages bus omits set id
+
+**What:** Successful `PublishImages` fans out `zte:image-set-ready`. Meters stay `publish.BusDriver`. Set ids are not tags. Bus failure does not unwind the bulletin publish.
+
+**Why:** Counters need a job without importing Redis. A series per image set hides the office-wide rate.
+
+**How:** `fanout`; `pytest tests/harness/test_publish_images.py`.
+
+**Hash:** pending
+
 ## 2026-12-16 — BusDriver publish meters omit payload ids
 
 **What:** `publish` accepts three `zte:` stream names. Default is Null. Memory for pytest. Meters are `publish.BusDriver`. Stream names and payload ids are not tags.

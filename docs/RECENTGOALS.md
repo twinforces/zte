@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## PublishImages bus omits set id (active)
+
+**What:** Capture fans out image-set-ready without putting the set id on the meter.
+
+**Why:** Fan-out is not CQRS and not Redis in pytest.
+
+**How:** `create_app(bus_driver=)`; `pytest tests/harness/test_publish_images.py`.
+
+**Hash:** pending
+
 ## BusDriver publish meters omit payload ids (active)
 
 **What:** Fan-out goes through a Null/Memory port. Observed meters omit payload ids.

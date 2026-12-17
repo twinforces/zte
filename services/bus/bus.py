@@ -69,3 +69,11 @@ def observe_bus(inner: BusDriver, obs: Any) -> BusDriver:
     if isinstance(inner, ObservedBusDriver):
         return inner
     return ObservedBusDriver(inner, obs)
+
+
+def fanout(bus: BusDriver, stream: str, payload: dict) -> None:
+    """Export failure must not unwind a command."""
+    try:
+        bus.publish(stream, payload)
+    except Exception:
+        return

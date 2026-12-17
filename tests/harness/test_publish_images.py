@@ -127,6 +127,50 @@ def test_publish_images_exposes_cleaned_not_original() -> None:
     assert lab.status_code == 200
 
 
+def test_publish_images_bus_omits_set_id() -> None:
+    from bus import MemoryBusDriver
+    from observability import MemoryObservabilityDriver
+
+    obs = MemoryObservabilityDriver()
+    inner = MemoryBusDriver()
+    client = TestClient(
+        _capture_create_app()(observability=obs, bus_driver=inner)
+    )
+    book, marked = _book({"dan"})
+    _commit(client, book, marked)
+    pub = client.post(
+        "/commands/PublishImages",
+        json={"body": {"image_set_id": "set-secret"}},
+    )
+    assert pub.status_code == 200
+    assert inner.messages[-1]["stream"] == "zte:image-set-ready"
+    assert inner.messages[-1]["payload"]["kind"] == "ready"
+    names = [c["name"] for c in obs.counts]
+    assert "publish.BusDriver" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "set-secret" not in blob
+    for c in obs.counts:
+        assert "id" not in c["tags"]
+    h = TestClient(_capture_create_app()()).get("/health").json()
+    assert h["bus"] == "NullBusDriver"
+
+
+def test_publish_images_bus_failure_does_not_unwind() -> None:
+    class _Boom:
+        def publish(self, stream: str, payload: dict) -> None:
+            raise RuntimeError("bus down")
+
+    client = TestClient(_capture_create_app()(bus_driver=_Boom()))
+    book, marked = _book({"dan"})
+    _commit(client, book, marked)
+    pub = client.post(
+        "/commands/PublishImages",
+        json={"body": {"image_set_id": "set-secret"}},
+    )
+    assert pub.status_code == 200
+    assert pub.json()["body"]["image_set_id"] == "set-secret"
+
+
 def test_record_image_substitution_is_idempotent() -> None:
     client = TestClient(_capture_create_app()())
     book, marked = _book({"ada"})

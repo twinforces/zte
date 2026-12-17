@@ -7,12 +7,21 @@ from bus import (
     MemoryBusDriver,
     NullBusDriver,
     ObservedBusDriver,
+    fanout,
     observe_bus,
 )
 
 
 def test_null_publish_swallows() -> None:
     NullBusDriver().publish("zte:image-set-ready", {"kind": "ready"})
+
+
+def test_fanout_swallows_errors() -> None:
+    class _Boom:
+        def publish(self, stream: str, payload: dict) -> None:
+            raise RuntimeError("bus down")
+
+    fanout(_Boom(), "zte:image-set-ready", {"kind": "ready"})
 
 
 def test_unknown_stream_rejected() -> None:

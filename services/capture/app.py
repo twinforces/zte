@@ -29,6 +29,10 @@ _NOTIFY = Path(__file__).resolve().parents[1] / "notification"
 if str(_NOTIFY) not in sys.path:
     sys.path.insert(0, str(_NOTIFY))
 from notify import NullNotificationDriver, observe_notify
+_BUS = Path(__file__).resolve().parents[1] / "bus"
+if str(_BUS) not in sys.path:
+    sys.path.insert(0, str(_BUS))
+from bus import NullBusDriver, fanout, observe_bus
 _BB = Path(__file__).resolve().parents[1] / "bulletin-board"
 if str(_BB) not in sys.path:
     sys.path.insert(0, str(_BB))
@@ -184,6 +188,7 @@ def create_app(
     bulletin: Any | None = None,
     log: Any | None = None,
     notification_driver: Any | None = None,
+    bus_driver: Any | None = None,
 ) -> FastAPI:
     obs = observability if observability is not None else obs_from_env()
     logsink = log if log is not None else log_from_env()
@@ -200,6 +205,8 @@ def create_app(
     board = observe_board(board, obs)
     notify = notification_driver or NullNotificationDriver()
     notify = observe_notify(notify, obs)
+    bus = bus_driver or NullBusDriver()
+    bus = observe_bus(bus, obs)
     app = FastAPI(title="ZTE capture")
     app.state.store = store
     app.state.hopper = hopper
@@ -209,6 +216,7 @@ def create_app(
     app.state.log = logsink
     app.state.bulletin = board
     app.state.notification = notify
+    app.state.bus = bus
     app.state.captures: list[dict] = []
     app.state.commitments: list[dict] = []
     app.state.disagreements: list[dict] = []
@@ -242,6 +250,7 @@ def create_app(
             "observability": type(obs).__name__,
             "bulletin": type(board).__name__,
             "notification": type(getattr(notify, "inner", notify)).__name__,
+            "bus": type(getattr(bus, "inner", bus)).__name__,
         }
 
     @app.middleware("http")
@@ -623,6 +632,11 @@ def create_app(
                 app.state.published_cleaned.add(sheet["cleaned_png_sha256"])
             app.state.published_sets[set_id] = doc
             board.publish(doc)
+            fanout(
+                bus,
+                "zte:image-set-ready",
+                {"kind": "ready", "image_set_id": set_id},
+            )
             return {"accepted": True, "status": "accepted", "body": doc}
         return _err("unknown_command", f"no handler for {name}", 404)
 

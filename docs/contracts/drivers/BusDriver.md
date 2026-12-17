@@ -9,7 +9,7 @@ Image-set ready and counter jobs need fan-out. Redis Streams will change. CQRS h
 - `publish(stream, payload)` — stream is one of `zte:image-set-ready`, `zte:counter-jobs`, `zte:canary-tokens`.
 - CQRS HTTP remains the command/query surface. The bus is fan-out only.
 
-**Default:** `NullBusDriver`. Pytest uses `MemoryBusDriver`. Live Redis Streams later (`AOF` + replica before a real election).
+**Default:** `NullBusDriver`. Pytest uses `MemoryBusDriver`. Live Redis Streams later (`AOF` + replica before a real election). Capture `PublishImages` fans out `zte:image-set-ready`. Fan-out failure must not unwind the command.
 
 Meters wrap the port as `publish.BusDriver` (`ObservedBusDriver`). Publish failures also `count(publish.BusDriver.error)`. Stream names, set ids, and ballot ids are not tags.
 
