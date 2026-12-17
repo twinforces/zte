@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `app.py` module docs; [05-drivers.md](architecture/05-drivers.md) / [LedgerDriver.md](contracts/drivers/LedgerDriver.md); [17-languages.md](architecture/17-languages.md).
 
-**Hash:** pending
+**Hash:** `db8aa566f9a67ed179310b58334a246f4d70a629`
 
 ## 2026-12-17 — Go load cannon for election-day hot paths
 

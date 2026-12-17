@@ -8,7 +8,7 @@
 
 **How:** `app.py` labels; LedgerDriver contract; 17-languages.
 
-**Hash:** pending
+**Hash:** `db8aa566f9a67ed179310b58334a246f4d70a629`
 
 ## Go load cannon for election-day hot paths (active)
 
