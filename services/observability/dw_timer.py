@@ -1,13 +1,9 @@
-"""Dropwizard Timer crib: decaying reservoir + UniformSnapshot percentiles.
+"""Dropwizard Timer crib: decaying reservoir + linear percentiles + EWMA rates.
 
 metrics-core 4.2 ExponentiallyDecayingReservoir (Cormode forward decay,
-size 1028, alpha 0.015) plus UniformSnapshot.getValue:
-
-    pos = quantile * (n + 1)
-
-That formula is why p95 stays at max until n >= 20. Not a bug. Weighted
-snapshot on the decaying reservoir is the live sampler; percentile math
-on the current values is the operational number.
+size 1028, alpha 0.015). Percentiles use pos = q * (n - 1), not Codahale
+UniformSnapshot q*(n+1). That old formula kept p95 at max until 20 samples;
+it is a war story, not the operational number.
 
 Meter is Dropwizard's 1/5/15 EWMA (5s tick, UNIX-load-average alphas).
 mean_rate is count / wall time. Pytest calls `Meter.tick()` instead of sleeping.
@@ -28,21 +24,24 @@ DEFAULT_ALPHA = 0.015
 RESCALE_SECONDS = 3600.0
 
 
-def uniform_quantile(sorted_vals: list[int], quantile: float) -> float:
-    """Codahale UniformSnapshot.getValue. q*(n+1); p95 is max while n < 20."""
+def interpolated_quantile(sorted_vals: list[int], quantile: float) -> float:
+    """Linear interpolation: pos = q * (n - 1). Moves with small n."""
     if quantile < 0.0 or quantile > 1.0 or math.isnan(quantile):
         raise ValueError(f"{quantile} is not in [0..1]")
     if not sorted_vals:
         return 0.0
-    pos = quantile * (len(sorted_vals) + 1)
-    index = int(pos)
-    if index < 1:
+    n = len(sorted_vals)
+    if n == 1:
         return float(sorted_vals[0])
-    if index >= len(sorted_vals):
-        return float(sorted_vals[-1])
-    lower = float(sorted_vals[index - 1])
-    upper = float(sorted_vals[index])
-    return lower + (pos - math.floor(pos)) * (upper - lower)
+    pos = quantile * (n - 1)
+    lo = int(math.floor(pos))
+    hi = min(int(math.ceil(pos)), n - 1)
+    if lo == hi:
+        return float(sorted_vals[lo])
+    frac = pos - lo
+    lower = float(sorted_vals[lo])
+    upper = float(sorted_vals[hi])
+    return lower + frac * (upper - lower)
 
 
 class ExponentiallyDecayingReservoir:
@@ -225,8 +224,8 @@ class Timer:
             min=vals[0],
             max=vals[-1],
             mean=total / len(vals),
-            p95=uniform_quantile(vals, 0.95),
-            p99=uniform_quantile(vals, 0.99),
+            p95=interpolated_quantile(vals, 0.95),
+            p99=interpolated_quantile(vals, 0.99),
             mean_rate=rates[0],
             m1_rate=rates[1],
             m5_rate=rates[2],

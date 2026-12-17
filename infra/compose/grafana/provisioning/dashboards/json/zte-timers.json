@@ -11,7 +11,7 @@
       "gridPos": { "h": 5, "w": 24, "x": 0, "y": 0 },
       "id": 1,
       "options": {
-        "content": "p95 and `m1_rate` live on ObservabilityDriver Timers exported over OTLP. This dashboard is not the OpenSearch bulletin. Do not chart `ZTE.OccupancyWires` or any `@type` document as latency.\n\nMeter names are `method.op`. Ids stay out of names and tags. p95 stays at max until 20 samples (`q*(n+1)`).",
+        "content": "p95 and `m1_rate` live on ObservabilityDriver Timers exported over OTLP. This dashboard is not the OpenSearch bulletin. Do not chart `ZTE.OccupancyWires` or any `@type` document as latency.\n\nMeter names are `method.op`. Ids stay out of names and tags. p95 interpolates (`q*(n-1)`). Rates are Dropwizard 1/5/15 EWMA.",
         "mode": "markdown"
       },
       "title": "Why this dashboard",

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Timer p95 interpolates; rates stay
+
+**What:** Timer p95/p99 use linear interpolation `q*(n-1)`. Dropwizard 1/5/15 EWMA rates are unchanged. Codahale UniformSnapshot `q*(n+1)` no longer pins p95 at max until 20 samples.
+
+**Why:** That 20-sample ceiling was a Codahale war story, not a feature. Rates are the load average we still want.
+
+**How:** `dw_timer.interpolated_quantile`; `pytest tests/harness/test_dw_timer.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Counting HTTP in Rust
 
 **What:** Occupancy agreement, occupancy wires, virtual shuffle, mulligan, and write-in CQRS HTTP run in Rust as well as Go.

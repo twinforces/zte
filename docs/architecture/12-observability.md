@@ -10,7 +10,7 @@ GELF to Graylog for ops. Port is `LogDriver` (`NullLogDriver` default; `GelfLogD
 
 ## Metrics
 
-Dropwizard Timer at every CQRS handler and driver call: decaying histogram (p95/p99) plus count/rate. Errors are a separate `count` (`{name}.error`). Meter name is `method.op`. p95 uses `q*(n+1)` so it does not leave max until 20 samples. Ids stay out of names and tags.
+Dropwizard Timer at every CQRS handler and driver call: decaying histogram (p95/p99) plus count and 1/5/15 EWMA rates. Errors are a separate `count` (`{name}.error`). Meter name is `method.op`. Percentiles interpolate `q*(n-1)` so p95 moves on small samples. The Codahale `q*(n+1)` “p95 is max until 20” behavior is a war story, not the number we chart. Ids stay out of names and tags.
 
 The port is `ObservabilityDriver`. Default implementation is **`NullObservabilityDriver`**: a stub that does not go anywhere. Pytest never boots Grafana. `MemoryObservabilityDriver` records the same names for tests. Live export is OpenTelemetry Protocol (OTLP, not OLTP) when `ZTE_OTLP_URL` is set.
 

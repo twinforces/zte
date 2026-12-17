@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Timer p95 interpolates; rates stay (active)
+
+**What:** p95 is a real percentile on small samples. 1/5/15 EWMA rates remain.
+
+**Why:** Codahale p95-at-max-until-20 was a war story. Rates are still the heads-up.
+
+**How:** `dw_timer.py`; `pytest tests/harness/test_dw_timer.py`.
+
+**Hash:** pending
+
 ## Counting HTTP in Rust (active)
 
 **What:** Load-bearing counting CQRS HTTP is Go and Rust.

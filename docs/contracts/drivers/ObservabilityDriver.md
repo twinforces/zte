@@ -6,7 +6,7 @@ A toxic office can lie in the product UI. Metrics and traces are how everyone el
 
 ## Contract
 
-- `time(name)` — Dropwizard Timer: exponentially decaying histogram (size 1028, alpha 0.015) plus a Meter (count, mean rate, 1/5/15 EWMA on a 5s tick). Percentile formula is UniformSnapshot `q * (n + 1)`, so **p95 stays at max until 20 samples**. That is the formula, not a bug. CQRS identity is `command.{Op}` / `query.{Op}`. Ids never enter the name or tags.
+- `time(name)` — Dropwizard Timer: exponentially decaying histogram (size 1028, alpha 0.015) plus a Meter (count, mean rate, 1/5/15 EWMA on a 5s tick). Percentiles interpolate `q * (n - 1)` so p95 is not stuck at max on a quiet office. CQRS identity is `command.{Op}` / `query.{Op}`. Ids never enter the name or tags.
 - `count(name, n=1, **tags)` — errors (`{name}.error` with a low-cardinality `status` tag) and other counters. Not a substitute for `time`.
 - `span(name, **tags)` — same name as the timer. One OpenTelemetry Protocol (OTLP) span, not a nested SDK.
 - HTTP services call `observe_http` once in middleware (`time` plus `{name}.error` on 4xx/5xx). Handlers do not time per method.
