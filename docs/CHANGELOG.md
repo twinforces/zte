@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [ops/bootstrap.md](ops/bootstrap.md); `scripts/doctor.sh`; `infra/fabric/native/fetch.sh`.
 
-**Hash:** pending
+**Hash:** `519962ebea45ecd35502695f326858475c129499`
 
 ## 2026-12-17 — New-machine doctor and bootstrap
 

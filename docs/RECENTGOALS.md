@@ -8,7 +8,7 @@
 
 **How:** `scripts/cxx.sh`; `scripts/doctor.sh`; [ops/bootstrap.md](ops/bootstrap.md).
 
-**Hash:** pending
+**Hash:** `519962ebea45ecd35502695f326858475c129499`
 
 ## New-machine doctor and bootstrap (active)
 
