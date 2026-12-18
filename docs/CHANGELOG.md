@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Link Pages to grok.me rules
+
+**What:** Demo Pages and README call [zero-trust-elections.grok.me](https://zero-trust-elections.grok.me) the rules and philosophy site.
+
+**Why:** Keeping the same offer copy on two hosts was tedious.
+
+**How:** Gallery, implementation, and API nav; README item 10; [docs/demo/README.md](demo/README.md).
+
+**Hash:** pending
+
 ## 2026-12-18 — Test rows for Lane samples and oracles
 
 **What:** Language tables list Sample ballots from Lane County, Sample voters from comics, Felon oracle, and Geolocate oracle (PO-box residence) as Python lab.

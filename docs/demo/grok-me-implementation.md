@@ -1,6 +1,6 @@
 # Implementation (paste into zero-trust-elections.grok.me)
 
-Add this as a new section after “Try to break it.” Link the deep dive; do not replace the jobs/paper offer.
+The GitHub Pages gallery now links here for rules and philosophy. Do not keep two copies of the stills site. If you still paste a short “we built it” section, link the deep dive; do not replace the jobs/paper offer.
 
 ---
 

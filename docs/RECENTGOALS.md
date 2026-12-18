@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Link Pages to grok.me rules (active)
+
+**What:** Point the stills site at grok.me for rules and philosophy.
+
+**Why:** Two sites should not carry the same offer copy.
+
+**How:** [index.html](demo/index.html), [implementation.html](demo/implementation.html), [swagger.html](demo/swagger.html), README.
+
+**Hash:** pending
+
 ## Test rows for Lane samples and oracles (active)
 
 **What:** Add four Python lab rows to the Test language tables.
