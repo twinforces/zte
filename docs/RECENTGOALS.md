@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## KVM in five-PC budget (active)
+
+**What:** Five 64 GB Linux PCs include the 8-port KVM. Public board hosting is not the phone apps.
+
+**Why:** One cluster row. “Bulletin” was lab speak.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## Leftover menu rewrite (active)
 
 **What:** Cheapest-first buy list; print-shop time; 64 GB × 5 + KVM; fraud note only in overview.

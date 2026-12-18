@@ -65,14 +65,13 @@ Cool because the parts are ordinary: letter paper, a printer, scanners that alre
 ### What a check can buy (cheapest first)
 
 - **Print-shop collator time** — ask. Rent an hour on a shop’s collator instead of buying one.
-- **Hosted bulletin** — $50–80/month. Optional.
+- **Public board hosting** — $50–80/month. Optional. Not the phone apps.
 - **Martin Yale CL6** — $120–220. Load six bins, pull the lever; hands still shuffle.
-- **8-port KVM** — $140–400. Keyboard, mouse, and monitor for the five Linux boxes.
 - **Epson ES-590W** — $449.99. Second one +$449.99.
 - **Ten YubiKey 5 FIPS** — $880–1,200.
 - **Hardware CA** — ~$1,900 (two YubiHSM 2 FIPS).
 - **Automatic collator** — $6,000–10,300 if a shop will not rent.
-- **Five 64 GB Linux PCs** — ~$7,500 plus the KVM. Will not develop as fast as one Mac Studio.
+- **Five 64 GB Linux PCs** — ~$7,650–$7,900 including an 8-port KVM. Will not develop as fast as one Mac Studio.
 - **Mac Studio, max RAM** — $22,299–29,799. Daily development. RAM cannot be added later.
 - **Cannot buy** — Freeze law, mulligan, a CAC, observers.
 

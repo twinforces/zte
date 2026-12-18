@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — KVM inside the five-PC row; public board not apps
+
+**What:** 8-port KVM is in the five 64 GB Linux PCs price (~$7,650–$7,900). Leftover “hosted bulletin” is renamed public board hosting. Phone apps are not that row.
+
+**Why:** A separate KVM line looked like an extra ask. “Bulletin” read as mobile.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Leftover menu: cheapest first, print-shop time, KVM
 
 **What:** `#not-yet` is cheapest-to-dearest. Print-shop collator rental first. Five 64 GB Linux boxes plus an 8-port KVM. Studio last. Fraud/DOT RAM is one sentence in the overview. No kit totals.
