@@ -8,7 +8,7 @@
 
 **How:** CHOICES / 15; registration Python, Go, Rust; Compensation query.
 
-**Hash:** \`88e5bec3abf124c673b019ff25bce02784c730b7\`
+**Hash:** `88e5bec3abf124c673b019ff25bce02784c730b7`
 
 ## Virtual election plumbing is the default (active)
 
