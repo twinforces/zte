@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Recapture clerk desks against the Lane comic sample
+
+**What:** Gallery stills of `/official` hub, register, create, and design plus the public board, seeded with the Lane County E-019 catalog and comic-book roll.
+
+**Why:** Hopper/Mayor kitchen-sink stills were not the sample election.
+
+**How:** `seed_lane_election.py --live`; Vite 5173 without `?lab=1`; `docs/demo/shots/10-official-hub.png`, `03-official-passkey.png`, `06-official-roll.png`, `11-official-create.png`, `09-official-ballot-viewport.png`, `01-public-board.png`.
+
+**Hash:** pending
+
 ## 2026-12-18 — Per-page stills, contest hairline, nationwide comic roll
 
 **What:** One PNG per letter face. Hairline between contests. One nationwide IRS 990 address per two-word comic catalog name (1169).

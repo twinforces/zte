@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Recapture clerk desks on Lane sample (active)
+
+**What:** `/official` stills and public board against the comic roll and E-019 styles.
+
+**Why:** Gallery showed Hopper and a fake Mayor.
+
+**How:** `python3 scripts/seed_lane_election.py --live`; Vite 5173 without `?lab=1`.
+
+**Hash:** pending
+
 ## Per-page stills, hairline, nationwide roll (active)
 
 **What:** One PNG per ballot face. Hairline between contests. Nationwide comic-book roll.

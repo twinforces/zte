@@ -6,11 +6,13 @@ Villain middle names are felons; PO: colocators are not residences.
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from io import BytesIO
 from pathlib import Path
 
+import httpx
 from PIL import Image
 from fastapi.testclient import TestClient
 
@@ -37,9 +39,34 @@ from lane_county_proof import (  # noqa: E402
 
 SHOTS = ROOT / "docs" / "demo" / "shots"
 SEED = ROOT / "docs" / "demo" / "seed-lane.json"
+LIVE = "http://127.0.0.1:8000"
 
 
-def _commit_contests(client: TestClient, contests: list[dict]) -> dict[str, str]:
+class LiveResponse:
+    def __init__(self, r: httpx.Response) -> None:
+        self.status_code = r.status_code
+        self.content = r.content
+        self.text = r.text
+        self._r = r
+
+    def json(self) -> object:
+        return self._r.json()
+
+
+class LiveClient:
+    """Enough of TestClient for cmd / GET preview against a live uvicorn."""
+
+    def __init__(self, base: str = LIVE) -> None:
+        self._c = httpx.Client(base_url=base, timeout=120.0)
+
+    def post(self, path: str, json: dict | None = None, headers: dict | None = None):
+        return LiveResponse(self._c.post(path, json=json, headers=headers))
+
+    def get(self, path: str, params: dict | None = None, headers: dict | None = None):
+        return LiveResponse(self._c.get(path, params=params, headers=headers))
+
+
+def _commit_contests(client, contests: list[dict]) -> dict[str, str]:
     ids: dict[str, str] = {}
     for c in stamp_designer_fields(contests):
         body = {
@@ -70,7 +97,7 @@ def _commit_contests(client: TestClient, contests: list[dict]) -> dict[str, str]
     return ids
 
 
-def _assign(client: TestClient, precinct: str, ids: dict[str, str], names: list[str]) -> None:
+def _assign(client, precinct: str, ids: dict[str, str], names: list[str]) -> None:
     for name in names:
         commit_cmd(
             client,
@@ -79,7 +106,7 @@ def _assign(client: TestClient, precinct: str, ids: dict[str, str], names: list[
         )
 
 
-def _register(client: TestClient, person: dict, addr: dict) -> str:
+def _register(client, person: dict, addr: dict) -> str:
     body = {
         "@type": "ZTE.RegisterVoter",
         "given_name": person["given_name"],
@@ -123,8 +150,44 @@ def _write_web(png: bytes, dest: Path) -> None:
     web.save(dest, format="PNG")
 
 
+def _register_pending(client, person: dict, addr: dict) -> str:
+    body = {
+        "@type": "ZTE.RegisterVoter",
+        "given_name": person["given_name"],
+        "family_name": person["family_name"],
+        "precinct_id": addr["precinct_id"],
+        "colocator": addr["colocator"],
+        "address_type": addr["address_type"],
+        "Voter": {
+            "@type": "VRI.Voter",
+            "Name": vri_name(person),
+            "ResidenceAddress": residence_address(addr),
+        },
+    }
+    r = cmd(client, "RegisterVoter", "gov", body)
+    assert r.status_code == 200, r.text
+    return r.json()["proposal_id"]
+
+
+def _client(live: bool):
+    if live:
+        c = LiveClient()
+        health = c.get("/health")
+        if health.status_code != 200 or not (health.json() or {}).get("ok"):
+            raise SystemExit(f"live API not up: {health.status_code} {health.text[:200]}")
+        return c
+    return TestClient(create_app(":memory:", oracle_driver=demo_oracles()))
+
+
 def main() -> int:
-    client = TestClient(create_app(":memory:", oracle_driver=demo_oracles()))
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--live",
+        action="store_true",
+        help="Seed http://127.0.0.1:8000 (ZTE_ORACLE=demo DuckDB) instead of an in-process app",
+    )
+    args = parser.parse_args()
+    client = _client(args.live)
     catalog = parse_lane_county_proof()
     needles = []
     for names in PRECINCT_STYLES.values():
@@ -175,29 +238,38 @@ def main() -> int:
         }
 
     roll = []
-    for person, addr in _pair_roll():
+    lookup = {}
+    pairs = _pair_roll()
+    pending_proposal_id = None
+    pending_name = None
+    for i, (person, addr) in enumerate(pairs):
+        last = i == len(pairs) - 1
+        if last:
+            pending_proposal_id = _register_pending(client, person, addr)
+            pending_name = vri_name(person)["FullName"]
+            continue
         vid = _register(client, person, addr)
         el = client.get(
             "/queries/Eligibility",
             params={"id": vid},
             headers=headers,
         ).json()["body"]
-        roll.append(
-            {
-                "voter_id": vid,
-                "full_name": vri_name(person)["FullName"],
-                "alignment": person["alignment"],
-                "precinct_id": addr["precinct_id"],
-                "colocator_kind": addr["colocator_kind"],
-                "eligible": el.get("eligible"),
-                "reason": el.get("OtherReason")
-                or (
-                    (el.get("VoterClassification") or [{}])[0].get("Type")
-                    if not el.get("eligible")
-                    else None
-                ),
-            }
-        )
+        row = {
+            "voter_id": vid,
+            "full_name": vri_name(person)["FullName"],
+            "alignment": person["alignment"],
+            "precinct_id": addr["precinct_id"],
+            "colocator_kind": addr["colocator_kind"],
+            "eligible": el.get("eligible"),
+            "reason": el.get("OtherReason")
+            or (
+                (el.get("VoterClassification") or [{}])[0].get("Type")
+                if not el.get("eligible")
+                else None
+            ),
+        }
+        roll.append(row)
+        lookup[row["full_name"]] = vid
 
     seed = {
         "contests": ids,
@@ -206,10 +278,33 @@ def main() -> int:
         "eligible": sum(1 for r in roll if r["eligible"]),
         "felon": sum(1 for r in roll if r.get("reason") == "felon"),
         "po_box": sum(1 for r in roll if r.get("reason") == "po-box-residence"),
+        "pending_proposal_id": pending_proposal_id,
+        "pending_name": pending_name,
+        "lookup": {
+            "iron_man": lookup.get("Iron Hero Man"),
+            "doctor_doom": lookup.get("Doctor Villain Doom"),
+        },
         "roll": roll,
     }
     SEED.write_text(json.dumps(seed, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: seed[k] for k in ("voters", "eligible", "felon", "po_box", "pages")}, indent=2))
+    print(
+        json.dumps(
+            {
+                k: seed[k]
+                for k in (
+                    "voters",
+                    "eligible",
+                    "felon",
+                    "po_box",
+                    "pending_proposal_id",
+                    "pending_name",
+                    "lookup",
+                    "pages",
+                )
+            },
+            indent=2,
+        )
+    )
     return 0
 
 
