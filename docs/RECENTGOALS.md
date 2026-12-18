@@ -8,7 +8,7 @@
 
 **How:** `CanaryBallot.imageset`; `CanaryView`.
 
-**Hash:** pending
+**Hash:** `ec0dd555c0284d40f715fbecece5a9105130c2f9`
 
 ## iOS canary view (active)
 

@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `CanaryBallot.imageset`; `CanaryView`; `image_asset` on `screen_from_canary_page`.
 
-**Hash:** pending
+**Hash:** `ec0dd555c0284d40f715fbecece5a9105130c2f9`
 
 ## 2026-12-17 — iOS canary view: Patriot greeting and occupancy record
 
