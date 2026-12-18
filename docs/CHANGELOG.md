@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Gallery, implementation, and API nav; README item 10; [docs/demo/README.md](demo/README.md).
 
-**Hash:** pending
+**Hash:** `7aad6ecee8fce3f609045e451965f4ab3c1edca7`
 
 ## 2026-12-18 — Test rows for Lane samples and oracles
 
