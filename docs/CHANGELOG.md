@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [implementation.html](demo/implementation.html) `#not-yet`.
 
-**Hash:** pending
+**Hash:** `8cafe898196055e7297a5ca1bdcd6bdd71bc2761`
 
 ## 2026-12-17 — Not-yet: clerk routes are time, Jepsen box is hardware
 

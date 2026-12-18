@@ -8,7 +8,7 @@
 
 **How:** [implementation.html](demo/implementation.html).
 
-**Hash:** pending
+**Hash:** `8cafe898196055e7297a5ca1bdcd6bdd71bc2761`
 
 ## Not-yet: time vs hardware (active)
 
