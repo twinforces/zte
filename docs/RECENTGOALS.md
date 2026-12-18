@@ -8,7 +8,7 @@
 
 **How:** `scripts/virtual_election.py`; Fabric append-only; `test_virtual_plumbing.py` stays DuckDB.
 
-**Hash:** pending
+**Hash:** `fb967cb16d9417951952b1d50bdb1fac230f1ed0`
 
 ## Virtual election register and check-in (active)
 

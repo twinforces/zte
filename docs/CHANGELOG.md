@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** default `run_plumbing`; `--no-fabric`; `VirtualElectionFabric.list_facts` returns empty so DuckDB starts clean.
 
-**Hash:** pending
+**Hash:** `fb967cb16d9417951952b1d50bdb1fac230f1ed0`
 
 ## 2026-12-18 — Virtual election register and check-in
 
