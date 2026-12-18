@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Repository layout on the README (active)
+
+**What:** Subdirectory map on the root README.
+
+**Why:** Orientation without tribal knowledge.
+
+**How:** [README.md](../README.md).
+
+**Hash:** pending
+
 ## Kubernetes is slow, not heresy (active)
 
 **What:** Native laptop first. Compose optional. k8s later for cloud observers if we want it.

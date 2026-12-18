@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Repository layout on the README
+
+**What:** Root README tables for `clients/`, `docs/`, `infra/`, `scripts/`, `services/`, `tests/`, `third_party/`.
+
+**Why:** A clone should name every folder without opening each nested README.
+
+**How:** [README.md](../README.md) “Repository layout”.
+
+**Hash:** pending
+
 ## 2026-12-17 — Kubernetes is slow, not heresy
 
 **What:** Record that Docker-on-laptop RAM, not a crypto ban, is why the lab is native. Kubernetes is not v1 and not a precinct control plane.

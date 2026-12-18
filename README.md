@@ -21,6 +21,79 @@ Registration slice is in motion: CQRS HTTP, DuckDB ledger fake, public ACK web v
 
 Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_party/nist-cdf/NOTICE.md). Official publications and statutes: [docs/sources/REFERENCES.md](docs/sources/REFERENCES.md). XML is never on the ZTE wire. YAML is for human files only, compiled to JSON at ingest.
 
+## Repository layout
+
+What each top-level directory is for. Nested READMEs win on detail.
+
+| Path | Contents |
+|---|---|
+| `clients/` | UIs. `web/` React ACK + `/official`. `console/` notes (console is the web `/official` View). `mobile/` Swift/Kotlin placeholders. |
+| `docs/` | Spec, ops, hygiene, demo site. See table below. |
+| `infra/` | Optional machines: Compose, native Fabric 2.5.16, native Grafana, GitHub Actions notes. |
+| `scripts/` | `doctor.sh`, `bootstrap.sh`, `cxx.sh`, OpenAPI HTML generator, demo seed / ten-ballot / collator helpers. |
+| `services/` | CQRS HTTP, drivers, counters, load cannon, auditor, TLS platform. See table below. |
+| `tests/harness/` | Python pytest: contracts, attacks, Jepsen-on-the-port, polyglot occupancy, native HTTP. |
+| `third_party/` | Vendored, unmodified: NIST CDF JSON, Unicode/CLDR bits, Elasticsearch name lists, public-domain lines. Notices stay intact. |
+| `docker-compose.yml` | Optional Redis / OpenSearch / Grafana / Tempo. Not required to run CQRS. |
+| `pyproject.toml` / `requirements.txt` | Python harness path and deps. |
+| `LICENSE` | MIT. |
+
+### `docs/`
+
+| Path | Contents |
+|---|---|
+| `architecture/` | Locked notes `00`–`31`, `CHOICES.md`, invariants. Spec. |
+| `contracts/` | Driver ports, `zte-extensions.json`, OpenAPI YAML, gRPC proto (second binding). |
+| `sequences/` | Mermaid flows. |
+| `ops/` | Bootstrap, ssl-platform, ledger-audit, tattle JSON. |
+| `api/` | Generated OpenAPI HTML (`scripts/generate_api_docs.py`). Do not hand-edit. |
+| `demo/` | GitHub Pages gallery, implementation.html, ten-ballot fixtures. |
+| `sources/` | REFERENCES, gist snapshot. Not the spec. |
+| `clients/` / `services/` | Narrative notes that pair with those trees. |
+| `CHANGELOG.md` / `RECENTGOALS.md` | Ringmaster hygiene. |
+| `ORIGIN-PROMPT.md` | Historical prompt. Not the spec. |
+| `RED_TEAM.md` | Known attacks. Not novel work. |
+
+### `services/`
+
+| Path | Contents |
+|---|---|
+| `registration/` | Voter-list CQRS. FastAPI prototype + `http-go/` + `http-rust/`. Python `fabric_ledger.py` is the lab LedgerDriver client. |
+| `capture/` | Scanning CQRS (hopper, door logs, image pair). Prototype + Go/Rust HTTP. |
+| `counting/` | Occupancy agree, virtual shuffle, counting CQRS. `agree/` and `shuffle/` CLIs in C++/Go/Rust. Prototype + Go/Rust HTTP. |
+| `audit/` | Observer reports, RLA draw. Prototype + Go/Rust HTTP. |
+| `counters/` | Occupancy CLIs (C++/Go/Rust). `boring-image-rectangles/` hashes files and copies gray rectangles; no mark classification. |
+| `ballot-production/` | Layout, paginate, print lab (Python). |
+| `bulletin-board/` | OpenSearch public copy driver. |
+| `bus/` | Redis Streams `BusDriver`. |
+| `cqrs-grpc/` | Optional gRPC binding over the same JSON body. |
+| `ledger-audit/` | Go store-drift auditor (`zte-ledger-audit`). |
+| `load/` | Go election-day load cannon (`zte-load`). Only language for load gen. |
+| `observability/` | Timer (Go/Rust), ObservabilityDriver. |
+| `ssl-platform/` | `zte-ssl-platform`: Go orchestrator + rustls sibling + OpenSSL probe + Wycheproof. |
+| `notification/` | `NotificationDriver` (ACK-only stub). |
+| `notifications/` | Placeholder; not implemented. |
+| `oracle/` | `OracleDriver` (eligibility / test ballots stub). |
+| `oracles/` | Placeholder adapters; not implemented. |
+| `personal-view/` | ACK ViewModel (no PII). |
+
+### `infra/`
+
+| Path | Contents |
+|---|---|
+| `fabric/` | Pin 2.5.16. `native/fetch.sh` Darwin+Linux tarballs. Laptop Crypto Fairy, not election-night ink. |
+| `grafana/native/` | Grafana without Docker. |
+| `compose/` | Notes for the root Compose file. |
+| `github-actions/` | What CI actually runs. |
+
+### `clients/`
+
+| Path | Contents |
+|---|---|
+| `web/` | Vite React: public ACK, official console. |
+| `console/` | Points at `/official`; no second app. |
+| `mobile/` | Native iOS/Android later. No React Native. |
+
 ## Locked executive defaults
 
 - Test harnesses: Python (Playwright bindings allowed). Many implementations of each component; protocols language-independent.
