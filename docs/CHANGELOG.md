@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [implementation.html](demo/implementation.html) `#not-yet`.
 
-**Hash:** pending
+**Hash:** `2f96eb4a87433ce2217afbeaabf655172ff7bf1a`
 
 ## 2026-12-17 — One Fabric VM stays up
 
