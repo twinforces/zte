@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `seed_lane_election.py --live`; Vite 5173 without `?lab=1`; `docs/demo/shots/10-official-hub.png`, `03-official-passkey.png`, `06-official-roll.png`, `11-official-create.png`, `09-official-ballot-viewport.png`, `01-public-board.png`.
 
-**Hash:** pending
+**Hash:** `4b080efe537217e065218293b496c89ebb7750e9`
 
 ## 2026-12-18 — Per-page stills, contest hairline, nationwide comic roll
 

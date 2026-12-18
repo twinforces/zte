@@ -8,7 +8,7 @@
 
 **How:** `python3 scripts/seed_lane_election.py --live`; Vite 5173 without `?lab=1`.
 
-**Hash:** pending
+**Hash:** `4b080efe537217e065218293b496c89ebb7750e9`
 
 ## Per-page stills, hairline, nationwide roll (active)
 
