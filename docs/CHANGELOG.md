@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `clients/web/src/vriForm.js`; `RegisterDesk.jsx`; `CreateDesk.jsx`; `BallotDesignDesk.jsx`; `vri_json` / `err_json` on DuckDB; Go/Rust OfficialVoterRecord merge.
 
-**Hash:** pending
+**Hash:** `a63fc4174f016f74b0118b4a1b3bd2142c859ad8`
 
 ## 2026-12-17 — Seven AWS instances together; seven Linux PCs back
 

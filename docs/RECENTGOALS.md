@@ -8,7 +8,7 @@
 
 **How:** `clients/web/src/vriForm.js` and official desks; registration store keeps the document.
 
-**Hash:** pending
+**Hash:** `a63fc4174f016f74b0118b4a1b3bd2142c859ad8`
 
 ## Seven AWS plus seven Linux PCs (active)
 
