@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — iOS Simulator screenshots (no App Store)
+
+**What:** SwiftUI public board + ACK on the iPhone Simulator. `./scripts/ios_screenshots.sh` writes gallery stills. Signing off.
+
+**Why:** Native View without TestFlight. Same ViewModel copy as Python/JS. Frozen fixtures, not a store binary.
+
+**How:** `clients/ios/`; [11-clients-mvvm.md](architecture/11-clients-mvvm.md); `docs/demo/shots/ios-*.png`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Repository layout on the README
 
 **What:** Root README tables for `clients/`, `docs/`, `infra/`, `scripts/`, `services/`, `tests/`, `third_party/`.

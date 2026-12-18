@@ -27,7 +27,7 @@ What each top-level directory is for. Nested READMEs win on detail.
 
 | Path | Contents |
 |---|---|
-| `clients/` | UIs. `web/` React ACK + `/official`. `console/` notes (console is the web `/official` View). `mobile/` Swift/Kotlin placeholders. |
+| `clients/` | UIs. `web/` React ACK + `/official`. `ios/` SwiftUI Simulator screenshots (no App Store). `console/` notes. `mobile/` Android/Kotlin still later. |
 | `docs/` | Spec, ops, hygiene, demo site. See table below. |
 | `infra/` | Optional machines: Compose, native Fabric 2.5.16, native Grafana, GitHub Actions notes. |
 | `scripts/` | `doctor.sh`, `bootstrap.sh`, `cxx.sh`, OpenAPI HTML generator, demo seed / ten-ballot / collator helpers. |
@@ -91,8 +91,9 @@ What each top-level directory is for. Nested READMEs win on detail.
 | Path | Contents |
 |---|---|
 | `web/` | Vite React: public ACK, official console. |
+| `ios/` | SwiftUI Simulator ACK + public board. No App Store. `./scripts/ios_screenshots.sh`. |
 | `console/` | Points at `/official`; no second app. |
-| `mobile/` | Native iOS/Android later. No React Native. |
+| `mobile/` | Kotlin/Android later. No React Native. |
 
 ## Locked executive defaults
 
@@ -113,7 +114,7 @@ What each top-level directory is for. Nested READMEs win on detail.
 
 Public repo: https://github.com/twinforces/zte
 
-New machine: `./scripts/doctor.sh` then `./scripts/bootstrap.sh` ([ops/bootstrap.md](docs/ops/bootstrap.md)). Run registration + tests: `pip install -r requirements.txt && pytest`. Occupancy counters: `./services/counters/cpp/build.sh`; `./services/counters/go/build.sh`; `./services/counters/rust/build.sh`. Native Fabric lab then ACK web: `./infra/fabric/native/up.sh` then `uvicorn app:app --app-dir services/registration` (defaults `ZTE_LEDGER=fabric`) then `npm install && npm run dev` in `clients/web`. Harness stays DuckDB. Public bulletin: `docker compose up -d` then `ZTE_OPENSEARCH_URL=http://127.0.0.1:9200`. Grafana `:3000` (Compose **or** `infra/grafana/native/up.sh`). Observability default is a Null driver (`ZTE_OTLP_URL` optional). Print paper: `ZTE_PRINT=cups`. Scan: `uvicorn app:app --app-dir services/capture --port 8001` with `ZTE_ESCL_URL`. **Demo is web-only** (`/` and `/official`); native Swift/Kotlin wait. Screenshot gallery: [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/) ([docs/demo/](docs/demo/)). Implementation in election order, plus cost lists: [implementation.html](https://twinforces.github.io/zte/implementation.html). Public jobs/paper offer: [zero-trust-elections.grok.me](https://zero-trust-elections.grok.me).
+New machine: `./scripts/doctor.sh` then `./scripts/bootstrap.sh` ([ops/bootstrap.md](docs/ops/bootstrap.md)). Run registration + tests: `pip install -r requirements.txt && pytest`. Occupancy counters: `./services/counters/cpp/build.sh`; `./services/counters/go/build.sh`; `./services/counters/rust/build.sh`. Native Fabric lab then ACK web: `./infra/fabric/native/up.sh` then `uvicorn app:app --app-dir services/registration` (defaults `ZTE_LEDGER=fabric`) then `npm install && npm run dev` in `clients/web`. Harness stays DuckDB. Public bulletin: `docker compose up -d` then `ZTE_OPENSEARCH_URL=http://127.0.0.1:9200`. Grafana `:3000` (Compose **or** `infra/grafana/native/up.sh`). Observability default is a Null driver (`ZTE_OTLP_URL` optional). Print paper: `ZTE_PRINT=cups`. Scan: `uvicorn app:app --app-dir services/capture --port 8001` with `ZTE_ESCL_URL`. **Demo** is web (`/` and `/official`) plus iOS Simulator stills (`./scripts/ios_screenshots.sh`, no App Store). Kotlin waits. Screenshot gallery: [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/) ([docs/demo/](docs/demo/)). Implementation in election order, plus cost lists: [implementation.html](https://twinforces.github.io/zte/implementation.html). Public jobs/paper offer: [zero-trust-elections.grok.me](https://zero-trust-elections.grok.me).
 
 Hygiene: [docs/RECENTGOALS.md](docs/RECENTGOALS.md), [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
@@ -121,7 +122,7 @@ Hygiene: [docs/RECENTGOALS.md](docs/RECENTGOALS.md), [docs/CHANGELOG.md](docs/CH
 
 Legend: **✅** built · **❌** not this language · **P** FastAPI original prototype (not election-night HTTP) · **lab** harness / mutation / adapter.
 
-Load-bearing HTTP is Go and Rust with the same feature set. Python is tests, the leftover prototype, or lab. Swift/Kotlin Views are not started. Load cannon is Go only.
+Load-bearing HTTP is Go and Rust with the same feature set. Python is tests, the leftover prototype, or lab. Swift iOS is Simulator screenshots only (no App Store). Kotlin is not started. Load cannon is Go only.
 
 ### Test
 
@@ -144,7 +145,8 @@ Load-bearing HTTP is Go and Rust with the same feature set. Python is tests, the
 | `RevokeHardwareKey` + revoked cache | ❌ | ✅ | ✅ | P | ❌ | ❌ | ❌ |
 | Command×PIV meters | ❌ | ✅ | ✅ | P | ❌ | ❌ | ❌ |
 | Web ACK / official console | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| iOS / Android View | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| iOS View (Simulator stills, no store) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+| Android View | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 ### Ballot generation and printing
 

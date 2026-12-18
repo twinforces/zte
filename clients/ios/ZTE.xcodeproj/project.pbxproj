@@ -1,0 +1,269 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000A /* ZTEApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000009 /* ZTEApp.swift */; };
+		A10000000000000000000C /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000B /* RootView.swift */; };
+		A10000000000000000000E /* PublicBoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000D /* PublicBoardView.swift */; };
+		A100000000000000000010 /* AckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000F /* AckView.swift */; };
+		A100000000000000000012 /* PersonalStatusViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000011 /* PersonalStatusViewModel.swift */; };
+		A100000000000000000014 /* ScreenshotFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000013 /* ScreenshotFixtures.swift */; };
+		A100000000000000000016 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000015 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A100000000000000000006 /* ZTE.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZTE.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A100000000000000000009 /* ZTEApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZTEApp.swift; sourceTree = "<group>"; };
+		A10000000000000000000B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		A10000000000000000000D /* PublicBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PublicBoardView.swift; sourceTree = "<group>"; };
+		A10000000000000000000F /* AckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AckView.swift; sourceTree = "<group>"; };
+		A100000000000000000011 /* PersonalStatusViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalStatusViewModel.swift; sourceTree = "<group>"; };
+		A100000000000000000013 /* ScreenshotFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotFixtures.swift; sourceTree = "<group>"; };
+		A100000000000000000015 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A100000000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A100000000000000000007 /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				A100000000000000000008 /* ZTE */,
+				A100000000000000000017 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A100000000000000000008 /* ZTE */ = {
+			isa = PBXGroup;
+			children = (
+				A100000000000000000009 /* ZTEApp.swift */,
+				A10000000000000000000B /* RootView.swift */,
+				A10000000000000000000D /* PublicBoardView.swift */,
+				A10000000000000000000F /* AckView.swift */,
+				A100000000000000000011 /* PersonalStatusViewModel.swift */,
+				A100000000000000000013 /* ScreenshotFixtures.swift */,
+				A100000000000000000015 /* Assets.xcassets */,
+			);
+			path = ZTE;
+			sourceTree = "<group>";
+		};
+		A100000000000000000017 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A100000000000000000006 /* ZTE.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A100000000000000000002 /* ZTE */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A100000000000000000020 /* Build configuration list for PBXNativeTarget "ZTE" */;
+			buildPhases = (
+				A100000000000000000003 /* Sources */,
+				A100000000000000000005 /* Frameworks */,
+				A100000000000000000004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ZTE;
+			productName = ZTE;
+			productReference = A100000000000000000006 /* ZTE.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A100000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = A100000000000000000018 /* Build configuration list for PBXProject "ZTE" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A100000000000000000007 /* Root */;
+			productRefGroup = A100000000000000000017 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A100000000000000000002 /* ZTE */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A100000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A100000000000000000016 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A100000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000A /* ZTEApp.swift in Sources */,
+				A10000000000000000000C /* RootView.swift in Sources */,
+				A10000000000000000000E /* PublicBoardView.swift in Sources */,
+				A100000000000000000010 /* AckView.swift in Sources */,
+				A100000000000000000012 /* PersonalStatusViewModel.swift in Sources */,
+				A100000000000000000014 /* ScreenshotFixtures.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A100000000000000000019 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A10000000000000000001A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A10000000000000000001B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = ZTE;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.reference";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = org.twinforces.zte.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A10000000000000000001C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = ZTE;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.reference";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = org.twinforces.zte.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A100000000000000000018 /* Build configuration list for PBXProject "ZTE" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A100000000000000000019 /* Debug */,
+				A10000000000000000001A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A100000000000000000020 /* Build configuration list for PBXNativeTarget "ZTE" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000001B /* Debug */,
+				A10000000000000000001C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A100000000000000000001 /* Project object */;
+}

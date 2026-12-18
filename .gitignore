@@ -37,6 +37,10 @@ build/
 ios/Pods/
 *.xcuserstate
 
+# iOS Simulator app (no App Store)
+clients/ios/.derived/
+clients/ios/**/xcuserdata/
+
 # OS / editor
 .DS_Store
 .idea/

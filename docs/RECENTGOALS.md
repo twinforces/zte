@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## iOS Simulator screenshots (active)
+
+**What:** SwiftUI ACK and public board. Simulator stills. No App Store.
+
+**Why:** Screenshots need a native View, not a store listing.
+
+**How:** `clients/ios/`; `./scripts/ios_screenshots.sh`.
+
+**Hash:** pending
+
 ## Repository layout on the README (active)
 
 **What:** Subdirectory map on the root README.

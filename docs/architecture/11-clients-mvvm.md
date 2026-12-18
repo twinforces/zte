@@ -28,8 +28,8 @@ Canary app (after commit + reveal): canary scans `C` from the slip and `U` from 
 
 ## Views
 
-- Smartphone: fully native iOS (Swift) and Android. Shared contracts and Python ViewModel test vectors, not a shared UI toolkit. **Not the current demo.**
+- Smartphone: fully native iOS (Swift) and Android. Shared contracts and Python ViewModel test vectors, not a shared UI toolkit. iOS Simulator stills live in [clients/ios](../../clients/ios/); no App Store. Kotlin waits.
 - Web (React + Tailwind): `/public` shows aggregates and both name-frequency tables.
 - Official/auditor console (PIV gated). Auditors can fetch original marked images plus canonical substitutions; voters cannot. Contest admin on `/official` is a **government clerk** task and shows the resulting ballot section (`GET /preview/ballot.png` with `precinct_id`) next to `DefineContest` / `DefineOption` / `AssignStyleContest` / `PublishBallotDefinition`.
 
-Web ACK + public board: [clients/web](../../clients/web/README.md). Official registration console: `/official` (PIV stand-in = enrolled `actor_key_id`). Python ViewModel vectors: `services/personal-view/viewmodel.py`. **Demo is web-only for now.** Native Swift/Kotlin remain the product lock for phones; they are not this demo. API HTML is generated from the OpenAPI YAML on every CI run. Screenshot gallery: [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/) ([docs/demo/](../demo/)).
+Web ACK + public board: [clients/web](../../clients/web/README.md). Official registration console: `/official` (PIV stand-in = enrolled `actor_key_id`). Python ViewModel vectors: `services/personal-view/viewmodel.py`. iOS Simulator stills (same ViewModel copy, no App Store): [clients/ios](../../clients/ios/). API HTML is generated from the OpenAPI YAML on every CI run. Screenshot gallery: [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/) ([docs/demo/](../demo/)).
