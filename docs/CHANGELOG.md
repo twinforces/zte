@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [implementation.html](demo/implementation.html) `#not-yet`.
 
-**Hash:** pending
+**Hash:** `441c741e5c5ad736d555d9fe6460992e3fe7174b`
 
 ## 2026-12-17 — Observer box separate from Fabric spots
 

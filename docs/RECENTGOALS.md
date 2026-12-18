@@ -8,7 +8,7 @@
 
 **How:** [implementation.html](demo/implementation.html) `#not-yet`.
 
-**Hash:** pending
+**Hash:** `441c741e5c5ad736d555d9fe6460992e3fe7174b`
 
 ## Observer box vs Fabric spots (active)
 
