@@ -8,7 +8,7 @@
 
 **How:** [swagger.html](demo/swagger.html); `.github/workflows/pages.yml` copies the YAML.
 
-**Hash:** pending
+**Hash:** `290089ce39db0038a2f1c023520c4ea0182235c0`
 
 ## Recapture clerk desks on Lane sample (active)
 

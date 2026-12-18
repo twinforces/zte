@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `docs/demo/swagger.html`; Pages copies `docs/contracts/openapi/zte-cqrs.yaml` to `/openapi/` and Redoc to `/api/`.
 
-**Hash:** pending
+**Hash:** `290089ce39db0038a2f1c023520c4ea0182235c0`
 
 ## 2026-12-18 — Recapture clerk desks against the Lane comic sample
 
