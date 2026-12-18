@@ -1,0 +1,479 @@
+{
+  "contests": {
+    "US Senator": "01a28982-4bc9-79b9-b1e4-5dcbf6cb2985",
+    "US Representative, 4th District": "01a28982-4bd7-75a3-b5d4-6b8786a2c44d",
+    "Governor": "01a28982-4be3-7e0e-b593-304ef8d5546f",
+    "Assessor": "01a28982-4bed-70bb-b174-9941dfdc6640",
+    "Sheriff": "01a28982-4bf3-74d7-850c-652288a6e93a",
+    "City of Dunes City Mayor": "01a28982-4bf8-787e-acdf-350b02871772",
+    "City of Dunes City Councilor": "01a28982-4c01-798a-a4cd-7bc33cb7c3e3",
+    "Measure 20-386: Prohibit new short-term rentals, change regulation of existing short-term rentals": "01a28982-4c0f-74bb-8f1c-32315f0155db",
+    "City of Oakridge Mayor": "01a28982-4c1a-7557-9b55-1965103d4e42",
+    "City of Oakridge Councilor": "01a28982-4c22-7fc3-8ca4-f900f702d157",
+    "Measure 20-387: FIVE-YEAR AMBULANCE SERVICE OPERATIONS LOCAL OPTION TAX": "01a28982-4c33-799f-810a-09376123c649",
+    "City of Westfir Mayor": "01a28982-4c39-7b52-a850-e0382331a6b2",
+    "City of Westfir Councilor": "01a28982-4c3b-74a6-8c61-321b56d4cd0a",
+    "City of Eugene Councilor Ward 5": "01a28982-4c40-7c0b-96c6-89ec3d296744",
+    "Measure 20-388: Licensure of Large Retailers to Finance a Clean Energy Fund": "01a28982-4c46-79ea-85b3-7bc8289d6e62"
+  },
+  "pages": {
+    "lane-dunes": {
+      "printed_code": "U-LANE-DUNES",
+      "page_count": 2,
+      "png": "docs/demo/shots/lane-dunes.png"
+    },
+    "lane-oakridge": {
+      "printed_code": "U-LANE-OAKRIDGE",
+      "page_count": 1,
+      "png": "docs/demo/shots/lane-oakridge.png"
+    },
+    "lane-westfir": {
+      "printed_code": "U-LANE-WESTFIR",
+      "page_count": 1,
+      "png": "docs/demo/shots/lane-westfir.png"
+    },
+    "lane-eugene": {
+      "printed_code": "U-LANE-EUGENE",
+      "page_count": 2,
+      "png": "docs/demo/shots/lane-eugene.png"
+    }
+  },
+  "voters": 48,
+  "eligible": 28,
+  "felon": 12,
+  "po_box": 8,
+  "roll": [
+    {
+      "voter_id": "01a28982-4ed3-7c9e-a321-984bc0c9edbf",
+      "full_name": "Absorbing Villain Man",
+      "alignment": "villain",
+      "precinct_id": "lane-dunes",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "felon"
+    },
+    {
+      "voter_id": "01a28982-4edd-7bb6-8fec-74b550fbadda",
+      "full_name": "3-D Hero Man",
+      "alignment": "hero",
+      "precinct_id": "lane-dunes",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "po-box-residence"
+    },
+    {
+      "voter_id": "01a28982-4ee8-791d-9685-feb86d70a919",
+      "full_name": "Adrian Villain Toomes",
+      "alignment": "villain",
+      "precinct_id": "lane-dunes",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "felon"
+    },
+    {
+      "voter_id": "01a28982-4ef1-76bd-91ae-2985ba9adb92",
+      "full_name": "Abdul Hero Alhazred",
+      "alignment": "hero",
+      "precinct_id": "lane-dunes",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "po-box-residence"
+    },
+    {
+      "voter_id": "01a28982-4efc-72a7-96a1-391e6a22854c",
+      "full_name": "Aleksei Villain Sytsevich",
+      "alignment": "villain",
+      "precinct_id": "lane-oakridge",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "felon"
+    },
+    {
+      "voter_id": "01a28982-4f06-7525-ab88-cf17a98715e6",
+      "full_name": "Abe Hero Brown",
+      "alignment": "hero",
+      "precinct_id": "lane-oakridge",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "po-box-residence"
+    },
+    {
+      "voter_id": "01a28982-4f10-7e42-acfa-2580d56db2d4",
+      "full_name": "Baron Villain Blood",
+      "alignment": "villain",
+      "precinct_id": "lane-oakridge",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "felon"
+    },
+    {
+      "voter_id": "01a28982-4f1a-7bf2-b57f-d460b6f7a923",
+      "full_name": "Abigail Hero Brand",
+      "alignment": "hero",
+      "precinct_id": "lane-oakridge",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "po-box-residence"
+    },
+    {
+      "voter_id": "01a28982-4f24-7dff-8529-83d770a99ed7",
+      "full_name": "Baron Villain Brimstone",
+      "alignment": "villain",
+      "precinct_id": "lane-westfir",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "felon"
+    },
+    {
+      "voter_id": "01a28982-4f2e-78cd-b87f-e9ad64d131ff",
+      "full_name": "Abner Hero Jenkins",
+      "alignment": "hero",
+      "precinct_id": "lane-westfir",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "po-box-residence"
+    },
+    {
+      "voter_id": "01a28982-4f38-71f4-a1b2-edf8f873bd19",
+      "full_name": "Baron Villain Macabre",
+      "alignment": "villain",
+      "precinct_id": "lane-westfir",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "felon"
+    },
+    {
+      "voter_id": "01a28982-4f41-7644-929f-177355bb2b7d",
+      "full_name": "Abner Hero Little",
+      "alignment": "hero",
+      "precinct_id": "lane-westfir",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "po-box-residence"
+    },
+    {
+      "voter_id": "01a28982-4f4b-779a-b6ed-40c0592de0ab",
+      "full_name": "Baron Villain Mordo",
+      "alignment": "villain",
+      "precinct_id": "lane-eugene",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "felon"
+    },
+    {
+      "voter_id": "01a28982-4f54-7e45-a2f8-f267be794e90",
+      "full_name": "Abominable Hero Snowman",
+      "alignment": "hero",
+      "precinct_id": "lane-eugene",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "po-box-residence"
+    },
+    {
+      "voter_id": "01a28982-4f5e-75a9-bf80-b382d71f352d",
+      "full_name": "Baron Villain Samedi",
+      "alignment": "villain",
+      "precinct_id": "lane-eugene",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "felon"
+    },
+    {
+      "voter_id": "01a28982-4f68-769b-a0f3-35700aadf035",
+      "full_name": "Abraham Hero Cornelius",
+      "alignment": "hero",
+      "precinct_id": "lane-eugene",
+      "colocator_kind": "po",
+      "eligible": false,
+      "reason": "po-box-residence"
+    },
+    {
+      "voter_id": "01a28982-4f72-7e3b-af43-d2af49bcaf81",
+      "full_name": "Baron Villain Strucker",
+      "alignment": "villain",
+      "precinct_id": "lane-dunes",
+      "colocator_kind": "ll",
+      "eligible": false,
+      "reason": "felon"
+    },
+    {
+      "voter_id": "01a28982-4f7c-7a36-b0c2-d9d140a4aeb5",
+      "full_name": "Baron Villain Blitzschlag",
+      "alignment": "villain",
+      "precinct_id": "lane-dunes",
+      "colocator_kind": "ll",
+      "eligible": false,
+      "reason": "felon"
+    },
+    {
+      "voter_id": "01a28982-4f87-7229-8cb2-91d6d0dbb32e",
+      "full_name": "Baron Villain Zemo",
+      "alignment": "villain",
+      "precinct_id": "lane-dunes",
+      "colocator_kind": "ll",
+      "eligible": false,
+      "reason": "felon"
+    },
+    {
+      "voter_id": "01a28982-4f91-72bd-ad71-d1fb8a40fb7a",
+      "full_name": "Cletus Villain Kasady",
+      "alignment": "villain",
+      "precinct_id": "lane-dunes",
+      "colocator_kind": "ll",
+      "eligible": false,
+      "reason": "felon"
+    },
+    {
+      "voter_id": "01a28982-4f9b-7718-a739-680c46a8cec3",
+      "full_name": "Adam Hero II",
+      "alignment": "hero",
+      "precinct_id": "lane-dunes",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-4fa5-71b0-9e62-4d9909a48dff",
+      "full_name": "Adam Hero Warlock",
+      "alignment": "hero",
+      "precinct_id": "lane-dunes",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-4faf-721c-93a8-77a573ed03ce",
+      "full_name": "Adam Hero X",
+      "alignment": "hero",
+      "precinct_id": "lane-dunes",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-4fb9-7605-ad0b-e09ff8979ae2",
+      "full_name": "Adri Hero Nital",
+      "alignment": "hero",
+      "precinct_id": "lane-dunes",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-4fc2-766e-8f67-ebd50f51ab7c",
+      "full_name": "Adrian Hero Corbo",
+      "alignment": "hero",
+      "precinct_id": "lane-oakridge",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-4fcc-7764-ba7b-4425dfc2b197",
+      "full_name": "Adrienne Hero Frost",
+      "alignment": "hero",
+      "precinct_id": "lane-oakridge",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-4fd6-7b91-8e4b-ed93adad6e93",
+      "full_name": "Aelfyre Hero Whitemane",
+      "alignment": "hero",
+      "precinct_id": "lane-oakridge",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-4fe0-73bf-9fe6-e8e1c7055912",
+      "full_name": "Agatha Hero Harkness",
+      "alignment": "hero",
+      "precinct_id": "lane-oakridge",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-4fea-7121-bf20-55765002757f",
+      "full_name": "Aged Hero Genghis",
+      "alignment": "hero",
+      "precinct_id": "lane-oakridge",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-4ff3-7178-9faf-30e400224752",
+      "full_name": "Agent Hero Axis",
+      "alignment": "hero",
+      "precinct_id": "lane-oakridge",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-4ffe-73b6-b652-0a0a59649d4a",
+      "full_name": "Agent Hero Cheesecake",
+      "alignment": "hero",
+      "precinct_id": "lane-oakridge",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-5008-73c4-9813-9e87f105935d",
+      "full_name": "Agent Hero X",
+      "alignment": "hero",
+      "precinct_id": "lane-oakridge",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-5012-72be-a2cf-b241dcdb9309",
+      "full_name": "Agent Hero Zero",
+      "alignment": "hero",
+      "precinct_id": "lane-westfir",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-501c-7348-98f5-362eebc3e084",
+      "full_name": "Ahmet Hero Abdol",
+      "alignment": "hero",
+      "precinct_id": "lane-westfir",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-503e-75de-942a-bb486ca6fd17",
+      "full_name": "Al Hero MacKenzie",
+      "alignment": "hero",
+      "precinct_id": "lane-westfir",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-5047-791b-8038-78903dddfa46",
+      "full_name": "Aleksander Hero Lukin",
+      "alignment": "hero",
+      "precinct_id": "lane-westfir",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-5053-76c1-97a5-50c37bedb917",
+      "full_name": "Aleta Hero Ogord",
+      "alignment": "hero",
+      "precinct_id": "lane-westfir",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-505e-72dd-836c-933ad5012aa7",
+      "full_name": "Alex Hero Hayden",
+      "alignment": "hero",
+      "precinct_id": "lane-westfir",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-506a-76e2-a9d3-d78afc96666d",
+      "full_name": "Alex Hero Power",
+      "alignment": "hero",
+      "precinct_id": "lane-westfir",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-5074-7ec4-941e-6d780732b642",
+      "full_name": "Alex Hero Wilder",
+      "alignment": "hero",
+      "precinct_id": "lane-westfir",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-507f-750d-9d9a-ad9c24ae7043",
+      "full_name": "Alexander Hero Bont",
+      "alignment": "hero",
+      "precinct_id": "lane-eugene",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-5089-7e28-a77a-16a7ed09e668",
+      "full_name": "Alexander Hero Pierce",
+      "alignment": "hero",
+      "precinct_id": "lane-eugene",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-5095-7e36-9ba4-d0e0726a8ce0",
+      "full_name": "Alexander Hero Lexington",
+      "alignment": "hero",
+      "precinct_id": "lane-eugene",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-50a1-7fe4-b57a-9b6847b3aaf8",
+      "full_name": "Alexander Hero Summers",
+      "alignment": "hero",
+      "precinct_id": "lane-eugene",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-50ab-713e-9904-1cc7f93271f6",
+      "full_name": "Alfie Hero O'Meggan",
+      "alignment": "hero",
+      "precinct_id": "lane-eugene",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-50b6-74e1-a677-988b005ef693",
+      "full_name": "Algrim Hero Strong",
+      "alignment": "hero",
+      "precinct_id": "lane-eugene",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-50c0-7cde-85ad-f0f5858ad2a2",
+      "full_name": "Alicia Hero Masters",
+      "alignment": "hero",
+      "precinct_id": "lane-eugene",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    },
+    {
+      "voter_id": "01a28982-50ca-7a49-b137-862b0d6cea30",
+      "full_name": "Alistair Hero Smythe",
+      "alignment": "hero",
+      "precinct_id": "lane-eugene",
+      "colocator_kind": "ll",
+      "eligible": true,
+      "reason": null
+    }
+  ]
+}

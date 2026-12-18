@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from http_helpers import commit_cmd
 from lane_county_proof import (
     CONTEST_COUNT,
+    PRECINCT_STYLES,
     contest_by_name,
     parse_lane_county_proof,
     stamp_designer_fields,
@@ -76,22 +77,8 @@ def _listed(client: TestClient) -> list[dict]:
     return r.json()["body"]["contests"]
 
 
-DUNES = [
-    "US Senator",
-    "US Representative, 4th District",
-    "Governor",
-    "Assessor",
-    "Sheriff",
-    "City of Dunes City Mayor",
-    "City of Dunes City Councilor",
-    "Measure 20-386",
-]
-OAKRIDGE = [
-    "US Senator",
-    "City of Oakridge Mayor",
-    "City of Oakridge Councilor",
-    "Measure 20-387",
-]
+DUNES = PRECINCT_STYLES["lane-dunes"]
+OAKRIDGE = PRECINCT_STYLES["lane-oakridge"]
 
 
 def test_catalog_defines_every_e019_contest(client: TestClient) -> None:

@@ -22,6 +22,39 @@ PROOF_SHA256 = "e6ff45b981612ff1064a240447595e7697c7ee2d8535cfa0a9c59a790a8e5cb0
 CONTEST_COUNT = 72
 FILED_CANDIDATES = 112
 
+PRECINCT_STYLES = {
+    "lane-dunes": [
+        "US Senator",
+        "US Representative, 4th District",
+        "Governor",
+        "Assessor",
+        "Sheriff",
+        "City of Dunes City Mayor",
+        "City of Dunes City Councilor",
+        "Measure 20-386",
+    ],
+    "lane-oakridge": [
+        "US Senator",
+        "City of Oakridge Mayor",
+        "City of Oakridge Councilor",
+        "Measure 20-387",
+    ],
+    "lane-westfir": [
+        "US Senator",
+        "City of Westfir Mayor",
+        "City of Westfir Councilor",
+    ],
+    "lane-eugene": [
+        "US Senator",
+        "US Representative, 4th District",
+        "Governor",
+        "Assessor",
+        "Sheriff",
+        "City of Eugene Councilor Ward 5",
+        "Measure 20-388",
+    ],
+}
+
 SKIP_NEEDLES = (
     "this report includes",
     "individual ballots",
@@ -36,6 +69,7 @@ SKIP_NEEDLES = (
     "page :",
     "number of contest",
     "number of filed",
+    "contest total",
 )
 SECTION_HEADS = {
     "federal offices",

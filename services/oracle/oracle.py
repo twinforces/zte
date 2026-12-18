@@ -27,9 +27,9 @@ VRI_FORBIDDEN = frozenset(
 
 
 class OracleDriver(Protocol):
-    def eligibility(self, voter_id: str) -> dict: ...
+    def eligibility(self, voter_id: str, record: dict | None = None) -> dict: ...
 
-    def alive(self, voter_id: str) -> bool: ...
+    def alive(self, voter_id: str, record: dict | None = None) -> bool: ...
 
     def commit_test_ballot(self, wire: dict) -> dict: ...
 
@@ -49,12 +49,12 @@ def _require_wire(wire: dict) -> dict:
 class NullOracleDriver:
     """Stub. Lookups vanish. Pytest default when no oracle is injected."""
 
-    def eligibility(self, voter_id: str) -> dict:
-        del voter_id
+    def eligibility(self, voter_id: str, record: dict | None = None) -> dict:
+        del voter_id, record
         return {"@type": "VRI.VoterRecordsResponse", "eligible": False}
 
-    def alive(self, voter_id: str) -> bool:
-        del voter_id
+    def alive(self, voter_id: str, record: dict | None = None) -> bool:
+        del voter_id, record
         return False
 
     def commit_test_ballot(self, wire: dict) -> dict:
@@ -87,13 +87,15 @@ class MemoryOracleDriver:
             "alive": bool(alive),
         }
 
-    def eligibility(self, voter_id: str) -> dict:
+    def eligibility(self, voter_id: str, record: dict | None = None) -> dict:
+        del record
         rec = self.roll.get(voter_id)
         if rec is None:
             return {"@type": "VRI.VoterRecordsResponse", "eligible": False}
         return {k: v for k, v in rec.items() if k not in VRI_FORBIDDEN}
 
-    def alive(self, voter_id: str) -> bool:
+    def alive(self, voter_id: str, record: dict | None = None) -> bool:
+        del record
         rec = self.roll.get(voter_id)
         if rec is None:
             return False
@@ -146,11 +148,13 @@ class ObservedOracleDriver:
             self.obs.count(f"{name}.error", 1)
             raise
 
-    def eligibility(self, voter_id: str) -> dict:
-        return self._call("eligibility", lambda: self.inner.eligibility(voter_id))
+    def eligibility(self, voter_id: str, record: dict | None = None) -> dict:
+        return self._call(
+            "eligibility", lambda: self.inner.eligibility(voter_id, record=record)
+        )
 
-    def alive(self, voter_id: str) -> bool:
-        return self._call("alive", lambda: self.inner.alive(voter_id))
+    def alive(self, voter_id: str, record: dict | None = None) -> bool:
+        return self._call("alive", lambda: self.inner.alive(voter_id, record=record))
 
     def commit_test_ballot(self, wire: dict) -> dict:
         return self._call(

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Lane County ballot pages and demo oracles (active)
+
+**What:** Screenshot the E-019 styles. Seed comic-book voters on IRS 990 addresses. Felon and PO-box oracles.
+
+**Why:** Enough fake roll to run a Lane County demo election.
+
+**How:** `scripts/seed_lane_election.py`; `ZTE_ORACLE=demo`.
+
+**Hash:** pending
+
 ## Lane County proof ballots in the designer (active)
 
 **What:** Parse Lane County Nov 3 2026 E-019 and rebuild precinct styles in the ballot designer.

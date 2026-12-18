@@ -16,3 +16,6 @@ or Elasticsearch product.
 Character names remain their owners' trademarks. Do not print these as legal
 ballot identifiers. Official option names are still clerk-typed election
 definition.
+
+`villains.txt` is a ZTE demo tag on a subset of those lines (middle name
+`Villain` on the fake roll). It is not an official character alignment.

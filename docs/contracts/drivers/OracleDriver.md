@@ -6,7 +6,8 @@ Eligibility, aliveness, canaries, and test ballots must not be solely office-con
 
 ## Contract
 
-- Eligibility/aliveness lookups: VRI-shaped records, no ballot content.
+- Eligibility/aliveness lookups: VRI-shaped records, no ballot content. Handlers may pass the stored voter document as `record=` so a driver can apply a rule without stuffing names into the response.
+- Demo drivers (`ZTE_ORACLE=demo`): villain middle name → felon; residence `colocator` `PO:` → not a residence. `ConjunctionOracle` denies if either fires. Not SSA/SAVE.
 - Canary **envelope** is physical; staff record `ZTE.CanaryClaim` on `LedgerDriver`. This port does not print extra slips.
 - `reveal_canary` only after image commitment.
 - Test-ballot oracles stay on this port. Do not mix them with walk-up canaries.

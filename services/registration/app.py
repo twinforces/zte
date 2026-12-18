@@ -56,6 +56,7 @@ _ORACLE = Path(__file__).resolve().parents[1] / "oracle"
 if str(_ORACLE) not in sys.path:
     sys.path.insert(0, str(_ORACLE))
 from oracle import NullOracleDriver, observe_oracle
+from demo_oracles import oracle_from_env
 _BUS = Path(__file__).resolve().parents[1] / "bus"
 if str(_BUS) not in sys.path:
     sys.path.insert(0, str(_BUS))
@@ -124,6 +125,27 @@ def _ok_cmd(tx_id: str, extra: dict | None = None) -> dict:
     return body
 
 
+def _oracle_record(ledger: Ledger, voter_id: str) -> dict | None:
+    """VRI document the oracles may read. Civil names stay off the response."""
+    row = ledger.con.execute(
+        """
+        SELECT given_name, family_name, precinct_id, vri_json
+        FROM voters WHERE id = ? AND valid = TRUE
+        """,
+        [voter_id],
+    ).fetchone()
+    if not row:
+        return None
+    extra = json.loads(row[3] or "{}")
+    rec = {
+        "given_name": row[0],
+        "family_name": row[1],
+        "precinct_id": row[2],
+        **extra,
+    }
+    return rec
+
+
 def create_app(
     db_path: str = ":memory:",
     *,
@@ -157,7 +179,7 @@ def create_app(
     board = observe_board(board, obs)
     notify = notification_driver or NullNotificationDriver()
     notify = observe_notify(notify, obs)
-    oracle = oracle_driver or NullOracleDriver()
+    oracle = oracle_driver or oracle_from_env() or NullOracleDriver()
     oracle = observe_oracle(oracle, obs)
     bus = bus_driver or NullBusDriver()
     bus = observe_bus(bus, obs)
@@ -730,7 +752,7 @@ def create_app(
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
             if not id:
                 return _err("missing_id", "id query required", 400)
-            rec = oracle.eligibility(id)
+            rec = oracle.eligibility(id, record=_oracle_record(ledger, id))
             return {"as_of": as_of, "body": rec}
         if name == "Aliveness":
             if not ledger.seat_for_key(x_zte_actor_key_id):
@@ -741,7 +763,7 @@ def create_app(
                 "as_of": as_of,
                 "body": {
                     "@type": "VRI.VoterRecordsResponse",
-                    "alive": bool(oracle.alive(id)),
+                    "alive": bool(oracle.alive(id, record=_oracle_record(ledger, id))),
                 },
             }
         if name == "HardwareKey":

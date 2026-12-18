@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Lane County ballot pages, comic roll, two demo oracles
+
+**What:** Letter stills for Dunes City, Oakridge, Westfir, and Eugene styles. Fake roll is First Hero|Villain Last from the comic catalog plus Lane County IRS 990 addresses. Villain middles are felons; PO: colocators are not residences.
+
+**Why:** One clerk catalog is not an election. The first oracles need obvious fakes and a real PO-box signal.
+
+**How:** `scripts/seed_lane_election.py`; `comic_voters.py`; `demo_oracles.py`; `tests/harness/testdata/lane_irs990_addresses.json`; `docs/demo/shots/lane-*.png`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Lane County Nov 3 2026 proof ballots in the designer
 
 **What:** Vendored Lane County Clerk E-019 proof ballot content (72 contests, 112 filed candidates). Parser plus pytest rebuild Dunes City (vote-for-3), Oakridge, and Westfir write-in styles through DefineContest / DefineOption / AssignStyleContest.

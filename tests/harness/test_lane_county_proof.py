@@ -43,6 +43,7 @@ def test_parse_matches_e019_counts() -> None:
         assert c["filed"] == len(c["options"]), c["name"]
     names = [c["name"] for c in contests]
     assert len(names) == len(set(names))
+    assert all("Contest Total" not in (c.get("jurisdiction") or "") for c in contests)
 
 
 def test_federal_and_n_of_m_city_races() -> None:
