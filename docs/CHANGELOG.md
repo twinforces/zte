@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Five riffle cycles: 6-bin ≈ prime-from-100
+
+**What:** Capture shuffle is a riffle into 6–12 bins. IRL, about five cycles on six bins mixes like five cycles of the withdrawn prime-step from ~100 piles. CL6 trays are the lab SKU. Do not log \(k=5\).
+
+**Why:** There is no 100-bin collator. Five is observed saturation, not a published pass count.
+
+**How:** [26-shufflers.md](architecture/26-shufflers.md); [CHOICES.md](architecture/CHOICES.md); [implementation.html](demo/implementation.html).
+
+**Hash:** pending
+
 ## 2026-12-17 — Not-yet: ES-590W and CL6 as the cheap paper path
 
 **What:** Lab ADF is the Epson WorkForce ES-590W at $449.99 (100-sheet duplex). Lab mixer is the Martin Yale CL6 6-bin ($120–220). FC-10 and fi-8170 stay as step-ups. Studio kit drops to ≈ $26k–27k.

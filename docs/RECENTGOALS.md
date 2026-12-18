@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Five-cycle 6-bin riffle (active)
+
+**What:** Riffle into CL6 trays. ~5 cycles ≈ prime-step from 100 piles. \(k \sim U\{2..n\}\) stays unpublished.
+
+**Why:** Mix saturates; a 100-bin machine does not exist.
+
+**How:** [26-shufflers.md](architecture/26-shufflers.md).
+
+**Hash:** pending
+
 ## Not-yet: cheap paper path (active)
 
 **What:** ES-590W $449.99 and Martin Yale CL6 $120–220 on the funder menu.

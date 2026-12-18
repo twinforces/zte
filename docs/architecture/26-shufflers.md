@@ -36,6 +36,8 @@ Simulation (N = 100, random restack, one cut per pass, 150 trials; random rising
 
 Takeaway: even 6 bins with \(k\) only up to 6 lands near random; more bins tighten variance. Occasional small \(k\) is offset by random routing and cuts. Exact pass count stays unpredictable inside the hardware you can buy.
 
+**IRL mixing depth (2026-12-17):** we riffle. We do not use a collator as a 6-page assembler. In practice **about five cycles** on a **6-bin** tray mix about as well as **five cycles of the old prime-step from ~100 piles**. Prime-step is still not a SKU (there is no 100-bin collator). Five is an observed saturation, not a logged \(k\). Published recipe stays \(k \sim U\{2..n\}\) so the operator does not write “we always do five.” Lab trays: Martin Yale CL6 (six bins × 100 letter sheets, lever). Motor 10-bin is optional.
+
 Caveats: feed reliability is stock-dependent; pre-jog and test a few sheets. Observers can watch the dealing. Lab PNG hopper stays Fisher–Yates. Default simulator \(n=10\).
 
 Simulator (mixing check only): `python3 scripts/collator_shuffle.py --bins 10 --sheets 100`. Implementation: `services/capture/collator_shuffle.py`.

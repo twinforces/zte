@@ -232,7 +232,7 @@
           <li>Two physical scanners. Agreement is mark / no-mark on the wire ballot, not pixels. Pair by the QR U after you shuffle the paper.</li>
           <li>Kitchen platen protocol: ten issued sheets, two poison, right-way then upside-down. The Epson on the lab table is a glass, not an ADF.</li>
           <li>Three occupancy counters in C++, Go, and Rust. Each has its own classifier. Python is not allowed to be the fourth silent voter.</li>
-          <li>A 6–12 bin collator riffle is simulated so the shuffle is not an operator log.</li>
+          <li>Physical riffle into 6–12 bins. In practice about five cycles on a 6-bin tray mixes like five cycles of prime-step from ~100 piles. Pass count is not an operator log. Simulator exists; the CL6 is the lab trays.</li>
         </ul>
 
         <h3>6. Freeze rolls</h3>
@@ -531,9 +531,9 @@
                 <td>—</td>
                 <td>
                   <a href="https://martinyale.com/collator/">Martin Yale CL6</a>: six bins, 100 letter sheets each,
-                  lever, no motor. Street ~$120–$217 (list was ~$280–$330). The recipe is 6–12 bins;
-                  six trays are enough to riffle a ~100-sheet pack. This machine is sold to assemble
-                  6-page sets; we use the bins as shuffle trays. Hands on the table remain valid.
+                  lever, no motor. Street ~$120–$217. We riffle into the trays (about five cycles);
+                  we do not assemble 6-page sets. That five matches five cycles of prime-step from
+                  ~100 piles. Pass count stays random so nobody logs “always five.” Hands on the table remain valid.
                 </td>
               </tr>
               <tr>
