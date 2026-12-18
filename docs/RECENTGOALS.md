@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Implementation gallery language tables (active)
+
+**What:** Pages `implementation.html` Did = README ✅/❌/P/lab tables; latest iOS and web stills on the timeline.
+
+**Why:** The public site was still a prose outline while the README already named languages.
+
+**How:** [implementation.html](demo/implementation.html).
+
+**Hash:** pending
+
 ## iOS canary sheet image (active)
 
 **What:** Canary tab shows the recorded ballot PNG plus occupancy.

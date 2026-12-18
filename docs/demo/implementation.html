@@ -64,6 +64,17 @@
       }
       th { color: var(--muted); font-weight: 600; }
       .cost { color: var(--warn); white-space: nowrap; }
+      .scroll { overflow-x: auto; }
+      table.lang { font-size: 0.82rem; }
+      table.lang th, table.lang td {
+        text-align: center;
+        white-space: nowrap;
+        padding: 0.4rem 0.45rem;
+      }
+      table.lang th:first-child, table.lang td:first-child {
+        text-align: left;
+        white-space: normal;
+      }
       code { font-size: 0.85em; }
       .two {
         display: grid;
@@ -107,13 +118,21 @@
           Counting is a separate triple. Detection is enough: it names the cheat
           and puts humans back in the room.
         </p>
-        <figure>
-          <img src="shots/01-public-board.png" alt="Public board: aggregates and name frequencies, no marks" />
-          <figcaption>
-            Public board. Counts and first/last-name frequencies. No roll of names, no marks.
-            Soft-delete of one record shows as removed = 1. The row is not erased.
-          </figcaption>
-        </figure>
+        <div class="two">
+          <figure>
+            <img src="shots/01-public-board.png" alt="Public board: aggregates and name frequencies, no marks" />
+            <figcaption>
+              Web public board. Counts and first/last-name frequencies. No roll of names, no marks.
+              Soft-delete of one record shows as removed = 1. The row is not erased.
+            </figcaption>
+          </figure>
+          <figure>
+            <img src="shots/ios-public-board.png" alt="iPhone Simulator public board" />
+            <figcaption>
+              Same board on iOS Simulator. SwiftUI, no App Store. Counts and frequencies only.
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
       <section id="timeline">
@@ -139,7 +158,20 @@
           </figure>
           <figure>
             <img src="shots/02-public-ack.png" alt="ACK: You voted. We got it." />
-            <figcaption>Ordinary personal view. Timestamp. Nothing else.</figcaption>
+            <figcaption>Ordinary personal view on the web. Timestamp. Nothing else.</figcaption>
+          </figure>
+        </div>
+        <div class="two">
+          <figure>
+            <img src="shots/ios-ack.png" alt="iPhone Simulator ACK: You voted. We got it." />
+            <figcaption>iOS Simulator ACK. Same copy as the web ViewModel. No contest list.</figcaption>
+          </figure>
+          <figure>
+            <img src="shots/ios-canary.png" alt="iPhone Simulator canary view with recorded occupancy" />
+            <figcaption>
+              Canary glass: “Greetings Patriot, thank you for volunteering to vote in public.
+              Here is your ballot.” Occupancy-filled sheet plus mark/empty (Ada Lovelace, parks Yes).
+            </figcaption>
           </figure>
         </div>
 
@@ -241,59 +273,108 @@
       <section id="did">
         <h2>We did this</h2>
         <p class="lede">
-          Outline of the running system, by major piece. Not protocol names.
-          The election-order walk is above. Why you should care is below.
+          Same language tables as the
+          <a href="https://github.com/twinforces/zte#what-is-built-by-language">root README</a>.
+          Legend: <strong>✅</strong> built · <strong>❌</strong> not this language ·
+          <strong>P</strong> FastAPI original prototype (not election-night HTTP) ·
+          <strong>lab</strong> harness / mutation / adapter.
+          Load-bearing HTTP is Go and Rust with the same feature set. Python is tests,
+          the leftover prototype, or lab. Swift iOS is Simulator screenshots only (no App Store).
+          Kotlin is not started. Load cannon is Go only.
         </p>
-        <ul class="tight">
-          <li>
-            <strong>Voter list.</strong> A signed book of who is on, who came off, who wrote it, and when.
-            Removals stay in the book. The public sees counts and how often names appear,
-            not a shopping list of voters. An ordinary person gets “we received your ballot.”
-            The list can stop changing before election day. Check-in uses that frozen copy.
-            The network service under load is Go and Rust; Python is tests only.
-          </li>
-          <li>
-            <strong>Ballot definition and print.</strong> Clerks set contests, candidates, and measures.
-            Lookalike names get a published symbol. Write-in is a bubble plus handwriting
-            for people later, not a machine reading names. Letter paper comes off an ordinary
-            printer with a signed code on each sheet. Lab paper exists to prove fakes shout.
-          </li>
-          <li>
-            <strong>Scanning.</strong> Cameras take photographs. They do not announce a total.
-            Two photographs have to agree on marked versus empty. Upside-down still counts.
-            Ink outside the bubbles is noticed. Ordinary office scanners work.
-            The scanning network service under load is Go and Rust; Python is tests only.
-          </li>
-          <li>
-            <strong>Counting.</strong> Three separate programs (C++, Go, Rust) read the photographs.
-            Each sees the sheets in a different order. They have to agree. There is no average.
-            Saying they agreed, and shuffling the photographs, is also C++, Go, and Rust
-            (plus a Python first copy).             The counting network service under load is Go and Rust;
-            Python is tests only. The bits feed the standard US result formats.
-            Handwritten names are cut out for people.
-          </li>
-          <li>
-            <strong>Volunteer checkers and known test sheets.</strong> A few voters can later point at
-            one published photograph. Precincts with no internet still get paper envelopes of those
-            slips each hour. Known test ballots, marked in public, are subtracted by everyone.
-          </li>
-          <li>
-            <strong>Election-day close.</strong> People through the door, paper in the box, and
-            photographs taken have to match in the room. Spoils, voids, and walk-aways are logs,
-            not extra votes. Paper can be physically mixed before it is photographed.
-          </li>
-          <li>
-            <strong>Public board and audit.</strong> Photographs and detections go on a public board.
-            Observers file notes that are evidence, not the total. A paper sample is drawn from a
-            public seed and compared to the agreed photographs. Software names a cheat.
-            Re-running a race is a recorded government decision.
-            The audit network service under load is Go and Rust; Python is tests only.
-          </li>
-          <li>
-            <strong>Watching the shop.</strong> Rates and error logs exist so a twice-a-year
-            operation cannot hide a fire. They do not put voter names on the charts.
-          </li>
-        </ul>
+
+        <h3>Test</h3>
+        <div class="scroll">
+          <table class="lang">
+            <thead>
+              <tr>
+                <th>Subsystem</th><th>C++</th><th>Go</th><th>Rust</th><th>Python</th><th>JS</th><th>Swift</th><th>Kotlin</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>pytest / Playwright harness</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Occupancy / shuffle fixtures</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Dual-scan / OpenCV / eSCL lab</td><td>❌</td><td>❌</td><td>❌</td><td>lab</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Occupancy-tamper mutation</td><td>❌</td><td>❌</td><td>❌</td><td>lab</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Load cannon (<code>zte-load</code>)</td><td>❌</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Fabric <code>LedgerDriver</code> client</td><td>❌</td><td>❌</td><td>❌</td><td>lab</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Fabric chaincode (native lab)</td><td>❌</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>TLS reject-invalid + Wycheproof</td><td>❌</td><td>✅</td><td>✅</td><td>OS OpenSSL</td><td>❌</td><td>❌</td><td>❌</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Voter rolls</h3>
+        <div class="scroll">
+          <table class="lang">
+            <thead>
+              <tr>
+                <th>Subsystem</th><th>C++</th><th>Go</th><th>Rust</th><th>Python</th><th>JS</th><th>Swift</th><th>Kotlin</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Registration CQRS HTTP</td><td>❌</td><td>✅</td><td>✅</td><td>P</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td><code>RevokeHardwareKey</code> + revoked cache</td><td>❌</td><td>✅</td><td>✅</td><td>P</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Command×PIV meters</td><td>❌</td><td>✅</td><td>✅</td><td>P</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Web ACK / official console</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>❌</td><td>❌</td></tr>
+              <tr><td>iOS View (Simulator stills, no store)</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>❌</td></tr>
+              <tr><td>Android View</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Ballot generation and printing</h3>
+        <div class="scroll">
+          <table class="lang">
+            <thead>
+              <tr>
+                <th>Subsystem</th><th>C++</th><th>Go</th><th>Rust</th><th>Python</th><th>JS</th><th>Swift</th><th>Kotlin</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Layout / paginate / emoji / poison</td><td>❌</td><td>❌</td><td>❌</td><td>lab</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>IPP/AirPrint</td><td>❌</td><td>❌</td><td>❌</td><td>lab</td><td>❌</td><td>❌</td><td>❌</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Scanning and counting</h3>
+        <div class="scroll">
+          <table class="lang">
+            <thead>
+              <tr>
+                <th>Subsystem</th><th>C++</th><th>Go</th><th>Rust</th><th>Python</th><th>JS</th><th>Swift</th><th>Kotlin</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Capture CQRS HTTP</td><td>❌</td><td>✅</td><td>✅</td><td>P</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>eSCL / TWAIN / hopper / dual-scan</td><td>❌</td><td>❌</td><td>❌</td><td>lab</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Occupancy CLIs</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Boring Image Rectangles</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Agree / virtual shuffle CLIs</td><td>✅</td><td>✅</td><td>✅</td><td>lab</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Counting CQRS HTTP</td><td>❌</td><td>✅</td><td>✅</td><td>P</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Occupancy-tamper detect (SHA vs agreement)</td><td>❌</td><td>❌</td><td>❌</td><td>lab</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Audit CQRS (RLA, observers)</td><td>❌</td><td>✅</td><td>✅</td><td>P</td><td>❌</td><td>❌</td><td>❌</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Monitoring / operations</h3>
+        <div class="scroll">
+          <table class="lang">
+            <thead>
+              <tr>
+                <th>Subsystem</th><th>C++</th><th>Go</th><th>Rust</th><th>Python</th><th>JS</th><th>Swift</th><th>Kotlin</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Timer (Histogram+Meter, <code>error_rate</code>)</td><td>❌</td><td>✅</td><td>✅</td><td>✅ harness</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>Store-drift auditor</td><td>❌</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>TLS platform (<code>zte-ssl-platform</code>)</td><td>❌</td><td>✅ orch.</td><td>✅ rustls</td><td>OpenSSL probe</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              <tr><td>grafana-relay tattle</td><td>❌</td><td>✅ (relay)</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section id="why">
@@ -364,7 +445,7 @@
             <tr>
               <td class="cost">$0 (time)</td>
               <td>
-                Native Swift iOS and Kotlin Android ACK apps. Demo is web-only on purpose.
+                Native Swift iOS App Store binary and Kotlin Android ACK. Simulator stills already exist (no store).
                 Clerk-only register without extra observer ink; precinct-limited command set.
                 A later human write-in review desk.
                 Richer canary personal view (linkable by design; ordinary voters never get it).

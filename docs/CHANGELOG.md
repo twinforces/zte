@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Implementation gallery: language tables and latest stills
+
+**What:** `docs/demo/implementation.html` Did section is the README language checkmark tables. Timeline uses the recaptured web stills plus iOS board, ACK, and canary.
+
+**Why:** GitHub Pages should show what is built by language, and the Patriot canary glass, not an old bullet list.
+
+**How:** [implementation.html](demo/implementation.html); [README](../README.md) “What is built (by language)”; `docs/demo/shots/ios-*.png`.
+
+**Hash:** pending
+
 ## 2026-12-17 — iOS canary view shows the recorded sheet
 
 **What:** Canary glass puts the occupancy-filled ballot image under the Patriot greeting, then the mark/empty list. Fixture asset is the demo sheet with Ada Lovelace and parks Yes filled.
