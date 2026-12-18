@@ -60,18 +60,16 @@ Cool because the parts are ordinary: letter paper, a printer, scanners that alre
 ### Time (no check)
 
 - `/official/register`, `/official/create`, `/official/ballotdesign`, voter edit.
-- HTTPS on a name we already own. Kotlin, ship iOS, real writer keys, mail later.
+- Public board: screenshots we have, or grok.me. HTTPS on a name we already own.
+- Kotlin, ship iOS, real writer keys, mail later.
 
 ### What a check can buy (cheapest first)
 
-- **Print-shop collator time** — ask. Rent an hour on a shop’s collator instead of buying one.
-- **Public board hosting** — $50–80/month. Optional. Not the phone apps.
-- **Martin Yale CL6** — $120–220. Load six bins, pull the lever; hands still shuffle.
-- **Epson ES-590W** — $449.99. Second one +$449.99.
+- **Collator time** — ask. One session on a real tower (local shop, maker in England). Not a CL6.
+- **Five AWS spots** — ~$60–80/week, ~$250–300/month. Fine if they vanish.
+- **Epson ES-590W** — $449.99. Scan the shuffled pack and score the mix. Second one +$449.99.
 - **Ten YubiKey 5 FIPS** — $880–1,200.
 - **Hardware CA** — ~$1,900 (two YubiHSM 2 FIPS).
-- **Automatic collator** — $6,000–10,300 if a shop will not rent.
-- **Five 64 GB Linux PCs** — ~$7,650–$7,900 including an 8-port KVM. Will not develop as fast as one Mac Studio.
 - **Mac Studio, max RAM** — $22,299–29,799. Daily development. RAM cannot be added later.
 - **Cannot buy** — Freeze law, mulligan, a CAC, observers.
 

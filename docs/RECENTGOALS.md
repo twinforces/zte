@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Leftover: collator session, ADF, AWS spots (active)
+
+**What:** One IRL collator session plus ES-590W. AWS spots instead of five PCs. No CL6, no hosted board.
+
+**Why:** Measure the riffle. Spot interrupt is the test. Stills / grok.me cover the board.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## KVM in five-PC budget (active)
 
 **What:** Five 64 GB Linux PCs include the 8-port KVM. Public board hosting is not the phone apps.

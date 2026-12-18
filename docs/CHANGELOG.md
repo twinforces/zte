@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Collator session + ADF; AWS spots; drop CL6 and hosted board
+
+**What:** Leftover check list drops public-board rent, CL6, automatic tower, and five mini-PCs. Collator time is a one-shot IRL riffle test. ES-590W scans that pack. Five AWS 16 GB spots (~$60–80/week). Board stays screenshots or grok.me.
+
+**Why:** Hosted board is not better than stills. Desk CL6 is not the mixer. Spot death is the ledger test.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## 2026-12-17 — KVM inside the five-PC row; public board not apps
 
 **What:** 8-port KVM is in the five 64 GB Linux PCs price (~$7,650–$7,900). Leftover “hosted bulletin” is renamed public board hosting. Phone apps are not that row.
