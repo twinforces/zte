@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `--demo-shots`; `marked-*-web.png` in `docs/demo/shots/`; index and implementation figures.
 
-**Hash:** pending
+**Hash:** `fb97d4c3e763dd1bd06cee71605c4e623b005f86`
 
 ## 2026-12-18 — Virtual Lane election
 

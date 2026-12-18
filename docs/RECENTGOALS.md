@@ -8,7 +8,7 @@
 
 **How:** `virtual_election.py --demo-shots`; gallery figures on index and implementation.
 
-**Hash:** pending
+**Hash:** `fb97d4c3e763dd1bd06cee71605c4e623b005f86`
 
 ## Virtual Lane election (active)
 
