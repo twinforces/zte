@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [implementation.html](demo/implementation.html); [grok-me-implementation.md](demo/grok-me-implementation.md).
 
-**Hash:** pending
+**Hash:** `2ce738ab571817a79e38a5089acc43d18414c4e6`
 
 ## 2026-12-17 — Implementation page: priced lab menu
 

@@ -8,7 +8,7 @@
 
 **How:** [implementation.html](demo/implementation.html) `#not-yet`.
 
-**Hash:** pending
+**Hash:** `2ce738ab571817a79e38a5089acc43d18414c4e6`
 
 ## Priced lab menu on implementation.html (active)
 
