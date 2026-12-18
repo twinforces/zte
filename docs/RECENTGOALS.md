@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Absentee reconciliation, in-person overrides mail (active)
+
+**What:** In-person overrides mail; same `U` twice is stuffing; night count is a published delta.
+
+**Why:** Ballot IDs let the door beat an already-counted absentee without rewriting the night tape.
+
+**How:** Capture commands + `GET /queries/AbsenteeReconciliation`; CHOICES / 29.
+
+**Hash:** pending
+
 ## Command matrix, precinct scope, CompensateCommand (active)
 
 **What:** Published command matrix; mostly one live key; precinct `*` plus `CompensateCommand` in the service.

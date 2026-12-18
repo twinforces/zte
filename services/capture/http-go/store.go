@@ -43,8 +43,10 @@ type captureStore struct {
 	issued        []map[string]any
 	walkaways     []string
 	voids         []map[string]any
-	provisionals  []string
-	unused        int
+	provisionals    []string
+	mailCounted     []string
+	reconciliations []map[string]any
+	unused          int
 	role          string
 	published     map[string]struct{}
 	publishedSets map[string]map[string]any

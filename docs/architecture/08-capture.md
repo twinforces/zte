@@ -36,7 +36,7 @@ The three-way audit is **physical vs electronic reality**, not contest totals fr
 2. Physical paper ballots in the hopper or sealed container.
 3. Count of **sheets processed** (committed image sets / agreed wire ballots, unique `U`).
 
-**1 person = 1 successful vote.** The public count is persons with one counted commitment. Spoils, voids, walk-aways, and held provisionals are **logs** (`RecordSheetVoid`, `RecordWalkaway`, `RecordProvisionalHeld`). They do not add a vote. A spoil-then-replacement is still one person. Extra committed `U`s without extra people are stuffing. Query `PrecinctClose`. [29-ballot-reconciliation.md](29-ballot-reconciliation.md).
+**1 person = 1 successful vote.** The public count is persons with one counted commitment. Spoils, voids, walk-aways, and held provisionals are **logs** (`RecordSheetVoid`, `RecordWalkaway`, `RecordProvisionalHeld`). They do not add a vote. A spoil-then-replacement is still one person. Extra committed `U`s without extra people are stuffing. **In-person overrides mail:** `RecordMailReceived` / `RecordMailCounted` are not door check-in; a later precinct `U` for that `person_id` supersedes the mail `U` (`ReconcileAbsentee`, night totals get a public delta). Same printed `U` twice is still `DuplicateSheetEvent`. Query `PrecinctClose` and `AbsenteeReconciliation`. [29-ballot-reconciliation.md](29-ballot-reconciliation.md).
 
 Example failure from last election: "1000 people came through the door, the machine reported 1005 votes." That mismatch is the signal. Scanners must not emit contest totals that could be compared instead of people and sheets.
 

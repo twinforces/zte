@@ -186,6 +186,9 @@ paths:
               - RecordWalkaway
               - RecordSheetVoid
               - RecordProvisionalHeld
+              - RecordMailReceived
+              - RecordMailCounted
+              - ReconcileAbsentee
               - RecordUnusedStock
               - RecordImageSubstitution
               - PublishImages
@@ -261,6 +264,7 @@ paths:
               - BadSheetSignature
               - ImageSubstitution
               - PrecinctClose
+              - AbsenteeReconciliation
               - CounterAgreement
               - CounterDisagreement
               - OccupancyWires

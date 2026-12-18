@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Absentee reconciliation, in-person overrides mail
+
+**What:** Mail and door join on `person_id`. In-person `U` supersedes a counted mail `U`. Same printed `U` twice stays stuffing. Night mail totals get a public `AbsenteeReconciliation` delta.
+
+**Why:** Officials count absentees on election night. First-check-in-wins was the door talking to itself, not mail vs showing up.
+
+**How:** `RecordMailReceived` / `RecordMailCounted` / `ReconcileAbsentee`; query `AbsenteeReconciliation`; Python/Go/Rust capture; `pytest tests/harness/test_absentee_reconciliation.py tests/harness/test_precinct_close.py tests/harness/test_capture_http_native.py tests/harness/test_openapi_spec.py`.
+
+**Hash:** pending
+
 ## 2026-12-18 — Command matrix, precinct scope, CompensateCommand
 
 **What:** CHOICES locks a published command matrix: mostly one live key; 3-of-5 is versioned policy. Keys carry `precinct_scope` (`*` or a list). Out of scope is 403. `CompensateCommand` is append-only rollback.

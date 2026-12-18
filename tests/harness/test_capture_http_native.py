@@ -88,6 +88,26 @@ def test_png_hopper_scan_and_shuffle(cap: str) -> None:
     assert empty2.json()["code"] == "hopper_empty"
 
 
+def test_absentee_in_person_overrides_mail(cap: str) -> None:
+    got = _cmd(cap, "RecordMailReceived", {"person_id": "ann", "printed_code": "Um"})
+    assert got.status_code == 200, got.text
+    assert _cmd(cap, "RecordMailCounted", {"printed_code": "Um"}).status_code == 200
+    assert _cmd(cap, "RecordCheckIn", {"person_id": "ann"}).status_code == 200
+    issued = _cmd(cap, "RecordBallotIssued", {"person_id": "ann", "printed_code": "Up"})
+    assert issued.status_code == 200, issued.text
+    listed = httpx.get(f"{cap}/queries/AbsenteeReconciliation", timeout=5).json()["body"]
+    assert listed["@type"] == "ZTE.AbsenteeReconciliationList"
+    assert listed["reconciliations"][0]["mail_u"] == "Um"
+    _cmd(cap, "RecordCheckIn", {"person_id": "bob"})
+    _cmd(cap, "RecordBallotIssued", {"person_id": "bob", "printed_code": "Up2"})
+    late = _cmd(cap, "RecordMailReceived", {"person_id": "bob", "printed_code": "Um-late"})
+    assert late.status_code == 409
+    assert late.json()["code"] == "already_voted_in_person"
+    clone = _cmd(cap, "RecordMailReceived", {"person_id": "c", "printed_code": "Um"})
+    assert clone.status_code == 409
+    assert clone.json()["code"] == "duplicate_u"
+
+
 def test_door_logs(cap: str) -> None:
     assert _cmd(cap, "RecordCheckIn", {"person_id": "p1"}).status_code == 200
     issued = _cmd(cap, "RecordBallotIssued", {"person_id": "p1", "printed_code": "U-1"})

@@ -66,7 +66,7 @@ Do keep the parts that are actually inventory:
 | Spoiled / voided / fleeing | Government envelope; software records the event when they say so. Not auto-void. |
 | Provisional held | HAVA provisionals; counted only after eligibility. Separate from ordinary commitments. |
 | Unused returned | Physical count of leftover stock. |
-| Mail / UOCAVA / FWAB | Same buckets, later slice. Still not scanner contest totals. |
+| Mail / UOCAVA / FWAB | `RecordMailReceived` / `RecordMailCounted`. Join `person_id`. **In-person overrides mail.** Still not scanner contest totals. |
 | Lab poison (clone `U`, bad sig) | `ZTE.PoisonSheet` (`lab: true`). Detection on capture. Not inventory. |
 
 ## People identity (1 person = 1 successful vote)
@@ -83,7 +83,21 @@ unique_persons_checked_in
 
 **Logged nonvotes** (attributed facts, not a second vote): walk-away after check-in; spoil / void / fleeing with **no counted replacement**; HAVA provisional still held; rejected provisional. A spoil-then-replacement is still **one** successful vote; the voided sheet lives in the inventory identity, not as a second person.
 
-A stuffed extra sheet (`ZTE.DuplicateSheetEvent`) is a sheet remainder, not another person. Software does not auto-void the *race*. Government labels the *sheet*. Queries: `GET /queries/PrecinctClose`. Government commands `RecordCheckIn`, `RecordBallotIssued`, `RecordWalkaway`, `RecordSheetVoid` (reason spoil / void / fleeing), `RecordProvisionalHeld`. Software does not auto-void the race. `PeopleClose` / `SheetClose` in `services/capture/close.py`.
+A stuffed extra sheet (`ZTE.DuplicateSheetEvent`) is a sheet remainder, not another person. Software does not auto-void the *race*. Government labels the *sheet*. Queries: `GET /queries/PrecinctClose`, `GET /queries/AbsenteeReconciliation`. Government commands `RecordCheckIn`, `RecordBallotIssued`, `RecordWalkaway`, `RecordSheetVoid` (reason spoil / void / fleeing / absentee_superseded), `RecordProvisionalHeld`, `RecordMailReceived`, `RecordMailCounted`, `ReconcileAbsentee`. Software does not auto-void the race. `PeopleClose` / `SheetClose` in `services/capture/close.py`.
+
+## Absentee reconciliation (in-person overrides mail)
+
+Mail is a second **sheet** for the same **person**, not a second check-in and not a cloned `U`.
+
+| What showed up | Join | Fact |
+|---|---|---|
+| Same printed `U` committed twice | sheet | `DuplicateSheetEvent` — stuffing. First-`U` detection stays. |
+| Mail `U_m` counted, then door issues `U_p` | person | `ZTE.AbsenteeReconciliation` — in-person wins. Night totals get a public delta (`night_included`). |
+| Door `U_p` already issued, then mail arrives | person | `already_voted_in_person`. Reject mail. Not stuffing. |
+| Mail only | person | `U_m` is the successful vote |
+| Door only | person | `U_p` is the successful vote |
+
+`RecordMailReceived` does **not** 409 a later `RecordCheckIn`. Second **door** check-in still 409 `duplicate_checkin`. Issuing the precinct `U` appends reconciliation and voids `U_m` with `absentee_superseded`. HAVA provisionals stay eligibility-uncertain; this channel change is not `RecordProvisionalHeld`. Certification uses `successful_votes` after the delta, not the night tape.
 
 ## ZTE three-way close
 

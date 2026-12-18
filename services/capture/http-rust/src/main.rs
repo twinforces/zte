@@ -23,6 +23,8 @@ struct Store {
     walkaways: Vec<String>,
     voids: Vec<Value>,
     provisionals: Vec<String>,
+    mail_counted: Vec<String>,
+    reconciliations: Vec<Value>,
     unused: i64,
     published: HashSet<String>,
     published_sets: HashMap<String, Value>,
@@ -40,6 +42,83 @@ fn wire_fp(w: &Value) -> String {
         })
         .unwrap_or_default();
     format!("{bid}:{}", parts.join(","))
+}
+
+fn sheet_channel(row: &Value) -> String {
+    let ch = s(row.get("channel"));
+    if ch.is_empty() { "precinct".into() } else { ch }
+}
+
+fn live_precinct_u(g: &Store, pid: &str) -> String {
+    let void_u: HashSet<String> = g
+        .voids
+        .iter()
+        .map(|v| s(v.get("printed_code")))
+        .filter(|u| !u.is_empty())
+        .collect();
+    for row in &g.issued {
+        if s(row.get("person_id")) != pid || sheet_channel(row) != "precinct" {
+            continue;
+        }
+        let u = s(row.get("printed_code"));
+        if !u.is_empty() && !void_u.contains(&u) {
+            return u;
+        }
+    }
+    String::new()
+}
+
+fn find_issued(g: &Store, printed: &str) -> Option<Value> {
+    g.issued.iter().find(|r| s(r.get("printed_code")) == printed).cloned()
+}
+
+fn mail_in_count(g: &Store, printed: &str) -> bool {
+    if g.mail_counted.iter().any(|u| u == printed) {
+        return true;
+    }
+    g.commitments.iter().any(|c| {
+        let u = s(c.get("wire").and_then(|w| w.get("ballot_id")));
+        let u = if u.is_empty() { s(c.get("pair_id")) } else { u };
+        u == printed
+    })
+}
+
+fn reconcile_absentee(g: &mut Store, pid: &str, mail_u: &str, precinct_u: &str) -> Result<Value, (u16, &'static str, String)> {
+    let mail_row = find_issued(g, mail_u);
+    let prec_row = find_issued(g, precinct_u);
+    let Some(mail_row) = mail_row.filter(|r| sheet_channel(r) == "mail") else {
+        return Err((404, "unknown_mail", "RecordMailReceived first".into()));
+    };
+    if s(mail_row.get("person_id")) != pid {
+        return Err((409, "person_mismatch", "mail U is another person".into()));
+    }
+    let Some(prec_row) = prec_row.filter(|r| sheet_channel(r) == "precinct") else {
+        return Err((404, "unknown_precinct", "RecordBallotIssued first".into()));
+    };
+    if s(prec_row.get("person_id")) != pid {
+        return Err((409, "person_mismatch", "precinct U is another person".into()));
+    }
+    if mail_u == precinct_u {
+        return Err((409, "same_u", "mail and precinct U must differ".into()));
+    }
+    if let Some(ex) = g.reconciliations.iter().find(|r| {
+        s(r.get("person_id")) == pid && s(r.get("mail_u")) == mail_u && s(r.get("precinct_u")) == precinct_u
+    }) {
+        return Ok(ex.clone());
+    }
+    let rec = json!({
+        "@type":"ZTE.AbsenteeReconciliation","person_id":pid,
+        "mail_u":mail_u,"precinct_u":precinct_u,
+        "night_included":mail_in_count(g, mail_u),"superseded_at":utc_now()
+    });
+    g.reconciliations.push(rec.clone());
+    if !g.voids.iter().any(|v| s(v.get("printed_code")) == mail_u) {
+        g.voids.push(json!({
+            "@type":"ZTE.SheetVoid","printed_code":mail_u,
+            "reason":"absentee_superseded","voided_at":s(rec.get("superseded_at"))
+        }));
+    }
+    Ok(rec)
 }
 
 fn utc_now() -> String {
@@ -363,9 +442,75 @@ fn command(stream: &mut TcpStream, st: &Mutex<Store>, name: &str, body: &[u8]) {
                 err(stream, 409, "duplicate_u", "that U was already issued");
                 return;
             }
-            let rec = json!({"@type":"ZTE.BallotIssued","person_id":pid,"printed_code":printed,"issued_at":utc_now()});
+            let rec = json!({"@type":"ZTE.BallotIssued","person_id":pid,"printed_code":printed,"channel":"precinct","issued_at":utc_now()});
+            g.issued.push(rec.clone());
+            let mail_us: Vec<String> = g
+                .issued
+                .iter()
+                .filter(|row| s(row.get("person_id")) == pid && sheet_channel(row) == "mail")
+                .map(|row| s(row.get("printed_code")))
+                .filter(|u| !u.is_empty())
+                .collect();
+            for mail_u in mail_us {
+                let _ = reconcile_absentee(&mut g, &pid, &mail_u, &printed);
+            }
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":rec}), &[]);
+        }
+        "RecordMailReceived" => {
+            let pid = s(b.get("person_id"));
+            let printed = s(b.get("printed_code"));
+            if pid.trim().is_empty() || printed.trim().is_empty() {
+                err(stream, 400, "missing_field", "person_id and printed_code required");
+                return;
+            }
+            if !live_precinct_u(&g, &pid).is_empty() {
+                err(stream, 409, "already_voted_in_person", "in-person overrides mail");
+                return;
+            }
+            if g.issued.iter().any(|r| s(r.get("printed_code")) == printed) {
+                err(stream, 409, "duplicate_u", "that U was already issued");
+                return;
+            }
+            let rec = json!({"@type":"ZTE.BallotIssued","person_id":pid,"printed_code":printed,"channel":"mail","issued_at":utc_now()});
             g.issued.push(rec.clone());
             write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":rec}), &[]);
+        }
+        "RecordMailCounted" => {
+            let printed = s(b.get("printed_code"));
+            if printed.trim().is_empty() {
+                err(stream, 400, "missing_u", "body.printed_code required");
+                return;
+            }
+            let Some(row) = find_issued(&g, &printed).filter(|r| sheet_channel(r) == "mail") else {
+                err(stream, 404, "unknown_sheet", "RecordMailReceived first");
+                return;
+            };
+            let pid = s(row.get("person_id"));
+            if !live_precinct_u(&g, &pid).is_empty() {
+                err(stream, 409, "already_voted_in_person", "in-person overrides mail");
+                return;
+            }
+            if g.voids.iter().any(|v| s(v.get("printed_code")) == printed) {
+                err(stream, 409, "already_superseded", "mail U was superseded");
+                return;
+            }
+            if !g.mail_counted.iter().any(|u| u == &printed) {
+                g.mail_counted.push(printed.clone());
+            }
+            write_json(stream, 200, &json!({"accepted":true,"status":"accepted","printed_code":printed,"person_id":pid}), &[]);
+        }
+        "ReconcileAbsentee" => {
+            let pid = s(b.get("person_id"));
+            let mail_u = s(b.get("mail_u"));
+            let precinct_u = s(b.get("precinct_u"));
+            if pid.trim().is_empty() || mail_u.trim().is_empty() || precinct_u.trim().is_empty() {
+                err(stream, 400, "missing_field", "person_id, mail_u, and precinct_u required");
+                return;
+            }
+            match reconcile_absentee(&mut g, &pid, &mail_u, &precinct_u) {
+                Ok(rec) => write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":rec}), &[]),
+                Err((st, code, msg)) => err(stream, st, code, &msg),
+            }
         }
         "RecordWalkaway" => {
             let pid = s(b.get("person_id"));
@@ -389,8 +534,8 @@ fn command(stream: &mut TcpStream, st: &Mutex<Store>, name: &str, body: &[u8]) {
                 err(stream, 400, "missing_u", "body.printed_code required");
                 return;
             }
-            if !["spoil", "void", "fleeing"].contains(&reason.as_str()) {
-                err(stream, 400, "bad_reason", "reason is spoil, void, or fleeing");
+            if !["spoil", "void", "fleeing", "absentee_superseded"].contains(&reason.as_str()) {
+                err(stream, 400, "bad_reason", "reason is spoil, void, fleeing, or absentee_superseded");
                 return;
             }
             if !g.issued.iter().any(|r| s(r.get("printed_code")) == printed) {
@@ -601,6 +746,23 @@ fn query(stream: &mut TcpStream, st: &Mutex<Store>, name: &str, qs: &str) {
             &json!({"body":{"@type":"ZTE.ImageSet","commitments":g.commitments,"disagreements":g.disagreements,"stray_marks":g.strays,"duplicate_sheets":g.duplicates,"bad_signatures":g.bad_sigs,"substitutions":g.substitutions}}),
             &[("Cache-Control", "no-store".into())],
         ),
+        "AbsenteeReconciliation" => {
+            let id = q.get("id").cloned().unwrap_or_default();
+            if id.is_empty() {
+                write_json(
+                    stream,
+                    200,
+                    &json!({"body":{"@type":"ZTE.AbsenteeReconciliationList","reconciliations":g.reconciliations}}),
+                    &[("Cache-Control", "no-store".into())],
+                );
+            } else if let Some(rec) = g.reconciliations.iter().rev().find(|r| {
+                s(r.get("person_id")) == id || s(r.get("mail_u")) == id || s(r.get("precinct_u")) == id
+            }) {
+                write_json(stream, 200, &json!({"body": rec}), &[("Cache-Control", "no-store".into())]);
+            } else {
+                err(stream, 404, "unknown_reconciliation", &id);
+            }
+        }
         "PrecinctClose" => {
             write_json(
                 stream,
@@ -656,6 +818,8 @@ fn main() {
         walkaways: Vec::new(),
         voids: Vec::new(),
         provisionals: Vec::new(),
+        mail_counted: Vec::new(),
+        reconciliations: Vec::new(),
         unused: 0,
         published: HashSet::new(),
         published_sets: HashMap::new(),

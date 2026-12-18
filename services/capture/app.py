@@ -21,7 +21,7 @@ for p in (_HERE, _BALLOT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from close import VOID_REASONS, close_json, precinct_close
+from close import VOID_REASONS, close_json, live_precinct_u, precinct_close, sheet_channel
 from commitment_note import NoteFn, apply_note, from_env
 from publish import published_image_set, substitution_for
 _OBS = Path(__file__).resolve().parents[1] / "observability"
@@ -245,6 +245,8 @@ def create_app(
     app.state.walkaways: list[str] = []
     app.state.voids: list[dict] = []
     app.state.provisionals: list[str] = []
+    app.state.mail_counted: list[str] = []
+    app.state.reconciliations: list[dict] = []
     app.state.unused_stock: int = 0
     app.state.published_cleaned: set[str] = set()
     app.state.published_sets: dict[str, dict] = {}
@@ -308,6 +310,71 @@ def create_app(
         except KeyError:
             return _err("missing_object", sha, 404)
         return Response(content=data, media_type="image/png")
+
+    def _issued_row(printed: str) -> dict | None:
+        return next(
+            (row for row in app.state.issued if row.get("printed_code") == printed),
+            None,
+        )
+
+    def _committed_codes() -> list[str]:
+        codes = []
+        for c in app.state.commitments:
+            wire = c.get("wire") or {}
+            codes.append(wire.get("ballot_id") or c.get("pair_id"))
+        codes.extend(app.state.mail_counted)
+        return [str(u) for u in codes if u]
+
+    def _mail_in_count(printed: str) -> bool:
+        if printed in app.state.mail_counted:
+            return True
+        return printed in set(_committed_codes())
+
+    def _reconcile(pid: str, mail_u: str, precinct_u: str) -> dict | Any:
+        mail_row = _issued_row(mail_u)
+        prec_row = _issued_row(precinct_u)
+        if not mail_row or sheet_channel(mail_row) != "mail":
+            return _err("unknown_mail", "RecordMailReceived first", 404)
+        if str(mail_row.get("person_id") or "") != pid:
+            return _err("person_mismatch", "mail U is another person", 409)
+        if not prec_row or sheet_channel(prec_row) != "precinct":
+            return _err("unknown_precinct", "RecordBallotIssued first", 404)
+        if str(prec_row.get("person_id") or "") != pid:
+            return _err("person_mismatch", "precinct U is another person", 409)
+        if mail_u == precinct_u:
+            return _err("same_u", "mail and precinct U must differ", 409)
+        existing = next(
+            (
+                r
+                for r in app.state.reconciliations
+                if r.get("person_id") == pid
+                and r.get("mail_u") == mail_u
+                and r.get("precinct_u") == precinct_u
+            ),
+            None,
+        )
+        if existing:
+            return {"accepted": True, "status": "accepted", "body": existing}
+        night = _mail_in_count(mail_u)
+        rec = {
+            "@type": "ZTE.AbsenteeReconciliation",
+            "person_id": pid,
+            "mail_u": mail_u,
+            "precinct_u": precinct_u,
+            "night_included": night,
+            "superseded_at": utc_now(),
+        }
+        app.state.reconciliations.append(rec)
+        if not any(v.get("printed_code") == mail_u for v in app.state.voids):
+            app.state.voids.append(
+                {
+                    "@type": "ZTE.SheetVoid",
+                    "printed_code": mail_u,
+                    "reason": "absentee_superseded",
+                    "voided_at": rec["superseded_at"],
+                }
+            )
+        return {"accepted": True, "status": "accepted", "body": rec}
 
     @app.post("/commands/{name}")
     def post_command(name: str, payload: dict[str, Any]) -> Any:
@@ -569,10 +636,76 @@ def create_app(
                 "@type": "ZTE.BallotIssued",
                 "person_id": pid,
                 "printed_code": printed,
+                "channel": "precinct",
+                "issued_at": utc_now(),
+            }
+            app.state.issued.append(rec)
+            for row in list(app.state.issued):
+                if str(row.get("person_id") or "") != pid:
+                    continue
+                if sheet_channel(row) != "mail":
+                    continue
+                mail_u = str(row.get("printed_code") or "")
+                if mail_u:
+                    _reconcile(pid, mail_u, printed)
+            return {"accepted": True, "status": "accepted", "body": rec}
+        if name == "RecordMailReceived":
+            pid = (body.get("person_id") or "").strip()
+            printed = (body.get("printed_code") or "").strip()
+            if not pid or not printed:
+                return _err("missing_field", "person_id and printed_code required", 400)
+            if live_precinct_u(app.state.issued, app.state.voids, pid):
+                return _err(
+                    "already_voted_in_person",
+                    "in-person overrides mail",
+                    409,
+                )
+            if any(row["printed_code"] == printed for row in app.state.issued):
+                return _err("duplicate_u", "that U was already issued", 409)
+            rec = {
+                "@type": "ZTE.BallotIssued",
+                "person_id": pid,
+                "printed_code": printed,
+                "channel": "mail",
                 "issued_at": utc_now(),
             }
             app.state.issued.append(rec)
             return {"accepted": True, "status": "accepted", "body": rec}
+        if name == "RecordMailCounted":
+            printed = (body.get("printed_code") or "").strip()
+            if not printed:
+                return _err("missing_u", "body.printed_code required", 400)
+            row = _issued_row(printed)
+            if not row or sheet_channel(row) != "mail":
+                return _err("unknown_sheet", "RecordMailReceived first", 404)
+            pid = str(row.get("person_id") or "")
+            if live_precinct_u(app.state.issued, app.state.voids, pid):
+                return _err(
+                    "already_voted_in_person",
+                    "in-person overrides mail",
+                    409,
+                )
+            if any(v.get("printed_code") == printed for v in app.state.voids):
+                return _err("already_superseded", "mail U was superseded", 409)
+            if printed not in app.state.mail_counted:
+                app.state.mail_counted.append(printed)
+            return {
+                "accepted": True,
+                "status": "accepted",
+                "printed_code": printed,
+                "person_id": pid,
+            }
+        if name == "ReconcileAbsentee":
+            pid = (body.get("person_id") or "").strip()
+            mail_u = (body.get("mail_u") or "").strip()
+            precinct_u = (body.get("precinct_u") or "").strip()
+            if not pid or not mail_u or not precinct_u:
+                return _err(
+                    "missing_field",
+                    "person_id, mail_u, and precinct_u required",
+                    400,
+                )
+            return _reconcile(pid, mail_u, precinct_u)
         if name == "RecordWalkaway":
             pid = (body.get("person_id") or "").strip()
             if not pid:
@@ -729,21 +862,40 @@ def create_app(
                 }
             }
         if name == "PrecinctClose":
-            codes = []
-            for c in app.state.commitments:
-                wire = c.get("wire") or {}
-                codes.append(wire.get("ballot_id") or c.get("pair_id"))
             people, sheets = precinct_close(
                 check_ins=list(app.state.check_ins),
                 issued=list(app.state.issued),
                 walkaways=list(app.state.walkaways),
                 voids=list(app.state.voids),
                 provisionals=list(app.state.provisionals),
-                committed_codes=codes,
+                committed_codes=_committed_codes(),
                 stuffing_extra=len(app.state.duplicates),
                 unused=app.state.unused_stock,
             )
             return {"body": close_json(people, sheets)}
+        if name == "AbsenteeReconciliation":
+            key = (id or "").strip()
+            rows = list(app.state.reconciliations)
+            if not key:
+                return {
+                    "body": {
+                        "@type": "ZTE.AbsenteeReconciliationList",
+                        "reconciliations": rows,
+                    }
+                }
+            rec = next(
+                (
+                    r
+                    for r in reversed(rows)
+                    if r.get("person_id") == key
+                    or r.get("mail_u") == key
+                    or r.get("precinct_u") == key
+                ),
+                None,
+            )
+            if rec is None:
+                return _err("unknown_reconciliation", key, 404)
+            return {"body": rec}
         if name == "ImageSubstitution":
             key = (id or "").strip()
             rows = list(app.state.substitutions)

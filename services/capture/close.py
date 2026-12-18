@@ -1,8 +1,9 @@
 """People vs sheets at precinct close.
 
-One person is one successful counted vote. Spoils, voids, walk-aways, and
-held provisionals are attributed logs. They are not a second vote. Scanner
-contest totals are not in either identity.
+One person is one successful counted vote. Spoils, voids, walk-aways,
+held provisionals, and absentee supersedes are attributed logs. They are
+not a second vote. Scanner contest totals are not in either identity.
+Mail and door join on person_id. Same printed U twice is stuffing.
 """
 
 from __future__ import annotations
@@ -16,6 +17,8 @@ class PeopleClose:
 
     A spoil-then-replacement is one successful vote plus a voided *sheet*.
     The person sits in ``successful_votes``, not in ``void_unreplaced``.
+    ``checked_in`` is the people universe: door check-ins plus persons
+    whose mail sheet was counted (or superseded after a night count).
     """
 
     checked_in: int
@@ -35,7 +38,26 @@ class PeopleClose:
         return self.remainder() == 0
 
 
-VOID_REASONS = frozenset({"spoil", "void", "fleeing"})
+VOID_REASONS = frozenset({"spoil", "void", "fleeing", "absentee_superseded"})
+
+
+def sheet_channel(row: dict) -> str:
+    ch = str(row.get("channel") or "precinct").strip()
+    return ch if ch else "precinct"
+
+
+def live_precinct_u(issued: list[dict], voids: list[dict], person_id: str) -> str | None:
+    void_u = {str(v.get("printed_code") or "") for v in voids}
+    void_u.discard("")
+    for row in issued:
+        if str(row.get("person_id") or "") != person_id:
+            continue
+        if sheet_channel(row) != "precinct":
+            continue
+        u = str(row.get("printed_code") or "")
+        if u and u not in void_u:
+            return u
+    return None
 
 
 @dataclass(frozen=True)
@@ -48,6 +70,7 @@ class SheetClose:
     provisional_held: int
     unused: int
     stuffing_extra: int = 0
+    mail_outstanding: int = 0
 
     def remainder(self) -> int:
         accounted = (
@@ -55,6 +78,7 @@ class SheetClose:
             + self.spoiled_or_voided
             + self.provisional_held
             + self.unused
+            + self.mail_outstanding
             - self.stuffing_extra
         )
         return self.supplied - accounted
@@ -78,8 +102,8 @@ def precinct_close(
 
     Government labels voids. Software does not auto-void the race.
     A spoil-then-replacement is one successful vote if the new ``U`` committed.
+    In-person ``U`` supersedes a counted mail ``U`` for the same person.
     """
-    checked = list(dict.fromkeys(check_ins))
     void_u = {str(v.get("printed_code") or "") for v in voids}
     void_u.discard("")
     committed = [str(u) for u in committed_codes if u]
@@ -95,6 +119,18 @@ def precinct_close(
         pid = person_for_u.get(u)
         if pid:
             successful.add(pid)
+    mail_people = []
+    mail_outstanding_u = []
+    for row in issued:
+        if str(row.get("channel") or "precinct") != "mail":
+            continue
+        pid = str(row.get("person_id") or "")
+        u = str(row.get("printed_code") or "")
+        if pid and (pid in successful or u in unique_committed or u in void_u):
+            mail_people.append(pid)
+        elif u and u not in void_u:
+            mail_outstanding_u.append(u)
+    checked = list(dict.fromkeys(list(check_ins) + mail_people))
     remaining = [p for p in checked if p not in successful]
     prov = {str(p) for p in provisionals}
     void_persons: set[str] = set()
@@ -118,11 +154,12 @@ def precinct_close(
     )
     sheets = SheetClose(
         supplied=len(issued),
-        cast_counted=len(unique_committed),
+        cast_counted=len(counted_u),
         spoiled_or_voided=len(void_u),
         provisional_held=len(prov),
         unused=unused,
         stuffing_extra=stuffing_extra,
+        mail_outstanding=len(list(dict.fromkeys(mail_outstanding_u))),
     )
     return people, sheets
 
@@ -146,6 +183,7 @@ def close_json(people: PeopleClose, sheets: SheetClose) -> dict:
             "spoiled_or_voided": sheets.spoiled_or_voided,
             "provisional_held": sheets.provisional_held,
             "unused": sheets.unused,
+            "mail_outstanding": sheets.mail_outstanding,
             "stuffing_extra": sheets.stuffing_extra,
             "remainder": sheets.remainder(),
             "balanced": sheets.balanced(),

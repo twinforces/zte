@@ -250,8 +250,82 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 				return
 			}
 		}
-		rec := map[string]any{"@type": "ZTE.BallotIssued", "person_id": pid, "printed_code": printed, "issued_at": utcNow()}
+		rec := map[string]any{"@type": "ZTE.BallotIssued", "person_id": pid, "printed_code": printed, "channel": "precinct", "issued_at": utcNow()}
 		s.st.issued = append(s.st.issued, rec)
+		for _, row := range s.st.issued {
+			if str(row["person_id"]) == pid && sheetChannel(row) == "mail" {
+				if mailU := str(row["printed_code"]); mailU != "" {
+					_, _, _, _ = reconcileAbsentee(s.st, pid, mailU, printed)
+				}
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "body": rec})
+	case "RecordMailReceived":
+		pid := strings.TrimSpace(str(body["person_id"]))
+		printed := strings.TrimSpace(str(body["printed_code"]))
+		if pid == "" || printed == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "person_id and printed_code required")
+			return
+		}
+		if livePrecinctU(s.st, pid) != "" {
+			errJSON(w, http.StatusConflict, "already_voted_in_person", "in-person overrides mail")
+			return
+		}
+		for _, row := range s.st.issued {
+			if str(row["printed_code"]) == printed {
+				errJSON(w, http.StatusConflict, "duplicate_u", "that U was already issued")
+				return
+			}
+		}
+		rec := map[string]any{"@type": "ZTE.BallotIssued", "person_id": pid, "printed_code": printed, "channel": "mail", "issued_at": utcNow()}
+		s.st.issued = append(s.st.issued, rec)
+		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "body": rec})
+	case "RecordMailCounted":
+		printed := strings.TrimSpace(str(body["printed_code"]))
+		if printed == "" {
+			errJSON(w, http.StatusBadRequest, "missing_u", "body.printed_code required")
+			return
+		}
+		row := issuedRow(s.st, printed)
+		if row == nil || sheetChannel(row) != "mail" {
+			errJSON(w, http.StatusNotFound, "unknown_sheet", "RecordMailReceived first")
+			return
+		}
+		pid := str(row["person_id"])
+		if livePrecinctU(s.st, pid) != "" {
+			errJSON(w, http.StatusConflict, "already_voted_in_person", "in-person overrides mail")
+			return
+		}
+		for _, v := range s.st.voids {
+			if str(v["printed_code"]) == printed {
+				errJSON(w, http.StatusConflict, "already_superseded", "mail U was superseded")
+				return
+			}
+		}
+		found := false
+		for _, u := range s.st.mailCounted {
+			if u == printed {
+				found = true
+				break
+			}
+		}
+		if !found {
+			s.st.mailCounted = append(s.st.mailCounted, printed)
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "printed_code": printed, "person_id": pid})
+	case "ReconcileAbsentee":
+		pid := strings.TrimSpace(str(body["person_id"]))
+		mailU := strings.TrimSpace(str(body["mail_u"]))
+		precinctU := strings.TrimSpace(str(body["precinct_u"]))
+		if pid == "" || mailU == "" || precinctU == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "person_id, mail_u, and precinct_u required")
+			return
+		}
+		rec, code, msg, status := reconcileAbsentee(s.st, pid, mailU, precinctU)
+		if code != "" {
+			errJSON(w, status, code, msg)
+			return
+		}
 		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "body": rec})
 	case "RecordWalkaway":
 		pid := strings.TrimSpace(str(body["person_id"]))
@@ -274,8 +348,8 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 			errJSON(w, http.StatusBadRequest, "missing_u", "body.printed_code required")
 			return
 		}
-		if reason != "spoil" && reason != "void" && reason != "fleeing" {
-			errJSON(w, http.StatusBadRequest, "bad_reason", "reason is spoil, void, or fleeing")
+		if reason != "spoil" && reason != "void" && reason != "fleeing" && reason != "absentee_superseded" {
+			errJSON(w, http.StatusBadRequest, "bad_reason", "reason is spoil, void, fleeing, or absentee_superseded")
 			return
 		}
 		found := false
@@ -453,6 +527,22 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 		}})
 	case "PrecinctClose":
 		writeJSON(w, http.StatusOK, map[string]any{"body": precinctCloseJSON(s.st)})
+	case "AbsenteeReconciliation":
+		id := strings.TrimSpace(r.URL.Query().Get("id"))
+		if id == "" {
+			writeJSON(w, http.StatusOK, map[string]any{
+				"body": map[string]any{"@type": "ZTE.AbsenteeReconciliationList", "reconciliations": s.st.reconciliations},
+			})
+			return
+		}
+		for i := len(s.st.reconciliations) - 1; i >= 0; i-- {
+			r0 := s.st.reconciliations[i]
+			if str(r0["person_id"]) == id || str(r0["mail_u"]) == id || str(r0["precinct_u"]) == id {
+				writeJSON(w, http.StatusOK, map[string]any{"body": r0})
+				return
+			}
+		}
+		errJSON(w, http.StatusNotFound, "unknown_reconciliation", id)
 	case "PublishedImageSet":
 		id := strings.TrimSpace(r.URL.Query().Get("id"))
 		if id == "" {
