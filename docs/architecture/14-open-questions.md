@@ -66,10 +66,10 @@ Vote-for-1 **tie epsilon is locked:** `0.5 * mark_fill_threshold` ([21](21-gover
 - **Synthetics / extra observer bodies:** leftover ORIGIN-PROMPT nouns. Synthetics = fake data in tests. Observer bodies = extra schema beyond `SubmitObserverReport`. Not table stake.
 - **Attack catalog:** known scenarios live in [RED_TEAM.md](../RED_TEAM.md). That is not a per-service fault-injection product.
 - **Assisted marking:** already law and gist. Do not invent. [10](10-audit-ops.md).
+- **Kubernetes:** not a technical veto except it is slow. Docker on a laptop is memory thrash, so the lab is native (Compose optional). k8s is not on the precinct box and not v1. A funded observer/bulletin cloud may use it. Not a clerk control plane. [CHOICES](CHOICES.md).
 
 ## Explicitly out of scope for coding
 
-- Kubernetes.
 - XML interchange. Prefer pretty flow-style YAML on disk; compact JSON on the required CQRS binding.
 - Scanner-side contest totals.
 - Direct electronic voting as ground truth (violates paper-as-truth).

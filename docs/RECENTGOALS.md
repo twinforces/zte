@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Kubernetes is slow, not heresy (active)
+
+**What:** Native laptop first. Compose optional. k8s later for cloud observers if we want it.
+
+**Why:** Docker Desktop thrashes memory. k8s is slow to operate, not technically refused.
+
+**How:** [CHOICES.md](architecture/CHOICES.md).
+
+**Hash:** pending
+
 ## Native GitHub Actions harness (active)
 
 **What:** `ubuntu-latest` builds C++/Go/Rust and runs `zte-ssl-platform`. Language checkmark tables on the README.

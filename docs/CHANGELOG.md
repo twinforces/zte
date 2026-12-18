@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Kubernetes is slow, not heresy
+
+**What:** Record that Docker-on-laptop RAM, not a crypto ban, is why the lab is native. Kubernetes is not v1 and not a precinct control plane.
+
+**Why:** “No Kubernetes” next to XML and DRE overstated the objection.
+
+**How:** [CHOICES.md](architecture/CHOICES.md); [14](architecture/14-open-questions.md); [compose README](../infra/compose/README.md).
+
+**Hash:** pending
+
 ## 2026-12-17 — Native GitHub Actions harness
 
 **What:** CI installs Go 1.23, Rust 1.84, and g++ and runs pytest so occupancy, CQRS HTTP, and `zte-ssl-platform` build. Toolchain skips fail the job. README language tables.

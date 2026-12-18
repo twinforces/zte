@@ -31,7 +31,7 @@ Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_par
 - License: MIT.
 - Endorsement: 3-of-5; withholding is an attack. Canaries: precinct hourly envelope; page-id after commit.
 - File identity: [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of bytes.
-- Containers: Docker Compose + plain Dockerfiles. No Kubernetes.
+- Laptop: native binaries. Compose is optional (Docker is RAM-heavy on a laptop). Kubernetes is not a technical ban; it is slow and not on the precinct box.
 - CI: GitHub Actions (`ubuntu-latest` builds C++/Go/Rust and runs `zte-ssl-platform`; live Fabric still skips). Logging: GELF to Graylog. Metrics: Micrometer/Dropwizard-style. Tracing: OpenTelemetry to Grafana Tempo.
 - Time: UTC everywhere, [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) / [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339.html) on the wire.
 - Official auth: [FIPS 201-3 PIV](https://doi.org/10.6028/NIST.FIPS.201-3) (YubiKey/CAC unlocks the key).

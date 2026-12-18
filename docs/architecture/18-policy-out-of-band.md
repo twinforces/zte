@@ -14,7 +14,6 @@ Documented here so Implementers do not "help" by adding decoy features or GDPR-s
 
 ## Out of coding scope (v0 and likely forever)
 
-- Kubernetes.
 - XML on the wire or as interchange. On disk: **YAML forests** with aliases as relationships. See [20-yaml.md](20-yaml.md). CQRS remains REST + JSON.
 - Direct-record electronic voting as ground truth. It violates paper-as-truth.
 - Ordinary hard-delete APIs.

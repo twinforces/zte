@@ -91,7 +91,8 @@ If this list and a later commit disagree, the later architecture note plus git h
 | Choice | Why | Refused | Note |
 |---|---|---|---|
 | **MIT** | Public review of an election system should not trip on a copyleft maze. | Proprietary; delayed license | README |
-| Docker Compose + plain Dockerfiles | Precinct laptop and developer harness. | Kubernetes in v1 | compose |
+| Native binaries on the laptop; Compose optional | Docker Desktop on a laptop is memory thrash. Doctor/bootstrap, Fabric native, Grafana native. Compose is an extra sink stack for machines that can spare RAM. | Requiring Docker to run CQRS or look at a dashboard | [compose](../../infra/compose/), [grafana native](../../infra/grafana/native/), [ops/bootstrap.md](../ops/bootstrap.md) |
+| Kubernetes not on the precinct laptop | No technical veto of k8s except it is slow to operate. Fine later for a funded observer/bulletin cloud. Not a control plane over clerks. Not v1 product. | Treating “no Kubernetes” as a crypto invariant; k8s as election-night ink | CHOICES; [14](14-open-questions.md) |
 | GitHub Actions | Public CI on the public repo. | Private-only contract checks | `.github/workflows` |
 | GELF → Graylog; Micrometer/Dropwizard-style metrics; OTel → Grafana Tempo | Every CQRS and driver boundary is observable. Port is `ObservabilityDriver`. Default sink is **Null** (nowhere). Grafana may be **native** or Compose. Command×PIV `by_actor` is the hostname exception. Tattle after the chart. | Logs as the only audit; importing Grafana/OTLP from handlers; Docker required for a dashboard; voter ids as tags | [12](12-observability.md), [30](30-ledger-audit.md), [ObservabilityDriver](../contracts/drivers/ObservabilityDriver.md) |
 | Command journal vs store auditor (Go) | World state is a cache. Uncommanded keys are DETECTED. One verifier language. | Treating CouchDB as the roll; three CRLs | [30](30-ledger-audit.md), [ops](../ops/ledger-audit.md) |
@@ -100,7 +101,6 @@ If this list and a later commit disagree, the later architecture note plus git h
 
 ## Explicitly not in the product
 
-- Kubernetes.
 - XML on the CQRS wire (NIST XSD is not an endpoint).
 - Scanner-side contest totals.
 - DRE as ground truth.
