@@ -8,7 +8,7 @@
 
 **How:** [CHOICES.md](architecture/CHOICES.md).
 
-**Hash:** 
+**Hash:** `67bdfa1a4f0229e8fa5e9c454187022ffffd0538` 
 
 ## Native GitHub Actions harness (active)
 
