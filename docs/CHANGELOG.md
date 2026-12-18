@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Scale iOS stills to phone width
+
+**What:** Gallery and implementation HTML show Simulator captures at 17.5rem, not full column width.
+
+**Why:** Retina iPhone rasters looked like desktop screenshots when `img { width: 100% }`.
+
+**How:** `.phone` / `.phones` on `docs/demo/index.html` and `implementation.html`. Same PNG files.
+
+**Hash:** pending
+
 ## 2026-12-18 — Complete Swagger on the demo site
 
 **What:** GitHub Pages ships the full Swagger UI for `zte-cqrs.yaml` (every command, query, preview PNG/PDF, YAML export, schemas), plus Redoc and the YAML file.

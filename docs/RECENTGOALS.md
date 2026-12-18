@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Scale iOS stills to phone width (active)
+
+**What:** Display Simulator captures at phone width on the demo pages.
+
+**Why:** Retina PNGs filled the gallery column.
+
+**How:** `.phone` on iOS figures in [index.html](demo/index.html) and [implementation.html](demo/implementation.html).
+
+**Hash:** pending
+
 ## Complete Swagger on the demo site (active)
 
 **What:** Publish the full CQRS Swagger UI on GitHub Pages, not a cropped still.

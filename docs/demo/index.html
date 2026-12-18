@@ -50,6 +50,21 @@
       }
       figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 0.6rem; }
       .sheet { max-width: 28rem; margin-inline: auto; }
+      .phone {
+        max-width: 17.5rem;
+        margin-inline: auto;
+      }
+      .phones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        justify-content: center;
+        align-items: flex-start;
+      }
+      .phones > figure {
+        flex: 0 1 17.5rem;
+        margin: 1rem 0 0;
+      }
       nav { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin-top: 1rem; }
       code { font-size: 0.85em; }
     </style>
@@ -100,21 +115,23 @@
           Native SwiftUI. Same ACK copy as the web ViewModel. Frozen CQRS fixtures.
           Recapture: <code>./scripts/ios_screenshots.sh</code>. Not TestFlight.
         </p>
-        <figure>
-          <img src="shots/ios-public-board.png" alt="iPhone Simulator public board" />
-          <figcaption>Public board on iPhone Simulator. Counts and frequencies only.</figcaption>
-        </figure>
-        <figure>
-          <img src="shots/ios-ack.png" alt="iPhone Simulator ACK: You voted. We got it." />
-          <figcaption>“You voted. We got it.” Timestamp only.</figcaption>
-        </figure>
-        <figure>
-          <img src="shots/ios-canary.png" alt="iPhone Simulator canary view with recorded occupancy" />
-          <figcaption>
-            “Greetings Patriot, thank you for volunteering to vote in public. Here is your ballot.”
-            Marked sheet plus occupancy: Mayor Ada Lovelace, parks Yes.
-          </figcaption>
-        </figure>
+        <div class="phones">
+          <figure class="phone">
+            <img src="shots/ios-public-board.png" alt="iPhone Simulator public board" />
+            <figcaption>Public board on iPhone Simulator. Counts and frequencies only.</figcaption>
+          </figure>
+          <figure class="phone">
+            <img src="shots/ios-ack.png" alt="iPhone Simulator ACK: You voted. We got it." />
+            <figcaption>“You voted. We got it.” Timestamp only.</figcaption>
+          </figure>
+          <figure class="phone">
+            <img src="shots/ios-canary.png" alt="iPhone Simulator canary view with recorded occupancy" />
+            <figcaption>
+              “Greetings Patriot, thank you for volunteering to vote in public. Here is your ballot.”
+              Marked sheet plus occupancy: Mayor Ada Lovelace, parks Yes.
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
       <section id="ack">
