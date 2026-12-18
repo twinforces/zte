@@ -8,7 +8,7 @@
 
 **How:** [implementation.html](demo/implementation.html).
 
-**Hash:** pending
+**Hash:** `919334a8ec64c8fe19aa66bec2d1018c90998aa1`
 
 ## Implementation gallery language tables (active)
 

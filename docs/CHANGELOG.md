@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [implementation.html](demo/implementation.html) `#not-yet`; [grok-me-implementation.md](demo/grok-me-implementation.md).
 
-**Hash:** pending
+**Hash:** `919334a8ec64c8fe19aa66bec2d1018c90998aa1`
 
 ## 2026-12-17 — Implementation gallery: language tables and latest stills
 
