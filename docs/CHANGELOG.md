@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Recapture clerk desk stills
+
+**What:** Gallery stills for `/official` hub, register, create, and ballotdesign. No `?lab=1`.
+
+**Why:** Kitchen-sink screenshots no longer match the desks.
+
+**How:** [docs/demo/shots](demo/shots/); [index.html](demo/index.html).
+
+**Hash:** pending
+
 ## 2026-12-17 — Rough clerk desks under /official
 
 **What:** `/official` is a hub. `/official/register`, `/official/create`, `/official/ballotdesign` split the kitchen-sink console. Correction proposes removal plus a new registration.

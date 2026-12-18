@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Recapture clerk desk stills (active)
+
+**What:** Hub, register, create, and design stills without lab chrome.
+
+**Why:** Gallery was the old one-page console.
+
+**How:** [docs/demo/shots](demo/shots/).
+
+**Hash:** pending
+
 ## Rough clerk desks (active)
 
 **What:** `/official` hub plus register, create, and ballotdesign desks. Correction is remove-plus-add.
