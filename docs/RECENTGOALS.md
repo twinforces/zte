@@ -8,7 +8,7 @@
 
 **How:** `harness` job; `ZTE_CI_REQUIRE_NATIVE=1`; [github-actions README](../infra/github-actions/README.md).
 
-**Hash:** pending
+**Hash:** `814dede8c72b969fd8c9809c38e71c7430ac2532`
 
 ## Linux doctor, g++, Fabric tarballs (active)
 

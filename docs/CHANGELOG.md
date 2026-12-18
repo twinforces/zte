@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `.github/workflows/contracts.yml` `harness` job; `ZTE_CI_REQUIRE_NATIVE`; C++ tests accept `g++`; [README](../README.md) tables.
 
-**Hash:** pending
+**Hash:** `814dede8c72b969fd8c9809c38e71c7430ac2532`
 
 ## 2026-12-17 — Linux doctor, g++, Fabric tarballs
 
