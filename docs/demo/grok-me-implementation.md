@@ -59,7 +59,7 @@ Cool because the parts are ordinary: letter paper, a printer, scanners that alre
 
 ### Time (no check)
 
-- Clerk desks roughed at `/official/register`, `/official/create`, `/official/ballotdesign`. Correction is remove-plus-add.
+- Clerk desks: VRI on `/official/register`, ERR on `/official/create`, Ballot Definition format on `/official/ballotdesign`. Correction is remove-plus-add.
 - Public board: screenshots we have, or grok.me. HTTPS on a name we already own.
 - Point live services at OpenSearch / Grafana / Graylog once a sink box exists.
 - Kotlin, ship iOS, real writer keys, mail later.

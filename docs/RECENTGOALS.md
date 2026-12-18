@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Clerk desks cover NIST CDF fields (active)
+
+**What:** Register is VRI, Create is ERR contest fields, Design is BallotFormat.
+
+**Why:** NIST is the schema; the glass was a three-field stub.
+
+**How:** `clients/web/src/vriForm.js` and official desks; registration store keeps the document.
+
+**Hash:** pending
+
 ## Seven AWS plus seven Linux PCs (active)
 
 **What:** Collected AWS bill for seven instances. Seven Linux PCs as the metal match.

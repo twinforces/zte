@@ -873,13 +873,16 @@
     },
     "ZTE.RegisterVoter": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": ["@type", "given_name", "family_name", "precinct_id"],
       "properties": {
         "@type": { "const": "ZTE.RegisterVoter" },
         "given_name": { "type": "string", "minLength": 1 },
         "family_name": { "type": "string", "minLength": 1 },
-        "precinct_id": { "type": "string", "minLength": 1 }
+        "precinct_id": { "type": "string", "minLength": 1 },
+        "Voter": { "type": "object" },
+        "VoterStatus": { "type": "string" },
+        "HavaIdRequired": { "type": "boolean" }
       }
     },
     "ZTE.PendingProposal": {

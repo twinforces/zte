@@ -17,6 +17,7 @@ struct Voter {
     precinct: String,
     valid: bool,
     created_at: String,
+    extra: Map<String, Value>,
 }
 
 struct Proposal {
@@ -434,6 +435,7 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                         precinct: s(body.get("precinct_id")),
                         valid: true,
                         created_at: now,
+                        extra: body.clone(),
                     },
                 );
                 out["voter_id"] = json!(vid);
@@ -459,6 +461,7 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
             l.frozen = l.voters.iter().map(|(k, v)| (k.clone(), Voter {
                 id: v.id.clone(), given: v.given.clone(), family: v.family.clone(),
                 precinct: v.precinct.clone(), valid: v.valid, created_at: v.created_at.clone(),
+                extra: v.extra.clone(),
             })).collect();
             let out = json!({"accepted":true,"ledger_tx_id":uuidv7()});
             if !idem.is_empty() {
@@ -810,10 +813,22 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 err(stream, 404, "not_found", "no such voter");
                 return;
             };
+            let mut rec = json!({
+                "@type":"ZTE.OfficialVoterRecord","id":v.id,"given_name":v.given,
+                "family_name":v.family,"precinct_id":v.precinct,"valid":v.valid,
+                "created_at":v.created_at
+            });
+            if let Some(obj) = rec.as_object_mut() {
+                for (k, val) in &v.extra {
+                    if k != "@type" {
+                        obj.entry(k.clone()).or_insert(val.clone());
+                    }
+                }
+            }
             write_json(
                 stream,
                 200,
-                &json!({"as_of":as_of,"body":{"@type":"ZTE.OfficialVoterRecord","id":v.id,"given_name":v.given,"family_name":v.family,"precinct_id":v.precinct,"valid":v.valid,"created_at":v.created_at}}),
+                &json!({"as_of":as_of,"body":rec}),
                 &[("Cache-Control", "no-store")],
             );
         }

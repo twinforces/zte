@@ -1,0 +1,66 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import {
+  CLASSIFICATION_TYPES,
+  VOTER_ID_TYPES,
+  emptyVriForm,
+  formFromRecord,
+  registerBody,
+} from "./vriForm.js";
+
+describe("registerBody", () => {
+  it("keeps ZTE required names and precinct", () => {
+    const form = emptyVriForm();
+    form.given = "Ada";
+    form.family = "Lovelace";
+    form.precinct = "p1";
+    const body = registerBody(form);
+    assert.equal(body["@type"], "ZTE.RegisterVoter");
+    assert.equal(body.given_name, "Ada");
+    assert.equal(body.family_name, "Lovelace");
+    assert.equal(body.precinct_id, "p1");
+    assert.equal(body.Voter.Name.FirstName, "Ada");
+    assert.equal(body.Voter.Name.LastName, "Lovelace");
+  });
+
+  it("round-trips VRI person, address, ids, and classifications", () => {
+    const form = emptyVriForm();
+    form.given = "Hedy";
+    form.family = "Lamarr";
+    form.middle = "Eva";
+    form.suffix = "Jr";
+    form.streetNumber = "10";
+    form.streetName = "Main St";
+    form.city = "Juneau";
+    form.state = "AK";
+    form.zip = "99801";
+    form.email = "hedy@example.test";
+    form.dob = "1914-11-09";
+    form.party = "independent";
+    form.havaIdRequired = true;
+    form.district = "Juneau";
+    form.ids = [{ type: "drivers-license", value: "AK-1", attestNoSuchId: false }];
+    form.classifications["united-states-citizen"] = "yes";
+    form.classifications["felon"] = "no";
+    form.ballotRequest = "permanent";
+    form.helperType = "assistant";
+    form.helperName = "George Antheil";
+    const body = registerBody(form);
+    assert.equal(body.Voter.ResidenceAddress.CompleteStreetName, "Main St");
+    assert.equal(body.Voter.DateOfBirth, "1914-11-09");
+    assert.equal(body.Voter.VoterId[0].Type, "drivers-license");
+    assert.equal(body.HavaIdRequired, true);
+    assert.equal(body.BallotRequest["@type"], "VRI.PermanentBallotRequest");
+    const back = formFromRecord({ ...body, given_name: "Hedy", family_name: "Lamarr", precinct_id: "p1" });
+    assert.equal(back.city, "Juneau");
+    assert.equal(back.email, "hedy@example.test");
+    assert.equal(back.classifications["united-states-citizen"], "yes");
+    assert.equal(back.helperName, "George Antheil");
+    assert.equal(back.ids[0].value, "AK-1");
+  });
+
+  it("covers NIST classification and id type lists", () => {
+    assert.ok(CLASSIFICATION_TYPES.includes("citizen-abroad-never-resided"));
+    assert.ok(VOTER_ID_TYPES.includes("ssn4"));
+  });
+});

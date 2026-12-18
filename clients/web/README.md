@@ -13,7 +13,7 @@ uvicorn app:app --app-dir services/registration
 cd clients/web && npm install && npm run dev
 ```
 
-`/official` is the clerk hub. `/official/register` is the roll desk (3-of-5 add/remove/cutoff/lookup/mirror; correction is a new line plus removal, not `UpdateVoter`). `/official/create` is contests, options, and precinct styles. `/official/ballotdesign` is the 300 dpi face (`GET /preview/ballot.png`), symbols, publish, and issue. YAML forest downloads from `/export/ballot-definition.yaml`. `/docs` proxies to FastAPI Swagger built from `zte-cqrs.yaml`. Vite proxies `/preview` and `/export` to the registration service.
+`/official` is the clerk hub. `/official/register` is the VRI roll desk (name, address, ids, classifications, request; 3-of-5 add/remove/cutoff/lookup/mirror; correction is a new line plus removal, not `UpdateVoter`). `/official/create` is ERR contests (vote variation, votes allowed, district), options, and precinct styles. `/official/ballotdesign` is BallotFormat plus the 300 dpi face (`GET /preview/ballot.png`), symbols, publish, and issue. YAML forest downloads from `/export/ballot-definition.yaml`. `/docs` proxies to FastAPI Swagger built from `zte-cqrs.yaml`. Vite proxies `/preview` and `/export` to the registration service.
 
 `npm test` runs the ViewModel node tests. Python harness also covers the same vectors.
 

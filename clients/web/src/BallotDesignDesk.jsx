@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { labChrome, labSuffix } from "./labChrome.js";
 import { getQuery, postCommand } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
+import { CAPTURE_METHODS, MEASUREMENT_UNITS, ORIENTATIONS } from "./vriForm.js";
 
 export default function BallotDesignDesk({ actor, setActor, log, note }) {
   const [preview, setPreview] = useState(null);
@@ -10,6 +11,13 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
   const [printCode, setPrintCode] = useState("U-PREVIEW");
   const [publishedId, setPublishedId] = useState("");
   const [contests, setContests] = useState([]);
+  const [shortEdge, setShortEdge] = useState(8.5);
+  const [longEdge, setLongEdge] = useState(11);
+  const [unit, setUnit] = useState("in");
+  const [orientation, setOrientation] = useState("portrait");
+  const [captureMethod, setCaptureMethod] = useState("omr");
+  const [manufacturer, setManufacturer] = useState("");
+  const [application, setApplication] = useState("ZTE");
 
   const refreshContests = useCallback(async () => {
     try {
@@ -88,6 +96,16 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
     try {
       const r = await postCommand("PublishBallotDefinition", actor, {
         precinct_id: ballotPrecinct,
+        BallotFormat: {
+          "@type": "BallotDefinition.BallotFormat",
+          ShortEdge: Number(shortEdge),
+          LongEdge: Number(longEdge),
+          MeasurementUnit: unit,
+          Orientation: orientation,
+          SelectionCaptureMethod: captureMethod,
+          Manufacturer: manufacturer || undefined,
+          Application: application || undefined,
+        },
       });
       setPublishedId(r.definition_id);
       note(`published ${r.status} ${r.definition_id} ${r.page_count} sheets`);
@@ -103,7 +121,8 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
   return (
     <OfficialShell desk="ballotdesign" title="Ballot design" actor={actor} setActor={setActor} log={log}>
       <p className="text-sm text-slate-400">
-        Pagination, published symbols, publish, and issue. Contest list lives on{" "}
+        Ballot Definition (NIST SP 1500-20) format, pagination, symbols, publish, and
+        issue. Contest list lives on{" "}
         <a className="text-emerald-400 underline" href={`/official/create${labSuffix()}`}>
           Create
         </a>
@@ -115,6 +134,67 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
           placeholder="precinct"
           value={ballotPrecinct}
           onChange={(e) => setBallotPrecinct(e.target.value)}
+        />
+        <input
+          className="w-20 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
+          type="number"
+          step="0.1"
+          value={shortEdge}
+          onChange={(e) => setShortEdge(e.target.value)}
+          title="Short edge"
+        />
+        <input
+          className="w-20 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
+          type="number"
+          step="0.1"
+          value={longEdge}
+          onChange={(e) => setLongEdge(e.target.value)}
+          title="Long edge"
+        />
+        <select
+          className="rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
+          value={unit}
+          onChange={(e) => setUnit(e.target.value)}
+        >
+          {MEASUREMENT_UNITS.map((u) => (
+            <option key={u} value={u}>
+              {u}
+            </option>
+          ))}
+        </select>
+        <select
+          className="rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
+          value={orientation}
+          onChange={(e) => setOrientation(e.target.value)}
+        >
+          {ORIENTATIONS.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+        <select
+          className="rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
+          value={captureMethod}
+          onChange={(e) => setCaptureMethod(e.target.value)}
+        >
+          {CAPTURE_METHODS.map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </select>
+        <input
+          className="w-36 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
+          placeholder="manufacturer"
+          value={manufacturer}
+          onChange={(e) => setManufacturer(e.target.value)}
+        />
+        <input
+          className="w-28 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
+          placeholder="application"
+          value={application}
+          onChange={(e) => setApplication(e.target.value)}
         />
         <button type="button" className="text-sm text-slate-400" onClick={refreshBallot}>
           Refresh face

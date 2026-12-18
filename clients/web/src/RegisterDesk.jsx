@@ -3,12 +3,37 @@ import { labChrome } from "./labChrome.js";
 import { getQuery, postCommand } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import PendingInbox from "./PendingInbox.jsx";
+import {
+  ASSERTION,
+  BALLOT_RECEIPT,
+  CLASSIFICATION_TYPES,
+  HELPER_TYPES,
+  REQUEST_FORMS,
+  REQUEST_METHODS,
+  REQUEST_TYPES,
+  SIGNATURE_SOURCES,
+  SIGNATURE_TYPES,
+  VOTER_ID_TYPES,
+  VOTER_STATUS,
+  emptyVriForm,
+  formFromRecord,
+  registerBody,
+} from "./vriForm.js";
+
+const inp = "w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700";
+
+function Field({ label, children }) {
+  return (
+    <label className="block text-sm text-slate-300">
+      <span className="mb-1 block text-slate-400">{label}</span>
+      {children}
+    </label>
+  );
+}
 
 export default function RegisterDesk({ actor, setActor, log, note }) {
   const [pending, setPending] = useState([]);
-  const [given, setGiven] = useState("");
-  const [family, setFamily] = useState("");
-  const [precinct, setPrecinct] = useState("p1");
+  const [form, setForm] = useState(emptyVriForm);
   const [recordId, setRecordId] = useState("");
   const [reason, setReason] = useState("moved");
   const [cutoff, setCutoff] = useState("2026-12-16T00:00:00Z");
@@ -16,6 +41,8 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
   const [record, setRecord] = useState(null);
   const [mirrorPrecinct, setMirrorPrecinct] = useState("p1");
   const [mirror, setMirror] = useState(null);
+
+  const patch = (partial) => setForm((prev) => ({ ...prev, ...partial }));
 
   const refreshPending = useCallback(async () => {
     try {
@@ -43,12 +70,7 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
   async function onRegister(ev) {
     ev.preventDefault();
     try {
-      const r = await postCommand("RegisterVoter", actor, {
-        "@type": "ZTE.RegisterVoter",
-        given_name: given,
-        family_name: family,
-        precinct_id: precinct,
-      });
+      const r = await postCommand("RegisterVoter", actor, registerBody(form));
       note(`pending ${r.proposal_id} (${r.signatures}/${r.m})`);
       await refreshPending();
     } catch (e) {
@@ -81,12 +103,7 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
         record_id: recordId,
         reason: reason || "correction",
       });
-      const next = await postCommand("RegisterVoter", actor, {
-        "@type": "ZTE.RegisterVoter",
-        given_name: given,
-        family_name: family,
-        precinct_id: precinct,
-      });
+      const next = await postCommand("RegisterVoter", actor, registerBody(form));
       note(
         `correction pending remove ${gone.proposal_id} and add ${next.proposal_id}`,
       );
@@ -112,9 +129,7 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
       const rec = await getQuery("OfficialVoterRecord", { id: lookupId }, actor);
       setRecord(rec);
       setRecordId(lookupId);
-      if (rec.given_name) setGiven(rec.given_name);
-      if (rec.family_name) setFamily(rec.family_name);
-      if (rec.precinct_id) setPrecinct(rec.precinct_id);
+      setForm(formFromRecord(rec));
     } catch (e) {
       setRecord(null);
       note(e.message);
@@ -140,35 +155,369 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
         onEndorse={onEndorse}
       />
 
-      <section className="grid gap-6 md:grid-cols-2">
-        <form onSubmit={onRegister} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
-          <h2 className="text-lg font-medium">Add to the roll</h2>
-          <p className="text-sm text-slate-400">
-            Given name, family name, precinct. 3-of-5. There is no in-place edit command.
-          </p>
-          <input
-            className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-            placeholder="given name"
-            value={given}
-            onChange={(e) => setGiven(e.target.value)}
-          />
-          <input
-            className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-            placeholder="family name"
-            value={family}
-            onChange={(e) => setFamily(e.target.value)}
-          />
-          <input
-            className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-            placeholder="precinct"
-            value={precinct}
-            onChange={(e) => setPrecinct(e.target.value)}
-          />
-          <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
-            Propose add
-          </button>
-        </form>
+      <form onSubmit={onRegister} className="space-y-6">
+        <p className="text-sm text-slate-400">
+          Voter Records Interchange (NIST SP 1500-102). 3-of-5. There is no in-place
+          edit command.
+        </p>
 
+        <fieldset className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+          <legend className="px-1 text-lg font-medium">Name</legend>
+          <div className="grid gap-3 md:grid-cols-3">
+            <Field label="Prefix">
+              <input className={inp} value={form.prefix} onChange={(e) => patch({ prefix: e.target.value })} />
+            </Field>
+            <Field label="Given / first">
+              <input className={inp} required value={form.given} onChange={(e) => patch({ given: e.target.value })} />
+            </Field>
+            <Field label="Middle">
+              <input className={inp} value={form.middle} onChange={(e) => patch({ middle: e.target.value })} />
+            </Field>
+            <Field label="Family / last">
+              <input className={inp} required value={form.family} onChange={(e) => patch({ family: e.target.value })} />
+            </Field>
+            <Field label="Suffix">
+              <input className={inp} value={form.suffix} onChange={(e) => patch({ suffix: e.target.value })} />
+            </Field>
+            <Field label="Full name">
+              <input className={inp} value={form.fullName} onChange={(e) => patch({ fullName: e.target.value })} />
+            </Field>
+            <Field label="Previous first">
+              <input className={inp} value={form.previousFirst} onChange={(e) => patch({ previousFirst: e.target.value })} />
+            </Field>
+            <Field label="Previous last">
+              <input className={inp} value={form.previousLast} onChange={(e) => patch({ previousLast: e.target.value })} />
+            </Field>
+            <Field label="Precinct">
+              <input className={inp} required value={form.precinct} onChange={(e) => patch({ precinct: e.target.value })} />
+            </Field>
+          </div>
+        </fieldset>
+
+        <fieldset className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+          <legend className="px-1 text-lg font-medium">Residence address</legend>
+          <div className="grid gap-3 md:grid-cols-3">
+            <Field label="Number">
+              <input className={inp} value={form.streetNumber} onChange={(e) => patch({ streetNumber: e.target.value })} />
+            </Field>
+            <Field label="Street">
+              <input className={inp} value={form.streetName} onChange={(e) => patch({ streetName: e.target.value })} />
+            </Field>
+            <Field label="City / place">
+              <input className={inp} value={form.city} onChange={(e) => patch({ city: e.target.value })} />
+            </Field>
+            <Field label="State">
+              <input className={inp} value={form.state} onChange={(e) => patch({ state: e.target.value })} />
+            </Field>
+            <Field label="ZIP">
+              <input className={inp} value={form.zip} onChange={(e) => patch({ zip: e.target.value })} />
+            </Field>
+          </div>
+          <label className="flex items-center gap-2 text-sm text-slate-300">
+            <input
+              type="checkbox"
+              checked={form.mailingSame}
+              onChange={(e) => patch({ mailingSame: e.target.checked })}
+            />
+            Residence is mailing address
+          </label>
+          {!form.mailingSame && (
+            <div className="grid gap-3 md:grid-cols-3">
+              <Field label="Mail number">
+                <input className={inp} value={form.mailStreetNumber} onChange={(e) => patch({ mailStreetNumber: e.target.value })} />
+              </Field>
+              <Field label="Mail street">
+                <input className={inp} value={form.mailStreetName} onChange={(e) => patch({ mailStreetName: e.target.value })} />
+              </Field>
+              <Field label="Mail city">
+                <input className={inp} value={form.mailCity} onChange={(e) => patch({ mailCity: e.target.value })} />
+              </Field>
+              <Field label="Mail state">
+                <input className={inp} value={form.mailState} onChange={(e) => patch({ mailState: e.target.value })} />
+              </Field>
+              <Field label="Mail ZIP">
+                <input className={inp} value={form.mailZip} onChange={(e) => patch({ mailZip: e.target.value })} />
+              </Field>
+            </div>
+          )}
+          <p className="text-xs text-slate-500">Previous residence</p>
+          <div className="grid gap-3 md:grid-cols-3">
+            <Field label="Previous number">
+              <input className={inp} value={form.prevStreetNumber} onChange={(e) => patch({ prevStreetNumber: e.target.value })} />
+            </Field>
+            <Field label="Previous street">
+              <input className={inp} value={form.prevStreetName} onChange={(e) => patch({ prevStreetName: e.target.value })} />
+            </Field>
+            <Field label="Previous city">
+              <input className={inp} value={form.prevCity} onChange={(e) => patch({ prevCity: e.target.value })} />
+            </Field>
+            <Field label="Previous state">
+              <input className={inp} value={form.prevState} onChange={(e) => patch({ prevState: e.target.value })} />
+            </Field>
+            <Field label="Previous ZIP">
+              <input className={inp} value={form.prevZip} onChange={(e) => patch({ prevZip: e.target.value })} />
+            </Field>
+          </div>
+        </fieldset>
+
+        <fieldset className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+          <legend className="px-1 text-lg font-medium">Person</legend>
+          <div className="grid gap-3 md:grid-cols-3">
+            <Field label="Date of birth">
+              <input className={inp} type="date" value={form.dob} onChange={(e) => patch({ dob: e.target.value })} />
+            </Field>
+            <Field label="Gender">
+              <input className={inp} value={form.gender} onChange={(e) => patch({ gender: e.target.value })} />
+            </Field>
+            <Field label="Ethnicity">
+              <input className={inp} value={form.ethnicity} onChange={(e) => patch({ ethnicity: e.target.value })} />
+            </Field>
+            <Field label="Party">
+              <input className={inp} value={form.party} onChange={(e) => patch({ party: e.target.value })} />
+            </Field>
+            <Field label="Email">
+              <input className={inp} type="email" value={form.email} onChange={(e) => patch({ email: e.target.value })} />
+            </Field>
+            <Field label="Phone">
+              <input className={inp} value={form.phone} onChange={(e) => patch({ phone: e.target.value })} />
+            </Field>
+            <Field label="Other contact">
+              <input className={inp} value={form.otherContact} onChange={(e) => patch({ otherContact: e.target.value })} />
+            </Field>
+          </div>
+        </fieldset>
+
+        <fieldset className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+          <legend className="px-1 text-lg font-medium">Voter identification</legend>
+          {(form.ids || []).map((row, i) => (
+            <div key={i} className="grid gap-3 md:grid-cols-3">
+              <Field label="Id type">
+                <select
+                  className={inp}
+                  value={row.type}
+                  onChange={(e) => {
+                    const ids = form.ids.slice();
+                    ids[i] = { ...ids[i], type: e.target.value };
+                    patch({ ids });
+                  }}
+                >
+                  {VOTER_ID_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Id value">
+                <input
+                  className={inp}
+                  value={row.value}
+                  onChange={(e) => {
+                    const ids = form.ids.slice();
+                    ids[i] = { ...ids[i], value: e.target.value };
+                    patch({ ids });
+                  }}
+                />
+              </Field>
+              <label className="flex items-end gap-2 pb-2 text-sm text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={row.attestNoSuchId}
+                  onChange={(e) => {
+                    const ids = form.ids.slice();
+                    ids[i] = { ...ids[i], attestNoSuchId: e.target.checked };
+                    patch({ ids });
+                  }}
+                />
+                Attest no such id
+              </label>
+            </div>
+          ))}
+          <button
+            type="button"
+            className="text-xs text-emerald-400"
+            onClick={() =>
+              patch({
+                ids: [...form.ids, { type: "other", value: "", attestNoSuchId: false }],
+              })
+            }
+          >
+            Add another id
+          </button>
+        </fieldset>
+
+        <fieldset className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+          <legend className="px-1 text-lg font-medium">Classifications</legend>
+          <div className="grid gap-3 md:grid-cols-2">
+            {CLASSIFICATION_TYPES.map((t) => (
+              <Field key={t} label={t}>
+                <select
+                  className={inp}
+                  value={form.classifications[t] || ""}
+                  onChange={(e) =>
+                    patch({
+                      classifications: { ...form.classifications, [t]: e.target.value },
+                    })
+                  }
+                >
+                  {ASSERTION.map((a) => (
+                    <option key={a || "blank"} value={a}>
+                      {a || "unset"}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+          <legend className="px-1 text-lg font-medium">Record and geography</legend>
+          <div className="grid gap-3 md:grid-cols-3">
+            <Field label="Voter status">
+              <select className={inp} value={form.voterStatus} onChange={(e) => patch({ voterStatus: e.target.value })}>
+                {VOTER_STATUS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Other status">
+              <input className={inp} value={form.otherStatus} onChange={(e) => patch({ otherStatus: e.target.value })} />
+            </Field>
+            <label className="flex items-end gap-2 pb-2 text-sm text-slate-300">
+              <input
+                type="checkbox"
+                checked={form.havaIdRequired}
+                onChange={(e) => patch({ havaIdRequired: e.target.checked })}
+              />
+              HAVA id required
+            </label>
+            <Field label="District">
+              <input className={inp} value={form.district} onChange={(e) => patch({ district: e.target.value })} />
+            </Field>
+            <Field label="Locality">
+              <input className={inp} value={form.locality} onChange={(e) => patch({ locality: e.target.value })} />
+            </Field>
+            <Field label="Polling location">
+              <input className={inp} value={form.pollingLocation} onChange={(e) => patch({ pollingLocation: e.target.value })} />
+            </Field>
+            <Field label="Election administration">
+              <input className={inp} value={form.electionAdministration} onChange={(e) => patch({ electionAdministration: e.target.value })} />
+            </Field>
+            <Field label="Signature source">
+              <select className={inp} value={form.signatureSource} onChange={(e) => patch({ signatureSource: e.target.value })}>
+                {SIGNATURE_SOURCES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Signature type">
+              <select className={inp} value={form.signatureType} onChange={(e) => patch({ signatureType: e.target.value })}>
+                {SIGNATURE_TYPES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+        </fieldset>
+
+        <fieldset className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+          <legend className="px-1 text-lg font-medium">Request</legend>
+          <div className="grid gap-3 md:grid-cols-3">
+            <Field label="Request method">
+              <select className={inp} value={form.requestMethod} onChange={(e) => patch({ requestMethod: e.target.value })}>
+                {REQUEST_METHODS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Form">
+              <select className={inp} value={form.requestForm} onChange={(e) => patch({ requestForm: e.target.value })}>
+                {REQUEST_FORMS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Request type">
+              <select className={inp} value={form.requestType} onChange={(e) => patch({ requestType: e.target.value })}>
+                {REQUEST_TYPES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Language">
+              <input className={inp} value={form.selectedLanguage} onChange={(e) => patch({ selectedLanguage: e.target.value })} />
+            </Field>
+            <Field label="Ballot request">
+              <select className={inp} value={form.ballotRequest} onChange={(e) => patch({ ballotRequest: e.target.value })}>
+                <option value="none">none</option>
+                <option value="permanent">permanent</option>
+                <option value="temporal">date range</option>
+                <option value="election-based">election-based</option>
+              </select>
+            </Field>
+            <Field label="Ballot receipt">
+              <select className={inp} value={form.ballotReceipt} onChange={(e) => patch({ ballotReceipt: e.target.value })}>
+                {BALLOT_RECEIPT.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            {form.ballotRequest === "temporal" && (
+              <>
+                <Field label="Start">
+                  <input className={inp} type="date" value={form.ballotStart} onChange={(e) => patch({ ballotStart: e.target.value })} />
+                </Field>
+                <Field label="End">
+                  <input className={inp} type="date" value={form.ballotEnd} onChange={(e) => patch({ ballotEnd: e.target.value })} />
+                </Field>
+              </>
+            )}
+            {form.ballotRequest === "election-based" && (
+              <>
+                <Field label="Election name">
+                  <input className={inp} value={form.electionName} onChange={(e) => patch({ electionName: e.target.value })} />
+                </Field>
+                <Field label="Election start">
+                  <input className={inp} type="date" value={form.electionStart} onChange={(e) => patch({ electionStart: e.target.value })} />
+                </Field>
+              </>
+            )}
+            <Field label="Helper">
+              <select className={inp} value={form.helperType} onChange={(e) => patch({ helperType: e.target.value })}>
+                {HELPER_TYPES.map((s) => (
+                  <option key={s || "none"} value={s}>
+                    {s || "none"}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Helper name">
+              <input className={inp} value={form.helperName} onChange={(e) => patch({ helperName: e.target.value })} />
+            </Field>
+          </div>
+        </fieldset>
+
+        <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
+          Propose add
+        </button>
+      </form>
+
+      <section className="grid gap-6 md:grid-cols-2">
         <form onSubmit={onLookup} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
           <h2 className="text-lg font-medium">Find and correct</h2>
           <p className="text-sm text-slate-400">
@@ -176,7 +525,7 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
             registration. The old line stays in the book.
           </p>
           <input
-            className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+            className={inp}
             placeholder="record id"
             value={lookupId}
             onChange={(e) => setLookupId(e.target.value)}
@@ -200,8 +549,18 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
                 <dd>{record.precinct_id}</dd>
               </div>
               <div>
+                <dt className="text-slate-400">Residence</dt>
+                <dd>
+                  {record.Voter?.ResidenceAddress
+                    ? `${record.Voter.ResidenceAddress.CompleteAddressNumber || ""} ${record.Voter.ResidenceAddress.CompleteStreetName || ""}`.trim()
+                    : "—"}
+                </dd>
+              </div>
+              <div>
                 <dt className="text-slate-400">Status</dt>
-                <dd>{record.valid === false ? "removed" : "active"}</dd>
+                <dd>
+                  {record.valid === false ? "removed" : record.VoterStatus || "active"}
+                </dd>
               </div>
             </dl>
           )}
@@ -213,19 +572,17 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
             Propose correction
           </button>
         </form>
-      </section>
 
-      <section className="grid gap-6 md:grid-cols-2">
         <form onSubmit={onSoftDelete} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
           <h2 className="text-lg font-medium">Propose removal</h2>
           <input
-            className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+            className={inp}
             placeholder="record id"
             value={recordId}
             onChange={(e) => setRecordId(e.target.value)}
           />
           <input
-            className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+            className={inp}
             placeholder="reason"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -234,7 +591,9 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
             Propose removal
           </button>
         </form>
+      </section>
 
+      <section className="grid gap-6 md:grid-cols-2">
         <form onSubmit={onCutoff} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
           <h2 className="text-lg font-medium">Publish freeze cutoff</h2>
           {labChrome() && (
@@ -242,33 +601,29 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
               Legislative date. Software publishes; it does not invent the number of days.
             </p>
           )}
-          <input
-            className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-            value={cutoff}
-            onChange={(e) => setCutoff(e.target.value)}
-          />
+          <input className={inp} value={cutoff} onChange={(e) => setCutoff(e.target.value)} />
           <button type="submit" className="rounded-md bg-slate-100 px-4 py-2 text-sm text-slate-900">
             Publish cutoff
           </button>
         </form>
-      </section>
 
-      <form onSubmit={onMirror} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
-        <h2 className="text-lg font-medium">Precinct mirror</h2>
-        <input
-          className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-          value={mirrorPrecinct}
-          onChange={(e) => setMirrorPrecinct(e.target.value)}
-        />
-        <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
-          Load mirror
-        </button>
-        {mirror && (
-          <p className="text-sm">
-            {mirror.voters?.length || 0} rows, cutoff {mirror.cutoff_at || "none"}
-          </p>
-        )}
-      </form>
+        <form onSubmit={onMirror} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+          <h2 className="text-lg font-medium">Precinct mirror</h2>
+          <input
+            className={inp}
+            value={mirrorPrecinct}
+            onChange={(e) => setMirrorPrecinct(e.target.value)}
+          />
+          <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
+            Load mirror
+          </button>
+          {mirror && (
+            <p className="text-sm">
+              {mirror.voters?.length || 0} rows, cutoff {mirror.cutoff_at || "none"}
+            </p>
+          )}
+        </form>
+      </section>
     </OfficialShell>
   );
 }

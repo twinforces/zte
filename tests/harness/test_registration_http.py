@@ -56,6 +56,53 @@ def test_one_seat_cannot_register(client: TestClient) -> None:
     assert last == []
 
 
+def test_official_record_keeps_vri_person_and_address(client: TestClient) -> None:
+    r = cmd(
+        client,
+        "RegisterVoter",
+        "gov",
+        {
+            "@type": "ZTE.RegisterVoter",
+            "given_name": "Hedy",
+            "family_name": "Lamarr",
+            "precinct_id": "p1",
+            "Voter": {
+                "@type": "VRI.Voter",
+                "Name": {
+                    "@type": "VRI.Name",
+                    "FirstName": "Hedy",
+                    "LastName": "Lamarr",
+                },
+                "ResidenceAddress": {
+                    "@type": "addr.NumberedThoroughfareAddress_type",
+                    "CompleteAddressNumber": "10",
+                    "CompleteStreetName": "Main St",
+                    "CompletePlaceName1": "Juneau",
+                    "StateName": "AK",
+                    "ZipCode": "99801",
+                },
+                "DateOfBirth": "1914-11-09",
+            },
+            "HavaIdRequired": True,
+            "VoterStatus": "active",
+        },
+    )
+    pid = r.json()["proposal_id"]
+    cmd(client, "EndorsePending", "party-a", {"proposal_id": pid})
+    done = cmd(client, "EndorsePending", "party-b", {"proposal_id": pid})
+    vid = done.json()["voter_id"]
+    off = client.get(
+        "/queries/OfficialVoterRecord",
+        params={"id": vid},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    ).json()["body"]
+    assert off["Voter"]["ResidenceAddress"]["CompleteStreetName"] == "Main St"
+    assert off["Voter"]["DateOfBirth"] == "1914-11-09"
+    assert off["HavaIdRequired"] is True
+    public = client.get("/queries/LastNameFrequencies").json()["body"]["rows"]
+    assert public == [{"lastname": "Lamarr", "count": 1}]
+
+
 def test_three_of_five_register_bumps_frequencies(client: TestClient) -> None:
     vid = commit_register(client, "Ada", "Lovelace")
     last = client.get("/queries/LastNameFrequencies").json()["body"]["rows"]

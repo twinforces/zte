@@ -17,6 +17,7 @@ type voter struct {
 	Precinct   string
 	Valid      bool
 	CreatedAt  string
+	Extra      map[string]any
 }
 
 type proposal struct {
@@ -193,6 +194,7 @@ func (l *ledger) apply(p *proposal) (map[string]any, string) {
 			Precinct: str(body["precinct_id"]),
 			Valid: true,
 			CreatedAt: now,
+			Extra: body,
 		}
 		l.voters[vid] = v
 		return map[string]any{"voter_id": vid}, ""

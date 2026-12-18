@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { labChrome } from "./labChrome.js";
 import { getQuery, postCommand } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
+import { VOTE_VARIATIONS } from "./vriForm.js";
 
 export default function CreateDesk({ actor, setActor, log, note }) {
   const [contestName, setContestName] = useState("Mayor");
@@ -11,6 +12,15 @@ export default function CreateDesk({ actor, setActor, log, note }) {
   const [contestKeepTogether, setContestKeepTogether] = useState(true);
   const [contestGroup, setContestGroup] = useState("");
   const [contestDividerAfter, setContestDividerAfter] = useState(false);
+  const [voteFor, setVoteFor] = useState(1);
+  const [voteVariation, setVoteVariation] = useState("n-of-m");
+  const [numberElected, setNumberElected] = useState(1);
+  const [numberRunoff, setNumberRunoff] = useState("");
+  const [hasRotation, setHasRotation] = useState(false);
+  const [electionDistrictId, setElectionDistrictId] = useState("");
+  const [sequenceOrder, setSequenceOrder] = useState("");
+  const [otherVoteVariation, setOtherVoteVariation] = useState("");
+  const [optionStatus, setOptionStatus] = useState("qualified");
   const [optionContestId, setOptionContestId] = useState("");
   const [optionName, setOptionName] = useState("");
   const [optionParty, setOptionParty] = useState("a");
@@ -37,7 +47,15 @@ export default function CreateDesk({ actor, setActor, log, note }) {
       const r = await postCommand("DefineContest", actor, {
         name: contestName.trim() || undefined,
         kind: contestKind,
-        vote_for: 1,
+        vote_for: Number(voteFor) || 1,
+        VotesAllowed: Number(voteFor) || 1,
+        VoteVariation: voteVariation,
+        NumberElected: Number(numberElected) || 1,
+        NumberRunoff: numberRunoff === "" ? undefined : Number(numberRunoff),
+        HasRotation: hasRotation,
+        ElectionDistrictId: electionDistrictId || undefined,
+        SequenceOrder: sequenceOrder === "" ? undefined : Number(sequenceOrder),
+        OtherVoteVariation: voteVariation === "other" ? otherVoteVariation : undefined,
         write_in: contestWriteIn,
         break_before: contestBreakBefore,
         keep_together: contestKeepTogether,
@@ -63,6 +81,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
         name: optionName.trim() || undefined,
         party_id: optionParty,
         sequence,
+        CandidatePreElectionStatus: optionStatus,
       });
       note(`option ${r.status} ${r.name || r.option_id}`);
       await refreshContests();
@@ -112,6 +131,8 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               <button type="button" className="text-left" onClick={() => setOptionContestId(c.id)}>
                 <span className={c.valid ? "" : "text-slate-500 line-through"}>
                   {c.kind} · {c.name}
+                  {c.VoteVariation ? ` · ${c.VoteVariation}` : ""}
+                  {c.vote_for ? ` · vote for ${c.vote_for}` : ""}
                   {c.write_in ? " · write-in" : ""}
                   {c.group ? ` · ${c.group}` : ""}
                 </span>
@@ -176,6 +197,73 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               <option value="initiative">initiative</option>
               <option value="proposition">proposition</option>
             </select>
+            <select
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              value={voteVariation}
+              onChange={(e) => setVoteVariation(e.target.value)}
+            >
+              {VOTE_VARIATIONS.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+            {voteVariation === "other" && (
+              <input
+                className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+                placeholder="other vote variation"
+                value={otherVoteVariation}
+                onChange={(e) => setOtherVoteVariation(e.target.value)}
+              />
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                className="rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+                type="number"
+                min="1"
+                placeholder="votes allowed"
+                value={voteFor}
+                onChange={(e) => setVoteFor(e.target.value)}
+              />
+              <input
+                className="rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+                type="number"
+                min="1"
+                placeholder="number elected"
+                value={numberElected}
+                onChange={(e) => setNumberElected(e.target.value)}
+              />
+              <input
+                className="rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+                type="number"
+                min="0"
+                placeholder="number runoff"
+                value={numberRunoff}
+                onChange={(e) => setNumberRunoff(e.target.value)}
+              />
+              <input
+                className="rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+                type="number"
+                min="0"
+                placeholder="sequence order"
+                value={sequenceOrder}
+                onChange={(e) => setSequenceOrder(e.target.value)}
+              />
+            </div>
+            <input
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              placeholder="election district id"
+              value={electionDistrictId}
+              onChange={(e) => setElectionDistrictId(e.target.value)}
+            />
+            <label className="flex items-center gap-2 text-sm text-slate-300">
+              <input
+                type="checkbox"
+                checked={hasRotation}
+                onChange={(e) => setHasRotation(e.target.checked)}
+              />
+              Has rotation
+            </label>
             <input
               className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
               placeholder="group label (optional)"
@@ -260,6 +348,15 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               value={optionSeq}
               onChange={(e) => setOptionSeq(e.target.value)}
             />
+            <select
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              value={optionStatus}
+              onChange={(e) => setOptionStatus(e.target.value)}
+            >
+              <option value="filed">filed</option>
+              <option value="qualified">qualified</option>
+              <option value="withdrawn">withdrawn</option>
+            </select>
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
               Add option
             </button>

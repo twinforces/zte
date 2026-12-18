@@ -82,14 +82,15 @@ def _project(ledger: Any, path: str) -> int:
 
     con.execute(
         """
-        INSERT INTO voters (id, given_name, family_name, precinct_id, valid, created_at)
+        INSERT INTO voters (id, given_name, family_name, precinct_id, valid, created_at, vri_json)
         SELECT
           json_extract_string(e.body_json, '$.voter_id'),
           coalesce(json_extract_string(e.body_json, '$.given_name'), ''),
           coalesce(json_extract_string(e.body_json, '$.family_name'), ''),
           coalesce(json_extract_string(e.body_json, '$.precinct_id'), ''),
           TRUE,
-          ?
+          ?,
+          e.body_json
         FROM fabric_export e
         WHERE e.fact_type = 'ZTE.RegisterVoter'
           AND json_extract_string(e.body_json, '$.voter_id') IS NOT NULL
@@ -104,7 +105,7 @@ def _project(ledger: Any, path: str) -> int:
         """
         INSERT INTO contests (
           id, name, kind, vote_for, write_in, break_before, keep_together,
-          group_label, divider_after, valid, created_at
+          group_label, divider_after, valid, created_at, err_json
         )
         SELECT
           json_extract_string(e.body_json, '$.contest_id'),
@@ -117,7 +118,8 @@ def _project(ledger: Any, path: str) -> int:
           json_extract_string(e.body_json, '$.group'),
           coalesce(json_extract(e.body_json, '$.divider_after')::BOOLEAN, FALSE),
           TRUE,
-          ?
+          ?,
+          e.body_json
         FROM fabric_export e
         WHERE e.fact_type = 'ZTE.DefineContest'
           AND json_extract_string(e.body_json, '$.contest_id') IS NOT NULL

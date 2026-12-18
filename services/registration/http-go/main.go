@@ -331,13 +331,22 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 			errJSON(w, http.StatusNotFound, "not_found", "no such voter")
 			return
 		}
+		rec := map[string]any{
+			"@type": "ZTE.OfficialVoterRecord", "id": v.ID, "given_name": v.Given,
+			"family_name": v.Family, "precinct_id": v.Precinct, "valid": v.Valid,
+			"created_at": v.CreatedAt,
+		}
+		for k, val := range v.Extra {
+			if k == "@type" {
+				continue
+			}
+			if _, ok := rec[k]; !ok {
+				rec[k] = val
+			}
+		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"as_of": asOf,
-			"body": map[string]any{
-				"@type": "ZTE.OfficialVoterRecord", "id": v.ID, "given_name": v.Given,
-				"family_name": v.Family, "precinct_id": v.Precinct, "valid": v.Valid,
-				"created_at": v.CreatedAt,
-			},
+			"body": rec,
 		})
 	case "ListPendingProposals":
 		if s.ledger.seatFor(actor) == "" {

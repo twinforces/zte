@@ -14,7 +14,7 @@ Wire format is JSON. Do not expose NIST XSD on CQRS endpoints.
 
 Use `VRI.VoterRecordsRequest` / `VRI.VoterRecordsResponse` (and related lookup types) for roll commands and queries, precinct-oriented records, and oracle-shaped eligibility lookups.
 
-**Required in ZTE profile:** stable voter record id; jurisdiction/geopolitical identifiers that also appear in ERR; UTC timestamps on mutations.
+**Required in ZTE profile:** stable voter record id; jurisdiction/geopolitical identifiers that also appear in ERR; UTC timestamps on mutations. Clerk Register posts a `VRI.Voter` plus record/request fields on `ZTE.RegisterVoter`. Residence is a numbered thoroughfare (number, street, city, state, ZIP), not the full FGDC GIS tree. Inactive status is still a new fact, not an erase.
 
 **Forbidden:** interpreting any VRI status as physical erasure. A "removed" or inactive status is a new fact with `ZTE.SoftDeleteAttribution` (`valid=false`). The previous facts remain on the ledger.
 

@@ -37,7 +37,15 @@ def test_define_contest_is_gov_clerk(client: TestClient) -> None:
         client,
         "DefineContest",
         "gov",
-        {"name": "Mayor", "kind": "candidate_office", "vote_for": 1},
+        {
+            "name": "Mayor",
+            "kind": "candidate_office",
+            "vote_for": 1,
+            "VoteVariation": "n-of-m",
+            "VotesAllowed": 1,
+            "NumberElected": 1,
+            "HasRotation": False,
+        },
     )
     assert r.status_code == 200
     assert r.json()["status"] == "accepted"
@@ -46,8 +54,11 @@ def test_define_contest_is_gov_clerk(client: TestClient) -> None:
     live = client.get(
         "/queries/ListContests", headers={"X-ZTE-Actor-Key-Id": "gov"}
     )
-    names = [c["name"] for c in live.json()["body"]["contests"]]
+    contests = live.json()["body"]["contests"]
+    names = [c["name"] for c in contests]
     assert names == ["Mayor"]
+    assert contests[0]["VoteVariation"] == "n-of-m"
+    assert contests[0]["NumberElected"] == 1
 
 
 def test_candidate_and_proposition_layout(client: TestClient) -> None:

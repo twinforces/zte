@@ -80,7 +80,8 @@ class Ledger:
               family_name VARCHAR NOT NULL,
               precinct_id VARCHAR NOT NULL,
               valid BOOLEAN NOT NULL,
-              created_at VARCHAR NOT NULL
+              created_at VARCHAR NOT NULL,
+              vri_json VARCHAR
             );
             CREATE TABLE IF NOT EXISTS cutoff (
               id INTEGER PRIMARY KEY,
@@ -114,7 +115,8 @@ class Ledger:
               group_label VARCHAR,
               divider_after BOOLEAN NOT NULL DEFAULT FALSE,
               valid BOOLEAN NOT NULL,
-              created_at VARCHAR NOT NULL
+              created_at VARCHAR NOT NULL,
+              err_json VARCHAR
             );
             CREATE TABLE IF NOT EXISTS contest_options (
               id VARCHAR PRIMARY KEY,

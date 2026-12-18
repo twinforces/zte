@@ -4,7 +4,7 @@
 
 **How:** FastAPI `POST /commands/{name}` and `GET /queries/{name}`. DuckDB is the local working set (append-only facts; no hard-delete method). Uvicorn points `append_fact` at Fabric (`ZTE_LEDGER=fabric`, gateway `http://127.0.0.1:7474`). Harness tests keep the DuckDB fake. Bootstrap five seats for tests. Freeze cutoff is published data: post-cutoff facts still append, precinct mirror ignores them.
 
-Official console: `http://127.0.0.1:5173/official` hub, then `/official/register`, `/official/create`, `/official/ballotdesign` (same Vite app). Query `ListPendingProposals` needs `X-ZTE-Actor-Key-Id`. GET queries and `/preview` send `Cache-Control: no-store` so the clerk console cannot keep an empty pending list after a propose. API docs: `/docs` on the service, generated HTML in `docs/api/`.
+Official console: `http://127.0.0.1:5173/official` hub, then `/official/register` (VRI), `/official/create` (ERR), `/official/ballotdesign` (Ballot Definition format) (same Vite app). Query `ListPendingProposals` needs `X-ZTE-Actor-Key-Id`. GET queries and `/preview` send `Cache-Control: no-store` so the clerk console cannot keep an empty pending list after a propose. API docs: `/docs` on the service, generated HTML in `docs/api/`.
 
 Fabric pin: **2.5.16** LTS ([infra/fabric/VERSION](../../infra/fabric/VERSION)). Thin driver: `fabric_ledger.py` (JSON invoke to a gateway; tests mock it). Native lab (no Docker): [infra/fabric/native](../../infra/fabric/native/). Live registration HTTP dual-writes facts to that gateway, then DuckDB `read_json`s a Fabric fact export at boot. MSP/TLS is Crypto Fairy (who/what/where), not the public jobs/paper story. Start the lab before uvicorn.
 

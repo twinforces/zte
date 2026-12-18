@@ -140,7 +140,8 @@ export default function Official() {
         >
           <h2 className="text-lg font-medium">Register</h2>
           <p className="mt-2 text-sm text-slate-400">
-            Add, find, correct, remove, freeze, precinct mirror. Correction is a new line.
+            Voter Records Interchange: name, address, ids, classifications, freeze,
+            precinct mirror. Correction is a new line.
           </p>
         </a>
         <a
@@ -149,7 +150,8 @@ export default function Official() {
         >
           <h2 className="text-lg font-medium">Create</h2>
           <p className="mt-2 text-sm text-slate-400">
-            Contests, candidates, measures, precinct styles. Government seat.
+            Election Results Reporting contests: vote variation, votes allowed,
+            district, options. Government seat.
           </p>
         </a>
         <a
@@ -158,7 +160,8 @@ export default function Official() {
         >
           <h2 className="text-lg font-medium">Design</h2>
           <p className="mt-2 text-sm text-slate-400">
-            Face preview, symbols, publish, issue signed sheets.
+            Ballot Definition format (edges, orientation, OMR), face, publish,
+            issue signed sheets.
           </p>
         </a>
       </section>

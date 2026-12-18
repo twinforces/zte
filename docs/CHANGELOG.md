@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Clerk desks cover NIST VRI, ERR, Ballot Format
+
+**What:** `/official/register` posts a VRI person, address, ids, classifications, and request. `/official/create` takes ERR contest fields. `/official/ballotdesign` takes BallotFormat. Official lookup returns the stored VRI document.
+
+**Why:** Three name fields were not the interchange schema.
+
+**How:** `clients/web/src/vriForm.js`; `RegisterDesk.jsx`; `CreateDesk.jsx`; `BallotDesignDesk.jsx`; `vri_json` / `err_json` on DuckDB; Go/Rust OfficialVoterRecord merge.
+
+**Hash:** pending
+
 ## 2026-12-17 — Seven AWS instances together; seven Linux PCs back
 
 **What:** Leftover menu sums the seven AWS roles (~$125–170/week, ~$540–745/month). Seven 16–32 GB Linux PCs plus KVM (~$2,950–$5,300) match those jobs.

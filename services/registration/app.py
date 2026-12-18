@@ -772,24 +772,30 @@ def create_app(
                 return _err("missing_id", "id query required", 400)
             row = ledger.con.execute(
                 """
-                SELECT id, given_name, family_name, precinct_id, valid, created_at
+                SELECT id, given_name, family_name, precinct_id, valid, created_at, vri_json
                 FROM voters WHERE id = ?
                 """,
                 [id],
             ).fetchone()
             if not row:
                 return _err("not_found", "no such voter", 404)
+            body = {
+                "@type": "ZTE.OfficialVoterRecord",
+                "id": row[0],
+                "given_name": row[1],
+                "family_name": row[2],
+                "precinct_id": row[3],
+                "valid": row[4],
+                "created_at": row[5],
+            }
+            extra = json.loads(row[6] or "{}")
+            for key, val in extra.items():
+                if key in ("@type", "voter_id"):
+                    continue
+                body.setdefault(key, val)
             return {
                 "as_of": as_of,
-                "body": {
-                    "@type": "ZTE.OfficialVoterRecord",
-                    "id": row[0],
-                    "given_name": row[1],
-                    "family_name": row[2],
-                    "precinct_id": row[3],
-                    "valid": row[4],
-                    "created_at": row[5],
-                },
+                "body": body,
             }
         if name == "ListPendingProposals":
             if not ledger.seat_for_key(x_zte_actor_key_id):
@@ -1559,10 +1565,17 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         now = utc_now()
         ledger.con.execute(
             """
-            INSERT INTO voters (id, given_name, family_name, precinct_id, valid, created_at)
-            VALUES (?, ?, ?, ?, TRUE, ?)
+            INSERT INTO voters (id, given_name, family_name, precinct_id, valid, created_at, vri_json)
+            VALUES (?, ?, ?, ?, TRUE, ?, ?)
             """,
-            [vid, body["given_name"], body["family_name"], body["precinct_id"], now],
+            [
+                vid,
+                body["given_name"],
+                body["family_name"],
+                body["precinct_id"],
+                now,
+                json.dumps(body),
+            ],
         )
         tx = ledger.append_fact(
             "ZTE.RegisterVoter",
@@ -1597,13 +1610,31 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         if not name and body.get("kind") in MEASURE_KINDS:
             name = next_measure_line(_used_measure_lines(ledger))
             body = {**body, "name": name}
+        if body.get("VotesAllowed") is not None:
+            vote_for = int(body["VotesAllowed"])
+        err = {
+            k: body[k]
+            for k in (
+                "VoteVariation",
+                "VotesAllowed",
+                "NumberElected",
+                "NumberRunoff",
+                "HasRotation",
+                "ElectionDistrictId",
+                "SequenceOrder",
+                "OtherVoteVariation",
+                "OfficeIds",
+                "PrimaryPartyIds",
+            )
+            if k in body and body[k] is not None
+        }
         ledger.con.execute(
             """
             INSERT INTO contests (
               id, name, kind, vote_for, write_in, break_before, keep_together,
-              group_label, divider_after, valid, created_at
+              group_label, divider_after, valid, created_at, err_json
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?, ?)
             """,
             [
                 cid,
@@ -1616,6 +1647,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 body.get("group") or None,
                 bool(body.get("divider_after")),
                 now,
+                json.dumps(err) if err else None,
             ],
         )
         tx = ledger.append_fact(
@@ -1798,6 +1830,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 "style_geometry_sha256": style_hashes,
                 "yaml_text": yaml_text,
                 "book": book,
+                "BallotFormat": body.get("BallotFormat"),
             },
         )
         return tx, {
@@ -1917,7 +1950,7 @@ def _list_contests(ledger: Ledger) -> list[dict]:
     rows = ledger.con.execute(
         """
         SELECT id, name, kind, vote_for, write_in, break_before, keep_together,
-               group_label, divider_after, valid, created_at
+               group_label, divider_after, valid, created_at, err_json
         FROM contests ORDER BY created_at
         """
     ).fetchall()
@@ -1929,6 +1962,7 @@ def _list_contests(ledger: Ledger) -> list[dict]:
             """,
             [r[0]],
         ).fetchall()
+        extra = json.loads(r[11] or "{}")
         contests.append(
             {
                 "id": r[0],
@@ -1942,6 +1976,7 @@ def _list_contests(ledger: Ledger) -> list[dict]:
                 "divider_after": bool(r[8]),
                 "valid": r[9],
                 "created_at": r[10],
+                **extra,
                 "options": [
                     {
                         "id": o[0],
