@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Virtual election register and check-in (active)
+
+**What:** Run the virtual Lane election through registration, check-in, dual-scan commit, and the counting host.
+
+**Why:** Skip-scan occupancy is not the whole kitchen. People have to exist on the roll and at the door.
+
+**How:** `services/counting/virtual_plumbing.py`; `--plumbing`; `test_virtual_plumbing.py`.
+
+**Hash:** pending
+
 ## Virtual election platen skew and flip (active)
 
 **What:** Pretend platen mistakes on every virtual-election sheet: −10..+10° and a 180° coin flip.

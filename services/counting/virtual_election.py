@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw
 
 from comic_voters import comic_person, comic_roll, vri_name
 from lane_county_proof import PRECINCT_STYLES, contest_by_name, parse_lane_county_proof, stamp_designer_fields
-from layout import HEIGHT, layout_style, paint_book_png, paint_png, stamp_book
+from layout import HEIGHT, layout_style, paint_png, stamp_book
 from nist_out import counter_report, occupancy_err
 from orient import canonicalize_png
 from scan_issues import abuse_scan
@@ -32,8 +32,10 @@ from virtual_shuffle import virtual_shuffle
 ROOT = Path(__file__).resolve().parents[2]
 GO_BIN = ROOT / "services" / "counters" / "go" / "build" / "zte-counter-go"
 RUST_BIN = ROOT / "services" / "counters" / "rust" / "target" / "release" / "zte-counter-rust"
+CPP_BIN = ROOT / "services" / "counters" / "cpp" / "build" / "zte-counter-cpp"
 GO_BUILD = ROOT / "services" / "counters" / "go" / "build.sh"
 RUST_BUILD = ROOT / "services" / "counters" / "rust" / "build.sh"
+CPP_BUILD = ROOT / "services" / "counters" / "cpp" / "build.sh"
 STAMP = "2026-12-18T16:00:00Z"
 SET_ID = "virtual-lane"
 THRESHOLD = os.environ.get("ZTE_MARK_FILL_THRESHOLD", "0.10")
@@ -265,24 +267,19 @@ def paint_sheets(
     dest: Path,
     *,
     stray: bool,
+    keep_occupancy: bool = False,
 ) -> tuple[list[dict], dict | None]:
     u = voter["printed_code"]
     book = stamp_book(style, u)
     marked = choose_marks(book, voter["catalog_name"], contests)
     vf = contests_vote_for(contests)
     event = None
-    if stray:
-        dirty = scribble(paint_book_png(book, marked))
-        event = detect_stray(dirty, book, u)
-        if event is None:
-            raise RuntimeError("expected stray ink on the poison sheet")
     sheets = []
     dest.mkdir(parents=True, exist_ok=True)
     for face in book["faces"]:
         page = int(face.get("page") or 1)
         ballot_id = f"{u}/p{page}"
-        png = paint_png(face, marked)
-        abused, issues = abuse_scan(png, seed=ballot_id)
+        occupancy = paint_png(face, marked)
         face_book = {
             "@type": "ZTE.BallotBook",
             "ballot_style_id": book.get("ballot_style_id"),
@@ -290,6 +287,12 @@ def paint_sheets(
             "page_count": 1,
             "faces": [face],
         }
+        if stray and page == 1:
+            occupancy = scribble(occupancy)
+            event = detect_stray(occupancy, face_book, u)
+            if event is None:
+                raise RuntimeError("expected stray ink on the poison sheet")
+        abused, issues = abuse_scan(occupancy, seed=ballot_id)
         canon = canonicalize_png(abused, face_book)
         path = dest / f"{ballot_id.replace('/', '-')}.png"
         scan_path = dest / f"{path.stem}.scan.png"
@@ -298,23 +301,28 @@ def paint_sheets(
         geo = geometry_for_face(face, vf)
         geo_path = dest / f"{path.stem}.geometry.json"
         geo_path.write_text(json.dumps(geo), encoding="utf-8")
-        sheets.append(
-            {
-                "ballot_id": ballot_id,
-                "voter_u": u,
-                "precinct_id": voter["precinct_id"],
-                "page": page,
-                "png": str(path),
-                "scan_png": str(scan_path),
-                "scan_issues": issues,
-                "geometry": str(geo_path),
-                "wire": intended_wire(
-                    {"faces": [face]},
-                    ballot_id,
-                    marked,
-                ),
-            }
-        )
+        row = {
+            "ballot_id": ballot_id,
+            "voter_u": u,
+            "precinct_id": voter["precinct_id"],
+            "page": page,
+            "png": str(path),
+            "scan_png": str(scan_path),
+            "scan_issues": issues,
+            "geometry": str(geo_path),
+            "face_book": face_book,
+            "vote_for": geo["vote_for"],
+            "wire": intended_wire(
+                {"faces": [face]},
+                ballot_id,
+                marked,
+            ),
+        }
+        if keep_occupancy:
+            occ_path = dest / f"{path.stem}.occupancy.png"
+            occ_path.write_bytes(occupancy)
+            row["occupancy_png"] = str(occ_path)
+        sheets.append(row)
     return sheets, event
 
 
@@ -323,6 +331,9 @@ def ensure_counter(name: str) -> Path:
         path, build, tool = GO_BIN, GO_BUILD, "go"
     elif name == "rust":
         path, build, tool = RUST_BIN, RUST_BUILD, "cargo"
+    elif name == "cpp":
+        path, build = CPP_BIN, CPP_BUILD
+        tool = "clang++" if shutil.which("clang++") else "g++"
     else:
         raise ValueError(name)
     if path.is_file():

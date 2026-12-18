@@ -22,7 +22,7 @@ Independent stacks: **C++**, **Go**, **Rust**. Boring Image Rectangles (C++) is 
 
 Before each counter runs, a **virtual shuffler** permutes the committed set so scan order is not a side channel. `virtual_shuffle.py`; `POST /commands/RecordVirtualShuffle`; `pytest tests/harness/test_virtual_shuffle.py tests/harness/test_counting_http.py`. Physical hoppers stay in the precinct. [26-shufflers.md](26-shufflers.md).
 
-**Virtual Lane election:** skip the ADF. Assign the comic roll to the four E-019 precincts, paint occupancy ovals, record one stray, then pretend a platen: skew −10..+10° and a coin-flip 180° feed (`scan_issues.abuse_scan`). `canonicalize_png` straightens before Go and Rust count. `python3 scripts/virtual_election.py`. Gallery faces: `--demo-shots`. `pytest tests/harness/test_virtual_election.py tests/harness/test_scan_issues.py`. [virtual-election.md](../virtual-election.md).
+**Virtual Lane election:** skip the ADF. Assign the comic roll to the four E-019 precincts, paint occupancy ovals, record one stray, then pretend a platen: skew −10..+10° and a coin-flip 180° feed (`scan_issues.abuse_scan`). `canonicalize_png` straightens before Go and Rust count. `--plumbing` adds RegisterVoter, Eligibility, check-in, ballot issued, walkaway, dual-scan commit, PublishImages, and C++/Go/Rust `RecordCounterReport`. `python3 scripts/virtual_election.py`. Gallery faces: `--demo-shots`. `pytest tests/harness/test_virtual_election.py tests/harness/test_virtual_plumbing.py tests/harness/test_scan_issues.py`. [virtual-election.md](../virtual-election.md).
 
 ## Write-ins
 

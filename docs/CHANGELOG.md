@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Virtual election register and check-in
+
+**What:** `--plumbing` registers the comic roll, skips ineligible names, checks in eligible people, issues U, dual-commits platen scans, then C++/Go/Rust occupancy reports agree.
+
+**Why:** Occupancy-only never opened the door. A clerk demo should fail RegisterVoter, Eligibility, and PrecinctClose in software too.
+
+**How:** `virtual_plumbing.py`; `python3 scripts/virtual_election.py --plumbing --limit 8`; `pytest tests/harness/test_virtual_plumbing.py`.
+
+**Hash:** pending
+
 ## 2026-12-18 — Virtual election platen skew and flip
 
 **What:** Each virtual-election face is skewed −10..+10° and maybe fed upside down, then straightened before occupancy.

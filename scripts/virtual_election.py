@@ -2,10 +2,12 @@
 """Run a virtual Lane County election: marked occupancy sheets, shuffle, count.
 
 Skip the scanner. Comic-book voters, E-019 precinct styles, Go and Rust
-occupancy CLIs.
+occupancy CLIs. --plumbing also registers, checks in, dual-commits, and
+records C++/Go/Rust on the counting host.
 
   python3 scripts/virtual_election.py
   python3 scripts/virtual_election.py --limit 16 --out /tmp/virtual-lane
+  python3 scripts/virtual_election.py --plumbing --limit 8
   python3 scripts/virtual_election.py --demo-shots
 """
 
@@ -21,8 +23,11 @@ sys.path.insert(0, str(ROOT / "services" / "counting"))
 sys.path.insert(0, str(ROOT / "services" / "ballot-production"))
 sys.path.insert(0, str(ROOT / "services" / "registration"))
 sys.path.insert(0, str(ROOT / "services" / "capture"))
+sys.path.insert(0, str(ROOT / "services" / "oracle"))
+sys.path.insert(0, str(ROOT / "tests" / "harness"))
 
 from virtual_election import SHOTS, err_counts, export_demo_marked, run_election  # noqa: E402
+from virtual_plumbing import run_plumbing  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -44,10 +49,37 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="write a few filled gallery faces into docs/demo/shots",
     )
+    p.add_argument(
+        "--plumbing",
+        action="store_true",
+        help="register, check in, dual-commit, then C++/Go/Rust occupancy",
+    )
     args = p.parse_args(argv)
     if args.demo_shots:
         rows = export_demo_marked(SHOTS)
         print(json.dumps(rows, indent=2))
+        return 0
+    if args.plumbing:
+        result = run_plumbing(args.out, limit=args.limit)
+        summary = {
+            "registered": result["registered"],
+            "pending_proposal_id": result["pending_proposal_id"],
+            "eligible": result["eligible"],
+            "denied": result["denied"],
+            "checked_in": result["checked_in"],
+            "walkaway": result["walkaway"],
+            "successful_votes": result["successful_votes"],
+            "people_balanced": result["people_balanced"],
+            "sheets": result["sheets"],
+            "stray_commits": result["stray_commits"],
+            "agreement": result["agreement"],
+            "hashes_match": result["hashes_match"],
+            "mismatches": len(result["mismatches"]),
+            "tally": result["tally"],
+        }
+        print(json.dumps(summary, indent=2))
+        if result["mismatches"] or not result["hashes_match"] or result["agreement"] != "agreed":
+            return 1
         return 0
     result = run_election(args.out, limit=args.limit)
     summary = {
