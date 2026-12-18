@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [implementation.html](demo/implementation.html) `#not-yet`.
 
-**Hash:** pending
+**Hash:** `1a3b1aeb99a2a981abeef482e7b8a90ff5a23105`
 
 ## 2026-12-17 — Not-yet: max-RAM Studio and five mini-PCs
 

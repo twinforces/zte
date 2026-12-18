@@ -8,7 +8,7 @@
 
 **How:** [implementation.html](demo/implementation.html).
 
-**Hash:** pending
+**Hash:** `1a3b1aeb99a2a981abeef482e7b8a90ff5a23105`
 
 ## Not-yet: max-RAM Studio (active)
 
