@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `docs/demo/index.html`, `implementation.html`, `swagger.html`.
 
-**Hash:** pending
+**Hash:** `1ea15283e72f7afde49cc7da4eff4433d99d85d7`
 
 ## 2026-12-18 — Scale iOS stills to phone width
 

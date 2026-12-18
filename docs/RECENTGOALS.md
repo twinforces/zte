@@ -8,7 +8,7 @@
 
 **How:** [index.html](demo/index.html), [implementation.html](demo/implementation.html).
 
-**Hash:** pending
+**Hash:** `1ea15283e72f7afde49cc7da4eff4433d99d85d7`
 
 ## Scale iOS stills to phone width (active)
 
