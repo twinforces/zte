@@ -8,7 +8,7 @@
 
 **How:** `clients/web/src/officialPath.js`; Register/Create/BallotDesign desks.
 
-**Hash:** pending
+**Hash:** `c14595c1cad80d1c5723bb5141581ca107e04fe8`
 
 ## Load-test spot (active)
 

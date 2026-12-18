@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `clients/web/src/Official.jsx`; `RegisterDesk.jsx`; `CreateDesk.jsx`; `BallotDesignDesk.jsx`; `officialPath.js`.
 
-**Hash:** pending
+**Hash:** `c14595c1cad80d1c5723bb5141581ca107e04fe8`
 
 ## 2026-12-17 — Load-test VM as a spot
 
