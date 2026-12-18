@@ -57,17 +57,22 @@ Freezing the voter list before election day already happens. The leftover proble
 
 Cool because the parts are ordinary: letter paper, a printer, scanners that already exist, a signed record book, a license that lets any company build a piece. The safety has to live in the rules of the process, because computers get hacked. There is no magic.
 
+### Time (no check)
+
+- `/official/register`, `/official/create`, `/official/ballotdesign`, voter edit. Kitchen-sink `/official` is not those desks.
+- Full Fabric node set + live Jepsen (Docker on a fat Mac). DuckDB partition wrapper is not that.
+- Let’s Encrypt on an existing hostname in front of Go/Rust HTTP. Static files are the gallery only.
+- Kotlin, ship SwiftUI, verify PIV after keys, write-in desk, mail buckets.
+
 ### What a check can buy (Dec 2026 street)
 
-- **Public ACK URL** — $24–50/month (DigitalOcean 2–4 GB). Store accounts exist; phones wait on HTTPS.
-- **Five-org Fabric sample, one month** — $70–250 (six VMs, not colocated). Kaleido ~$900. AWS managed Fabric is ending.
-- **Hosted OpenSearch + Redis** — $50–80/month.
-- **10-bin collator (lab)** — $6,000 used FC-10 delivered, $8,100–10,300 new. Duplo air ~$27k is extra.
+- **Mac for Docker Jepsen** — $2,500–3,500 (M5 Max 64–128 GB). Not a $22k 512 GB RAM Ultra.
+- **10-bin collator (lab)** — $6,000 used FC-10 delivered, $8,100–10,300 new.
 - **Fujitsu fi-8170 ADF** — $800–1,100; a dual-scan pair ~$2,100.
-- **Ten YubiKey 5 FIPS 140-3** — $880–1,200 (five seats, two each).
-- **Lab kit bundle** — about $10k–13k plus $150–330 for the month.
-- **Time, not a PO** — Kotlin, ship SwiftUI, verify PIV, write-in desk, mail buckets.
-- **Cannot buy** — Freeze law, mulligan, observers, a county fleet.
+- **Ten YubiKey 5 FIPS 140-3** — $880–1,200. CAC is issued, not sold.
+- **Two YubiHSM 2 FIPS** — ~$1,900 hardware CA.
+- **Lab kit** — about $12k–16k. Clerk UIs are not in that total.
+- **Cannot buy** — Freeze law, mulligan, observers, a federal PIV issuer, a county fleet.
 
 If you find a failure that is not already in the red-team catalog, that is a bug.
 

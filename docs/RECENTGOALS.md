@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Not-yet: time vs hardware (active)
+
+**What:** Clerk UIs and live Fabric Jepsen are $0 time. Check buys Studio/collator/ADF/keys/HSM.
+
+**Why:** The menu had charged cloud for work that is routes and Docker.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## Priced lab menu on implementation.html (active)
 
 **What:** Funder-facing rows with Dec 2026 street prices for Fabric sample, collator, ADF, YubiKeys, public URL.

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Not-yet: clerk routes are time, Jepsen box is hardware
+
+**What:** `#not-yet` splits time (`/official/register`, `/official/create`, `/official/ballotdesign`, voter edit, live Fabric Jepsen) from a check (Studio, collator, ADF, YubiKeys, YubiHSM). Dropped cloud-Fabric-as-the-gap.
+
+**Why:** Those desks do not need money. Docker on a fat Mac is for partitioning a real node set, not for pretending endorsement.
+
+**How:** [implementation.html](demo/implementation.html); [grok-me-implementation.md](demo/grok-me-implementation.md).
+
+**Hash:** pending
+
 ## 2026-12-17 — Implementation page: priced lab menu
 
 **What:** Replaced the stale “not yet” cost buckets with a funder menu: public ACK URL, five-org Fabric for a month, collator, bulk-fed scanner, FIPS keys. App Store/Play are not a line item.
