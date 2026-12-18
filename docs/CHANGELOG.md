@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Load-test VM as a spot
+
+**What:** Leftover list adds one 16–32 GB AWS spot to drive load (~$12–25/week). Not Fabric, not the observer.
+
+**Why:** Load generation should not share a peer or the OpenSearch box. Spot death is fine.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## 2026-12-17 — One Fabric VM stays up
 
 **What:** Leftover Fabric is one on-demand VM plus four spots. Observer box stays a different always-up machine.

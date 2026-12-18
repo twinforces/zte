@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Load-test spot (active)
+
+**What:** One leftover AWS spot for load. Not Fabric, not observer.
+
+**Why:** Hammering CQRS from a peer or from OpenSearch muddies the test.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## Fabric always-up VM (active)
 
 **What:** One on-demand Fabric VM; four spots. Observer box is not that VM.

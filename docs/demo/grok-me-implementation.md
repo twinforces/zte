@@ -67,6 +67,7 @@ Cool because the parts are ordinary: letter paper, a printer, scanners that alre
 ### What a check can buy (cheapest first)
 
 - **Collator time** — ask. One session on a real tower (local shop, maker in England). Not a CL6.
+- **Load-test spot** — ~$12–25/week, ~$50–95/month. Fine if it vanishes. Not Fabric, not OpenSearch.
 - **Observer box** — ~$30–65/week, ~$140–280/month on-demand. OpenSearch, Grafana, Redis; Graylog optional. Not Fabric.
 - **Fabric always-up** — ~$30–35/week, ~$140/month on-demand. So the network still exists when spots vanish.
 - **Four AWS spots** — ~$45–65/week, ~$175–230/month. Fabric only. Fine if they vanish and rejoin.
