@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Not-yet: ES-590W and CL6 as the cheap paper path
+
+**What:** Lab ADF is the Epson WorkForce ES-590W at $449.99 (100-sheet duplex). Lab mixer is the Martin Yale CL6 6-bin ($120–220). FC-10 and fi-8170 stay as step-ups. Studio kit drops to ≈ $26k–27k.
+
+**Why:** Those SKUs exist at office-supply prices. The $6k collator was the print-shop machine, not the first lab buy.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Not-yet: max-RAM Studio and five mini-PCs
 
 **What:** Price the compute row at M5 Ultra 512 GB unified ($22,299–29,799, soldered). Add a five mini-PC cluster alternative ($2k–7.5k). Lab kit with Studio ≈ $32k–36k.

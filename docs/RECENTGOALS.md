@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Not-yet: cheap paper path (active)
+
+**What:** ES-590W $449.99 and Martin Yale CL6 $120–220 on the funder menu.
+
+**Why:** 100-sheet ADF and 6×100-sheet bins are office catalog, not county bindery.
+
+**How:** [implementation.html](demo/implementation.html).
+
+**Hash:** pending
+
 ## Not-yet: max-RAM Studio (active)
 
 **What:** 512 GB Studio as the funded Mac; five mini-PCs as the cluster alternative.
