@@ -8,7 +8,7 @@
 
 **How:** [implementation.html](demo/implementation.html).
 
-**Hash:** pending
+**Hash:** `029bf744e345ae2ef8ec0745b25661a470e55f21`
 
 ## iOS canary sheet image (active)
 

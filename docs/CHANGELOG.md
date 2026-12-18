@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [implementation.html](demo/implementation.html); [README](../README.md) “What is built (by language)”; `docs/demo/shots/ios-*.png`.
 
-**Hash:** pending
+**Hash:** `029bf744e345ae2ef8ec0745b25661a470e55f21`
 
 ## 2026-12-17 — iOS canary view shows the recorded sheet
 
