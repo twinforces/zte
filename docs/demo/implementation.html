@@ -64,6 +64,12 @@
       }
       th { color: var(--muted); font-weight: 600; }
       .cost { color: var(--warn); white-space: nowrap; }
+      table.menu td:nth-child(1) { min-width: 11rem; font-weight: 600; }
+      table.menu td:nth-child(2), table.menu td:nth-child(3) {
+        white-space: nowrap;
+        color: var(--warn);
+      }
+      .fine { color: var(--muted); font-size: 0.85rem; margin-top: 0.85rem; }
       .scroll { overflow-x: auto; }
       table.lang { font-size: 0.82rem; }
       table.lang th, table.lang td {
@@ -105,7 +111,7 @@
         <a href="#timeline">Election timeline</a>
         <a href="#did">We did this</a>
         <a href="#why">Why you care</a>
-        <a href="#not-yet">Not yet, by cost</a>
+        <a href="#not-yet">What a check can buy</a>
         <a href="#red-team">Red team</a>
         <a href="https://zero-trust-elections.grok.me">Jobs / paper offer</a>
       </nav>
@@ -433,67 +439,145 @@
       </section>
 
       <section id="not-yet">
-        <h2>We have not done this yet</h2>
+        <h2>What a check can buy</h2>
         <p class="lede">
-          Honest leftover list. Organized by what it would cost to finish, not by how exciting the slide is.
+          Software for the lab already runs on a laptop. What is missing is a public
+          URL, a month of separate Fabric nodes, and the paper machines the shuffle
+          and dual-scan recipes name. Pick a row. Street prices, December 2026, USD.
+          Apple Developer and Google Play accounts already exist; phones are waiting
+          on an HTTPS endpoint, not store fees.
         </p>
-        <table>
-          <thead>
-            <tr><th>Cost</th><th>Not done</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="cost">$0 (time)</td>
-              <td>
-                Native Swift iOS App Store binary and Kotlin Android ACK. Simulator stills already exist (no store).
-                Clerk-only register without extra observer ink; precinct-limited command set.
-                A later human write-in review desk.
-                Richer canary personal view (linkable by design; ordinary voters never get it).
-                Live Redis consumer groups in pytest-free production wiring.
-                Verify PIV signatures instead of a seat dropdown.
-                Mail / UOCAVA / FWAB as the same buckets, later.
-                grpc-gateway so a browser can speak the second binding without a proxy of our own.
-              </td>
-            </tr>
-            <tr>
-              <td class="cost">Hundreds of dollars</td>
-              <td>
-                Apple Developer + App Store. Google Play. APNs and FCM so official alerts leave the laptop.
-                Those are paid vendor accounts, not missing architecture.
-              </td>
-            </tr>
-            <tr>
-              <td class="cost">Cloud bill (optional)</td>
-              <td>
-                Hosted Redis, OpenSearch, Graylog, Tempo if a county will not run Compose or native binaries.
-                The software already has Null drivers so Docker is not required to look at a dashboard on a laptop.
-              </td>
-            </tr>
-            <tr>
-              <td class="cost">County money</td>
-              <td>
-                Real FIPS 201 PIV cards. A 6–12 bin physical collator instead of the simulator.
-                Sheet-fed 300 dpi scanners at every precinct. Observers, seals, dual custody — that is people, not a SKU.
-              </td>
-            </tr>
-            <tr>
-              <td class="cost">Cannot buy</td>
-              <td>
-                A legislature to set the freeze cutoff. A government decision to mulligan.
-                Arresting a decoy-emoji shirt. Saving an election if one office owns paper, observers, and the door.
-                Those fail in real life, not in a unit test.
-              </td>
-            </tr>
-            <tr>
-              <td class="cost">$20M (refused)</td>
-              <td>
-                Hire a product org, wait for half the protocols to be invented, spend two years,
-                then sell “change” to customers who profit from the old count.
-                That is the 2020 path. We did not take it.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="scroll">
+          <table class="menu">
+            <thead>
+              <tr>
+                <th>Fund this</th>
+                <th>One-time</th>
+                <th>One month</th>
+                <th>What you get</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Public ACK and board</td>
+                <td>—</td>
+                <td>$24–50</td>
+                <td>
+                  One or two DigitalOcean droplets (2–4 GB) running the Go/Rust HTTP
+                  already in the repo, with TLS. That is the URL iOS and Android would
+                  call. Simulator stills are done. Kotlin and store binaries wait on
+                  this, not on another developer account.
+                </td>
+              </tr>
+              <tr>
+                <td>Five-org Fabric sample</td>
+                <td>software: $0</td>
+                <td>$70–250</td>
+                <td>
+                  Six small VMs that are not colocated: five peers (government, party A,
+                  party B, civic, auditor) plus an orderer, pinned Fabric 2.5.16.
+                  US DigitalOcean 2 GB × 6 ≈ $72. AWS t3.medium class with disks ≈ $200–250.
+                  Kaleido Developer at five small peers is about $900 and is optional, not better.
+                  Amazon Managed Blockchain for Fabric is shutting down (no new customers
+                  29 Oct 2026; access ends 29 Sep 2027). Cloud Fabric here is a WAN demo
+                  and observer replica. It is not precinct dual-control and must not sit
+                  on one rented box with every MSP.
+                </td>
+              </tr>
+              <tr>
+                <td>Hosted bulletin sinks</td>
+                <td>—</td>
+                <td>$50–80</td>
+                <td>
+                  OpenSearch <code>t3.small.search</code> ≈ $26 plus a little gp3 disk;
+                  Redis Cloud 1 GB ≈ $18. Null drivers already cover the laptop. This row
+                  is only if the public board should not run Compose on a single machine.
+                </td>
+              </tr>
+              <tr>
+                <td>10-bin collator (lab)</td>
+                <td>$6,000–10,300</td>
+                <td>—</td>
+                <td>
+                  Exercise the 6–12 bin riffle on real letter stock. Refurbished
+                  <a href="https://used.pfsgraphics.com/shop/mbm-fc-10-collator-1040119">MBM FC-10</a>
+                  in California at $5,995 plus freight on a 230 lb crate (budget $6,500–7,200 delivered).
+                  New FC-10 street $8,100–$10,318
+                  (<a href="https://mbmcorp.com/product/fc10-plus/">MBM list</a>).
+                  Duplo air-suction 10-bin is $26,700–$29,400 and is a print shop, not this test.
+                  Hands on the table remain a valid production shuffle. Software does not drive the motor.
+                </td>
+              </tr>
+              <tr>
+                <td>Bulk-fed 300 dpi scanner</td>
+                <td>$800–1,100</td>
+                <td>—</td>
+                <td>
+                  One
+                  <a href="https://www.adorama.com/fujitsu-fi-8170-color-duplex-document-scanner/p/fudupa381b55">Fujitsu fi-8170</a>
+                  (600 dpi optical, 70 ppm duplex, USB and LAN, ~$1,050 typical US street;
+                  sales appear near $600–$800). The kitchen already has an Epson platen.
+                  This is the hopper the dual-scan recipe wants instead of a glass.
+                </td>
+              </tr>
+              <tr>
+                <td>Second scanner (dual-scan pair)</td>
+                <td>+$800–1,100</td>
+                <td>—</td>
+                <td>
+                  Two photographs have to agree mark versus empty. A pair of fi-8170s is
+                  about $2,100. A production Canon DR-G2090 (~$4,400–$5,500) is more machine
+                  than the lab needs. Kodak S2080w (~$1,440–$1,680) is a fine network ADF
+                  if eSCL/TWAIN Direct is not required on day one.
+                </td>
+              </tr>
+              <tr>
+                <td>FIPS writer tokens</td>
+                <td>$880–1,200</td>
+                <td>—</td>
+                <td>
+                  Ten
+                  <a href="https://www.yubico.com/store/yubikey-5-fips-140-3-series/">YubiKey 5 NFC FIPS 140-3</a>
+                  at $88: five 3-of-5 seats, two keys each. Mix in USB-C ($95) if the clerks’
+                  machines need it. These unlock FIPS 201 PIV. They are not a Fabric product.
+                  After they arrive, the remaining work is verify-the-signature instead of a
+                  seat dropdown — time, not another SKU.
+                </td>
+              </tr>
+              <tr>
+                <td>Lab kit (recommended bundle)</td>
+                <td>≈ $10,000–13,000</td>
+                <td>≈ $150–330</td>
+                <td>
+                  Public URL + one month of five-org Fabric + one collator (used) + one
+                  fi-8170 + ten FIPS keys. Add a second scanner (~$1,000) if dual-scan
+                  should be two boxes in the same room. Freight and tax sit on top.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine">
+          Sources, Dec 2026:
+          <a href="https://www.digitalocean.com/pricing/droplets">DigitalOcean droplets</a>;
+          <a href="https://www.kaleido.io/pricing">Kaleido Fabric hourly</a>;
+          <a href="https://docs.aws.amazon.com/managed-blockchain/latest/hyperledger-fabric-dev/managed-blockchain-end-of-support.html">AWS Fabric end of support</a>;
+          <a href="https://instances.usage.ai/aws/opensearch/t3.small.search">OpenSearch t3.small</a>;
+          Yubico US store; MBM / PFS collator listings; Adorama / B&amp;H fi-8170.
+          Cloud Fabric is lab, funded demo, or a read-only replica — not a production endorser.
+        </p>
+        <h3>Time, not a purchase order</h3>
+        <ul class="tight">
+          <li>Kotlin Android View, and shipping the existing SwiftUI app, once the public URL exists.</li>
+          <li>Wire PIV signatures to the writer seats after the YubiKeys are in hand.</li>
+          <li>Clerk-only register, precinct-limited commands, a human write-in review desk, mail/UOCAVA buckets, grpc-gateway.</li>
+        </ul>
+        <h3>A check cannot buy</h3>
+        <ul class="tight">
+          <li>A legislature to set the freeze cutoff. A government decision to mulligan.</li>
+          <li>Arresting a decoy-emoji shirt. Dual custody in the room. Observers who actually watch the door.</li>
+          <li>A county fleet of scanners and collators. That is election-day inventory, not this lab.</li>
+        </ul>
       </section>
 
       <section id="red-team">

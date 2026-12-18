@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Priced lab menu on implementation.html (active)
+
+**What:** Funder-facing rows with Dec 2026 street prices for Fabric sample, collator, ADF, YubiKeys, public URL.
+
+**Why:** The old leftover list still charged for App Store and hid the real SKUs.
+
+**How:** [implementation.html](demo/implementation.html).
+
+**Hash:** pending
+
 ## Implementation gallery language tables (active)
 
 **What:** Pages `implementation.html` Did = README ✅/❌/P/lab tables; latest iOS and web stills on the timeline.

@@ -57,14 +57,17 @@ Freezing the voter list before election day already happens. The leftover proble
 
 Cool because the parts are ordinary: letter paper, a printer, scanners that already exist, a signed record book, a license that lets any company build a piece. The safety has to live in the rules of the process, because computers get hacked. There is no magic.
 
-### We have not done this yet (by cost)
+### What a check can buy (Dec 2026 street)
 
-- **$0 time** — Native Swift/Kotlin apps. Clerk-only register. Precinct-limited powers. Write-in review desk. Live PIV verify. Mail ballots. Production Redis consumers.
-- **Hundreds of dollars** — App Store, Play, Apple/Google push.
-- **Optional cloud bill** — Hosted Redis/OpenSearch if a county will not run the laptop stack.
-- **County money** — Real PIV cards, physical collator, precinct scanners, observers.
-- **Cannot buy** — Freeze cutoff law, a mulligan decision, dual custody in the room.
-- **$20M refused** — Hire a sales org to sell change to people who like the old machine.
+- **Public ACK URL** — $24–50/month (DigitalOcean 2–4 GB). Store accounts exist; phones wait on HTTPS.
+- **Five-org Fabric sample, one month** — $70–250 (six VMs, not colocated). Kaleido ~$900. AWS managed Fabric is ending.
+- **Hosted OpenSearch + Redis** — $50–80/month.
+- **10-bin collator (lab)** — $6,000 used FC-10 delivered, $8,100–10,300 new. Duplo air ~$27k is extra.
+- **Fujitsu fi-8170 ADF** — $800–1,100; a dual-scan pair ~$2,100.
+- **Ten YubiKey 5 FIPS 140-3** — $880–1,200 (five seats, two each).
+- **Lab kit bundle** — about $10k–13k plus $150–330 for the month.
+- **Time, not a PO** — Kotlin, ship SwiftUI, verify PIV, write-in desk, mail buckets.
+- **Cannot buy** — Freeze law, mulligan, observers, a county fleet.
 
 If you find a failure that is not already in the red-team catalog, that is a bug.
 

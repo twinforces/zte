@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Implementation page: priced lab menu
+
+**What:** Replaced the stale “not yet” cost buckets with a funder menu: public ACK URL, five-org Fabric for a month, collator, bulk-fed scanner, FIPS keys. App Store/Play are not a line item.
+
+**Why:** Store accounts exist. Phones need an HTTPS endpoint. Hardware and cloud have street prices a check can pick.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`; [grok-me-implementation.md](demo/grok-me-implementation.md).
+
+**Hash:** pending
+
 ## 2026-12-17 — Implementation gallery: language tables and latest stills
 
 **What:** `docs/demo/implementation.html` Did section is the README language checkmark tables. Timeline uses the recaptured web stills plus iOS board, ACK, and canary.
