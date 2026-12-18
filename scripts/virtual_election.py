@@ -26,7 +26,12 @@ from virtual_election import err_counts, run_election  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--limit", type=int, default=8, help="comic voters (default 8)")
+    p.add_argument(
+        "--limit",
+        type=int,
+        default=0,
+        help="comic voters; 0 means the full roll",
+    )
     p.add_argument(
         "--out",
         type=Path,

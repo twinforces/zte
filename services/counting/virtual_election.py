@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from copy import deepcopy
 from io import BytesIO
 from pathlib import Path
@@ -34,6 +35,10 @@ RUST_BUILD = ROOT / "services" / "counters" / "rust" / "build.sh"
 STAMP = "2026-12-18T16:00:00Z"
 SET_ID = "virtual-lane"
 THRESHOLD = os.environ.get("ZTE_MARK_FILL_THRESHOLD", "0.10")
+
+
+def _progress(msg: str) -> None:
+    print(msg, file=sys.stderr, flush=True)
 
 
 def slug(text: str) -> str:
@@ -91,7 +96,7 @@ def assign_roll(
 ) -> list[dict]:
     precincts = list(PRECINCT_STYLES)
     roll = people if people is not None else comic_roll()
-    if limit is not None:
+    if limit is not None and limit > 0:
         roll = roll[:limit]
     out = []
     for i, person in enumerate(roll):
@@ -310,6 +315,7 @@ def run_election(
         for p, names in PRECINCT_STYLES.items()
     }
     voters = assign_roll(limit=limit, people=people)
+    _progress(f"virtual election: {len(voters)} voters")
     sheets: list[dict] = []
     stray_event = None
     for i, voter in enumerate(voters):
@@ -324,6 +330,8 @@ def run_election(
         if event:
             stray_event = event
         sheets.extend(bunch)
+        if (i + 1) % 50 == 0 or i + 1 == len(voters):
+            _progress(f"painted {i + 1}/{len(voters)} voters ({len(sheets)} sheets)")
 
     go_bin = ensure_counter("go")
     rust_bin = ensure_counter("rust")
@@ -341,8 +349,16 @@ def run_election(
         image_set_id=SET_ID,
         shuffled_at=STAMP,
     )
-    go_wires = [run_counter(go_bin, s) for s in go_shuf["items"]]
-    rust_wires = [run_counter(rust_bin, s) for s in rust_shuf["items"]]
+    go_wires = []
+    for i, s in enumerate(go_shuf["items"]):
+        go_wires.append(run_counter(go_bin, s))
+        if (i + 1) % 100 == 0 or i + 1 == len(go_shuf["items"]):
+            _progress(f"go counted {i + 1}/{len(go_shuf['items'])}")
+    rust_wires = []
+    for i, s in enumerate(rust_shuf["items"]):
+        rust_wires.append(run_counter(rust_bin, s))
+        if (i + 1) % 100 == 0 or i + 1 == len(rust_shuf["items"]):
+            _progress(f"rust counted {i + 1}/{len(rust_shuf['items'])}")
 
     by_go = {w["ballot_id"]: w for w in go_wires}
     by_rust = {w["ballot_id"]: w for w in rust_wires}
