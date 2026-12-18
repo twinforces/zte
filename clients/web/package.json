@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/viewmodels/personalStatus.test.js src/passkeyPlaceholder.test.js src/labChrome.test.js"
+    "test": "node --test src/viewmodels/personalStatus.test.js src/viewmodels/canaryPage.test.js src/passkeyPlaceholder.test.js src/labChrome.test.js"
   },
   "dependencies": {
     "react": "^18.3.1",

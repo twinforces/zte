@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — iOS canary view: Patriot greeting and occupancy record
+
+**What:** Simulator canary tab greets a Patriot and lists how the sheet was recorded (mark / empty per option). Ordinary ACK stays contest-free. `./scripts/ios_screenshots.sh` writes `ios-canary.png`.
+
+**Why:** Canaries volunteered to vote in public. They get the occupancy record after reveal. Everyone else gets an ACK.
+
+**How:** `CanaryView` / `CanaryViewModel`; `screen_from_canary_page`; [11-clients-mvvm.md](architecture/11-clients-mvvm.md); [23-canary-oracle.md](architecture/23-canary-oracle.md).
+
+**Hash:** pending
+
 ## 2026-12-17 — Projected-user glass hides lab lectures
 
 **What:** Public board, ACK, official console, and iOS Simulator stills drop architecture lectures, PLACEHOLDER walls, JSON dumps, and “no contest list” asides. Implementers append `?lab=1`. Demo gallery recaptured.

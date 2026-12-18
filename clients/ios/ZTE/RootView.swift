@@ -1,11 +1,16 @@
 import SwiftUI
 
 struct RootView: View {
-    @State private var tab: Tab = ScreenshotFixtures.wantsAck ? .ack : .board
+    @State private var tab: Tab = {
+        if ScreenshotFixtures.wantsCanary { return .canary }
+        if ScreenshotFixtures.wantsAck { return .ack }
+        return .board
+    }()
 
     enum Tab: Hashable {
         case board
         case ack
+        case canary
     }
 
     var body: some View {
@@ -16,6 +21,9 @@ struct RootView: View {
             AckView(screen: PersonalStatusViewModel.screen(from: ScreenshotFixtures.ackBody))
                 .tabItem { Label("Your status", systemImage: "checkmark.seal") }
                 .tag(Tab.ack)
+            CanaryView(screen: CanaryViewModel.screen(from: ScreenshotFixtures.canaryBody))
+                .tabItem { Label("Canary", systemImage: "bird") }
+                .tag(Tab.canary)
         }
         .tint(ZTETheme.accent)
         .preferredColorScheme(.dark)

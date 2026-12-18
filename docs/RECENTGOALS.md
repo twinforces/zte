@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## iOS canary view (active)
+
+**What:** Patriot greeting plus occupancy as recorded on the iOS Simulator canary tab.
+
+**Why:** Public volunteers need to see the digital record of their sheet, not an ACK-only wall.
+
+**How:** `clients/ios/ZTE/CanaryView.swift`; `./scripts/ios_screenshots.sh`.
+
+**Hash:** pending
+
 ## Projected-user glass hides lab lectures (active)
 
 **What:** Default `/`, `/official`, and iOS Views are clerk/voter glass. `?lab=1` restores PLACEHOLDER and lectures. Stills recaptured.

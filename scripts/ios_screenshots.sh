@@ -65,4 +65,5 @@ snap() {
 
 snap --screenshot-board "$SHOTS/ios-public-board.png"
 snap --screenshot-ack "$SHOTS/ios-ack.png"
+snap --screenshot-canary "$SHOTS/ios-canary.png"
 echo "ios screenshots ok"

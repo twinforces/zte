@@ -24,7 +24,7 @@ A photo of the marked paper is still paper (you marked X). It is not a proof of 
 
 Ordinary personal view: ACK only. Do not put `C`, `U`, or `checksum_id` in `PersonalStatus`. Do not use voter-record id as a checksum input. No audio souvenir for non-canaries.
 
-Canary app (after commit + reveal): canary scans `C` from the slip and `U` from the paper and fetches `checksum_id`.
+Canary app (after commit + reveal): canary scans `C` from the slip and `U` from the paper and fetches `checksum_id`. iOS canary glass: **Greetings Patriot, thank you for volunteering to vote in public. Here is your ballot**, then occupancy as recorded. Not a civil name. Ordinary ACK stays contest-free.
 
 ## Views
 
@@ -32,4 +32,4 @@ Canary app (after commit + reveal): canary scans `C` from the slip and `U` from 
 - Web (React + Tailwind): `/` shows aggregates and both name-frequency tables. Projected-user glass has no architecture lectures. Implementers append `?lab=1` for PLACEHOLDER walls, OpenAPI links, and 3-of-5 copy.
 - Official/auditor console (PIV gated). Auditors can fetch original marked images plus canonical substitutions; voters cannot. Contest admin on `/official` is a **government clerk** task and shows the resulting ballot section (`GET /preview/ballot.png` with `precinct_id`) next to `DefineContest` / `DefineOption` / `AssignStyleContest` / `PublishBallotDefinition`. Same `?lab=1` gate.
 
-Web ACK + public board: [clients/web](../../clients/web/README.md). Official registration console: `/official` (PIV stand-in = enrolled `actor_key_id`). Python ViewModel vectors: `services/personal-view/viewmodel.py`. iOS Simulator stills (same ViewModel copy, no App Store): [clients/ios](../../clients/ios/). API HTML is generated from the OpenAPI YAML on every CI run. Screenshot gallery: [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/) ([docs/demo/](../demo/)).
+Web ACK + public board: [clients/web](../../clients/web/README.md). Official registration console: `/official` (PIV stand-in = enrolled `actor_key_id`). Python ViewModel vectors: `services/personal-view/viewmodel.py`. iOS Simulator stills (ACK, board, canary; same ViewModel copy, no App Store): [clients/ios](../../clients/ios/). API HTML is generated from the OpenAPI YAML on every CI run. Screenshot gallery: [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/) ([docs/demo/](../demo/)).

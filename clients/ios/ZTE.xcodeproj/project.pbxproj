@@ -14,6 +14,8 @@
 		A100000000000000000012 /* PersonalStatusViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000011 /* PersonalStatusViewModel.swift */; };
 		A100000000000000000014 /* ScreenshotFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000013 /* ScreenshotFixtures.swift */; };
 		A100000000000000000016 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000015 /* Assets.xcassets */; };
+		A100000000000000000022 /* CanaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000021 /* CanaryView.swift */; };
+		A100000000000000000024 /* CanaryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000000000000000023 /* CanaryViewModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,6 +27,8 @@
 		A100000000000000000011 /* PersonalStatusViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalStatusViewModel.swift; sourceTree = "<group>"; };
 		A100000000000000000013 /* ScreenshotFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotFixtures.swift; sourceTree = "<group>"; };
 		A100000000000000000015 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A100000000000000000021 /* CanaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanaryView.swift; sourceTree = "<group>"; };
+		A100000000000000000023 /* CanaryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanaryViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -53,7 +57,9 @@
 				A10000000000000000000B /* RootView.swift */,
 				A10000000000000000000D /* PublicBoardView.swift */,
 				A10000000000000000000F /* AckView.swift */,
+				A100000000000000000021 /* CanaryView.swift */,
 				A100000000000000000011 /* PersonalStatusViewModel.swift */,
+				A100000000000000000023 /* CanaryViewModel.swift */,
 				A100000000000000000013 /* ScreenshotFixtures.swift */,
 				A100000000000000000015 /* Assets.xcassets */,
 			);
@@ -137,6 +143,8 @@
 				A10000000000000000000E /* PublicBoardView.swift in Sources */,
 				A100000000000000000010 /* AckView.swift in Sources */,
 				A100000000000000000012 /* PersonalStatusViewModel.swift in Sources */,
+				A100000000000000000022 /* CanaryView.swift in Sources */,
+				A100000000000000000024 /* CanaryViewModel.swift in Sources */,
 				A100000000000000000014 /* ScreenshotFixtures.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

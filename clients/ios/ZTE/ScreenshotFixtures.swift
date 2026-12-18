@@ -22,12 +22,36 @@ enum ScreenshotFixtures {
         ]
     )
 
+    static let canaryBody: [String: Any] = [
+        "@type": "ZTE.CanaryPage",
+        "revealed_at": "2026-11-03T21:04:00Z",
+        "recorded": [
+            ["contest": "Mayor", "option": "Dan Sullivan", "state": "no_mark"],
+            ["contest": "Mayor", "option": "Ada Lovelace", "state": "mark"],
+            ["contest": "Mayor", "option": "Write-in", "state": "no_mark"],
+            [
+                "contest": "Shall the city keep the parks in trust?",
+                "option": "Yes",
+                "state": "mark",
+            ],
+            [
+                "contest": "Shall the city keep the parks in trust?",
+                "option": "No",
+                "state": "no_mark",
+            ],
+        ],
+    ]
+
     static var wantsAck: Bool {
         ProcessInfo.processInfo.arguments.contains("--screenshot-ack")
     }
 
+    static var wantsCanary: Bool {
+        ProcessInfo.processInfo.arguments.contains("--screenshot-canary")
+    }
+
     static var wantsBoard: Bool {
         ProcessInfo.processInfo.arguments.contains("--screenshot-board")
-            || !wantsAck
+            || (!wantsAck && !wantsCanary)
     }
 }
