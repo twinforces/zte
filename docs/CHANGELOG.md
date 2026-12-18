@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [implementation.html](demo/implementation.html) `#not-yet`.
 
-**Hash:** pending
+**Hash:** `4a7f2117dfa6508f3d64194691370da6b04fa1f2`
 
 ## 2026-12-17 — Leftover menu: cheapest first, print-shop time, KVM
 

@@ -8,7 +8,7 @@
 
 **How:** [implementation.html](demo/implementation.html) `#not-yet`.
 
-**Hash:** pending
+**Hash:** `4a7f2117dfa6508f3d64194691370da6b04fa1f2`
 
 ## Leftover menu rewrite (active)
 
