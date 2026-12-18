@@ -8,7 +8,7 @@
 
 **How:** `scripts/seed_lane_election.py`; `ZTE_ORACLE=demo`.
 
-**Hash:** pending
+**Hash:** `dceeead57eb5f3791127c6dce6ac3d5e5701961b`
 
 ## Lane County proof ballots in the designer (active)
 

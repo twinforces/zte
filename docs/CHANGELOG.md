@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `scripts/seed_lane_election.py`; `comic_voters.py`; `demo_oracles.py`; `tests/harness/testdata/lane_irs990_addresses.json`; `docs/demo/shots/lane-*.png`.
 
-**Hash:** pending
+**Hash:** `dceeead57eb5f3791127c6dce6ac3d5e5701961b`
 
 ## 2026-12-17 — Lane County Nov 3 2026 proof ballots in the designer
 
