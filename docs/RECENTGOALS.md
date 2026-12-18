@@ -8,7 +8,7 @@
 
 **How:** `preview/ballot.png?page=`; `load_comic_addresses`; `seed_lane_election.py`.
 
-**Hash:** pending
+**Hash:** `54f775af7ff6d318471fa1d40ecb382f9a22b075`
 
 ## Lane County ballot pages and demo oracles (active)
 

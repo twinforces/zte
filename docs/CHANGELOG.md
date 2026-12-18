@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `GET /preview/ballot.png?page=`; `_pack_pages` hairline; `comic_irs990_addresses.json`; `scripts/seed_lane_election.py`.
 
-**Hash:** pending
+**Hash:** `54f775af7ff6d318471fa1d40ecb382f9a22b075`
 
 ## 2026-12-18 — Lane County ballot pages, comic roll, two demo oracles
 
