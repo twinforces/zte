@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [README](../README.md) Test table; [implementation.html](demo/implementation.html) Test table.
 
-**Hash:** pending
+**Hash:** `70cfd346d72bfa15cf868b235b5aeffc047dc15d`
 
 ## 2026-12-18 — Plain-language Pages copy
 

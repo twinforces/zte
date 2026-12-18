@@ -8,7 +8,7 @@
 
 **How:** [README](../README.md); [implementation.html](demo/implementation.html).
 
-**Hash:** pending
+**Hash:** `70cfd346d72bfa15cf868b235b5aeffc047dc15d`
 
 ## Plain-language Pages copy (active)
 
