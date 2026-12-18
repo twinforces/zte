@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — One Fabric VM stays up
+
+**What:** Leftover Fabric is one on-demand VM plus four spots. Observer box stays a different always-up machine.
+
+**Why:** If every ledger VM can vanish, there is no network to rejoin.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Observer box separate from Fabric spots
 
 **What:** Leftover AWS is two rows: one on-demand observer (OpenSearch, Grafana, Redis; Graylog optional) and five Fabric spots. Sinks do not share peer VMs.

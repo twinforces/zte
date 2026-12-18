@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Fabric always-up VM (active)
+
+**What:** One on-demand Fabric VM; four spots. Observer box is not that VM.
+
+**Why:** Spots need a network that still exists.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## Observer box vs Fabric spots (active)
 
 **What:** One on-demand sink box; five spot Fabric peers. OpenSearch/Grafana/Graylog not on ledger VMs.

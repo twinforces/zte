@@ -68,7 +68,8 @@ Cool because the parts are ordinary: letter paper, a printer, scanners that alre
 
 - **Collator time** — ask. One session on a real tower (local shop, maker in England). Not a CL6.
 - **Observer box** — ~$30–65/week, ~$140–280/month on-demand. OpenSearch, Grafana, Redis; Graylog optional. Not Fabric.
-- **Five AWS spots** — ~$60–80/week, ~$250–300/month. Fabric only. Fine if they vanish.
+- **Fabric always-up** — ~$30–35/week, ~$140/month on-demand. So the network still exists when spots vanish.
+- **Four AWS spots** — ~$45–65/week, ~$175–230/month. Fabric only. Fine if they vanish and rejoin.
 - **Epson ES-590W** — $449.99. Scan the shuffled pack and score the mix. Second one +$449.99.
 - **Ten YubiKey 5 FIPS** — $880–1,200.
 - **Hardware CA** — ~$1,900 (two YubiHSM 2 FIPS).
