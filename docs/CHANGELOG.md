@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Lane County Nov 3 2026 proof ballots in the designer
+
+**What:** Vendored Lane County Clerk E-019 proof ballot content (72 contests, 112 filed candidates). Parser plus pytest rebuild Dunes City (vote-for-3), Oakridge, and Westfir write-in styles through DefineContest / DefineOption / AssignStyleContest.
+
+**Why:** Designer tests were a fake Mayor race. A real county catalog shows n-of-m city councils, local measures that are not on every precinct, and offices with no candidate filed.
+
+**How:** `third_party/lane-county-or/`; `lane_county_proof.py`; `tests/harness/test_lane_county_proof.py`; `test_lane_county_designer.py`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Recapture NIST clerk stills
 
 **What:** Gallery stills of the VRI register desk, ERR create desk, BallotFormat design desk, hub, public board, and ACK. Seed Hopper carries a numbered-thoroughfare address.

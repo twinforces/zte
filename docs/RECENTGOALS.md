@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Lane County proof ballots in the designer (active)
+
+**What:** Parse Lane County Nov 3 2026 E-019 and rebuild precinct styles in the ballot designer.
+
+**Why:** Sample ballots, not a kitchen-sink Mayor.
+
+**How:** `third_party/lane-county-or/`; `tests/harness/test_lane_county_*.py`.
+
+**Hash:** pending
+
 ## Recapture NIST clerk stills (active)
 
 **What:** Update demo gallery stills for VRI/ERR/BallotFormat desks and push Pages.
