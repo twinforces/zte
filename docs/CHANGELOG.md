@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `.phone` / `.phones` on `docs/demo/index.html` and `implementation.html`. Same PNG files.
 
-**Hash:** pending
+**Hash:** `36a6696e317edce76da4a40353cb23500d7c84d1`
 
 ## 2026-12-18 — Complete Swagger on the demo site
 

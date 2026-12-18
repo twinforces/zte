@@ -8,7 +8,7 @@
 
 **How:** `.phone` on iOS figures in [index.html](demo/index.html) and [implementation.html](demo/implementation.html).
 
-**Hash:** pending
+**Hash:** `36a6696e317edce76da4a40353cb23500d7c84d1`
 
 ## Complete Swagger on the demo site (active)
 
