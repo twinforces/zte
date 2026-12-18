@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Recapture NIST clerk stills (active)
+
+**What:** Update demo gallery stills for VRI/ERR/BallotFormat desks and push Pages.
+
+**Why:** Live github.io stills were the old three-field roll.
+
+**How:** [docs/demo/shots](demo/shots/).
+
+**Hash:** pending
+
 ## Clerk desks cover NIST CDF fields (active)
 
 **What:** Register is VRI, Create is ERR contest fields, Design is BallotFormat.

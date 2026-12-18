@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Recapture NIST clerk stills
+
+**What:** Gallery stills of the VRI register desk, ERR create desk, BallotFormat design desk, hub, public board, and ACK. Seed Hopper carries a numbered-thoroughfare address.
+
+**Why:** Twinforces Pages still showed the three-field roll.
+
+**How:** [docs/demo/](demo/); Vite 5173 without `?lab=1`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Clerk desks cover NIST VRI, ERR, Ballot Format
 
 **What:** `/official/register` posts a VRI person, address, ids, classifications, and request. `/official/create` takes ERR contest fields. `/official/ballotdesign` takes BallotFormat. Official lookup returns the stored VRI document.

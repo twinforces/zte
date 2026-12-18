@@ -93,7 +93,36 @@ def main() -> None:
         raise SystemExit(health)
 
     ada = register("Ada", "Lovelace")
-    hopper = register("Grace", "Hopper")
+    hopper_body = {
+        "@type": "ZTE.RegisterVoter",
+        "given_name": "Grace",
+        "family_name": "Hopper",
+        "precinct_id": "p1",
+        "Voter": {
+            "@type": "VRI.Voter",
+            "Name": {
+                "@type": "VRI.Name",
+                "FirstName": "Grace",
+                "LastName": "Hopper",
+            },
+            "ResidenceAddress": {
+                "@type": "addr.NumberedThoroughfareAddress_type",
+                "CompleteAddressNumber": "1",
+                "CompleteStreetName": "Navy Yard",
+                "CompletePlaceName1": "Arlington",
+                "StateName": "VA",
+                "ZipCode": "22202",
+            },
+            "DateOfBirth": "1906-12-09",
+        },
+        "VoterStatus": "active",
+        "HavaIdRequired": False,
+    }
+    hopper_r = cmd("RegisterVoter", "gov", hopper_body)
+    hopper_pid = hopper_r["proposal_id"]
+    cmd("EndorsePending", "party-a", {"proposal_id": hopper_pid})
+    hopper_done = cmd("EndorsePending", "party-b", {"proposal_id": hopper_pid})
+    hopper = hopper_done["voter_id"]
     turing = register("Alan", "Turing")
     babbage = register("Charles", "Babbage")
 
@@ -119,6 +148,9 @@ def main() -> None:
             "name": "Mayor",
             "kind": "candidate_office",
             "vote_for": 1,
+            "VoteVariation": "n-of-m",
+            "VotesAllowed": 1,
+            "NumberElected": 1,
             "write_in": True,
             "keep_together": True,
             "group_label": "city",
@@ -176,7 +208,21 @@ def main() -> None:
     define("AssignStyleContest", {"precinct_id": "p1", "contest_id": mayor})
     define("AssignStyleContest", {"precinct_id": "p1", "contest_id": parks})
 
-    pub = define("PublishBallotDefinition", {"precinct_id": "p1"})
+    pub = define(
+        "PublishBallotDefinition",
+        {
+            "precinct_id": "p1",
+            "BallotFormat": {
+                "@type": "BallotDefinition.BallotFormat",
+                "ShortEdge": 8.5,
+                "LongEdge": 11,
+                "MeasurementUnit": "in",
+                "Orientation": "portrait",
+                "SelectionCaptureMethod": "omr",
+                "Application": "ZTE",
+            },
+        },
+    )
     issued = define("IssueBallotSheet", {"precinct_id": "p1"})
     cutoff = cmd("PublishRollCutoff", "gov", {"cutoff_at": "2026-12-16T00:00:00Z"})
 

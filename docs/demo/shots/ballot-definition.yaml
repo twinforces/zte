@@ -21,8 +21,8 @@
       selection_regions: [
         !ZTE.SelectionRegion {
           ballot_style_id: p1,
-          contest_id: 01a287ef-c29f-7ca2-b8ed-6426acd20571,
-          option_id: 01a287ef-c6e2-708f-9008-0410861afde7,
+          contest_id: 01a28802-88c1-7c4e-9081-c31e8f54b521,
+          option_id: 01a28802-88c3-79e6-a516-272c1e3b6147,
           page: 1,
           x: 150,
           y: 504,
@@ -32,8 +32,8 @@
         },
         !ZTE.SelectionRegion {
           ballot_style_id: p1,
-          contest_id: 01a287ef-c29f-7ca2-b8ed-6426acd20571,
-          option_id: 01a287ef-cb25-712b-aa08-be47c6b84ee0,
+          contest_id: 01a28802-88c1-7c4e-9081-c31e8f54b521,
+          option_id: 01a28802-88c5-7538-ae47-29a552327829,
           page: 1,
           x: 150,
           y: 630,
@@ -43,8 +43,8 @@
         },
         !ZTE.SelectionRegion {
           ballot_style_id: p1,
-          contest_id: 01a287ef-c29f-7ca2-b8ed-6426acd20571,
-          option_id: "01a287ef-c29f-7ca2-b8ed-6426acd20571:write-in",
+          contest_id: 01a28802-88c1-7c4e-9081-c31e8f54b521,
+          option_id: "01a28802-88c1-7c4e-9081-c31e8f54b521:write-in",
           page: 1,
           x: 150,
           y: 756,
@@ -54,8 +54,8 @@
         },
         !ZTE.SelectionRegion {
           ballot_style_id: p1,
-          contest_id: 01a287ef-cf6f-7ba0-b925-727df16ad8a8,
-          option_id: 01a287ef-d3ba-79f8-b7e5-73f80e0acf5e,
+          contest_id: 01a28802-88c6-7a1a-9001-71091de88436,
+          option_id: 01a28802-88c8-717a-9527-256022286794,
           page: 1,
           x: 150,
           y: 1098,
@@ -65,8 +65,8 @@
         },
         !ZTE.SelectionRegion {
           ballot_style_id: p1,
-          contest_id: 01a287ef-cf6f-7ba0-b925-727df16ad8a8,
-          option_id: 01a287ef-d804-7b7e-9b58-dd0953fc27f6,
+          contest_id: 01a28802-88c6-7a1a-9001-71091de88436,
+          option_id: 01a28802-88ca-7d2e-9783-1026f593398b,
           page: 1,
           x: 150,
           y: 1224,
@@ -77,8 +77,8 @@
       ],
       write_in_boxes: [
         !ZTE.WriteInBox {
-          contest_id: 01a287ef-c29f-7ca2-b8ed-6426acd20571,
-          option_id: "01a287ef-c29f-7ca2-b8ed-6426acd20571:write-in",
+          contest_id: 01a28802-88c1-7c4e-9081-c31e8f54b521,
+          option_id: "01a28802-88c1-7c4e-9081-c31e8f54b521:write-in",
           page: 1,
           x: 252,
           y: 816,
@@ -94,7 +94,7 @@
         {kind: contest, text: Mayor  ·  Vote for 1, x: 150, y: 420},
         {
           kind: option,
-          option_id: 01a287ef-c6e2-708f-9008-0410861afde7,
+          option_id: 01a28802-88c3-79e6-a516-272c1e3b6147,
           text: Dan Sullivan,
           sequence: 🦊💀,
           x: 252,
@@ -102,7 +102,7 @@
         },
         {
           kind: option,
-          option_id: 01a287ef-cb25-712b-aa08-be47c6b84ee0,
+          option_id: 01a28802-88c5-7538-ae47-29a552327829,
           text: Ada Lovelace,
           sequence: 🦊🎃,
           x: 252,
@@ -110,7 +110,7 @@
         },
         {
           kind: option,
-          option_id: "01a287ef-c29f-7ca2-b8ed-6426acd20571:write-in",
+          option_id: "01a28802-88c1-7c4e-9081-c31e8f54b521:write-in",
           text: Write-in,
           x: 252,
           y: 756
@@ -123,7 +123,7 @@
         },
         {
           kind: option,
-          option_id: 01a287ef-d3ba-79f8-b7e5-73f80e0acf5e,
+          option_id: 01a28802-88c8-717a-9527-256022286794,
           text: Yes,
           sequence: 🔑🏁,
           x: 252,
@@ -131,7 +131,7 @@
         },
         {
           kind: option,
-          option_id: 01a287ef-d804-7b7e-9b58-dd0953fc27f6,
+          option_id: 01a28802-88ca-7d2e-9783-1026f593398b,
           text: No,
           sequence: 🔑🚂,
           x: 252,
