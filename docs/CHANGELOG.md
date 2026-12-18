@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [implementation.html](demo/implementation.html) `#not-yet`.
 
-**Hash:** pending
+**Hash:** `66a1257b42f68199b5ea5661ea8704166574a0d7`
 
 ## 2026-12-17 — Collator session + ADF; AWS spots; drop CL6 and hosted board
 
