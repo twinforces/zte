@@ -24,6 +24,8 @@ from comic_voters import comic_person, comic_roll, vri_name
 from lane_county_proof import PRECINCT_STYLES, contest_by_name, parse_lane_county_proof, stamp_designer_fields
 from layout import HEIGHT, layout_style, paint_book_png, paint_png, stamp_book
 from nist_out import counter_report, occupancy_err
+from orient import canonicalize_png
+from scan_issues import abuse_scan
 from stray import detect_stray
 from virtual_shuffle import virtual_shuffle
 
@@ -280,8 +282,19 @@ def paint_sheets(
         page = int(face.get("page") or 1)
         ballot_id = f"{u}/p{page}"
         png = paint_png(face, marked)
+        abused, issues = abuse_scan(png, seed=ballot_id)
+        face_book = {
+            "@type": "ZTE.BallotBook",
+            "ballot_style_id": book.get("ballot_style_id"),
+            "printed_code": u,
+            "page_count": 1,
+            "faces": [face],
+        }
+        canon = canonicalize_png(abused, face_book)
         path = dest / f"{ballot_id.replace('/', '-')}.png"
-        path.write_bytes(png)
+        scan_path = dest / f"{path.stem}.scan.png"
+        scan_path.write_bytes(abused)
+        path.write_bytes(canon)
         geo = geometry_for_face(face, vf)
         geo_path = dest / f"{path.stem}.geometry.json"
         geo_path.write_text(json.dumps(geo), encoding="utf-8")
@@ -292,6 +305,8 @@ def paint_sheets(
                 "precinct_id": voter["precinct_id"],
                 "page": page,
                 "png": str(path),
+                "scan_png": str(scan_path),
+                "scan_issues": issues,
                 "geometry": str(geo_path),
                 "wire": intended_wire(
                     {"faces": [face]},

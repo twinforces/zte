@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Virtual election platen skew and flip
+
+**What:** Each virtual-election face is skewed −10..+10° and maybe fed upside down, then straightened before occupancy.
+
+**Why:** Skip-scan still has to prove the fiducial path, not only oval paint.
+
+**How:** `scan_issues.abuse_scan`; larger corner crops on `orient.py`; `pytest tests/harness/test_scan_issues.py`.
+
+**Hash:** pending
+
 ## 2026-12-18 — Marked ballots on the demo gallery
 
 **What:** Gallery shows filled Dunes, Oakridge, Westfir, and Eugene faces for four comic-book names.

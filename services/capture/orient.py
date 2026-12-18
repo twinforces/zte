@@ -25,9 +25,9 @@ from layout import (
 
 # PIL rotate is counterclockwise.
 _ROTATE = {0: None, 90: Image.ROTATE_90, 180: Image.ROTATE_180, 270: Image.ROTATE_270}
-# A few degrees around page center moves a corner ~120 px. Keep QR out of
-# the *picked blob* (aspect/area), not out of the crop.
-_CORNER_PAD = MARGIN + FIDUCIAL + 180
+# ±10° around page center moves a corner ~360 px. A padded platen
+# scan insets the sheet. Keep QR out of the *picked blob*.
+_CORNER_PAD = MARGIN + FIDUCIAL + 660
 
 
 def to_letter(im: Image.Image) -> Image.Image:
@@ -44,16 +44,22 @@ def to_letter(im: Image.Image) -> Image.Image:
     return canvas
 
 
+def _page_pad(im: Image.Image) -> int:
+    w, h = im.size
+    return min(_CORNER_PAD, max(32, w // 2), max(32, h // 2))
+
+
 def _corner_crop(im: Image.Image, corner: str) -> Image.Image:
-    pad = _CORNER_PAD
+    w, h = im.size
+    pad = _page_pad(im)
     if corner == "ul":
         box = (0, 0, pad, pad)
     elif corner == "ur":
-        box = (WIDTH - pad, 0, WIDTH, pad)
+        box = (w - pad, 0, w, pad)
     elif corner == "ll":
-        box = (0, HEIGHT - pad, pad, HEIGHT)
+        box = (0, h - pad, pad, h)
     else:
-        box = (WIDTH - pad, HEIGHT - pad, WIDTH, HEIGHT)
+        box = (w - pad, h - pad, w, h)
     return im.crop(box)
 
 
@@ -185,11 +191,10 @@ def fiducial_centers(
     im: Image.Image,
 ) -> tuple[tuple[float, float], tuple[float, float]] | None:
     page = im.convert("L")
-    if page.size != (WIDTH, HEIGHT):
-        return None
-    pad = _CORNER_PAD
+    w, h = page.size
+    pad = _page_pad(page)
     ul = _dark_centroid(_corner_crop(page, "ul"), (0, 0))
-    lr = _dark_centroid(_corner_crop(page, "lr"), (WIDTH - pad, HEIGHT - pad))
+    lr = _dark_centroid(_corner_crop(page, "lr"), (w - pad, h - pad))
     if ul is None or lr is None:
         return None
     return (ul, lr)
@@ -209,7 +214,7 @@ def _similarity_affine(
     if plen < 64.0 or qlen < 64.0:
         return None
     scale = qlen / plen
-    if scale < 0.85 or scale > 1.15:
+    if scale < 0.72 or scale > 1.28:
         return None
     cos_a = (vpx * vqx + vpy * vqy) / (plen * qlen)
     sin_a = (vpx * vqy - vpy * vqx) / (plen * qlen)
@@ -399,13 +404,13 @@ def canonicalize_image(im: Image.Image, face: dict | None = None) -> Image.Image
     page = im.convert("L")
     if page.width > page.height:
         page = page.transpose(Image.ROTATE_90)
-    page = to_letter(page)
     page = apply_ccw(page, fiducial_ccw(page))
-    if page.size != (WIDTH, HEIGHT):
-        if page.width > page.height:
-            page = page.transpose(Image.ROTATE_90)
+    if fiducial_centers(page) is None and page.size != (WIDTH, HEIGHT):
         page = to_letter(page)
+        page = apply_ccw(page, fiducial_ccw(page))
     page = _register_fiducials(page)
+    if page.size != (WIDTH, HEIGHT):
+        page = to_letter(page)
     if face:
         page = _register_style(page, face)
     return page

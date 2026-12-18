@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Virtual election platen skew and flip (active)
+
+**What:** Pretend platen mistakes on every virtual-election sheet: −10..+10° and a 180° coin flip.
+
+**Why:** Counters should see what canonicalize recovered, not the perfect paint.
+
+**How:** `services/capture/scan_issues.py`; `canonicalize_png` after abuse; `test_scan_issues.py`.
+
+**Hash:** pending
+
 ## Marked ballots on the demo gallery (active)
 
 **What:** Show a few filled Lane faces from the pretend comic-book election.

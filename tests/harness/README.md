@@ -29,7 +29,7 @@ Vote-for-1: `test_vote_for_one.py` — equal full ovals stay overvote bits; a 25
 
 Virtual shuffle: `test_virtual_shuffle.py` — per-counter seed, not lab hopper, NIST hashes still agree. Polyglot order: `test_agree_polyglot.py` / `test_shuffle_polyglot.py`.
 
-Virtual Lane election: `test_virtual_election.py` — comic roll on E-019 styles, occupancy paint, one stray, skip scan, Go and Rust counters, ERR tally. `python3 scripts/virtual_election.py`. Gallery stills: `--demo-shots`.
+Virtual Lane election: `test_virtual_election.py` — comic roll on E-019 styles, occupancy paint, one stray, platen skew/flip, canonicalize, Go and Rust counters, ERR tally. `python3 scripts/virtual_election.py`. Gallery stills: `--demo-shots`. Platen: `test_scan_issues.py`.
 
 Go counting HTTP: `test_counting_http_go.py` — load-bearing CQRS (`zte-counting-go`). Occupancy hash and shuffle match Python. No XML. No hard-delete.
 
