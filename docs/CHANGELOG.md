@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [26-shufflers.md](architecture/26-shufflers.md); [CHOICES.md](architecture/CHOICES.md); [implementation.html](demo/implementation.html).
 
-**Hash:** pending
+**Hash:** `0c1f818d99d63c0488dc14f3de952b2744ed162b`
 
 ## 2026-12-17 — Not-yet: ES-590W and CL6 as the cheap paper path
 

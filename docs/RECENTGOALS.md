@@ -8,7 +8,7 @@
 
 **How:** [26-shufflers.md](architecture/26-shufflers.md).
 
-**Hash:** pending
+**Hash:** `0c1f818d99d63c0488dc14f3de952b2744ed162b`
 
 ## Not-yet: cheap paper path (active)
 
