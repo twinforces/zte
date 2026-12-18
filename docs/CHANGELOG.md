@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Marked ballots on the demo gallery
+
+**What:** Gallery shows filled Dunes, Oakridge, Westfir, and Eugene faces for four comic-book names.
+
+**Why:** The virtual election was only a tally until someone could see a marked sheet.
+
+**How:** `--demo-shots`; `marked-*-web.png` in `docs/demo/shots/`; index and implementation figures.
+
+**Hash:** pending
+
 ## 2026-12-18 — Virtual Lane election
 
 **What:** Lab election without a scan: comic roll on the four E-019 precincts, occupancy paint, one stray then cleaned faces, virtual shuffle, Go and Rust counters, ERR tally.

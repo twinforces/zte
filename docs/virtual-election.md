@@ -4,4 +4,4 @@
 
 **What:** Comic-book voters round-robin onto the four Lane County E-019 precinct styles. Each voter gets a random-looking U and a deterministic mark set. One sheet is scribbled outside the ovals, recorded as a stray, then the public images are still occupancy paint (canonical substitution). Sheets are Fisher–Yates shuffled with `zte-count:` seeds, then Go and Rust counters read the PNGs.
 
-**How:** `python3 scripts/virtual_election.py` (`--limit`, `--out`). Pytest: `tests/harness/test_virtual_election.py`. Logic: `services/counting/virtual_election.py`. Scan is skipped on purpose; this is not a dual-scan test.
+**How:** `python3 scripts/virtual_election.py` (`--limit`, `--out`). Gallery faces: `--demo-shots` writes a handful of filled PNGs under `docs/demo/shots/marked-*.png`. Pytest: `tests/harness/test_virtual_election.py`. Logic: `services/counting/virtual_election.py`. Scan is skipped on purpose; this is not a dual-scan test.

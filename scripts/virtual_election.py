@@ -6,6 +6,7 @@ occupancy CLIs.
 
   python3 scripts/virtual_election.py
   python3 scripts/virtual_election.py --limit 16 --out /tmp/virtual-lane
+  python3 scripts/virtual_election.py --demo-shots
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ sys.path.insert(0, str(ROOT / "services" / "ballot-production"))
 sys.path.insert(0, str(ROOT / "services" / "registration"))
 sys.path.insert(0, str(ROOT / "services" / "capture"))
 
-from virtual_election import err_counts, run_election  # noqa: E402
+from virtual_election import SHOTS, err_counts, export_demo_marked, run_election  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -38,7 +39,16 @@ def main(argv: list[str] | None = None) -> int:
         default=ROOT / "build" / "virtual-election",
         help="sheet PNG directory",
     )
+    p.add_argument(
+        "--demo-shots",
+        action="store_true",
+        help="write a few filled gallery faces into docs/demo/shots",
+    )
     args = p.parse_args(argv)
+    if args.demo_shots:
+        rows = export_demo_marked(SHOTS)
+        print(json.dumps(rows, indent=2))
+        return 0
     result = run_election(args.out, limit=args.limit)
     summary = {
         "voters": result["voters"],

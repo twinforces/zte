@@ -20,7 +20,7 @@ from typing import Any
 
 from PIL import Image, ImageDraw
 
-from comic_voters import comic_roll
+from comic_voters import comic_person, comic_roll, vri_name
 from lane_county_proof import PRECINCT_STYLES, contest_by_name, parse_lane_county_proof, stamp_designer_fields
 from layout import HEIGHT, layout_style, paint_book_png, paint_png, stamp_book
 from nist_out import counter_report, occupancy_err
@@ -35,6 +35,13 @@ RUST_BUILD = ROOT / "services" / "counters" / "rust" / "build.sh"
 STAMP = "2026-12-18T16:00:00Z"
 SET_ID = "virtual-lane"
 THRESHOLD = os.environ.get("ZTE_MARK_FILL_THRESHOLD", "0.10")
+SHOTS = ROOT / "docs" / "demo" / "shots"
+DEMO_MARKED = (
+    ("Iron Man", "lane-dunes"),
+    ("Doctor Doom", "lane-oakridge"),
+    ("Black Panther", "lane-westfir"),
+    ("Captain America", "lane-eugene"),
+)
 
 
 def _progress(msg: str) -> None:
@@ -186,6 +193,57 @@ def geometry_for_face(face: dict, vote_for: dict[str, int]) -> dict:
 
 def contests_vote_for(contests: list[dict]) -> dict[str, int]:
     return {c["id"]: int(c.get("vote_for") or 1) for c in contests}
+
+
+def write_web_png(png: bytes, dest: Path) -> None:
+    im = Image.open(BytesIO(png))
+    w, h = im.size
+    web = im.resize((900, max(1, int(h * 900 / w))), Image.Resampling.LANCZOS)
+    web.save(dest, format="PNG")
+
+
+def demo_u(catalog_name: str) -> str:
+    h = hashlib.sha256(catalog_name.encode()).hexdigest()[:12]
+    return f"aaaaaaaa-bbbb-4ccc-8ddd-{h}"
+
+
+def export_demo_marked(dest: Path | None = None) -> list[dict]:
+    """A few filled faces for the public gallery. Not the thousand-sheet pile."""
+    dest = dest or SHOTS
+    dest.mkdir(parents=True, exist_ok=True)
+    books = style_books()
+    by_name = catalog_contests()
+    proof = parse_lane_county_proof()
+    written: list[dict] = []
+    for catalog, precinct in DEMO_MARKED:
+        person = comic_person(catalog)
+        if person is None:
+            raise RuntimeError(f"not on the comic roll: {catalog}")
+        contests = [
+            by_name[contest_by_name(proof, n)["name"]] for n in PRECINCT_STYLES[precinct]
+        ]
+        u = demo_u(catalog)
+        book = stamp_book(books[precinct], u)
+        marked_ids = choose_marks(book, catalog, contests)
+        stem = f"marked-{slug(catalog)}-{precinct.removeprefix('lane-')}"
+        for face in book["faces"]:
+            page = int(face.get("page") or 1)
+            png = paint_png(face, marked_ids)
+            full = dest / f"{stem}-p{page}.png"
+            web = dest / f"{stem}-p{page}-web.png"
+            full.write_bytes(png)
+            write_web_png(png, web)
+            written.append(
+                {
+                    "catalog_name": catalog,
+                    "full_name": vri_name(person)["FullName"],
+                    "precinct_id": precinct,
+                    "page": page,
+                    "png": str(full),
+                    "web": str(web),
+                }
+            )
+    return written
 
 
 def scribble(png: bytes) -> bytes:

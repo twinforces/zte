@@ -22,7 +22,7 @@ Independent stacks: **C++**, **Go**, **Rust**. Boring Image Rectangles (C++) is 
 
 Before each counter runs, a **virtual shuffler** permutes the committed set so scan order is not a side channel. `virtual_shuffle.py`; `POST /commands/RecordVirtualShuffle`; `pytest tests/harness/test_virtual_shuffle.py tests/harness/test_counting_http.py`. Physical hoppers stay in the precinct. [26-shufflers.md](26-shufflers.md).
 
-**Virtual Lane election:** skip the scanner. Assign the comic roll to the four E-019 precincts, paint occupancy ovals, record one stray then publish the cleaned faces, shuffle, and run Go and Rust counters to an ERR tally. `python3 scripts/virtual_election.py`. `pytest tests/harness/test_virtual_election.py`. [virtual-election.md](../virtual-election.md).
+**Virtual Lane election:** skip the scanner. Assign the comic roll to the four E-019 precincts, paint occupancy ovals, record one stray then publish the cleaned faces, shuffle, and run Go and Rust counters to an ERR tally. `python3 scripts/virtual_election.py`. Gallery faces: `--demo-shots`. `pytest tests/harness/test_virtual_election.py`. [virtual-election.md](../virtual-election.md).
 
 ## Write-ins
 

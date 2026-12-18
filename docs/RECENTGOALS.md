@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Marked ballots on the demo gallery (active)
+
+**What:** Show a few filled Lane faces from the pretend comic-book election.
+
+**Why:** Empty styles look like a form. Filled ovals look like a count.
+
+**How:** `virtual_election.py --demo-shots`; gallery figures on index and implementation.
+
+**Hash:** pending
+
 ## Virtual Lane election (active)
 
 **What:** Assign comic voters to Lane precincts, paint marked occupancy sheets, shuffle, count with Go and Rust.

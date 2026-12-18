@@ -14,6 +14,7 @@ from virtual_election import (
     RUST_BUILD,
     assign_roll,
     err_counts,
+    export_demo_marked,
     run_election,
     style_books,
 )
@@ -31,6 +32,19 @@ def test_assign_round_robin_lane_precincts() -> None:
     precincts = [r["precinct_id"] for r in roll]
     assert set(precincts) == set(PRECINCT_STYLES)
     assert precincts[0] != precincts[1]
+
+
+def test_demo_marked_shots_are_filled(tmp_path: Path) -> None:
+    rows = export_demo_marked(tmp_path)
+    assert len(rows) >= 4
+    names = {r["full_name"] for r in rows}
+    assert "Iron Hero Man" in names
+    assert "Doctor Villain Doom" in names
+    first = Path(rows[0]["png"])
+    assert first.is_file()
+    assert first.stat().st_size > 1000
+    web = Path(rows[0]["web"])
+    assert web.is_file()
 
 
 def test_lane_styles_layout() -> None:

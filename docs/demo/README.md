@@ -18,4 +18,6 @@ cd clients/web && npm run dev -- --host 127.0.0.1 --port 5173
 python3 scripts/seed_lane_election.py --live
 ```
 
+`python3 scripts/virtual_election.py --demo-shots` writes a few filled comic-book faces (`marked-iron-man-dunes-p1.png`, …) next to the empty Lane stills.
+
 `seed_lane_election.py --live` writes one PNG per letter face (`lane-dunes-p1.png`, …) plus `seed-lane.json` (comic-book voters, nationwide IRS 990 addresses, one pending RegisterVoter for the inbox). `seed_demo.py` is the older Hopper/Mayor kitchen-sink. Clerk stills are taken against Vite on 5173 **without** `?lab=1` (lectures and PLACEHOLDER walls are implementer-only). iOS Simulator stills: `./scripts/ios_screenshots.sh` → `shots/ios-public-board.png`, `ios-ack.png`, and `ios-canary.png`. No App Store. Kotlin is not in this gallery.
