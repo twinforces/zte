@@ -23,18 +23,19 @@ enum CanaryViewModel {
         var greeting: String
         var revealedAt: String?
         var contests: [Contest]
+        var imageName: String?
         var error: String?
     }
 
     static func screen(from body: [String: Any]) -> Screen {
         guard body["@type"] as? String == "ZTE.CanaryPage" else {
-            return Screen(greeting: "", contests: [], error: "not_a_canary_page")
+            return Screen(greeting: "", contests: [], imageName: nil, error: "not_a_canary_page")
         }
         for key in pii where body[key] != nil {
-            return Screen(greeting: "", contests: [], error: "pii_leak")
+            return Screen(greeting: "", contests: [], imageName: nil, error: "pii_leak")
         }
         guard let recorded = body["recorded"] as? [[String: Any]], !recorded.isEmpty else {
-            return Screen(greeting: "", contests: [], error: "missing_record")
+            return Screen(greeting: "", contests: [], imageName: nil, error: "missing_record")
         }
         var contests: [Contest] = []
         var index: [String: Int] = [:]
@@ -45,7 +46,7 @@ enum CanaryViewModel {
                 let state = item["state"] as? String,
                 state == "mark" || state == "no_mark"
             else {
-                return Screen(greeting: "", contests: [], error: "bad_record")
+                return Screen(greeting: "", contests: [], imageName: nil, error: "bad_record")
             }
             if index[contest] == nil {
                 index[contest] = contests.count
@@ -57,7 +58,8 @@ enum CanaryViewModel {
         return Screen(
             greeting: greeting,
             revealedAt: body["revealed_at"] as? String,
-            contests: contests
+            contests: contests,
+            imageName: body["image_asset"] as? String
         )
     }
 }

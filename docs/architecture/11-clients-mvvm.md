@@ -24,7 +24,7 @@ A photo of the marked paper is still paper (you marked X). It is not a proof of 
 
 Ordinary personal view: ACK only. Do not put `C`, `U`, or `checksum_id` in `PersonalStatus`. Do not use voter-record id as a checksum input. No audio souvenir for non-canaries.
 
-Canary app (after commit + reveal): canary scans `C` from the slip and `U` from the paper and fetches `checksum_id`. iOS canary glass: **Greetings Patriot, thank you for volunteering to vote in public. Here is your ballot**, then occupancy as recorded. Not a civil name. Ordinary ACK stays contest-free.
+Canary app (after commit + reveal): canary scans `C` from the slip and `U` from the paper and fetches `checksum_id`. iOS canary glass: **Greetings Patriot, thank you for volunteering to vote in public. Here is your ballot**, the recorded sheet image, then occupancy. Not a civil name. Ordinary ACK stays contest-free. Never hold scanner PNGs of ordinary ballots.
 
 ## Views
 

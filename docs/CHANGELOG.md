@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — iOS canary view shows the recorded sheet
+
+**What:** Canary glass puts the occupancy-filled ballot image under the Patriot greeting, then the mark/empty list. Fixture asset is the demo sheet with Ada Lovelace and parks Yes filled.
+
+**Why:** “Here is your ballot” is a picture, not only a table.
+
+**How:** `CanaryBallot.imageset`; `CanaryView`; `image_asset` on `screen_from_canary_page`.
+
+**Hash:** pending
+
 ## 2026-12-17 — iOS canary view: Patriot greeting and occupancy record
 
 **What:** Simulator canary tab greets a Patriot and lists how the sheet was recorded (mark / empty per option). Ordinary ACK stays contest-free. `./scripts/ios_screenshots.sh` writes `ios-canary.png`.

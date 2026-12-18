@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## iOS canary sheet image (active)
+
+**What:** Canary tab shows the recorded ballot PNG plus occupancy.
+
+**Why:** Volunteers who voted in public should see the sheet, not only a list.
+
+**How:** `CanaryBallot.imageset`; `CanaryView`.
+
+**Hash:** pending
+
 ## iOS canary view (active)
 
 **What:** Patriot greeting plus occupancy as recorded on the iOS Simulator canary tab.

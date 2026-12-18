@@ -37,5 +37,6 @@ export function screenFromCanaryPage(body) {
     greeting: CANARY_GREETING,
     revealed_at: body.revealed_at,
     contests,
+    image_asset: body.image_asset,
   };
 }

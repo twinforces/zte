@@ -25,6 +25,7 @@ enum ScreenshotFixtures {
     static let canaryBody: [String: Any] = [
         "@type": "ZTE.CanaryPage",
         "revealed_at": "2026-11-03T21:04:00Z",
+        "image_asset": "CanaryBallot",
         "recorded": [
             ["contest": "Mayor", "option": "Dan Sullivan", "state": "no_mark"],
             ["contest": "Mayor", "option": "Ada Lovelace", "state": "mark"],

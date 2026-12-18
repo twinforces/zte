@@ -89,4 +89,5 @@ def screen_from_canary_page(body: dict | None) -> dict:
         "greeting": CANARY_GREETING,
         "revealed_at": body.get("revealed_at"),
         "contests": contests,
+        "image_asset": body.get("image_asset"),
     }

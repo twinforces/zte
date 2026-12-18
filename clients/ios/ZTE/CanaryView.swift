@@ -24,6 +24,17 @@ struct CanaryView: View {
                             .font(.title3.weight(.medium))
                             .fixedSize(horizontal: false, vertical: true)
 
+                        if let name = screen.imageName {
+                            Image(name)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: .infinity)
+                                .background(Color.white)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(ZTETheme.line))
+                                .accessibilityLabel("Recorded ballot")
+                        }
+
                         VStack(alignment: .leading, spacing: 16) {
                             Text("How it was recorded").font(.headline)
                             if let at = screen.revealedAt {

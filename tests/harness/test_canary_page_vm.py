@@ -8,6 +8,7 @@ def test_canary_greeting_and_record() -> None:
         {
             "@type": "ZTE.CanaryPage",
             "revealed_at": "2026-11-03T21:00:00Z",
+            "image_asset": "CanaryBallot",
             "recorded": [
                 {"contest": "Mayor", "option": "Dan Sullivan", "state": "no_mark"},
                 {"contest": "Mayor", "option": "Ada Lovelace", "state": "mark"},
@@ -25,6 +26,7 @@ def test_canary_greeting_and_record() -> None:
         }
     )
     assert screen["greeting"] == CANARY_GREETING
+    assert screen["image_asset"] == "CanaryBallot"
     assert screen["greeting"].startswith("Greetings Patriot")
     assert screen["contests"][0]["name"] == "Mayor"
     assert screen["contests"][0]["options"][1] == {

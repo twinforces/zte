@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "canary-ballot.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

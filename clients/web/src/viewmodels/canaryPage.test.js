@@ -7,12 +7,14 @@ describe("screenFromCanaryPage", () => {
     const s = screenFromCanaryPage({
       "@type": "ZTE.CanaryPage",
       revealed_at: "2026-11-03T21:00:00Z",
+      image_asset: "CanaryBallot",
       recorded: [
         { contest: "Mayor", option: "Ada Lovelace", state: "mark" },
         { contest: "Mayor", option: "Dan Sullivan", state: "no_mark" },
       ],
     });
     assert.equal(s.greeting, CANARY_GREETING);
+    assert.equal(s.image_asset, "CanaryBallot");
     assert.equal(s.contests[0].options[0].marked, true);
   });
 
