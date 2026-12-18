@@ -8,7 +8,7 @@
 
 **How:** [implementation.html](demo/implementation.html) `#not-yet`.
 
-**Hash:** pending
+**Hash:** `dc248f88146c9ed6e061391c3225bca256f58916`
 
 ## Recapture clerk desk stills (active)
 
