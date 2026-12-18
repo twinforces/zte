@@ -4,7 +4,9 @@ import App from "./App.jsx";
 import Official from "./Official.jsx";
 import "./index.css";
 
-const official = window.location.pathname.replace(/\/$/, "").endsWith("/official");
+import { officialDesk } from "./officialPath.js";
+
+const official = officialDesk(window.location.pathname) !== null;
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>{official ? <Official /> : <App />}</React.StrictMode>,

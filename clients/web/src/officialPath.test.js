@@ -1,0 +1,18 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { officialDesk } from "./officialPath.js";
+
+describe("officialDesk", () => {
+  it("maps nested clerk paths", () => {
+    assert.equal(officialDesk("/official"), "hub");
+    assert.equal(officialDesk("/official/"), "hub");
+    assert.equal(officialDesk("/official/register"), "register");
+    assert.equal(officialDesk("/official/create"), "create");
+    assert.equal(officialDesk("/official/ballotdesign"), "ballotdesign");
+  });
+
+  it("ignores the public board", () => {
+    assert.equal(officialDesk("/"), null);
+    assert.equal(officialDesk("/docs"), null);
+  });
+});

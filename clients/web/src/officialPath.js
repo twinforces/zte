@@ -1,0 +1,10 @@
+/** Clerk desks live under /official. Nested paths, no router library. */
+
+export function officialDesk(pathname = typeof window !== "undefined" ? window.location.pathname : "") {
+  const p = String(pathname).replace(/\/$/, "") || "/";
+  if (p.endsWith("/official/register")) return "register";
+  if (p.endsWith("/official/create")) return "create";
+  if (p.endsWith("/official/ballotdesign")) return "ballotdesign";
+  if (p.endsWith("/official")) return "hub";
+  return null;
+}

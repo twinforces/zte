@@ -1,0 +1,228 @@
+import { useCallback, useEffect, useState } from "react";
+import { labChrome, labSuffix } from "./labChrome.js";
+import { getQuery, postCommand } from "./officialApi.js";
+import OfficialShell from "./OfficialShell.jsx";
+
+export default function BallotDesignDesk({ actor, setActor, log, note }) {
+  const [preview, setPreview] = useState(null);
+  const [ballotPng, setBallotPng] = useState(null);
+  const [ballotPrecinct, setBallotPrecinct] = useState("p1");
+  const [printCode, setPrintCode] = useState("U-PREVIEW");
+  const [publishedId, setPublishedId] = useState("");
+  const [contests, setContests] = useState([]);
+
+  const refreshContests = useCallback(async () => {
+    try {
+      const body = await getQuery("ListContests", {}, actor);
+      setContests(body.contests || []);
+    } catch (e) {
+      note(e.message);
+    }
+  }, [actor, note]);
+
+  const refreshBallot = useCallback(async () => {
+    try {
+      const q = { printed_code: printCode || "U-PREVIEW", precinct_id: ballotPrecinct };
+      const face = await getQuery("BallotFacePreview", q, actor);
+      setPreview(face);
+      const r = await fetch(
+        `/preview/ballot.png?printed_code=${encodeURIComponent(printCode || "U-PREVIEW")}&precinct_id=${encodeURIComponent(ballotPrecinct)}`,
+        {
+          cache: "no-store",
+          headers: { "X-ZTE-Actor-Key-Id": actor },
+        },
+      );
+      if (!r.ok) {
+        setBallotPng((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return null;
+        });
+        const err = await r.json().catch(() => ({}));
+        note(err.message || "layout preview failed");
+        return;
+      }
+      const blob = await r.blob();
+      setBallotPng((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(blob);
+      });
+    } catch (e) {
+      setPreview(null);
+      setBallotPng((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+      note(e.message);
+    }
+  }, [actor, ballotPrecinct, printCode, note]);
+
+  useEffect(() => {
+    refreshContests();
+  }, [refreshContests]);
+
+  useEffect(() => {
+    refreshBallot();
+  }, [refreshBallot, contests]);
+
+  useEffect(() => {
+    return () => {
+      if (ballotPng) URL.revokeObjectURL(ballotPng);
+    };
+  }, [ballotPng]);
+
+  async function onIssueSheet() {
+    try {
+      const r = await postCommand("IssueBallotSheet", actor, {
+        precinct_id: ballotPrecinct,
+      });
+      setPrintCode(r.printed_code);
+      note(
+        `issued ${r.printed_code} · ${r.page_count} sheet(s) · ${r.signature_alg} placeholder`,
+      );
+    } catch (e) {
+      note(e.message);
+    }
+  }
+
+  async function onPublishDefinition() {
+    try {
+      const r = await postCommand("PublishBallotDefinition", actor, {
+        precinct_id: ballotPrecinct,
+      });
+      setPublishedId(r.definition_id);
+      note(`published ${r.status} ${r.definition_id} ${r.page_count} sheets`);
+    } catch (e) {
+      note(e.message);
+    }
+  }
+
+  const symbols = contests.flatMap((c) =>
+    (c.options || []).flatMap((o) => o.sequence || []),
+  );
+
+  return (
+    <OfficialShell desk="ballotdesign" title="Ballot design" actor={actor} setActor={setActor} log={log}>
+      <p className="text-sm text-slate-400">
+        Pagination, published symbols, publish, and issue. Contest list lives on{" "}
+        <a className="text-emerald-400 underline" href={`/official/create${labSuffix()}`}>
+          Create
+        </a>
+        .
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          className="w-28 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
+          placeholder="precinct"
+          value={ballotPrecinct}
+          onChange={(e) => setBallotPrecinct(e.target.value)}
+        />
+        <button type="button" className="text-sm text-slate-400" onClick={refreshBallot}>
+          Refresh face
+        </button>
+      </div>
+      {labChrome() && (
+        <p className="text-sm text-slate-400">
+          Layout packs as many races as will fit, then paginates. Publish freezes the style.
+          Print layers QR and U.
+        </p>
+      )}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="space-y-3">
+          {preview && (
+            <p className="text-sm text-slate-300">
+              {(preview.faces || []).reduce(
+                (n, f) => n + (f.selection_regions || []).length,
+                0,
+              )}{" "}
+              ovals, {preview.page_count || 1} sheet{preview.page_count === 1 ? "" : "s"}, U{" "}
+              {preview.printed_code}
+              {publishedId ? ` · published ${publishedId}` : ""}
+            </p>
+          )}
+          <div>
+            <h2 className="text-lg font-medium">Symbols on this definition</h2>
+            <p className="mt-1 text-2xl tracking-wide">
+              {symbols.length ? symbols.join(" ") : "None yet"}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-end gap-2">
+            <input
+              className="w-72 rounded-md bg-slate-950 px-2 py-1 font-mono text-sm ring-1 ring-slate-700"
+              placeholder="printed code"
+              value={printCode}
+              onChange={(e) => setPrintCode(e.target.value)}
+            />
+            <button
+              type="button"
+              className="rounded-md bg-slate-800 px-3 py-1 text-xs text-slate-200"
+              onClick={async () => {
+                try {
+                  const body = await getQuery("NextPrintedCode", {}, actor);
+                  setPrintCode(body.printed_code);
+                } catch (e) {
+                  note(e.message);
+                }
+              }}
+            >
+              Random U
+            </button>
+            <button
+              type="button"
+              className="rounded-md bg-emerald-700 px-3 py-1 text-xs text-white"
+              onClick={onIssueSheet}
+            >
+              Issue signed U
+            </button>
+            <button
+              type="button"
+              className="rounded-md bg-slate-100 px-3 py-1 text-sm text-slate-900"
+              onClick={onPublishDefinition}
+            >
+              Publish definition
+            </button>
+            <a
+              className="text-xs text-emerald-400"
+              href={`/export/ballot-definition.yaml?precinct_id=${encodeURIComponent(ballotPrecinct)}`}
+              onClick={(ev) => {
+                ev.preventDefault();
+                fetch(
+                  `/export/ballot-definition.yaml?precinct_id=${encodeURIComponent(ballotPrecinct)}`,
+                  { headers: { "X-ZTE-Actor-Key-Id": actor }, cache: "no-store" },
+                )
+                  .then(async (r) => {
+                    if (!r.ok) {
+                      const err = await r.json().catch(() => ({}));
+                      throw new Error(err.message || "export failed");
+                    }
+                    const blob = await r.blob();
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = `ballot-${ballotPrecinct}.yaml`;
+                    link.click();
+                    URL.revokeObjectURL(url);
+                  })
+                  .catch((e) => note(e.message));
+              }}
+            >
+              YAML forest
+            </a>
+          </div>
+        </div>
+        <div className="min-h-[24rem] overflow-auto rounded-md bg-white p-2">
+          {ballotPng ? (
+            <img
+              src={ballotPng}
+              alt="Ballot face from current contests"
+              className="mx-auto h-auto w-full max-w-full"
+            />
+          ) : (
+            <p className="p-6 text-sm text-slate-600">
+              Face failed to load. Empty definitions still paint fiducials and QR.
+            </p>
+          )}
+        </div>
+      </div>
+    </OfficialShell>
+  );
+}

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Rough clerk desks under /official
+
+**What:** `/official` is a hub. `/official/register`, `/official/create`, `/official/ballotdesign` split the kitchen-sink console. Correction proposes removal plus a new registration.
+
+**Why:** One page of three boxes is not a registration desk. There is still no `UpdateVoter`.
+
+**How:** `clients/web/src/Official.jsx`; `RegisterDesk.jsx`; `CreateDesk.jsx`; `BallotDesignDesk.jsx`; `officialPath.js`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Load-test VM as a spot
 
 **What:** Leftover list adds one 16–32 GB AWS spot to drive load (~$12–25/week). Not Fabric, not the observer.

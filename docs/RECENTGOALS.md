@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Rough clerk desks (active)
+
+**What:** `/official` hub plus register, create, and ballotdesign desks. Correction is remove-plus-add.
+
+**Why:** Kitchen-sink `/official` was not a registration desk.
+
+**How:** `clients/web/src/officialPath.js`; Register/Create/BallotDesign desks.
+
+**Hash:** pending
+
 ## Load-test spot (active)
 
 **What:** One leftover AWS spot for load. Not Fabric, not observer.
