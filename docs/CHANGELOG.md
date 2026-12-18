@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `hardware_keys.precinct_scope`; `CompensateCommand` / `GET /queries/Compensation`; Go/Rust refuse the same matrix; `pytest tests/harness/test_registration_http.py tests/harness/test_registration_http_native.py tests/harness/test_openapi_spec.py`.
 
-**Hash:** pending
+**Hash:** \`88e5bec3abf124c673b019ff25bce02784c730b7\`
 
 ## 2026-12-18 — Virtual election plumbing is the default
 
