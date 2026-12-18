@@ -8,7 +8,7 @@
 
 **How:** [README.md](../README.md).
 
-**Hash:** pending
+**Hash:** `c65f495b8a02c6deb570431fef0cb5e3a1f60f0b`
 
 ## Kubernetes is slow, not heresy (active)
 

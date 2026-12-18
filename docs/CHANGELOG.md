@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [README.md](../README.md) “Repository layout”.
 
-**Hash:** pending
+**Hash:** `c65f495b8a02c6deb570431fef0cb5e3a1f60f0b`
 
 ## 2026-12-17 — Kubernetes is slow, not heresy
 
