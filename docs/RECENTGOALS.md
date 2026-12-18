@@ -8,7 +8,7 @@
 
 **How:** [docs/demo/shots](demo/shots/).
 
-**Hash:** pending
+**Hash:** `f2881f23d0dd295baae8f5933491cb1bf362dac6`
 
 ## Clerk desks cover NIST CDF fields (active)
 

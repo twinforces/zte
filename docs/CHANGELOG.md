@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [docs/demo/](demo/); Vite 5173 without `?lab=1`.
 
-**Hash:** pending
+**Hash:** `f2881f23d0dd295baae8f5933491cb1bf362dac6`
 
 ## 2026-12-17 — Clerk desks cover NIST VRI, ERR, Ballot Format
 
