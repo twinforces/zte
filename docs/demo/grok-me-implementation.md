@@ -8,7 +8,7 @@ Add this as a new section after “Try to break it.” Link the deep dive; do no
 
 Four weeks after the rules, the software exists. MIT. Laptop plus a $100/month Super account. Not a $20M company.
 
-Paper is still the record. Scanners still only take pictures. Cybersecurity does not trust the operator. This treats the election office the same way.
+Paper is still the record. Scanners still only take pictures. Cybersecurity does not trust the operator. This treats the election office the same way. The max-RAM Mac Studio on the leftover list is also the box for White House fraud work and DOT reports if the Administration picks one of those up. Unified memory is soldered; you buy it once.
 
 **See the running surfaces, election-day order, and the cost lists:**
 https://twinforces.github.io/zte/implementation.html
@@ -59,21 +59,22 @@ Cool because the parts are ordinary: letter paper, a printer, scanners that alre
 
 ### Time (no check)
 
-- `/official/register`, `/official/create`, `/official/ballotdesign`, voter edit. Kitchen-sink `/official` is not those desks.
-- Full Fabric node set + live Jepsen (Docker on a fat Mac). DuckDB partition wrapper is not that.
-- Let’s Encrypt on an existing hostname in front of Go/Rust HTTP. Static files are the gallery only.
-- Kotlin, ship SwiftUI, verify PIV after keys, write-in desk, mail buckets.
+- `/official/register`, `/official/create`, `/official/ballotdesign`, voter edit.
+- HTTPS on a name we already own. Kotlin, ship iOS, real writer keys, mail later.
 
-### What a check can buy (Dec 2026 street)
+### What a check can buy (cheapest first)
 
-- **Mac Studio, max RAM** — $22,299–29,799. M5 Ultra 512 GB unified (soldered). Elections Compose plus fraud/DOT local models. Cannot add RAM later.
-- **Five mini-PCs** — $2,000–3,500 (16–32 GB class) or ~$7,500 (64 GB × 5). Independent Fabric/Jepsen kernels. Not 512 GB in one box.
-- **Martin Yale CL6** — $120–220. Manual: load 6 bins, pull lever, top sheet from each. Not a riffle. Automatic collators are high four figures (FC-10 ~$6k used).
-- **Epson ES-590W ADF** — $449.99, 100-sheet duplex 300 dpi. Pair $900. fi-8170 is the duty-cycle step-up.
-- **Ten YubiKey 5 FIPS 140-3** — $880–1,200. CAC is issued, not sold.
-- **Two YubiHSM 2 FIPS** — ~$1,900 hardware CA.
-- **Lab kit with Studio** — about $26k–27k (cheap paper path). **With five mini-PCs instead** — about $6k–12k. Clerk UIs are not in that total.
-- **Cannot buy** — Freeze law, mulligan, observers, a federal PIV issuer, a county fleet.
+- **Print-shop collator time** — ask. Rent an hour on a shop’s collator instead of buying one.
+- **Hosted bulletin** — $50–80/month. Optional.
+- **Martin Yale CL6** — $120–220. Load six bins, pull the lever; hands still shuffle.
+- **8-port KVM** — $140–400. Keyboard, mouse, and monitor for the five Linux boxes.
+- **Epson ES-590W** — $449.99. Second one +$449.99.
+- **Ten YubiKey 5 FIPS** — $880–1,200.
+- **Hardware CA** — ~$1,900 (two YubiHSM 2 FIPS).
+- **Automatic collator** — $6,000–10,300 if a shop will not rent.
+- **Five 64 GB Linux PCs** — ~$7,500 plus the KVM. Will not develop as fast as one Mac Studio.
+- **Mac Studio, max RAM** — $22,299–29,799. Daily development. RAM cannot be added later.
+- **Cannot buy** — Freeze law, mulligan, a CAC, observers.
 
 If you find a failure that is not already in the red-team catalog, that is a bug.
 

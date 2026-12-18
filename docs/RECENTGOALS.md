@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Leftover menu rewrite (active)
+
+**What:** Cheapest-first buy list; print-shop time; 64 GB × 5 + KVM; fraud note only in overview.
+
+**Why:** The table was a lab argument, not a check menu.
+
+**How:** [implementation.html](demo/implementation.html).
+
+**Hash:** pending
+
 ## CL6 lever vs automatic collator (active)
 
 **What:** CL6 gathers one sheet per bin on a pull. Automatics ~$6k–$10k. Riffle stays hands.

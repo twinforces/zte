@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Leftover menu: cheapest first, print-shop time, KVM
+
+**What:** `#not-yet` is cheapest-to-dearest. Print-shop collator rental first. Five 64 GB Linux boxes plus an 8-port KVM. Studio last. Fraud/DOT RAM is one sentence in the overview. No kit totals.
+
+**Why:** Inside baseball and kit sums hid the ask. Five Linux boxes are a cluster, not a faster laptop.
+
+**How:** [implementation.html](demo/implementation.html).
+
+**Hash:** pending
+
 ## 2026-12-17 — CL6 is a lever gatherer; automatics are high four figures
 
 **What:** Martin Yale CL6: load six bins, pull the lever, top sheet from each. Hands still riffle. Automatic friction collators are high four figures (FC-10 / DFC-100 class).

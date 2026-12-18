@@ -123,6 +123,9 @@
           the same way. Ordinary ballots stay secret. Scanners produce images, not totals.
           Counting is a separate triple. Detection is enough: it names the cheat
           and puts humans back in the room.
+          The max-RAM Mac Studio on the leftover list is also the box for White House
+          fraud work and DOT reports if the Administration picks one of those up.
+          Unified memory is soldered; you buy it once.
         </p>
         <div class="two">
           <figure>
@@ -441,198 +444,133 @@
       <section id="not-yet">
         <h2>What is left</h2>
         <p class="lede">
-          Clerk desks and a real Fabric cluster-under-Jepsen are unfinished software.
-          Paper machines and tokens are unfinished purchases. Street prices December 2026, USD.
+          Clerk screens are time. Hardware is a check. Street prices, December 2026, USD.
           Apple Developer and Google Play already exist.
         </p>
 
         <h3>Time — no check required</h3>
-        <p class="lede">
-          The screenshots are a thin <code>/official</code> kitchen sink. These routes are work,
-          not SKUs. CQRS for some of it is already on the wire.
-        </p>
         <ul class="tight">
-          <li>
-            <code>/official/register</code> — voter registration as a desk: VRI fields, precinct,
-            duplicates, pending endorse. Not three text boxes on one page.
-          </li>
-          <li>
-            <code>/official/create</code> — election definition: contests, options, precinct styles.
-            Government clerk task. Not 3-of-5 on every Mayor name.
-          </li>
-          <li>
-            <code>/official/ballotdesign</code> — working surface for pagination, emoji collision,
-            write-in boxes, publish/issue. Layout is already a function of the contest list;
-            the View is not a designer yet.
-          </li>
-          <li>
-            Voter editing — new attributed facts (name, address, precinct). There is no
-            <code>UpdateVoter</code>. Soft-delete plus re-register is not an edit desk.
-          </li>
-          <li>
-            Full Fabric node set + live Jepsen — several peers, Raft orderers, CAs, then kill /
-            <code>SIGSTOP</code> / <code>iptables</code> between processes. Today: DuckDB fake,
-            a partition wrapper, and one native peer that skips if <code>:7474</code> is down.
-            Docker on a fat Mac is how that lab runs. It is not a substitute for roll endorsement.
-          </li>
-          <li>
-            Public HTTPS — Let’s Encrypt on a name we already have (for example
-            grumpytechbro.com) in front of the Go/Rust HTTP. A static file is enough for the
-            gallery, not for ACK lookup. No droplet required.
-          </li>
-          <li>
-            Kotlin Android, ship the existing SwiftUI app, verify PIV once keys exist,
-            write-in review desk, mail/UOCAVA buckets, grpc-gateway.
-          </li>
+          <li><code>/official/register</code> — a real registration desk, including edits, not three boxes on one page.</li>
+          <li><code>/official/create</code> — contests, candidates, measures, precinct styles.</li>
+          <li><code>/official/ballotdesign</code> — pagination, symbols, publish and issue.</li>
+          <li>A public HTTPS name we already own, in front of the running service. A static file is only the gallery.</li>
+          <li>Kotlin, ship the iOS app, check real writer keys once they exist, mail ballots later.</li>
         </ul>
 
         <h3>What a check can buy</h3>
-        <p class="lede">Pick a row. Hardware and an always-on Jepsen box. Not the clerk UIs above.</p>
+        <p class="lede">Cheapest first. Pick a row.</p>
         <div class="scroll">
           <table class="menu">
             <thead>
               <tr>
                 <th>Fund this</th>
-                <th>One-time</th>
-                <th>One month</th>
+                <th>Price</th>
                 <th>What you get</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Mac Studio, max RAM</td>
-                <td>$22,299–29,799</td>
-                <td>—</td>
+                <td>Print-shop collator time</td>
+                <td>ask</td>
                 <td>
-                  M5 Ultra, <strong>512 GB unified</strong> (soldered; you cannot add RAM later).
-                  Floor is $22,299 (36-core / 80-core, 1 TB SSD). 4 TB is $23,799; 16 TB is $29,799.
-                  Elections Compose/Jepsen is a tenant. The RAM is for fraud work too — local models
-                  if an administration picks up one of the fourteen fraud reports or the DOT reports.
-                  A Linux tower does not dodge the bill: in this memory market the DIMMs are the expense.
+                  Ask a local print shop if we can rent time on their collator instead of
+                  buying one. Fine if we only need a few sessions.
                 </td>
               </tr>
               <tr>
-                <td>Five mini-PCs (cluster)</td>
-                <td>$2,000–7,500</td>
-                <td>—</td>
+                <td>Hosted bulletin</td>
+                <td>$50–80 / month</td>
                 <td>
-                  Alternative to putting every Fabric process on one kernel. Five small boxes,
-                  five clocks, real <code>iptables</code> between them.
-                  Jepsen-adequate 16–32 GB class ≈ $400–700 each ($2,000–3,500 for five).
-                  64 GB class (Beelink GTi15 / Minisforum UM890 Pro street) ≈ $1,500 each
-                  ($7,500 for five). Still less RAM in one place than the Studio, and no unified
-                  512 GB for the fraud models. Pick one row, not both, unless you want a Studio
-                  plus a five-node nemesis.
+                  Search index and a small Redis if the public board should not live at home.
+                  Let’s Encrypt on a name we already own is $0.
                 </td>
               </tr>
               <tr>
-                <td>Martin Yale CL6 (manual)</td>
+                <td>Martin Yale CL6</td>
                 <td>$120–220</td>
-                <td>—</td>
                 <td>
-                  <a href="https://martinyale.com/collator/">CL6</a>: load six bins (100 letter sheets each),
-                  pull the lever, it takes the <strong>top sheet from each bin</strong>. No motor.
-                  Street ~$120–$217. That is a 6-sheet gatherer, not a riffle. Hands still do the
-                  five-cycle shuffle (same mix as five prime-step cycles from ~100 piles).
+                  Manual: load six bins, pull the lever, it takes the top sheet from each.
+                  A 6-sheet gatherer. Hands still do the shuffle.
                 </td>
               </tr>
               <tr>
-                <td>Automatic collator</td>
-                <td>high four figures</td>
-                <td>—</td>
+                <td>8-port KVM</td>
+                <td>$140–400</td>
                 <td>
-                  Friction towers: Duplo DFC-100 class ~$6,900 (listed), MBM FC-10 new ~$8,100–$10,318,
-                  refurbished <a href="https://used.pfsgraphics.com/shop/mbm-fc-10-collator-1040119">FC-10</a> $5,995.
-                  Duplo air-suction ~$27k is a print shop. Optional. The riffle does not require it.
+                  One keyboard, mouse, and monitor for the five Linux boxes.
+                  HDMI USB class; TESmart / similar.
                 </td>
               </tr>
               <tr>
-                <td>100-sheet ADF (lab)</td>
+                <td>Epson ES-590W</td>
                 <td>$449.99</td>
-                <td>—</td>
                 <td>
-                  <a href="https://epson.com/For-Home/Scanners/Document-Scanners/WorkForce-ES-590W-Wireless-Desktop-Color-Duplex-Document-Scanner/p/B11B288202">Epson WorkForce ES-590W</a>
-                  (B11B288202): 100-sheet ADF, 600 dpi optical, 45 ppm at 300 dpi duplex, USB and Wi-Fi,
-                  TWAIN; eSCL is the network path the kitchen Epson already taught us. Platen glass stays
-                  for the ten-ballot protocol.
+                  <a href="https://epson.com/For-Home/Scanners/Document-Scanners/WorkForce-ES-590W-Wireless-Desktop-Color-Duplex-Document-Scanner/p/B11B288202">100-sheet duplex ADF</a>,
+                  300 dpi, USB and Wi-Fi. Kitchen already has a glass platen.
                 </td>
               </tr>
               <tr>
-                <td>Second ES-590W (dual-scan)</td>
-                <td>+$449.99</td>
-                <td>—</td>
-                <td>
-                  Two photographs, mark versus empty. A pair is $900. Step-up remains a Fujitsu fi-8170
-                  (~$800–$1,100) if we want Ethernet duty-cycle iron.
-                </td>
+                <td>Second ES-590W</td>
+                <td>$449.99</td>
+                <td>Two scanners so the pair can agree mark versus empty.</td>
               </tr>
               <tr>
-                <td>FIPS writer tokens</td>
+                <td>Ten YubiKey 5 FIPS</td>
                 <td>$880–1,200</td>
-                <td>—</td>
                 <td>
-                  Ten
-                  <a href="https://www.yubico.com/store/yubikey-5-fips-140-3-series/">YubiKey 5 NFC FIPS 140-3</a>
-                  at $88. DoD-shaped PIV tokens, not CACs (those are issued, not sold).
-                  HID OMNIKEY 3121 ~$20 if we also use plastic cards.
+                  Writer tokens, $88 each, two per seat.
+                  <a href="https://www.yubico.com/store/yubikey-5-fips-140-3-series/">Yubico FIPS 140-3</a>.
+                  A CAC is issued, not sold.
                 </td>
               </tr>
               <tr>
                 <td>Hardware CA</td>
                 <td>~$1,900</td>
-                <td>—</td>
                 <td>
                   Two
-                  <a href="https://www.yubico.com/product/yubihsm-2-fips-140-3/">YubiHSM 2 FIPS 140-3</a>
-                  ($950 each): CA root plus wrap backup. Issues PIV onto the YubiKeys.
-                  Native Fabric still uses cryptogen. Nitrokey HSM 2 (~$135) is a non-FIPS lab stand-in.
+                  <a href="https://www.yubico.com/product/yubihsm-2-fips-140-3/">YubiHSM 2 FIPS</a>
+                  ($950 each): the key that mints those cards, plus a backup.
                 </td>
               </tr>
               <tr>
-                <td>Optional cloud bulletin</td>
-                <td>—</td>
-                <td>$50–80</td>
+                <td>Automatic collator</td>
+                <td>$6,000–10,300</td>
                 <td>
-                  OpenSearch <code>t3.small.search</code> ≈ $26; Redis 1 GB ≈ $18. Skip if Compose
-                  on the Studio is the bulletin. Let’s Encrypt on an existing hostname is $0.
+                  Buy a tower if a print shop will not rent time. Used MBM FC-10 about $6,000;
+                  new about $8,000–$10,000.
                 </td>
               </tr>
               <tr>
-                <td>Lab kit with max-RAM Studio</td>
-                <td>≈ $26,000–27,000</td>
-                <td>—</td>
+                <td>Five 64 GB Linux PCs</td>
+                <td>~$7,500</td>
                 <td>
-                  512 GB Studio ($22,299) + CL6 + one ES-590W + ten YubiKeys + HSM pair.
-                  Second ES-590W +$450. Clerk UIs are not in this total. Automatic collator
-                  is optional (~+$6k used).
+                  Five mini-PCs (Beelink / Minisforum class) plus the KVM above.
+                  Separate machines to break and heal a live ledger. They will not
+                  develop as fast as one Mac Studio.
                 </td>
               </tr>
               <tr>
-                <td>Lab kit with five mini-PCs</td>
-                <td>≈ $6,000–12,000</td>
-                <td>—</td>
+                <td>Mac Studio, max RAM</td>
+                <td>$22,299–29,799</td>
                 <td>
-                  Same cheap paper path and keys, cluster instead of the Studio. Use this if
-                  the fraud models are not in scope and you only need independent Fabric nodes.
+                  M5 Ultra, 512 GB unified, 1 TB from $22,299. Cannot add RAM later.
+                  Daily development, and Docker for live ledger tests. Faster to work on
+                  than five Linux boxes.
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="fine">
-          Sources, Dec 2026:
-          <a href="https://www.apple.com/shop/buy-mac/mac-studio">Apple Mac Studio</a>
-          (512 GB unified $22,299);
-          Beelink / Minisforum 64 GB mini-PCs ~$1,499–$1,575;
-          <a href="https://epson.com/For-Home/Scanners/Document-Scanners/WorkForce-ES-590W-Wireless-Desktop-Color-Duplex-Document-Scanner/p/B11B288202">Epson ES-590W $449.99</a>;
-          Martin Yale CL6; Yubico; MBM / PFS FC-10.
+          December 2026 street:
+          <a href="https://www.apple.com/shop/buy-mac/mac-studio">Apple</a>,
+          <a href="https://epson.com/For-Home/Scanners/Document-Scanners/WorkForce-ES-590W-Wireless-Desktop-Color-Duplex-Document-Scanner/p/B11B288202">Epson</a>,
+          Yubico, Martin Yale, Beelink / Minisforum ~$1,499 each.
         </p>
         <h3>A check cannot buy</h3>
         <ul class="tight">
-          <li>A legislature to set the freeze cutoff. A government decision to mulligan.</li>
-          <li>A CAC or a federal PIV issuer. Those are sponsorship, not a catalog.</li>
-          <li>Arresting a decoy-emoji shirt. Dual custody in the room. Observers who watch the door.</li>
-          <li>A county fleet of scanners and collators. That is election-day inventory, not this lab.</li>
+          <li>A freeze-cutoff law. A government decision to re-run a race.</li>
+          <li>A CAC. Observers who actually watch the door.</li>
         </ul>
       </section>
 
