@@ -76,6 +76,7 @@
         <a href="#official">Official console</a>
         <a href="#ios">iOS Simulator</a>
         <a href="#sheet">Issued sheet</a>
+        <a href="swagger.html">Swagger</a>
         <a href="#api">CQRS API</a>
         <a href="https://github.com/twinforces/zte">Repository</a>
         <a href="https://zero-trust-elections.grok.me">Jobs / paper offer</a>
@@ -223,12 +224,29 @@
       <section id="api">
         <h2>CQRS OpenAPI</h2>
         <p class="lede">
-          REST + JSON only. <code>/docs</code> is generated from
+          REST + JSON only. The contract is
           <code>docs/contracts/openapi/zte-cqrs.yaml</code>, not an autogen dialect.
+          Live FastAPI <code>/docs</code> loads that YAML. This Pages site ships the
+          complete Swagger UI (every command, query, preview PNG/PDF, YAML export, schema).
         </p>
+        <p>
+          <a href="swagger.html">Open complete Swagger</a>
+          ·
+          <a href="openapi/zte-cqrs.yaml">YAML</a>
+          ·
+          <a href="api/index.html">Redoc</a>
+        </p>
+        <iframe
+          src="swagger.html"
+          title="ZTE CQRS complete Swagger UI"
+          style="width:100%; min-height:90vh; border:1px solid var(--line); border-radius:0.5rem; background:#fff;"
+        ></iframe>
         <figure>
-          <img src="shots/07-api-docs.png" alt="Swagger UI for ZTE CQRS commands and queries" />
-          <figcaption>Commands, queries, preview PNG, YAML export.</figcaption>
+          <img src="shots/07-api-docs.png" alt="Captured FastAPI /docs Swagger still" />
+          <figcaption>
+            Captured still of live FastAPI <code>/docs</code>. The iframe above is the
+            full contract, including <code>/preview/ballot.pdf</code>.
+          </figcaption>
         </figure>
       </section>
     </main>

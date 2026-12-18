@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Complete Swagger on the demo site
+
+**What:** GitHub Pages ships the full Swagger UI for `zte-cqrs.yaml` (every command, query, preview PNG/PDF, YAML export, schemas), plus Redoc and the YAML file.
+
+**Why:** The gallery only had a cropped `/docs` still. The contract was not readable on twinforces.github.io/zte.
+
+**How:** `docs/demo/swagger.html`; Pages copies `docs/contracts/openapi/zte-cqrs.yaml` to `/openapi/` and Redoc to `/api/`.
+
+**Hash:** pending
+
 ## 2026-12-18 — Recapture clerk desks against the Lane comic sample
 
 **What:** Gallery stills of `/official` hub, register, create, and design plus the public board, seeded with the Lane County E-019 catalog and comic-book roll.

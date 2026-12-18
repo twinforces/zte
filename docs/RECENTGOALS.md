@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Complete Swagger on the demo site (active)
+
+**What:** Publish the full CQRS Swagger UI on GitHub Pages, not a cropped still.
+
+**Why:** Funders and clerks should read every operation on the demo host.
+
+**How:** [swagger.html](demo/swagger.html); `.github/workflows/pages.yml` copies the YAML.
+
+**Hash:** pending
+
 ## Recapture clerk desks on Lane sample (active)
 
 **What:** `/official` stills and public board against the comic roll and E-019 styles.

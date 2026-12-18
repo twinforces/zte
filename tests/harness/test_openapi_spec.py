@@ -102,6 +102,18 @@ def test_fastapi_docs_serve_the_yaml() -> None:
     assert docs.status_code == 200
 
 
+def test_demo_swagger_page_is_the_full_contract() -> None:
+    html = Path(__file__).resolve().parents[2] / "docs" / "demo" / "swagger.html"
+    text = html.read_text(encoding="utf-8")
+    assert "openapi/zte-cqrs.yaml" in text
+    assert "docExpansion" in text
+    assert '"full"' in text
+    spec = _spec()
+    assert "/preview/ballot.pdf" in spec["paths"]
+    assert "/preview/ballot.png" in spec["paths"]
+    assert "/export/ballot-definition.yaml" in spec["paths"]
+
+
 def test_list_pending_requires_actor_and_shows_proposal(client: TestClient) -> None:
     denied = client.get("/queries/ListPendingProposals")
     assert denied.status_code == 401
