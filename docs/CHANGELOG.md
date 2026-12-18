@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [CHOICES.md](architecture/CHOICES.md); [14](architecture/14-open-questions.md); [compose README](../infra/compose/README.md).
 
-**Hash:** pending
+**Hash:** 
 
 ## 2026-12-17 — Native GitHub Actions harness
 

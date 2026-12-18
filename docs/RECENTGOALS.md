@@ -8,7 +8,7 @@
 
 **How:** [CHOICES.md](architecture/CHOICES.md).
 
-**Hash:** pending
+**Hash:** 
 
 ## Native GitHub Actions harness (active)
 
