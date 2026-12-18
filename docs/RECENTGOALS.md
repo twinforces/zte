@@ -8,7 +8,7 @@
 
 **How:** `clients/ios/ZTE/CanaryView.swift`; `./scripts/ios_screenshots.sh`.
 
-**Hash:** pending
+**Hash:** `d07b9ac0f60a687e42ae974a66a3c2815e2425e2`
 
 ## Projected-user glass hides lab lectures (active)
 

@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `CanaryView` / `CanaryViewModel`; `screen_from_canary_page`; [11-clients-mvvm.md](architecture/11-clients-mvvm.md); [23-canary-oracle.md](architecture/23-canary-oracle.md).
 
-**Hash:** pending
+**Hash:** `d07b9ac0f60a687e42ae974a66a3c2815e2425e2`
 
 ## 2026-12-17 — Projected-user glass hides lab lectures
 
