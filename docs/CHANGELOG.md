@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `labChrome.js`; Views in `clients/web` and `clients/ios`; [11-clients-mvvm.md](architecture/11-clients-mvvm.md); `docs/demo/shots/`.
 
-**Hash:** pending
+**Hash:** `0bc5a3359efc0df3b32068dc4f98fe901e05d90c`
 
 ## 2026-12-17 — iOS Simulator screenshots (no App Store)
 

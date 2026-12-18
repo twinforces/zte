@@ -8,7 +8,7 @@
 
 **How:** `labChrome.js`; iOS Views; [demo](demo/).
 
-**Hash:** pending
+**Hash:** `0bc5a3359efc0df3b32068dc4f98fe901e05d90c`
 
 ## iOS Simulator screenshots (active)
 
