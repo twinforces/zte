@@ -80,7 +80,7 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 	seat := s.ledger.seatFor(actor)
 	needsSeat := map[string]bool{
 		"RegisterVoter": true, "SoftDeleteVoter": true, "EndorsePending": true, "PublishRollCutoff": true,
-		"EnrollHardwareKey": true, "RevokeHardwareKey": true, "DefineContest": true, "DefineOption": true, "IssueBallotSheet": true,
+		"EnrollHardwareKey": true, "RevokeHardwareKey": true, "CompensateCommand": true, "DefineContest": true, "DefineOption": true, "IssueBallotSheet": true,
 		"LoadCanaryEnvelope": true, "NoteImageCommitment": true,
 	}
 	if needsSeat[name] && seat == "" {
@@ -95,10 +95,18 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 				return
 			}
 		}
+		if !s.ledger.inScope(actor, str(env.Body["precinct_id"])) {
+			errJSON(w, http.StatusForbidden, "out_of_scope", "this key is not enrolled for that precinct")
+			return
+		}
 		writeJSON(w, http.StatusOK, s.ledger.propose(name, env.Body, seat, actor, idem, false))
 	case "SoftDeleteVoter":
 		if str(env.Body["record_id"]) == "" {
 			errJSON(w, http.StatusBadRequest, "missing_field", "body.record_id required")
+			return
+		}
+		if v := s.ledger.voters[str(env.Body["record_id"])]; v != nil && !s.ledger.inScope(actor, v.Precinct) {
+			errJSON(w, http.StatusForbidden, "out_of_scope", "this key is not enrolled for that precinct")
 			return
 		}
 		writeJSON(w, http.StatusOK, s.ledger.propose(name, env.Body, seat, actor, idem, true))
@@ -149,7 +157,11 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 			errJSON(w, http.StatusConflict, "duplicate_key", "key_id already enrolled or revoked")
 			return
 		}
-		s.ledger.keys[kid] = &hwKey{Seat: seat, Valid: true}
+		scope := str(env.Body["precinct_scope"])
+		if scope == "" {
+			scope = "*"
+		}
+		s.ledger.keys[kid] = &hwKey{Seat: seat, Valid: true, Scope: scope}
 		tx := uuidv7()
 		out := map[string]any{"accepted": true, "ledger_tx_id": tx, "key_id": kid}
 		if idem != "" {
@@ -185,6 +197,42 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 			s.ledger.idem[idem] = out
 		}
 		writeJSON(w, http.StatusOK, out)
+	case "CompensateCommand":
+		if seat != "gov" {
+			errJSON(w, http.StatusForbidden, "gov_required", "CompensateCommand needs the government seat")
+			return
+		}
+		tid := str(env.Body["target_id"])
+		reason := str(env.Body["reason"])
+		if tid == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "body.target_id required")
+			return
+		}
+		if reason == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "body.reason required")
+			return
+		}
+		v := s.ledger.voters[tid]
+		if v == nil {
+			errJSON(w, http.StatusNotFound, "not_found", "target_id is not a voter record")
+			return
+		}
+		already := !v.Valid
+		v.Valid = false
+		cid := uuidv7()
+		comp := map[string]any{
+			"@type": "ZTE.Compensation", "id": cid, "target_id": tid, "target_kind": "voter",
+			"reason": reason, "actor_key_id": actor, "precinct_id": v.Precinct, "already": already,
+		}
+		s.ledger.compensations = append(s.ledger.compensations, comp)
+		out := map[string]any{
+			"accepted": true, "status": "accepted", "ledger_tx_id": cid,
+			"compensation_id": cid, "target_id": tid, "already": already,
+		}
+		if idem != "" {
+			s.ledger.idem[idem] = out
+		}
+		writeJSON(w, http.StatusOK, out)
 	case "BeginPasskeyChallenge":
 		ch := uuidv7()
 		s.ledger.challenges[ch] = true
@@ -209,6 +257,14 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 	case "IssueBallotSheet":
 		if seat != "gov" {
 			errJSON(w, http.StatusForbidden, "gov_required", "election definition needs the government seat")
+			return
+		}
+		pid := str(env.Body["precinct_id"])
+		if pid == "" {
+			pid = "official-preview"
+		}
+		if !s.ledger.inScope(actor, pid) {
+			errJSON(w, http.StatusForbidden, "out_of_scope", "this key is not enrolled for that precinct")
 			return
 		}
 		code := uuidv7()
@@ -315,7 +371,27 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 			"as_of": asOf,
 			"body": map[string]any{
 				"@type": "ZTE.HardwareKey", "key_id": id, "seat_id": k.Seat, "valid": k.Valid,
+				"precinct_scope": k.Scope,
 			},
+		})
+	case "Compensation":
+		if s.ledger.seatFor(actor) == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		if id != "" {
+			for _, c := range s.ledger.compensations {
+				if str(c["id"]) == id {
+					writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": c})
+					return
+				}
+			}
+			errJSON(w, http.StatusNotFound, "not_found", "no such compensation")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{
+			"as_of": asOf,
+			"body":  map[string]any{"@type": "ZTE.CompensationList", "compensations": s.ledger.compensations},
 		})
 	case "OfficialVoterRecord":
 		if s.ledger.seatFor(actor) == "" {

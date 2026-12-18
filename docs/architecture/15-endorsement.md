@@ -1,28 +1,44 @@
-# 15 — Endorsement (3-of-5) and withholding as attack
+# 15 — Command matrix, mostly-one live key, versioned 3-of-5
 
 ## Why
 
-A 2-of-3 policy with government as a required signer lets one party plus gov steamroll, or lets one withholder freeze the roll. Default is **3 of 5**. Government is a seat we cannot remove. Silence is not consent. **Withholding endorsement is an attack channel** and must be visible on the public bulletin board.
+A 2-of-3 policy with government as a required signer lets one party plus gov steamroll, or lets one withholder freeze the roll. Treating **every** command as 3-of-5 does the same freeze to typesetting and door logs. **Most commands are one live enrolled key.** 3-of-5 is reserved for remaining toxic roll and knob cases, and it is **versioned ledger data** so tightening a command later is a fact, not a silent compile. Government is a seat we cannot remove. Silence is not consent. **Withholding a required co-signature is an attack channel** and must be visible on the public bulletin board.
 
 ## In plain English
 
-**Endorsement here is not political backing of a candidate.** It is co-signature of a ledger fact.
+**Endorsement here is not political backing of a candidate.** It is co-signature of a ledger fact, and only when the published matrix says that command is pending.
 
-When someone tries to add, change, or soft-delete a voter, or to change an election knob, that is not a clerk typing into a private database. It is a **proposal** on the public ledger. Named seats (government, parties, civic observer, auditor, as the jurisdiction lists them) must **sign that proposal** with their hardware keys. Default: **three of five** seats. Until enough signatures exist, the mutation is `pending`, not live.
+Day-to-day clerk work (ballot definition, issue a sheet, compensate a mistake) is one government PIV, immediately live, still append-only. When someone tries a **toxic** add, change, or soft-delete on the roll, or to change an election knob, that is not a clerk typing into a private database. It is a **proposal** on the public ledger. Named seats (government, parties, civic observer, auditor, as the jurisdiction lists them) must **sign that proposal** with their hardware keys. Default for those remaining cases: **three of five** seats. Until enough signatures exist, the mutation is `pending`, not live.
 
-That is the same idea as dual-control on a vault: more than one independent key. It is the [Hyperledger Fabric](https://hyperledger-fabric.readthedocs.io/) word "endorsement" used for election-office mutations, not a campaign endorsement.
+That is the same idea as dual-control on a vault: more than one independent key **when the matrix says so**. It is the [Hyperledger Fabric](https://hyperledger-fabric.readthedocs.io/) word "endorsement" used for those mutations, not a campaign endorsement, and not the Fabric endorsement policy as the product.
 
-## Default policy
+## Command matrix (the product)
 
-`ZTE.EndorsementPolicy`: `m=3`, `n=5`. Seats are named on the ledger (example: government, party A, party B, civic observer, auditor). Exact seat labels are jurisdiction data. Government is always one of the N seats.
+Authorize **published command names and named queries**. Enrollment is the allow-list. Policy is:
 
-The integers `m` and `n` are **ledger data**, not compiled constants. That is the generalization for truly toxic cases: add pre-registered alternate seats (raise N) or raise M. Do not silently drop M to "get things done."
+**role × command × precinct scope × current status × live / pending / provisional**
 
-## What needs 3-of-5
+Dual Go and Rust implementations **refuse the same matrix**. Cedar or Rego may appear as tests of that matrix. They are not a blessed county policy engine. Seats exist only to co-sign pending commands. There is no POSIX/IAM ACL on the roll, no per-voter ACL, no runtime GRANT superuser, no VVSG administrator who rewrites roles, and no Zanzibar graph on voter rows.
 
-**The voter roll** (`RegisterVoter`, `SoftDeleteVoter`) and later **election knobs**. That is the toxic-office case: patterned add/drop of a name cohort, freeze games, one key rewriting who may vote.
+Capture door logs (`RecordCheckIn` and kin) stay government facts with public `PrecinctClose`. They are not 3-of-5 per check-in.
 
-**Election definition is not that.** `DefineContest`, `DefineOption`, `AssignStyleContest`, `PublishBallotDefinition`, `IssueBallotSheet`, and their soft-deletes are a **government clerk task**. Typesetting Mayor and Measure A, and which precincts get a local levy, is boring office work. One gov key, immediately live, still append-only (no hard-delete). Other seats get `gov_required`. Parties still see the face on `/official`; they do not co-sign the oval placement. `IssueBallotSheet` signs stock with a demo issue key (not PIV yet); 3-of-5 still does not sit on every sheet.
+## Default policy (versioned)
+
+`ZTE.EndorsementPolicy`: for commands the matrix marks pending, start `m=3`, `n=5`. Seats are named on the ledger (example: government, party A, party B, civic observer, auditor). Exact seat labels are jurisdiction data. Government is always one of the N seats.
+
+The integers `m` and `n` are **ledger data**, not compiled constants. Versioning covers the "but": if a command that is live-one today needs 3-of-5 tomorrow, publish a new policy fact. Do not silently drop M to "get things done." Do not leave the docs saying 3-of-5 while the cases are mostly one.
+
+## Precinct isolation and CompensateCommand
+
+Isolation is **in the service**. Each enrolled key has `precinct_scope`: `*` (troubleshooter, any precinct) or a comma-separated precinct list. A write whose `precinct_id` is outside that list is `403 out_of_scope`. It is not applied, then discovered by an auditor named Bill.
+
+We still need undo. A `*` key, or an in-scope mistake, can write the wrong precinct. `CompensateCommand` is that mechanism **now**: one live government key, append-only. It does not hard-delete. It records `ZTE.Compensation` (who, target, reason, when) and applies the matching soft-delete / supersede. `GET /queries/Compensation` is the audit list: "this write was rolled back." If Bill was out of scope, there is nothing to roll back because the service refused. If Bill had `*` and edited Oakridge, compensate.
+
+## What still needs 3-of-5 (until a later policy fact)
+
+**Remaining toxic roll mutations** (`RegisterVoter`, `SoftDeleteVoter` as pending proposals) and later **election knobs**. That is the toxic-office case: patterned add/drop of a name cohort, freeze games, one key rewriting who may vote.
+
+**Election definition is not that.** `DefineContest`, `DefineOption`, `AssignStyleContest`, `PublishBallotDefinition`, `IssueBallotSheet`, `CompensateCommand`, and their soft-deletes are a **government clerk task**. Typesetting Mayor and Measure A, and which precincts get a local levy, is boring office work. One gov key, immediately live, still append-only (no hard-delete). Other seats get `gov_required`. Parties still see the face on `/official`; they do not co-sign the oval placement. `IssueBallotSheet` signs stock with a demo issue key (not PIV yet); 3-of-5 still does not sit on every sheet.
 
 Putting 3-of-5 on every candidate name would turn a clerk afternoon into a withholding channel without protecting the roll.
 
@@ -38,7 +54,7 @@ When a mutation is proposed:
 
 1. The proposal is a ledger fact (`pending`).
 2. The bulletin board lists which seats have signed and which have not (`as_of`).
-3. `pending_sla_seconds` starts. **How long is governance**, set with the policy (3-of-5), not compiled. If a required signature does not arrive, emit `ZTE.EndorsementWithholding` (EEL + BB). That event is detection.
+3. `pending_sla_seconds` starts. **How long is governance**, set with the versioned policy, not compiled. If a required signature does not arrive, emit `ZTE.EndorsementWithholding` (EEL + BB). That event is detection.
 
 After SLA, allowed outcomes (which class of command uses which outcome is also governance, published with the policy):
 

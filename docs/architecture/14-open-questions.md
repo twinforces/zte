@@ -6,7 +6,7 @@ Canonical **why** for locked picks: [CHOICES.md](CHOICES.md). External citations
 
 ## Locked this round (see also 15–24 and CHOICES)
 
-- Endorsement: 3-of-5, `m`/`n` as ledger data, gov is a permanent seat, withholding is an attack. [15-endorsement.md](15-endorsement.md)
+- Command matrix (role × command × precinct scope × status × live/pending/provisional); mostly one live key; 3-of-5 as versioned `m`/`n` for remaining toxic cases; gov is a permanent seat; withholding a required co-signature is an attack; precinct `*` plus `CompensateCommand`. [15-endorsement.md](15-endorsement.md)
 - Counters: many implementations; first copies C++, Go, Rust. Boring Image Rectangles for hash + geometry only. Not JPEG decode. [17-languages.md](17-languages.md)
 - Mobile: native Swift / native Android. No RN, no Flutter. **Demo is web-only** until a later native slice.
 - Hash: [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of stored file bytes.

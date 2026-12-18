@@ -209,3 +209,68 @@ def test_revoke_hardware_key_stops_that_piv(reg: str) -> None:
     assert last.json()["last_key_for_seat"] is True
     civic = _cmd(reg, "EndorsePending", "civic", {"proposal_id": "nope"})
     assert civic.status_code == 401
+
+
+def test_precinct_scope_and_compensate(reg: str) -> None:
+    extra = _cmd(
+        reg,
+        "EnrollHardwareKey",
+        "gov",
+        {"key_id": "gov-dunes", "role": "official", "precinct_scope": "lane-dunes"},
+    )
+    assert extra.status_code == 200, extra.text
+    denied = _cmd(
+        reg,
+        "RegisterVoter",
+        "gov-dunes",
+        {
+            "@type": "ZTE.RegisterVoter",
+            "given_name": "Bill",
+            "family_name": "Oak",
+            "precinct_id": "lane-oakridge",
+        },
+    )
+    assert denied.status_code == 403
+    assert denied.json()["code"] == "out_of_scope"
+    allowed = _cmd(
+        reg,
+        "RegisterVoter",
+        "gov-dunes",
+        {
+            "@type": "ZTE.RegisterVoter",
+            "given_name": "Dune",
+            "family_name": "Clerk",
+            "precinct_id": "lane-dunes",
+        },
+    )
+    assert allowed.status_code == 200
+    vid = _commit(reg, "Undo", "Me", "p1")
+    party = _cmd(
+        reg,
+        "CompensateCommand",
+        "party-a",
+        {"target_id": vid, "reason": "wrong precinct"},
+    )
+    assert party.status_code == 403
+    ok = _cmd(
+        reg,
+        "CompensateCommand",
+        "gov",
+        {"target_id": vid, "reason": "star write"},
+    )
+    assert ok.status_code == 200, ok.text
+    rec = httpx.get(
+        f"{reg}/queries/OfficialVoterRecord",
+        params={"id": vid},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    )
+    assert rec.status_code == 200
+    assert rec.json()["body"]["valid"] is False
+    listed = httpx.get(
+        f"{reg}/queries/Compensation",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    )
+    assert listed.status_code == 200
+    assert listed.json()["body"]["compensations"]

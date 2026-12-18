@@ -103,7 +103,7 @@ What each top-level directory is for. Nested READMEs win on detail.
 - Local non-ledger DB: DuckDB (embedded file). Public bulletin board / search: OpenSearch (includes last-name and first-name frequencies). Ledger is Fabric, not SQL.
 - Async bus: Redis Streams. CQRS: REST+JSON required; gRPC optional second binding (`docs/contracts/grpc/zte-cqrs.proto`).
 - License: MIT.
-- Endorsement: 3-of-5; withholding is an attack. Canaries: precinct hourly envelope; page-id after commit.
+- Command matrix: mostly one live key; 3-of-5 is versioned policy for remaining toxic cases; withholding a required co-signature is an attack. Precinct scope with `*` troubleshooters; `CompensateCommand` rollback. Canaries: precinct hourly envelope; page-id after commit.
 - File identity: [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of bytes.
 - Laptop: native binaries. Compose is optional (Docker is RAM-heavy on a laptop). Kubernetes is not a technical ban; it is slow and not on the precinct box.
 - CI: GitHub Actions (`ubuntu-latest` builds C++/Go/Rust and runs `zte-ssl-platform`; live Fabric still skips). Logging: GELF to Graylog. Metrics: Micrometer/Dropwizard-style. Tracing: OpenTelemetry to Grafana Tempo.

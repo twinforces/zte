@@ -2,6 +2,7 @@ package main
 
 import (
 	"sort"
+	"strings"
 	"sync"
 	"time"
 )
@@ -33,6 +34,7 @@ type proposal struct {
 type hwKey struct {
 	Seat  string
 	Valid bool
+	Scope string
 }
 
 type ledger struct {
@@ -44,7 +46,8 @@ type ledger struct {
 	frozen   map[string]*voter
 	cutoff   string
 	idem       map[string]map[string]any
-	facts      []map[string]any
+	facts         []map[string]any
+	compensations []map[string]any
 	contests   map[string]map[string]any
 	envelopes  map[string]*canaryEnv
 	slips      map[string]bool
@@ -65,7 +68,7 @@ func newLedger() *ledger {
 	keys := map[string]*hwKey{}
 	for _, s := range bootstrapSeats {
 		seats[s] = s
-		keys[s] = &hwKey{Seat: s, Valid: true}
+		keys[s] = &hwKey{Seat: s, Valid: true, Scope: "*"}
 	}
 	return &ledger{
 		seats:     seats,
@@ -74,7 +77,8 @@ func newLedger() *ledger {
 		voters:    map[string]*voter{},
 		frozen:    map[string]*voter{},
 		idem:       map[string]map[string]any{},
-		contests:   map[string]map[string]any{},
+		compensations: []map[string]any{},
+		contests:      map[string]map[string]any{},
 		envelopes:  map[string]*canaryEnv{},
 		slips:      map[string]bool{},
 		claims:     map[string]map[string]any{},
@@ -111,6 +115,29 @@ func (l *ledger) seatFor(key string) string {
 		return ""
 	}
 	return k.Seat
+}
+
+func (l *ledger) inScope(key, precinct string) bool {
+	if precinct == "" {
+		return true
+	}
+	k := l.keys[key]
+	if k == nil {
+		return false
+	}
+	scope := strings.TrimSpace(k.Scope)
+	if scope == "" {
+		scope = "*"
+	}
+	if scope == "*" {
+		return true
+	}
+	for _, p := range strings.Split(scope, ",") {
+		if strings.TrimSpace(p) == precinct {
+			return true
+		}
+	}
+	return false
 }
 
 func (l *ledger) liveCount(seat string) int {

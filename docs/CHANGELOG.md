@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Command matrix, precinct scope, CompensateCommand
+
+**What:** CHOICES locks a published command matrix: mostly one live key; 3-of-5 is versioned policy. Keys carry `precinct_scope` (`*` or a list). Out of scope is 403. `CompensateCommand` is append-only rollback.
+
+**Why:** Docs still said 3-of-5 while the cases were becoming one clerk key. Isolation has to live in the service, and rollback has to exist before Bill has `*`.
+
+**How:** `hardware_keys.precinct_scope`; `CompensateCommand` / `GET /queries/Compensation`; Go/Rust refuse the same matrix; `pytest tests/harness/test_registration_http.py tests/harness/test_registration_http_native.py tests/harness/test_openapi_spec.py`.
+
+**Hash:** pending
+
 ## 2026-12-18 — Virtual election plumbing is the default
 
 **What:** `python3 scripts/virtual_election.py` registers, checks in, dual-commits, and counts. `--occupancy-only` is the skip-door path. CLI appends facts to the native Fabric peer; pytest stays DuckDB.

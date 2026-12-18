@@ -35,6 +35,7 @@ struct CanaryEnv {
 struct HwKey {
     seat: String,
     valid: bool,
+    scope: String,
 }
 
 struct Revoked {
@@ -57,6 +58,7 @@ struct Ledger {
     claims: HashMap<String, Value>,
     committed_u: HashMap<String, bool>,
     challenges: HashMap<String, bool>,
+    compensations: Vec<Value>,
 }
 
 fn bind_sha(coupon: &str, printed: &str) -> String {
@@ -143,6 +145,7 @@ fn new_ledger() -> Ledger {
             HwKey {
                 seat: s.to_string(),
                 valid: true,
+                scope: "*".into(),
             },
         );
     }
@@ -164,7 +167,19 @@ fn new_ledger() -> Ledger {
         claims: HashMap::new(),
         committed_u: HashMap::new(),
         challenges: HashMap::new(),
+        compensations: Vec::new(),
     }
+}
+
+fn in_scope(k: &HwKey, precinct: &str) -> bool {
+    if precinct.is_empty() {
+        return true;
+    }
+    let scope = k.scope.trim();
+    if scope.is_empty() || scope == "*" {
+        return true;
+    }
+    scope.split(',').any(|p| p.trim() == precinct)
 }
 
 fn write_http(stream: &mut TcpStream, status: u16, reason: &str, headers: &[(&str, &str)], body: &[u8]) {
@@ -325,6 +340,7 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
         "PublishRollCutoff",
         "EnrollHardwareKey",
         "RevokeHardwareKey",
+        "CompensateCommand",
         "DefineContest",
         "DefineOption",
         "IssueBallotSheet",
@@ -342,6 +358,13 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
             for f in ["given_name", "family_name", "precinct_id"] {
                 if s(b.get(f)).is_empty() {
                     err(stream, 400, "missing_field", &format!("body.{f} required"));
+                    return;
+                }
+            }
+            let precinct = s(b.get("precinct_id"));
+            if let Some(k) = l.keys.get(&actor) {
+                if !in_scope(k, &precinct) {
+                    err(stream, 403, "out_of_scope", "this key is not enrolled for that precinct");
                     return;
                 }
             }
@@ -367,6 +390,15 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
             if s(b.get("record_id")).is_empty() {
                 err(stream, 400, "missing_field", "body.record_id required");
                 return;
+            }
+            let rid = s(b.get("record_id"));
+            if let Some(v) = l.voters.get(&rid) {
+                if let Some(k) = l.keys.get(&actor) {
+                    if !in_scope(k, &v.precinct) {
+                        err(stream, 403, "out_of_scope", "this key is not enrolled for that precinct");
+                        return;
+                    }
+                }
             }
             let pid = uuidv7();
             let mut sigs = HashMap::new();
@@ -479,11 +511,16 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                 err(stream, 409, "duplicate_key", "key_id already enrolled or revoked");
                 return;
             }
+            let mut scope = s(b.get("precinct_scope"));
+            if scope.is_empty() {
+                scope = "*".into();
+            }
             l.keys.insert(
                 kid.clone(),
                 HwKey {
                     seat: seat.clone(),
                     valid: true,
+                    scope,
                 },
             );
             let out = json!({"accepted":true,"ledger_tx_id":uuidv7(),"key_id":kid});
@@ -556,10 +593,57 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                 &[],
             );
         }
+        "CompensateCommand" => {
+            if seat != "gov" {
+                err(stream, 403, "gov_required", "CompensateCommand needs the government seat");
+                return;
+            }
+            let tid = s(b.get("target_id"));
+            let reason = s(b.get("reason"));
+            if tid.is_empty() {
+                err(stream, 400, "missing_field", "body.target_id required");
+                return;
+            }
+            if reason.is_empty() {
+                err(stream, 400, "missing_field", "body.reason required");
+                return;
+            }
+            let Some(v) = l.voters.get_mut(&tid) else {
+                err(stream, 404, "not_found", "target_id is not a voter record");
+                return;
+            };
+            let already = !v.valid;
+            let precinct = v.precinct.clone();
+            v.valid = false;
+            let cid = uuidv7();
+            let comp = json!({
+                "@type":"ZTE.Compensation","id":cid,"target_id":tid,"target_kind":"voter",
+                "reason":reason,"actor_key_id":actor,"precinct_id":precinct,"already":already
+            });
+            l.compensations.push(comp);
+            let out = json!({
+                "accepted":true,"status":"accepted","ledger_tx_id":cid,
+                "compensation_id":cid,"target_id":tid,"already":already
+            });
+            if !idem.is_empty() {
+                l.idem.insert(idem, out.clone());
+            }
+            write_json(stream, 200, &out, &[]);
+        }
         "IssueBallotSheet" => {
             if seat != "gov" {
                 err(stream, 403, "gov_required", "election definition needs the government seat");
                 return;
+            }
+            let mut pid = s(b.get("precinct_id"));
+            if pid.is_empty() {
+                pid = "official-preview".into();
+            }
+            if let Some(k) = l.keys.get(&actor) {
+                if !in_scope(k, &pid) {
+                    err(stream, 403, "out_of_scope", "this key is not enrolled for that precinct");
+                    return;
+                }
             }
             let code = uuidv7();
             write_json(
@@ -792,11 +876,37 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 Some(k) => write_json(
                     stream,
                     200,
-                    &json!({"as_of":as_of,"body":{"@type":"ZTE.HardwareKey","key_id":id,"seat_id":k.seat,"valid":k.valid}}),
+                    &json!({"as_of":as_of,"body":{"@type":"ZTE.HardwareKey","key_id":id,"seat_id":k.seat,"valid":k.valid,"precinct_scope":k.scope}}),
                     &[("Cache-Control", "no-store")],
                 ),
                 None => err(stream, 404, "unknown_key", &id),
             }
+        }
+        "Compensation" => {
+            let actor = actor.unwrap_or_default();
+            if seat_of(&l, &actor).is_empty() {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            let id = q.get("id").cloned().unwrap_or_default();
+            if !id.is_empty() {
+                match l.compensations.iter().find(|c| s(c.get("id")) == id) {
+                    Some(c) => write_json(
+                        stream,
+                        200,
+                        &json!({"as_of":as_of,"body":c}),
+                        &[("Cache-Control", "no-store")],
+                    ),
+                    None => err(stream, 404, "not_found", "no such compensation"),
+                }
+                return;
+            }
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.CompensationList","compensations":l.compensations}}),
+                &[("Cache-Control", "no-store")],
+            );
         }
         "OfficialVoterRecord" => {
             let actor = actor.unwrap_or_default();

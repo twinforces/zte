@@ -13,6 +13,7 @@ from http_helpers import cmd
 IMPLEMENTED_COMMANDS = {
     "EnrollHardwareKey",
     "RevokeHardwareKey",
+    "CompensateCommand",
     "RegisterVoter",
     "SoftDeleteVoter",
     "EndorsePending",
@@ -43,6 +44,7 @@ IMPLEMENTED_QUERIES = {
     "Eligibility",
     "Aliveness",
     "HardwareKey",
+    "Compensation",
     "OfficialVoterRecord",
     "PrecinctMirror",
     "PublicAggregates",

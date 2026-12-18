@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Command matrix, precinct scope, CompensateCommand (active)
+
+**What:** Published command matrix; mostly one live key; precinct `*` plus `CompensateCommand` in the service.
+
+**Why:** Versioning covers later 3-of-5. Isolation and rollback cannot wait for an audit story.
+
+**How:** CHOICES / 15; registration Python, Go, Rust; Compensation query.
+
+**Hash:** pending
+
 ## Virtual election plumbing is the default (active)
 
 **What:** Virtual election CLI runs register / check-in / dual-commit unless `--occupancy-only`.

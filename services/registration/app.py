@@ -2,7 +2,8 @@
 
 Load-bearing HTTP is Go and Rust. This FastAPI file is the pytest host.
 Why no hard-delete handler: shipping one is a bug. Why pending-then-endorse:
-3-of-5 is co-signature of a ledger mutation, not a clerk UPDATE.
+remaining toxic roll mutations still co-sign. Most commands are one live key.
+CompensateCommand is append-only rollback.
 """
 
 from __future__ import annotations
@@ -110,6 +111,19 @@ HARD_DELETE_NAMES = {
     "PurgeVoter",
     "EraseVoter",
 }
+SCOPE_COMMANDS = frozenset(
+    {
+        "RegisterVoter",
+        "SoftDeleteVoter",
+        "AssignStyleContest",
+        "SoftDeleteStyleContest",
+        "PublishBallotDefinition",
+        "IssueBallotSheet",
+        "PrintIssuedBatch",
+        "LoadCanaryEnvelope",
+        "RecordCanaryClaim",
+    }
+)
 
 
 def _err(code: str, message: str, status: int) -> JSONResponse:
@@ -315,6 +329,7 @@ def create_app(
             "PublishRollCutoff",
             "EnrollHardwareKey",
             "RevokeHardwareKey",
+            "CompensateCommand",
             "FinishPasskeyRegister",
             "DefineContest",
             "DefineOption",
@@ -336,6 +351,15 @@ def create_app(
         ):
             if not seat:
                 return _err("unknown_actor", "actor_key_id is not an enrolled seat", 401)
+
+        if name in SCOPE_COMMANDS:
+            precinct = _command_precinct(ledger, name, body)
+            if precinct and not ledger.in_precinct_scope(actor, precinct):
+                return _err(
+                    "out_of_scope",
+                    "this key is not enrolled for that precinct",
+                    403,
+                )
 
         if name == "BeginPasskeyChallenge":
             out = issue_challenge(ledger)
@@ -417,7 +441,8 @@ def create_app(
             if not kid:
                 return _err("missing_field", "body.key_id required", 400)
             try:
-                ledger.enroll_key(kid, seat)
+                scope = (body.get("precinct_scope") or "*").strip() or "*"
+                ledger.enroll_key(kid, seat, precinct_scope=scope)
             except KeyError:
                 return _err("duplicate_key", "key_id already enrolled or revoked", 409)
             tx = ledger.append_fact(
@@ -427,6 +452,7 @@ def create_app(
                     "key_id": kid,
                     "seat_id": seat,
                     "role": body.get("role") or "official",
+                    "precinct_scope": scope,
                     "enrolled_at": utc_now(),
                     "attestation": body.get("attestation")
                     or {"protocol": "piv", "fips": True},
@@ -468,6 +494,9 @@ def create_app(
                 "already": info["already"],
             }
             return _ok_cmd(tx, extra)
+
+        if name == "CompensateCommand":
+            return _compensate(ledger, body, seat, actor, idem)
 
         if name == "PublishRollCutoff":
             cutoff_at = body.get("cutoff_at")
@@ -795,6 +824,7 @@ def create_app(
                     "revoked_at": row[4],
                     "revoked_by": row[5],
                     "reason": row[6],
+                    "precinct_scope": row[7] or "*",
                 },
             }
         if name == "OfficialVoterRecord":
@@ -1048,9 +1078,135 @@ def create_app(
                     "revealed_at": row[1],
                 },
             }
+        if name == "Compensation":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            if id:
+                row = ledger.con.execute(
+                    """
+                    SELECT id, body_json, ts FROM facts
+                    WHERE fact_type = 'ZTE.Compensation' AND id = ?
+                    """,
+                    [id],
+                ).fetchone()
+                if not row:
+                    return _err("not_found", "no such compensation", 404)
+                body = json.loads(row[1])
+                body["id"] = row[0]
+                return {"as_of": as_of, "body": body}
+            rows = ledger.con.execute(
+                """
+                SELECT id, body_json, ts FROM facts
+                WHERE fact_type = 'ZTE.Compensation'
+                ORDER BY ts DESC, id DESC
+                LIMIT 200
+                """
+            ).fetchall()
+            items = []
+            for row in rows:
+                item = json.loads(row[1])
+                item["id"] = row[0]
+                items.append(item)
+            return {
+                "as_of": as_of,
+                "body": {"@type": "ZTE.CompensationList", "compensations": items},
+            }
         return _err("unknown_query", f"no handler for {name}", 404)
 
     return app
+
+
+def _command_precinct(ledger: Ledger, command_name: str, body: dict) -> str | None:
+    if command_name == "SoftDeleteVoter":
+        rid = (body.get("record_id") or "").strip()
+        if not rid:
+            return None
+        row = ledger.con.execute(
+            "SELECT precinct_id FROM voters WHERE id = ?", [rid]
+        ).fetchone()
+        return row[0] if row else None
+    if command_name == "SoftDeleteStyleContest":
+        rid = (body.get("record_id") or "").strip()
+        if not rid:
+            return None
+        row = ledger.con.execute(
+            "SELECT precinct_id FROM style_contests WHERE id = ?", [rid]
+        ).fetchone()
+        return row[0] if row else None
+    if command_name == "PrintIssuedBatch":
+        return (body.get("precinct_id") or "").strip() or "p1"
+    if command_name == "IssueBallotSheet":
+        return (body.get("precinct_id") or "").strip() or "official-preview"
+    pid = (body.get("precinct_id") or "").strip()
+    return pid or None
+
+
+def _compensate(
+    ledger: Ledger, body: dict, seat: str, actor: str, idem: str | None
+) -> Any:
+    """Append-only rollback. One live gov key. Never hard-delete."""
+    if seat != GOV_SEAT:
+        return _err(
+            "gov_required",
+            "CompensateCommand needs the government seat",
+            403,
+        )
+    target_id = (body.get("target_id") or "").strip()
+    reason = (body.get("reason") or "").strip()
+    kind = (body.get("target_kind") or "voter").strip() or "voter"
+    if not target_id:
+        return _err("missing_field", "body.target_id required", 400)
+    if not reason:
+        return _err("missing_field", "body.reason required", 400)
+    if kind != "voter":
+        return _err("bad_target_kind", "this slice compensates voter records", 400)
+    row = ledger.con.execute(
+        """
+        SELECT id, given_name, family_name, precinct_id, valid
+        FROM voters WHERE id = ?
+        """,
+        [target_id],
+    ).fetchone()
+    if not row:
+        return _err("not_found", "target_id is not a voter record", 404)
+    already = not bool(row[4])
+    if not already:
+        ledger.con.execute(
+            "UPDATE voters SET valid = FALSE WHERE id = ?", [target_id]
+        )
+        ledger.append_fact(
+            "ZTE.SoftDeleteAttribution",
+            {
+                "@type": "ZTE.SoftDeleteAttribution",
+                "record_id": target_id,
+                "valid": False,
+                "reason": reason,
+                "compensated": True,
+            },
+        )
+    tx = ledger.append_fact(
+        "ZTE.Compensation",
+        {
+            "@type": "ZTE.Compensation",
+            "target_id": target_id,
+            "target_kind": kind,
+            "reason": reason,
+            "actor_key_id": actor,
+            "precinct_id": row[3],
+            "already": already,
+        },
+    )
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    return _ok_cmd(
+        tx,
+        {
+            "status": "accepted",
+            "compensation_id": tx,
+            "target_id": target_id,
+            "already": already,
+        },
+    )
 
 
 def _gov_clerk(

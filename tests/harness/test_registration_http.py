@@ -197,3 +197,100 @@ def test_revoke_hardware_key_stops_that_piv(client: TestClient) -> None:
     assert last.json()["last_key_for_seat"] is True
     civic = cmd(client, "EndorsePending", "civic", {"proposal_id": "nope"})
     assert civic.status_code == 401
+
+
+def test_precinct_scope_refuses_and_star_is_allowed(client: TestClient) -> None:
+    extra = cmd(
+        client,
+        "EnrollHardwareKey",
+        "gov",
+        {"key_id": "gov-dunes", "role": "official", "precinct_scope": "lane-dunes"},
+    )
+    assert extra.status_code == 200, extra.text
+    listed = client.get(
+        "/queries/HardwareKey",
+        params={"id": "gov-dunes"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert listed.json()["body"]["precinct_scope"] == "lane-dunes"
+    denied = cmd(
+        client,
+        "RegisterVoter",
+        "gov-dunes",
+        {
+            "@type": "ZTE.RegisterVoter",
+            "given_name": "Bill",
+            "family_name": "Oak",
+            "precinct_id": "lane-oakridge",
+        },
+    )
+    assert denied.status_code == 403
+    assert denied.json()["code"] == "out_of_scope"
+    allowed = cmd(
+        client,
+        "RegisterVoter",
+        "gov-dunes",
+        {
+            "@type": "ZTE.RegisterVoter",
+            "given_name": "Dune",
+            "family_name": "Clerk",
+            "precinct_id": "lane-dunes",
+        },
+    )
+    assert allowed.status_code == 200
+    assert allowed.json()["status"] == "pending"
+    star = cmd(
+        client,
+        "RegisterVoter",
+        "gov",
+        {
+            "@type": "ZTE.RegisterVoter",
+            "given_name": "Star",
+            "family_name": "Troubleshoot",
+            "precinct_id": "lane-oakridge",
+        },
+    )
+    assert star.status_code == 200
+
+
+def test_compensate_command_soft_deletes_without_hard_erase(client: TestClient) -> None:
+    vid = commit_register(client, "Undo", "Me", precinct="p1")
+    party = cmd(
+        client,
+        "CompensateCommand",
+        "party-a",
+        {"target_id": vid, "reason": "wrong precinct"},
+    )
+    assert party.status_code == 403
+    assert party.json()["code"] == "gov_required"
+    ok = cmd(
+        client,
+        "CompensateCommand",
+        "gov",
+        {"target_id": vid, "reason": "Bill had star and edited p1"},
+    )
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["status"] == "accepted"
+    cid = ok.json()["compensation_id"]
+    rec = client.get(
+        "/queries/OfficialVoterRecord",
+        params={"id": vid},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert rec.status_code == 200
+    assert rec.json()["body"]["valid"] is False
+    listed = client.get(
+        "/queries/Compensation",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert listed.status_code == 200
+    ids = {c["id"] for c in listed.json()["body"]["compensations"]}
+    assert cid in ids
+    one = client.get(
+        "/queries/Compensation",
+        params={"id": cid},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert one.status_code == 200
+    assert one.json()["body"]["target_id"] == vid
+    assert one.json()["body"]["reason"] == "Bill had star and edited p1"

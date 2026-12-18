@@ -150,6 +150,7 @@ paths:
             enum:
               - EnrollHardwareKey
               - RevokeHardwareKey
+              - CompensateCommand
               - RegisterVoter
               - SoftDeleteVoter
               - EndorsePending
@@ -214,6 +215,8 @@ paths:
           $ref: "#/components/responses/Error"
         "401":
           $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
         "409":
           $ref: "#/components/responses/Error"
   /queries/{name}:
@@ -232,6 +235,7 @@ paths:
               - Eligibility
               - Aliveness
               - HardwareKey
+              - Compensation
               - OfficialVoterRecord
               - PrecinctMirror
               - PublicAggregates
@@ -379,6 +383,12 @@ components:
           type: string
         record_id:
           type: string
+        compensation_id:
+          type: string
+        target_id:
+          type: string
+        already:
+          type: boolean
         placeholder:
           type: boolean
           description: True on passkey PLACEHOLDER responses. Not PIV.

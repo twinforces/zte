@@ -59,7 +59,8 @@ class Ledger:
               enrolled_at VARCHAR NOT NULL,
               revoked_at VARCHAR,
               revoked_by VARCHAR,
-              reason VARCHAR
+              reason VARCHAR,
+              precinct_scope VARCHAR NOT NULL DEFAULT '*'
             );
             CREATE TABLE IF NOT EXISTS proposals (
               id VARCHAR PRIMARY KEY,
@@ -202,12 +203,18 @@ class Ledger:
             )
             self.con.execute(
                 """
-                INSERT INTO hardware_keys (key_id, seat_id, valid, enrolled_at)
-                SELECT ?, ?, TRUE, ?
+                INSERT INTO hardware_keys (key_id, seat_id, valid, enrolled_at, precinct_scope)
+                SELECT ?, ?, TRUE, ?, '*'
                 WHERE NOT EXISTS (SELECT 1 FROM hardware_keys WHERE key_id = ?)
                 """,
                 [seat_id, seat_id, now, seat_id],
             )
+        self.con.execute(
+            "ALTER TABLE hardware_keys ADD COLUMN IF NOT EXISTS precinct_scope VARCHAR"
+        )
+        self.con.execute(
+            "UPDATE hardware_keys SET precinct_scope = '*' WHERE precinct_scope IS NULL"
+        )
 
     def attach_fabric(self, driver: object) -> None:
         """Permissioned ink. DuckDB stays the query working set."""
@@ -270,19 +277,48 @@ class Ledger:
         ).fetchone()
         return row[0] if row else None
 
-    def enroll_key(self, key_id: str, seat_id: str) -> None:
+    def enroll_key(
+        self, key_id: str, seat_id: str, precinct_scope: str = "*"
+    ) -> None:
         row = self.con.execute(
             "SELECT key_id FROM hardware_keys WHERE key_id = ?", [key_id]
         ).fetchone()
         if row:
             raise KeyError("duplicate_key")
+        scope = (precinct_scope or "*").strip() or "*"
         self.con.execute(
             """
-            INSERT INTO hardware_keys (key_id, seat_id, valid, enrolled_at)
-            VALUES (?, ?, TRUE, ?)
+            INSERT INTO hardware_keys
+              (key_id, seat_id, valid, enrolled_at, precinct_scope)
+            VALUES (?, ?, TRUE, ?, ?)
             """,
-            [key_id, seat_id, utc_now()],
+            [key_id, seat_id, utc_now(), scope],
         )
+
+    def precinct_scope(self, key_id: str | None) -> str:
+        if not key_id:
+            return ""
+        row = self.con.execute(
+            """
+            SELECT precinct_scope FROM hardware_keys
+            WHERE key_id = ? AND valid = TRUE
+            """,
+            [key_id],
+        ).fetchone()
+        if not row:
+            return ""
+        return (row[0] or "*").strip() or "*"
+
+    def in_precinct_scope(self, key_id: str | None, precinct_id: str | None) -> bool:
+        if not precinct_id:
+            return True
+        scope = self.precinct_scope(key_id)
+        if not scope:
+            return False
+        if scope == "*":
+            return True
+        allowed = {p.strip() for p in scope.split(",") if p.strip()}
+        return precinct_id in allowed
 
     def live_key_count(self, seat_id: str) -> int:
         row = self.con.execute(
@@ -294,7 +330,8 @@ class Ledger:
     def key_row(self, key_id: str) -> tuple | None:
         return self.con.execute(
             """
-            SELECT key_id, seat_id, valid, enrolled_at, revoked_at, revoked_by, reason
+            SELECT key_id, seat_id, valid, enrolled_at, revoked_at, revoked_by, reason,
+                   precinct_scope
             FROM hardware_keys WHERE key_id = ?
             """,
             [key_id],
