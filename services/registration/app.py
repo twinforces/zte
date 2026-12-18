@@ -66,6 +66,7 @@ from layout import (
     layout_style,
     paint_book_pdf,
     paint_book_png,
+    paint_png,
     stamp_book,
     style_page_hash,
     style_page_png,
@@ -231,9 +232,13 @@ def create_app(
     def preview_ballot_png(
         printed_code: str | None = Query(default="U-PREVIEW"),
         precinct_id: str | None = Query(default=None),
+        page: int | None = Query(default=None),
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
-        """Clerk raster of the current election definition. Not a CQRS command."""
+        """Clerk raster of the current election definition. Not a CQRS command.
+
+        Omit page for a stacked book. page=1 is the first letter face.
+        """
         if not ledger.seat_for_key(x_zte_actor_key_id):
             return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
         spec = _ballot_spec(ledger, printed_code or "U-PREVIEW", precinct_id)
@@ -245,6 +250,11 @@ def create_app(
                 400,
             )
         book = _maybe_sign_book(ledger, book, printed_code or "U-PREVIEW")
+        if page is not None:
+            faces = book.get("faces") or []
+            if page < 1 or page > len(faces):
+                return _err("no_page", "page is a 1-based letter face", 404)
+            return Response(content=paint_png(faces[page - 1]), media_type="image/png")
         return Response(content=paint_book_png(book), media_type="image/png")
 
     @app.get("/preview/ballot.pdf")

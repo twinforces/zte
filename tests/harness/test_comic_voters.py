@@ -10,6 +10,7 @@ from comic_voters import (
     comic_roll,
     vri_name,
 )
+from irs990_addresses import load_comic_addresses
 
 
 def test_two_word_hero_and_villain() -> None:
@@ -38,6 +39,10 @@ def test_roll_skips_one_word_and_keeps_alignment() -> None:
     name = vri_name(doom_person())
     assert name["MiddleName"] == [MIDDLE_VILLAIN]
     assert "Villain" in name["FullName"]
+    addrs = load_comic_addresses()
+    assert len(addrs) == len(people)
+    assert {a["colocator_kind"] for a in addrs} >= {"ll", "po"}
+    assert len({a.get("state") for a in addrs}) > 20
 
 
 def doom_person() -> dict:

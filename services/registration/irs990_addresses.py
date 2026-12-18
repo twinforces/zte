@@ -1,7 +1,8 @@
-"""Sample government-derived street rows for the fake Lane County roll.
+"""Government-derived street rows for the fake comic-book roll.
 
 Live source is the Addresses table in irs990.duckdb (colocator LL:/PO:/BOGUS:).
-Pytest uses the vendored Lane County JSON so CI does not need that volume.
+Pytest uses vendored JSON so CI does not need that volume. Nationwide, not
+Lane County only: one row per two-word catalog name.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "harness" / "testdata" / "lane_irs990_addresses.json"
+COMIC_FIXTURE = ROOT / "tests" / "harness" / "testdata" / "comic_irs990_addresses.json"
 IRS990_DUCKDB = Path("/Volumes/Insurrection/990data/irs990.duckdb")
 
 STREET_NUM = re.compile(r"^(\d+[A-Za-z]?)\s+(.+)$")
@@ -19,6 +21,13 @@ STREET_NUM = re.compile(r"^(\d+[A-Za-z]?)\s+(.+)$")
 
 def load_lane_addresses(path: Path | None = None) -> list[dict]:
     p = path or FIXTURE
+    rows = json.loads(p.read_text(encoding="utf-8"))
+    return [normalize_address(r) for r in rows]
+
+
+def load_comic_addresses(path: Path | None = None) -> list[dict]:
+    """One nationwide row per two-word comic catalog name."""
+    p = path or COMIC_FIXTURE
     rows = json.loads(p.read_text(encoding="utf-8"))
     return [normalize_address(r) for r in rows]
 

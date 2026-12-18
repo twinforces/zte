@@ -160,16 +160,19 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
         gap = CONTEST_GAP if current else 0
         return USABLE - used - gap
 
-    for contest in contests:
+    n_contests = len(contests)
+    for ci, contest in enumerate(contests):
         remaining = list(contest.get("options") or [])
         continued = False
+        last_contest = ci == n_contests - 1
+        wants_hair = (not last_contest) or bool(contest.get("divider_after"))
         if contest.get("break_before") and current:
             flush()
         keep = contest.get("keep_together", True)
         group_header = _needs_group_header(current, contest)
         full_rows_h = HEADER_H + (GROUP_H if group_header else 0)
         full_rows_h += sum(_option_h(o) for o in remaining)
-        if contest.get("divider_after"):
+        if wants_hair:
             full_rows_h += DIVIDER_H
         if keep and remaining and current and full_rows_h > space_left():
             flush()
@@ -180,7 +183,7 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
             extra = GROUP_H if (group_header and not continued) else 0
             if not remaining:
                 need = HEADER_H + extra
-                if contest.get("divider_after"):
+                if wants_hair:
                     need += DIVIDER_H
                 if sl >= need:
                     gap = CONTEST_GAP if current else 0
@@ -190,7 +193,7 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
                             "options": [],
                             "continued": continued,
                             "group_header": group_header and not continued,
-                            "divider": bool(contest.get("divider_after")),
+                            "divider": wants_hair,
                         }
                     )
                     used += gap + need
@@ -227,7 +230,8 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
             last = not remaining
             gap = CONTEST_GAP if current else 0
             h = overhead + sum(_option_h(o) for o in chunk_opts)
-            if last and contest.get("divider_after"):
+            hair = last and wants_hair
+            if hair:
                 h += DIVIDER_H
             current.append(
                 {
@@ -235,7 +239,7 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
                     "options": chunk_opts,
                     "continued": continued,
                     "group_header": group_header and not continued,
-                    "divider": last and bool(contest.get("divider_after")),
+                    "divider": hair,
                 }
             )
             used += gap + h
@@ -600,7 +604,7 @@ def render_style_page(face: dict) -> Image.Image:
         d.line(
             [(rule["x"], rule["y"]), (rule["x2"], rule["y"])],
             fill=ink,
-            width=3,
+            width=1,
         )
 
     for r in face["selection_regions"]:

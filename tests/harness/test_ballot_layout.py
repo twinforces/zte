@@ -241,6 +241,32 @@ def test_keep_together_will_not_split_leftover_space() -> None:
     assert "c1" not in p1
 
 
+def test_hairline_between_contests() -> None:
+    spec = _spec()
+    spec["contests"].append(
+        {
+            "id": "parks",
+            "name": "Measure A",
+            "options": [
+                {"id": "y", "name": "Yes", "sequence": ["🔑", "🏁"]},
+                {"id": "n", "name": "No", "sequence": ["🔑", "🚂"]},
+            ],
+        }
+    )
+    book, errors = layout_ballot(spec)
+    assert errors == []
+    face = book["faces"][0]
+    assert len(face["rules"]) == 1
+    png = paint_png(face)
+    im = Image.open(BytesIO(png))
+    assert im.size == (WIDTH, HEIGHT)
+    rule = face["rules"][0]
+    assert im.getpixel((rule["x"] + 40, rule["y"])) < 80
+    solo, solo_err = layout_ballot(_spec())
+    assert solo_err == []
+    assert (solo["faces"][0].get("rules") or []) == []
+
+
 def test_group_header_and_divider() -> None:
     spec = _spec()
     spec["contests"][0]["group"] = "City offices"

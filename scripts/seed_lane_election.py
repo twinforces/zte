@@ -27,7 +27,7 @@ from app import create_app  # noqa: E402
 from comic_voters import comic_person, comic_roll, vri_name  # noqa: E402
 from demo_oracles import demo_oracles  # noqa: E402
 from http_helpers import cmd, commit_cmd  # noqa: E402
-from irs990_addresses import load_lane_addresses, residence_address  # noqa: E402
+from irs990_addresses import load_comic_addresses, residence_address  # noqa: E402
 from lane_county_proof import (  # noqa: E402
     PRECINCT_STYLES,
     contest_by_name,
@@ -102,28 +102,17 @@ def _register(client: TestClient, person: dict, addr: dict) -> str:
 
 
 def _pair_roll() -> list[tuple[dict, dict]]:
-    addrs = load_lane_addresses()
     people = comic_roll()
-    villains = [p for p in people if p["middle_name"] == "Villain"]
-    heroes = [p for p in people if p["middle_name"] == "Hero"]
-    po = [a for a in addrs if a["colocator_kind"] == "po"]
-    ll = [a for a in addrs if a["colocator_kind"] == "ll"]
+    addrs = load_comic_addresses()
+    if len(addrs) != len(people):
+        raise SystemExit(
+            f"address fixture has {len(addrs)} rows, comic roll has {len(people)}"
+        )
+    precincts = list(PRECINCT_STYLES)
     pairs: list[tuple[dict, dict]] = []
-    vi = hi = 0
-    for i, addr in enumerate(po):
-        if i % 2 == 0:
-            pairs.append((villains[vi], addr))
-            vi += 1
-        else:
-            pairs.append((heroes[hi], addr))
-            hi += 1
-    for i, addr in enumerate(ll):
-        if i < 4:
-            pairs.append((villains[vi], addr))
-            vi += 1
-        else:
-            pairs.append((heroes[hi], addr))
-            hi += 1
+    for i, (person, addr) in enumerate(zip(people, addrs)):
+        row = {**addr, "precinct_id": precincts[i % len(precincts)]}
+        pairs.append((person, row))
     return pairs
 
 
@@ -157,25 +146,32 @@ def main() -> int:
     headers = {"X-ZTE-Actor-Key-Id": "gov"}
     for precinct in PRECINCT_STYLES:
         printed = f"U-{precinct.upper()}"
-        png = client.get(
-            "/preview/ballot.png",
-            params={"printed_code": printed, "precinct_id": precinct},
-            headers=headers,
-        )
-        assert png.status_code == 200, png.text[:300]
-        full = SHOTS / f"{precinct}.png"
-        web = SHOTS / f"{precinct}-web.png"
-        full.write_bytes(png.content)
-        _write_web(png.content, web)
         preview = client.get(
             "/queries/BallotFacePreview",
             params={"printed_code": printed, "precinct_id": precinct},
             headers=headers,
         ).json()["body"]
+        files = []
+        for n in range(1, int(preview["page_count"]) + 1):
+            png = client.get(
+                "/preview/ballot.png",
+                params={
+                    "printed_code": printed,
+                    "precinct_id": precinct,
+                    "page": n,
+                },
+                headers=headers,
+            )
+            assert png.status_code == 200, png.text[:300]
+            full = SHOTS / f"{precinct}-p{n}.png"
+            web = SHOTS / f"{precinct}-p{n}-web.png"
+            full.write_bytes(png.content)
+            _write_web(png.content, web)
+            files.append(str(full.relative_to(ROOT)))
         pages[precinct] = {
             "printed_code": printed,
             "page_count": preview["page_count"],
-            "png": str(full.relative_to(ROOT)),
+            "png": files,
         }
 
     roll = []

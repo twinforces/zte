@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from io import BytesIO
+
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from http_helpers import cmd, commit_cmd, commit_register
+from layout import HEIGHT, WIDTH
 
 
 def test_preview_png_needs_actor_and_paints_empty_definition(client: TestClient) -> None:
@@ -279,6 +283,27 @@ def test_local_measure_and_hints_are_per_precinct(client: TestClient) -> None:
     ).json()["body"]["styles"]
     precincts = {s["precinct_id"] for s in styles}
     assert precincts == {"p-city", "p-rural"}
+    headers = {"X-ZTE-Actor-Key-Id": "gov"}
+    p1 = client.get(
+        "/preview/ballot.png",
+        params={"printed_code": "U-CITY", "precinct_id": "p-city", "page": 1},
+        headers=headers,
+    )
+    p2 = client.get(
+        "/preview/ballot.png",
+        params={"printed_code": "U-CITY", "precinct_id": "p-city", "page": 2},
+        headers=headers,
+    )
+    missing = client.get(
+        "/preview/ballot.png",
+        params={"printed_code": "U-CITY", "precinct_id": "p-city", "page": 9},
+        headers=headers,
+    )
+    assert p1.status_code == 200, p1.text[:200]
+    assert p2.status_code == 200, p2.text[:200]
+    assert missing.status_code == 404
+    assert Image.open(BytesIO(p1.content)).size == (WIDTH, HEIGHT)
+    assert Image.open(BytesIO(p2.content)).size == (WIDTH, HEIGHT)
 
 
 def test_option_requires_accepted_contest(client: TestClient) -> None:

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Per-page stills, contest hairline, nationwide comic roll
+
+**What:** One PNG per letter face. Hairline between contests. One nationwide IRS 990 address per two-word comic catalog name (1169).
+
+**Why:** Stacked rasters hid page two. Contests ran together. Lane-only streets were not a fake election.
+
+**How:** `GET /preview/ballot.png?page=`; `_pack_pages` hairline; `comic_irs990_addresses.json`; `scripts/seed_lane_election.py`.
+
+**Hash:** pending
+
 ## 2026-12-18 — Lane County ballot pages, comic roll, two demo oracles
 
 **What:** Letter stills for Dunes City, Oakridge, Westfir, and Eugene styles. Fake roll is First Hero|Villain Last from the comic catalog plus Lane County IRS 990 addresses. Villain middles are felons; PO: colocators are not residences.

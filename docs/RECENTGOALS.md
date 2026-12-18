@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Per-page stills, hairline, nationwide roll (active)
+
+**What:** One PNG per ballot face. Hairline between contests. Nationwide comic-book roll.
+
+**Why:** Gallery faces, not books. Enough fake voters for a demo election.
+
+**How:** `preview/ballot.png?page=`; `load_comic_addresses`; `seed_lane_election.py`.
+
+**Hash:** pending
+
 ## Lane County ballot pages and demo oracles (active)
 
 **What:** Screenshot the E-019 styles. Seed comic-book voters on IRS 990 addresses. Felon and PO-box oracles.
