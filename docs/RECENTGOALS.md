@@ -8,7 +8,7 @@
 
 **How:** `services/capture/scan_issues.py`; `canonicalize_png` after abuse; `test_scan_issues.py`.
 
-**Hash:** pending
+**Hash:** `2455e58fe534f73445dd3d47765f3db2a3a6073a`
 
 ## Marked ballots on the demo gallery (active)
 

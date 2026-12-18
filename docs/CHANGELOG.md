@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `scan_issues.abuse_scan`; larger corner crops on `orient.py`; `pytest tests/harness/test_scan_issues.py`.
 
-**Hash:** pending
+**Hash:** `2455e58fe534f73445dd3d47765f3db2a3a6073a`
 
 ## 2026-12-18 — Marked ballots on the demo gallery
 
