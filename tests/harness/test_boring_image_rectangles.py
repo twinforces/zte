@@ -16,8 +16,8 @@ SRC = BIR / "rects.cpp"
 
 
 def _ensure_binary() -> Path:
-    if shutil.which("clang++") is None:
-        pytest.skip("clang++ missing")
+    if shutil.which("clang++") is None and shutil.which("g++") is None:
+        pytest.skip("clang++/g++ missing")
     if (not BIN.is_file()) or SRC.stat().st_mtime > BIN.stat().st_mtime:
         subprocess.run(["/bin/sh", str(BIR / "build.sh")], check=True, cwd=ROOT)
     assert BIN.is_file()

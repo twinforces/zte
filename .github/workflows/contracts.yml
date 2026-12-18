@@ -23,17 +23,42 @@ jobs:
               print("ok", p)
           PY
 
-  registration-http:
+  harness:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ZTE_CI_REQUIRE_NATIVE: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install and test registration
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+      - uses: dtolnay/rust-toolchain@1.84.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            services/counters/rust
+            services/counting/agree/rust
+            services/counting/shuffle/rust
+            services/counting/http-rust
+            services/registration/http-rust
+            services/capture/http-rust
+            services/audit/http-rust
+            services/observability/timer/rust
+            services/ssl-platform/rust
+      - name: C++ and OpenSSL headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ zlib1g-dev libssl-dev pkg-config
+      - name: Doctor (must be green on this runner)
+        run: ./scripts/doctor.sh
+      - name: Install and test (native builds, not skips)
         run: |
           python3 -m pip install -r requirements.txt
-          pytest
+          python3 -m pytest --tb=short -rs
 
   openapi-docs:
     runs-on: ubuntu-latest

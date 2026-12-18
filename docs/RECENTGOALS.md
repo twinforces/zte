@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Native GitHub Actions harness (active)
+
+**What:** `ubuntu-latest` builds C++/Go/Rust and runs `zte-ssl-platform`. Language checkmark tables on the README.
+
+**Why:** Green must mean compiled, not skipped.
+
+**How:** `harness` job; `ZTE_CI_REQUIRE_NATIVE=1`; [github-actions README](../infra/github-actions/README.md).
+
+**Hash:** pending
+
 ## Linux doctor, g++, Fabric tarballs (active)
 
 **What:** Darwin and Linux toolchains. `clang++` or `g++`. Pinned Fabric 2.5.16 for four OS-arch pairs.

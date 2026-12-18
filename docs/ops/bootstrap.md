@@ -30,6 +30,8 @@ macOS starting from nothing: Command Line Tools, then `brew install go rust pyth
 
 Debian/Ubuntu starting from nothing: `sudo apt install python3 python3-venv python3-pip g++ zlib1g-dev libssl-dev openssl curl`. Install Go 1.23+ and a current Rust if `apt` is behind. Distro `golang` on older Ubuntu is often too old for `zte-ssl-platform`.
 
+GitHub Actions `harness` job is this stack on `ubuntu-latest` (`ZTE_CI_REQUIRE_NATIVE=1`): a toolchain skip is a fail. Live Fabric still skips.
+
 ## What this is not
 
 Not a package manager. Not three language-specific bootstrap trees. Not “TLS is fine because the OS installer said so” — `zte-ssl-platform` still has to exit 0. Not Swift/Kotlin. Not downloading scanners. Not Windows. Not a ZTE Linux distro.

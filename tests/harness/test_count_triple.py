@@ -76,7 +76,7 @@ def _need(name: str) -> Path:
     if path.is_file():
         return path
     tools = {
-        "cpp": shutil.which("clang++") or shutil.which("cmake"),
+        "cpp": shutil.which("clang++") or shutil.which("g++") or shutil.which("cmake"),
         "go": shutil.which("go"),
         "rust": shutil.which("cargo"),
     }

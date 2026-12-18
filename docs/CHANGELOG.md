@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Native GitHub Actions harness
+
+**What:** CI installs Go 1.23, Rust 1.84, and g++ and runs pytest so occupancy, CQRS HTTP, and `zte-ssl-platform` build. Toolchain skips fail the job. README language tables.
+
+**Why:** A Python-only green check was a skip-shaped lie. Push must prove the polyglot stack and host TLS reject-invalid on Linux.
+
+**How:** `.github/workflows/contracts.yml` `harness` job; `ZTE_CI_REQUIRE_NATIVE`; C++ tests accept `g++`; [README](../README.md) tables.
+
+**Hash:** pending
+
 ## 2026-12-17 — Linux doctor, g++, Fabric tarballs
 
 **What:** Doctor accepts `g++` as well as `clang++` and requires Go 1.23. C++ `build.sh` uses `scripts/cxx.sh`. Fabric fetch pins linux-amd64 and linux-arm64 tarballs (sha256sum or shasum).

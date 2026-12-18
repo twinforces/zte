@@ -54,8 +54,8 @@ def _mayor_spec():
 def _ensure_binary() -> Path:
     if BIN.is_file():
         return BIN
-    if shutil.which("clang++") is None and shutil.which("cmake") is None:
-        pytest.skip("clang++ and cmake missing")
+    if shutil.which("clang++") is None and shutil.which("g++") is None and shutil.which("cmake") is None:
+        pytest.skip("clang++/g++ and cmake missing")
     script = CPP / "build.sh"
     subprocess.run(["/bin/sh", str(script)], check=True, cwd=ROOT)
     assert BIN.is_file()

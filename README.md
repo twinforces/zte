@@ -32,7 +32,7 @@ Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_par
 - Endorsement: 3-of-5; withholding is an attack. Canaries: precinct hourly envelope; page-id after commit.
 - File identity: [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4) of bytes.
 - Containers: Docker Compose + plain Dockerfiles. No Kubernetes.
-- CI: GitHub Actions. Logging: GELF to Graylog. Metrics: Micrometer/Dropwizard-style. Tracing: OpenTelemetry to Grafana Tempo.
+- CI: GitHub Actions (`ubuntu-latest` builds C++/Go/Rust and runs `zte-ssl-platform`; live Fabric still skips). Logging: GELF to Graylog. Metrics: Micrometer/Dropwizard-style. Tracing: OpenTelemetry to Grafana Tempo.
 - Time: UTC everywhere, [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) / [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339.html) on the wire.
 - Official auth: [FIPS 201-3 PIV](https://doi.org/10.6028/NIST.FIPS.201-3) (YubiKey/CAC unlocks the key).
 
@@ -43,3 +43,61 @@ Public repo: https://github.com/twinforces/zte
 New machine: `./scripts/doctor.sh` then `./scripts/bootstrap.sh` ([ops/bootstrap.md](docs/ops/bootstrap.md)). Run registration + tests: `pip install -r requirements.txt && pytest`. Occupancy counters: `./services/counters/cpp/build.sh`; `./services/counters/go/build.sh`; `./services/counters/rust/build.sh`. Native Fabric lab then ACK web: `./infra/fabric/native/up.sh` then `uvicorn app:app --app-dir services/registration` (defaults `ZTE_LEDGER=fabric`) then `npm install && npm run dev` in `clients/web`. Harness stays DuckDB. Public bulletin: `docker compose up -d` then `ZTE_OPENSEARCH_URL=http://127.0.0.1:9200`. Grafana `:3000` (Compose **or** `infra/grafana/native/up.sh`). Observability default is a Null driver (`ZTE_OTLP_URL` optional). Print paper: `ZTE_PRINT=cups`. Scan: `uvicorn app:app --app-dir services/capture --port 8001` with `ZTE_ESCL_URL`. **Demo is web-only** (`/` and `/official`); native Swift/Kotlin wait. Screenshot gallery: [https://twinforces.github.io/zte/](https://twinforces.github.io/zte/) ([docs/demo/](docs/demo/)). Implementation in election order, plus cost lists: [implementation.html](https://twinforces.github.io/zte/implementation.html). Public jobs/paper offer: [zero-trust-elections.grok.me](https://zero-trust-elections.grok.me).
 
 Hygiene: [docs/RECENTGOALS.md](docs/RECENTGOALS.md), [docs/CHANGELOG.md](docs/CHANGELOG.md).
+
+## What is built (by language)
+
+Legend: **✅** built · **❌** not this language · **P** FastAPI original prototype (not election-night HTTP) · **lab** harness / mutation / adapter.
+
+Load-bearing HTTP is Go and Rust with the same feature set. Python is tests, the leftover prototype, or lab. Swift/Kotlin Views are not started. Load cannon is Go only.
+
+### Test
+
+| Subsystem | C++ | Go | Rust | Python | JS | Swift | Kotlin |
+|---|---|---|---|---|---|---|---|
+| pytest / Playwright harness | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| Occupancy / shuffle fixtures | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| Dual-scan / OpenCV / eSCL lab | ❌ | ❌ | ❌ | lab | ❌ | ❌ | ❌ |
+| Occupancy-tamper mutation | ❌ | ❌ | ❌ | lab | ❌ | ❌ | ❌ |
+| Load cannon (`zte-load`) | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Fabric `LedgerDriver` client | ❌ | ❌ | ❌ | lab | ❌ | ❌ | ❌ |
+| Fabric chaincode (native lab) | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| TLS reject-invalid + Wycheproof | ❌ | ✅ | ✅ | OS OpenSSL | ❌ | ❌ | ❌ |
+
+### Voter rolls
+
+| Subsystem | C++ | Go | Rust | Python | JS | Swift | Kotlin |
+|---|---|---|---|---|---|---|---|
+| Registration CQRS HTTP | ❌ | ✅ | ✅ | P | ❌ | ❌ | ❌ |
+| `RevokeHardwareKey` + revoked cache | ❌ | ✅ | ✅ | P | ❌ | ❌ | ❌ |
+| Command×PIV meters | ❌ | ✅ | ✅ | P | ❌ | ❌ | ❌ |
+| Web ACK / official console | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
+| iOS / Android View | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+
+### Ballot generation and printing
+
+| Subsystem | C++ | Go | Rust | Python | JS | Swift | Kotlin |
+|---|---|---|---|---|---|---|---|
+| Layout / paginate / emoji / poison | ❌ | ❌ | ❌ | lab | ❌ | ❌ | ❌ |
+| IPP/AirPrint | ❌ | ❌ | ❌ | lab | ❌ | ❌ | ❌ |
+
+### Scanning and counting
+
+| Subsystem | C++ | Go | Rust | Python | JS | Swift | Kotlin |
+|---|---|---|---|---|---|---|---|
+| Capture CQRS HTTP | ❌ | ✅ | ✅ | P | ❌ | ❌ | ❌ |
+| eSCL / TWAIN / hopper / dual-scan | ❌ | ❌ | ❌ | lab | ❌ | ❌ | ❌ |
+| Occupancy CLIs | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Boring Image Rectangles | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Agree / virtual shuffle CLIs | ✅ | ✅ | ✅ | lab | ❌ | ❌ | ❌ |
+| Counting CQRS HTTP | ❌ | ✅ | ✅ | P | ❌ | ❌ | ❌ |
+| Occupancy-tamper detect (SHA vs agreement) | ❌ | ❌ | ❌ | lab | ❌ | ❌ | ❌ |
+| Audit CQRS (RLA, observers) | ❌ | ✅ | ✅ | P | ❌ | ❌ | ❌ |
+
+### Monitoring / operations
+
+| Subsystem | C++ | Go | Rust | Python | JS | Swift | Kotlin |
+|---|---|---|---|---|---|---|---|
+| Timer (Histogram+Meter, `error_rate`) | ❌ | ✅ | ✅ | ✅ harness | ❌ | ❌ | ❌ |
+| Store-drift auditor | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| TLS platform (`zte-ssl-platform`) | ❌ | ✅ orch. | ✅ rustls | OpenSSL probe | ❌ | ❌ | ❌ |
+| grafana-relay tattle | ❌ | ✅ (relay) | ❌ | ❌ | ❌ | ❌ | ❌ |
