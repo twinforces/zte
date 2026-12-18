@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `clients/ios/`; [11-clients-mvvm.md](architecture/11-clients-mvvm.md); `docs/demo/shots/ios-*.png`.
 
-**Hash:** pending
+**Hash:** `630d4ecc2d2fbb97bd213936d6529f46f7197b89`
 
 ## 2026-12-17 — Repository layout on the README
 

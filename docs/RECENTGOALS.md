@@ -8,7 +8,7 @@
 
 **How:** `clients/ios/`; `./scripts/ios_screenshots.sh`.
 
-**Hash:** pending
+**Hash:** `630d4ecc2d2fbb97bd213936d6529f46f7197b89`
 
 ## Repository layout on the README (active)
 
