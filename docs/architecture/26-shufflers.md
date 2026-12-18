@@ -36,7 +36,11 @@ Simulation (N = 100, random restack, one cut per pass, 150 trials; random rising
 
 Takeaway: even 6 bins with \(k\) only up to 6 lands near random; more bins tighten variance. Occasional small \(k\) is offset by random routing and cuts. Exact pass count stays unpredictable inside the hardware you can buy.
 
-**IRL mixing depth (2026-12-17):** we riffle. We do not use a collator as a 6-page assembler. In practice **about five cycles** on a **6-bin** tray mix about as well as **five cycles of the old prime-step from ~100 piles**. Prime-step is still not a SKU (there is no 100-bin collator). Five is an observed saturation, not a logged \(k\). Published recipe stays \(k \sim U\{2..n\}\) so the operator does not write “we always do five.” Lab trays: Martin Yale CL6 (six bins × 100 letter sheets, lever). Motor 10-bin is optional.
+**IRL mixing depth (2026-12-17):** we riffle by hand (deal into piles, restack), about **five cycles**. That mixes like five cycles of prime-step from ~100 piles. There is still no 100-bin machine. Five is observed saturation, not a logged \(k\).
+
+The cheap **Martin Yale CL6** is not that mixer. You load six bins and **pull a lever**; it takes the **top sheet from each bin** and makes a 6-sheet set. Manual, no motor, ~$120–$220. Useful as six trays if we ignore the lever. The riffle does not need the machine.
+
+**Automatic** friction collators (MBM FC-10, Duplo DFC-100 class) are **high four figures** new (~$7k–$10k); used often ~$6k. Optional. Software does not drive the motor.
 
 Caveats: feed reliability is stock-dependent; pre-jog and test a few sheets. Observers can watch the dealing. Lab PNG hopper stays Fisher–Yates. Default simulator \(n=10\).
 

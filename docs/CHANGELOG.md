@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — CL6 is a lever gatherer; automatics are high four figures
+
+**What:** Martin Yale CL6: load six bins, pull the lever, top sheet from each. Hands still riffle. Automatic friction collators are high four figures (FC-10 / DFC-100 class).
+
+**Why:** The cheap machine is not a mixer. Do not price a riffle as if the lever did it.
+
+**How:** [26-shufflers.md](architecture/26-shufflers.md); [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Five riffle cycles: 6-bin ≈ prime-from-100
 
 **What:** Capture shuffle is a riffle into 6–12 bins. IRL, about five cycles on six bins mixes like five cycles of the withdrawn prime-step from ~100 piles. CL6 trays are the lab SKU. Do not log \(k=5\).

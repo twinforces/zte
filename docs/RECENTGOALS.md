@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## CL6 lever vs automatic collator (active)
+
+**What:** CL6 gathers one sheet per bin on a pull. Automatics ~$6k–$10k. Riffle stays hands.
+
+**Why:** Do not describe the $150 machine as a shuffle motor.
+
+**How:** [26-shufflers.md](architecture/26-shufflers.md).
+
+**Hash:** pending
+
 ## Five-cycle 6-bin riffle (active)
 
 **What:** Riffle into CL6 trays. ~5 cycles ≈ prime-step from 100 piles. \(k \sim U\{2..n\}\) stays unpublished.
