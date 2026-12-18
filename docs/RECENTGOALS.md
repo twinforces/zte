@@ -8,7 +8,7 @@
 
 **How:** [implementation.html](demo/implementation.html) `#not-yet`.
 
-**Hash:** pending
+**Hash:** `0729412d039df5eaf898d5a53255c794f6fb2cfd`
 
 ## KVM in five-PC budget (active)
 

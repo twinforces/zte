@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [implementation.html](demo/implementation.html) `#not-yet`.
 
-**Hash:** pending
+**Hash:** `0729412d039df5eaf898d5a53255c794f6fb2cfd`
 
 ## 2026-12-17 — KVM inside the five-PC row; public board not apps
 
