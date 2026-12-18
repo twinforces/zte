@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [implementation.html](demo/implementation.html).
 
-**Hash:** pending
+**Hash:** `b0a0fc386fb86498f715b1571f415132cd375a8b`
 
 ## 2026-12-17 — CL6 is a lever gatherer; automatics are high four figures
 

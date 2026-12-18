@@ -8,7 +8,7 @@
 
 **How:** [implementation.html](demo/implementation.html).
 
-**Hash:** pending
+**Hash:** `b0a0fc386fb86498f715b1571f415132cd375a8b`
 
 ## CL6 lever vs automatic collator (active)
 
