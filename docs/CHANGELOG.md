@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `RecordMailReceived` / `RecordMailCounted` / `ReconcileAbsentee`; query `AbsenteeReconciliation`; Python/Go/Rust capture; `pytest tests/harness/test_absentee_reconciliation.py tests/harness/test_precinct_close.py tests/harness/test_capture_http_native.py tests/harness/test_openapi_spec.py`.
 
-**Hash:** pending
+**Hash:** `dee38265d52b4f28f5bc2375ee48ce8206abef70`
 
 ## 2026-12-18 — Command matrix, precinct scope, CompensateCommand
 

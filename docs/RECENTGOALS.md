@@ -8,7 +8,7 @@
 
 **How:** Capture commands + `GET /queries/AbsenteeReconciliation`; CHOICES / 29.
 
-**Hash:** pending
+**Hash:** `dee38265d52b4f28f5bc2375ee48ce8206abef70`
 
 ## Command matrix, precinct scope, CompensateCommand (active)
 
