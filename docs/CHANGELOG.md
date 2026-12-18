@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `third_party/lane-county-or/`; `lane_county_proof.py`; `tests/harness/test_lane_county_proof.py`; `test_lane_county_designer.py`.
 
-**Hash:** pending
+**Hash:** `12957c2c7afe5c573f58f9c08901aac6c4cce02e`
 
 ## 2026-12-17 — Recapture NIST clerk stills
 

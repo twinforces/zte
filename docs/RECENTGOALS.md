@@ -8,7 +8,7 @@
 
 **How:** `third_party/lane-county-or/`; `tests/harness/test_lane_county_*.py`.
 
-**Hash:** pending
+**Hash:** `12957c2c7afe5c573f58f9c08901aac6c4cce02e`
 
 ## Recapture NIST clerk stills (active)
 
