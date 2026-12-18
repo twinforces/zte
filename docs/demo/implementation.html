@@ -124,22 +124,19 @@
           the same way. Ordinary ballots stay secret. Scanners produce images, not totals.
           Counting is a separate triple. Detection is enough: it names the cheat
           and puts humans back in the room.
-          The max-RAM Mac Studio on the leftover list is also the box for White House
-          fraud work and DOT reports if the Administration picks one of those up.
-          Unified memory is soldered; you buy it once.
         </p>
         <div class="two">
           <figure>
             <img src="shots/01-public-board.png" alt="Public board: aggregates and name frequencies, no marks" />
             <figcaption>
-              Web public board. Active 1168 comic last names. No civil roll, no marks.
-              Freeze not published. A later soft-delete still shows as removed, not erased.
+              Public board: 1,168 demo names, counts only, no marks.
+              A later removal still shows as removed, not erased.
             </figcaption>
           </figure>
           <figure class="phone">
             <img src="shots/ios-public-board.png" alt="iPhone Simulator public board" />
             <figcaption>
-              Same board on iOS Simulator. SwiftUI, no App Store. Counts and frequencies only.
+              Same board on a phone. Counts only. Not in the App Store yet.
             </figcaption>
           </figure>
         </div>
@@ -158,13 +155,13 @@
           <li>Remove someone by setting valid=false. The row stays. There is no hard-delete button. That would be a bug.</li>
           <li>Public sees active count, removed count, and name-frequency tables the same day.</li>
           <li>A voter can look up their own record id and get an ACK only: “You voted. We got it.” No contest list, no marks, no name on that screen.</li>
-          <li>Officials can look up a full VRI-shaped record. Eligibility and aliveness queries are official-only and do not return ballot content.</li>
+          <li>Officials can look up a full record. Eligibility checks never return ballot content.</li>
           <li>Walk-up canaries get a physical hourly envelope of slips. Loading the envelope publishes a rate token, not which QR went to whom.</li>
         </ul>
         <div class="two">
           <figure>
             <img src="shots/10-official-hub.png" alt="Clerk desks hub: Register, Create, Design" />
-            <figcaption>Hub at <code>/official</code>. VRI, ERR, BallotFormat desks.</figcaption>
+            <figcaption>Clerk desks: Register, Create, Design.</figcaption>
           </figure>
           <figure>
             <img src="shots/02-public-ack.png" alt="ACK: You voted. We got it." />
@@ -174,41 +171,40 @@
         <div class="two">
           <figure class="phone">
             <img src="shots/ios-ack.png" alt="iPhone Simulator ACK: You voted. We got it." />
-            <figcaption>iOS Simulator ACK. Same copy as the web ViewModel. No contest list.</figcaption>
+            <figcaption>Phone: you voted. Timestamp. Nothing else.</figcaption>
           </figure>
           <figure class="phone">
             <img src="shots/ios-canary.png" alt="iPhone Simulator canary view with recorded occupancy" />
             <figcaption>
-              Canary glass: “Greetings Patriot, thank you for volunteering to vote in public.
-              Here is your ballot.” Occupancy-filled sheet plus mark/empty (Ada Lovelace, parks Yes).
+              Volunteer checker: “Here is your ballot.” Marked versus empty, no secrets.
             </figcaption>
           </figure>
         </div>
 
         <h3>2. Build candidates</h3>
         <ul class="tight">
-          <li>Define contests and options as clerk commands (government seat), not 3-of-5 roll mutations.</li>
+          <li>The government clerk sets contests and candidates. That is not the same as writing the voter roll.</li>
           <li>Each candidate line can carry an official emoji sequence so a lookalike name is not the only mark. The jurisdiction publishes the allow-list. ZTE does not ship a blessed glyph catalog.</li>
           <li>Write-in is an oval. Software crops the box for humans. It does not read handwriting.</li>
           <li>Soft-delete a contest or option the same way as a voter: the fact stays.</li>
         </ul>
         <figure>
           <img src="shots/11-official-create.png" alt="Election definition desk with Mayor and parks contests" />
-          <figcaption>Create desk: Lane County E-019 catalog (Senator through Eugene Ward 5). ERR vote variation on the form.</figcaption>
+          <figcaption>Create desk: Lane County sample races, Senate through Eugene Ward 5.</figcaption>
         </figure>
 
         <h3>3. Setup ballots</h3>
         <ul class="tight">
           <li>Assign contests to a precinct style. Local measures stay on the precincts that asked for them.</li>
           <li>Pack as many races as will fit on a letter sheet, then paginate. Paper is expensive; empty letter sheets are waste.</li>
-          <li>Publish the definition. Style pages cache. Printed code U and a signed QR are layered on at issue time.</li>
-          <li>Preview the face as PNG or an AirPrint-ready PDF. Issue unique sheet ids (random UUIDv4, not a timestamped souvenir).</li>
-          <li>Print through IPP/AirPrint. A poison pack exists for the lab: a cloned U and a bad signature, so scanners learn to shout instead of minting extra inventory.</li>
+          <li>Publish the definition. Each issued sheet gets its own code in the QR.</li>
+          <li>Preview the letter, then print on an ordinary printer.</li>
+          <li>Lab paper includes a cloned code and a bad signature so scanners learn to shout instead of minting extra inventory.</li>
         </ul>
         <div class="two">
           <figure>
             <img src="shots/09-official-ballot-viewport.png" alt="Ballot design desk with live letter preview" />
-            <figcaption>Design desk: lane-dunes, 20 ovals, 2 sheets, hairline between contests.</figcaption>
+            <figcaption>Design desk: Dunes City letter, two pages, hairline between races.</figcaption>
           </figure>
           <figure class="sheet">
             <img src="shots/ballot-sheet-web.png" alt="Issued letter ballot with QR and fiducials" />
@@ -234,19 +230,19 @@
         <ul class="tight">
           <li>Five writer seats: government, party A, party B, civic, auditor. Government is a permanent seat.</li>
           <li>Withholding a required co-sign is an attack, not a calendar inconvenience.</li>
-          <li>Official writers are FIPS 201 PIV in the rules. The demo console uses a seat dropdown plus a labeled passkey placeholder. Passkeys are not voter login and do not replace PIV.</li>
+          <li>Real writer tokens are government cards. The demo uses a seat dropdown. Passkeys are not voter login.</li>
           <li>Observers file reports. Those notes are not the total.</li>
-          <li>Officials get ACK-only alerts on disagreement and mulligan. Push failure does not unwind the ledger fact. Live Apple/Google push waits on paid developer accounts.</li>
+          <li>Officials get a short alert when counters disagree. A missed ping does not unwind the record.</li>
         </ul>
         <figure>
           <img src="shots/03-official-passkey.png" alt="Registration desk pending RegisterVoter" />
-          <figcaption>Register desk: pending comic RegisterVoter 1/3. Passkey PLACEHOLDER is <code>?lab=1</code> only.</figcaption>
+          <figcaption>Register desk: an add waiting for more seats to sign.</figcaption>
         </figure>
 
         <h3>5. Setup precinct hardware</h3>
         <ul class="tight">
-          <li>Cameras, not tabulators. The ImagingDriver returns a PNG, a device id, and a timestamp. If a vendor box offers contest totals, do not call that URL.</li>
-          <li>Live twins: eSCL/AirScan, TWAIN Direct (HTTPS JSON), IPP Scan (PWG 5100.17 binary). Lab hopper feeds PNG files when there is no box.</li>
+          <li>Cameras, not tabulators. If a vendor box offers contest totals, do not call that URL.</li>
+          <li>Ordinary office scanners. A lab hopper of image files when there is no box on the table.</li>
           <li>Two physical scanners. Agreement is mark / no-mark on the wire ballot, not pixels. Pair by the QR U after you shuffle the paper.</li>
           <li>Kitchen platen protocol: ten issued sheets, two poison, right-way then upside-down. The Epson on the lab table is a glass, not an ADF.</li>
           <li>Three occupancy counters in C++, Go, and Rust. Each has its own classifier. Python is not allowed to be the fourth silent voter.</li>
@@ -261,7 +257,7 @@
         </ul>
         <figure>
           <img src="shots/06-official-roll.png" alt="Registration desk lookup, correction, precinct mirror after cutoff" />
-          <figcaption>Register desk: Iron Hero Man at a Bellevue WA IRS 990 address, correction as a new line, lane-dunes mirror (292 rows). Full VRI form.</figcaption>
+          <figcaption>Looked up Iron Hero Man in Bellevue, Washington. A correction writes a new line. The precinct list is for check-in.</figcaption>
         </figure>
 
         <h3>7. Run election</h3>
@@ -278,20 +274,18 @@
         <ul class="tight">
           <li>Each counter sees a virtual shuffle of the committed images. Same paper, different order.</li>
           <li>Three occupancy reports. Disagreement shouts. There is no average of cheats.</li>
-          <li>NIST Cast Vote Record and Election Results Reporting hashes hang off the occupancy bits. Frozen timestamp. No voter ids on ordinary CVRs.</li>
+          <li>Standard US result formats hang off the mark bits. Frozen timestamp. No voter ids on ordinary records.</li>
           <li>Occupied write-in ovals are cropped for humans. Software does not read handwriting.</li>
           <li>Risk-limiting audit: public seed, expandable sample, paper vs agreed occupancy. A clerk cannot paste a CVR to win the comparison. Occupancy tamper has its own event.</li>
           <li>Trigger mulligan records a government decision. Software does not void a contest because a detector fired.</li>
-          <li>Optional gRPC binding: same command and query names, documents still JSON. REST remains what browsers and the bulletin board speak.</li>
-          <li>Meters and GELF logs never put ids on the series. Grafana can chart office-wide rates. Graylog can show 5xx without becoming the audit.</li>
+          <li>Office charts can show rates and errors. They never become the audit, and they never carry voter names.</li>
         </ul>
         <figure>
-          <img src="shots/07-api-docs.png" alt="OpenAPI for ZTE CQRS commands and queries" />
+          <img src="shots/07-api-docs.png" alt="API commands and queries" />
           <figcaption>
-            CQRS is REST + JSON. Commands change facts. Queries never do.
-            Complete Swagger on the demo site:
-            <a href="swagger.html">swagger.html</a>.
-            YAML contract, not a second dialect.
+            Commands change facts. Queries never do.
+            Full API:
+            <a href="swagger.html">API</a>.
           </figcaption>
         </figure>
       </section>
@@ -467,9 +461,9 @@
 
         <h3>Time — no check required</h3>
         <ul class="tight">
-          <li>Clerk desks follow NIST on the glass: VRI on <code>/official/register</code>, ERR contests on <code>/official/create</code>, Ballot Definition format on <code>/official/ballotdesign</code>. Correction is still remove-plus-add (no <code>UpdateVoter</code>).</li>
+          <li>Clerk screens still need polish. A correction is still remove-plus-add, not an in-place edit.</li>
           <li>Public board: the screenshots we already have, or a page on grok.me. Phones still need HTTPS on a name we already own.</li>
-          <li>Point the live services at OpenSearch, Grafana, and Graylog once a sink box exists. Kotlin, ship the iOS app, check real writer keys once they exist, mail ballots later.</li>
+          <li>Ship the phone apps, check real writer cards once they exist, mail ballots later. Charts once a sink box exists.</li>
         </ul>
 
         <h3>What a check can buy</h3>

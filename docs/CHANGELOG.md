@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Plain-language Pages copy
+
+**What:** Gallery and implementation captions drop recapture commands, lab flags, and protocol jargon.
+
+**Why:** A clerk or funder should not have to know Vite, VRI, or `?lab=1` to read the demo.
+
+**How:** `docs/demo/index.html`, `implementation.html`, `swagger.html`.
+
+**Hash:** pending
+
 ## 2026-12-18 — Scale iOS stills to phone width
 
 **What:** Gallery and implementation HTML show Simulator captures at 17.5rem, not full column width.

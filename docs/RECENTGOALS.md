@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Plain-language Pages copy (active)
+
+**What:** Demo Pages speak to clerks and funders, not the recapture script.
+
+**Why:** Inside-baseball captions bogged the reader.
+
+**How:** [index.html](demo/index.html), [implementation.html](demo/implementation.html).
+
+**Hash:** pending
+
 ## Scale iOS stills to phone width (active)
 
 **What:** Display Simulator captures at phone width on the demo pages.
