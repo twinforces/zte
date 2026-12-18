@@ -8,7 +8,7 @@
 
 **How:** `services/counting/virtual_plumbing.py`; `--plumbing`; `test_virtual_plumbing.py`.
 
-**Hash:** pending
+**Hash:** `07a0b331deb1b2147158078030b4302cabee062d`
 
 ## Virtual election platen skew and flip (active)
 

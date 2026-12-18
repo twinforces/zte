@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `virtual_plumbing.py`; `python3 scripts/virtual_election.py --plumbing --limit 8`; `pytest tests/harness/test_virtual_plumbing.py`.
 
-**Hash:** pending
+**Hash:** `07a0b331deb1b2147158078030b4302cabee062d`
 
 ## 2026-12-18 — Virtual election platen skew and flip
 
