@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,7 @@ from typing import Any
 from fastapi.testclient import TestClient
 
 from comic_voters import comic_roll, vri_name
+from fabric_ledger import FabricLedgerDriver
 from demo_oracles import demo_oracles
 from http_helpers import cmd, commit_cmd
 from irs990_addresses import load_comic_addresses, residence_address
@@ -44,6 +46,18 @@ CNT_APP = ROOT / "services" / "counting" / "app.py"
 PLUMBING_SET = "virtual-lane-plumbing"
 UNUSED_STOCK = 7
 GOV = {"X-ZTE-Actor-Key-Id": "gov"}
+FABRIC_GW = os.environ.get("ZTE_FABRIC_GATEWAY", "http://127.0.0.1:7474")
+
+
+class VirtualElectionFabric(FabricLedgerDriver):
+    """Append this run's facts. Do not rebuild leftover lab cutoff into DuckDB."""
+
+    def list_facts(self) -> list:
+        return []
+
+
+def probe_fabric(url: str) -> int:
+    return len(FabricLedgerDriver(url).list_facts())
 
 
 def _load_create_app(path: Path, name: str):
@@ -214,11 +228,31 @@ def run_plumbing(
     *,
     limit: int = 8,
     people: list[dict] | None = None,
+    fabric: bool = False,
 ) -> dict[str, Any]:
     create_reg = _load_create_app(REG_APP, "zte_virtual_reg")
     create_cap = _load_create_app(CAP_APP, "zte_virtual_cap")
     create_cnt = _load_create_app(CNT_APP, "zte_virtual_cnt")
-    reg = TestClient(create_reg(":memory:", oracle_driver=demo_oracles()))
+    fabric_info: dict[str, Any] = {"used": False, "gateway": None, "peer_facts": 0}
+    extra: dict[str, Any] = {}
+    if fabric:
+        try:
+            n = probe_fabric(FABRIC_GW)
+        except Exception as e:
+            raise RuntimeError(
+                f"Fabric gateway not usable at {FABRIC_GW}: {e}. "
+                "Start ./infra/fabric/native/up.sh or pass --no-fabric."
+            ) from e
+        extra["fabric_driver"] = VirtualElectionFabric(FABRIC_GW)
+        fabric_info = {
+            "used": True,
+            "gateway": FABRIC_GW,
+            "peer_facts": n,
+            "rebuild": False,
+            "note": "native lab is one orderer and one peer; DuckDB working set is this run",
+        }
+        _progress(f"virtual plumbing: Fabric {FABRIC_GW} ({n} facts already on the peer)")
+    reg = TestClient(create_reg(":memory:", oracle_driver=demo_oracles(), **extra))
     cap = TestClient(create_cap())
     counting = TestClient(create_cnt())
     contest_ids = _commit_contests(reg)
@@ -437,4 +471,5 @@ def run_plumbing(
         "err": err,
         "tally": err_counts(err),
         "image_set_id": PLUMBING_SET,
+        "fabric": fabric_info,
     }

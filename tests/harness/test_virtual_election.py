@@ -18,6 +18,7 @@ from virtual_election import (
     run_election,
     style_books,
 )
+from virtual_plumbing import run_plumbing
 
 
 def _need_counters() -> None:
@@ -57,7 +58,7 @@ def test_lane_styles_layout() -> None:
         assert ovals, precinct
 
 
-def test_virtual_lane_go_and_rust_agree(tmp_path: Path) -> None:
+def test_virtual_lane_occupancy_only_go_and_rust_agree(tmp_path: Path) -> None:
     _need_counters()
     people = comic_roll()[:8]
     result = run_election(tmp_path, limit=8, people=people)

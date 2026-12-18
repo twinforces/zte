@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Virtual election plumbing is the default (active)
+
+**What:** Virtual election CLI runs register / check-in / dual-commit unless `--occupancy-only`.
+
+**Why:** Test code should hit the door, not only oval paint.
+
+**How:** `scripts/virtual_election.py`; Fabric append-only; `test_virtual_plumbing.py` stays DuckDB.
+
+**Hash:** pending
+
 ## Virtual election register and check-in (active)
 
 **What:** Run the virtual Lane election through registration, check-in, dual-scan commit, and the counting host.

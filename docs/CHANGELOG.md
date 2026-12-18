@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Virtual election plumbing is the default
+
+**What:** `python3 scripts/virtual_election.py` registers, checks in, dual-commits, and counts. `--occupancy-only` is the skip-door path. CLI appends facts to the native Fabric peer; pytest stays DuckDB.
+
+**Why:** Occupancy-only was not a test of the door. The lab peer is one node; leftover cutoff must not become this election's working set.
+
+**How:** default `run_plumbing`; `--no-fabric`; `VirtualElectionFabric.list_facts` returns empty so DuckDB starts clean.
+
+**Hash:** pending
+
 ## 2026-12-18 — Virtual election register and check-in
 
 **What:** `--plumbing` registers the comic roll, skips ineligible names, checks in eligible people, issues U, dual-commits platen scans, then C++/Go/Rust occupancy reports agree.

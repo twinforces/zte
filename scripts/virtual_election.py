@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Run a virtual Lane County election: marked occupancy sheets, shuffle, count.
+"""Run a virtual Lane County election through CQRS, then count.
 
-Skip the scanner. Comic-book voters, E-019 precinct styles, Go and Rust
-occupancy CLIs. --plumbing also registers, checks in, dual-commits, and
-records C++/Go/Rust on the counting host.
+Comic-book voters, E-019 precinct styles, register / check-in / dual-commit,
+then C++/Go/Rust occupancy. --occupancy-only skips the door.
 
   python3 scripts/virtual_election.py
   python3 scripts/virtual_election.py --limit 16 --out /tmp/virtual-lane
-  python3 scripts/virtual_election.py --plumbing --limit 8
+  python3 scripts/virtual_election.py --occupancy-only
   python3 scripts/virtual_election.py --demo-shots
 """
 
@@ -50,51 +49,57 @@ def main(argv: list[str] | None = None) -> int:
         help="write a few filled gallery faces into docs/demo/shots",
     )
     p.add_argument(
-        "--plumbing",
+        "--occupancy-only",
         action="store_true",
-        help="register, check in, dual-commit, then C++/Go/Rust occupancy",
+        help="skip register / check-in / dual-commit; paint and count only",
+    )
+    p.add_argument(
+        "--no-fabric",
+        action="store_true",
+        help="DuckDB working set only; do not append facts to the native peer",
     )
     args = p.parse_args(argv)
     if args.demo_shots:
         rows = export_demo_marked(SHOTS)
         print(json.dumps(rows, indent=2))
         return 0
-    if args.plumbing:
-        result = run_plumbing(args.out, limit=args.limit)
+    if args.occupancy_only:
+        result = run_election(args.out, limit=args.limit)
         summary = {
-            "registered": result["registered"],
-            "pending_proposal_id": result["pending_proposal_id"],
-            "eligible": result["eligible"],
-            "denied": result["denied"],
-            "checked_in": result["checked_in"],
-            "walkaway": result["walkaway"],
-            "successful_votes": result["successful_votes"],
-            "people_balanced": result["people_balanced"],
+            "voters": result["voters"],
             "sheets": result["sheets"],
-            "stray_commits": result["stray_commits"],
-            "agreement": result["agreement"],
+            "stray_extra_pixels": (result["stray"] or {}).get("extra_pixels"),
+            "orders_differ": result["orders_differ"],
             "hashes_match": result["hashes_match"],
             "mismatches": len(result["mismatches"]),
-            "tally": result["tally"],
+            "go_cvr": result["go_report"]["cvr_report_sha256"],
+            "rust_cvr": result["rust_report"]["cvr_report_sha256"],
+            "tally": err_counts(result["err"]),
         }
         print(json.dumps(summary, indent=2))
-        if result["mismatches"] or not result["hashes_match"] or result["agreement"] != "agreed":
+        if result["mismatches"] or not result["hashes_match"]:
             return 1
         return 0
-    result = run_election(args.out, limit=args.limit)
+    result = run_plumbing(args.out, limit=args.limit, fabric=not args.no_fabric)
     summary = {
-        "voters": result["voters"],
+        "registered": result["registered"],
+        "pending_proposal_id": result["pending_proposal_id"],
+        "eligible": result["eligible"],
+        "denied": result["denied"],
+        "checked_in": result["checked_in"],
+        "walkaway": result["walkaway"],
+        "successful_votes": result["successful_votes"],
+        "people_balanced": result["people_balanced"],
         "sheets": result["sheets"],
-        "stray_extra_pixels": (result["stray"] or {}).get("extra_pixels"),
-        "orders_differ": result["orders_differ"],
+        "stray_commits": result["stray_commits"],
+        "agreement": result["agreement"],
         "hashes_match": result["hashes_match"],
         "mismatches": len(result["mismatches"]),
-        "go_cvr": result["go_report"]["cvr_report_sha256"],
-        "rust_cvr": result["rust_report"]["cvr_report_sha256"],
-        "tally": err_counts(result["err"]),
+        "fabric": result["fabric"],
+        "tally": result["tally"],
     }
     print(json.dumps(summary, indent=2))
-    if result["mismatches"] or not result["hashes_match"]:
+    if result["mismatches"] or not result["hashes_match"] or result["agreement"] != "agreed":
         return 1
     return 0
 

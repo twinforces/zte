@@ -21,7 +21,8 @@ def _need_counters() -> None:
 def test_virtual_lane_plumbing_checks_in_and_agrees(tmp_path: Path) -> None:
     _need_counters()
     people = comic_roll()[:8]
-    result = run_plumbing(tmp_path, limit=8, people=people)
+    result = run_plumbing(tmp_path, limit=8, people=people, fabric=False)
+    assert result["fabric"]["used"] is False
     assert result["registered"] == 7
     assert result["pending_proposal_id"]
     assert result["pending_count"] >= 1
