@@ -8,7 +8,7 @@
 
 **How:** `services/counting/virtual_election.py`; `scripts/virtual_election.py`; `pytest tests/harness/test_virtual_election.py`.
 
-**Hash:** pending
+**Hash:** `8b2554a7aaea98a064e2e92fdc5c3c897b8a8dea`
 
 ## Link Pages to grok.me rules (active)
 

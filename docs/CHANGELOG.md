@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `virtual_election.py`; `scripts/virtual_election.py`; `test_virtual_election.py`; [virtual-election.md](virtual-election.md).
 
-**Hash:** pending
+**Hash:** `8b2554a7aaea98a064e2e92fdc5c3c897b8a8dea`
 
 ## 2026-12-18 — Link Pages to grok.me rules
 
