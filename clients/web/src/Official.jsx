@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { labChrome } from "./labChrome.js";
 import {
   PASSKEY_DISCLAIMERS,
   b64urlToBuf,
@@ -380,11 +381,13 @@ export default function Official() {
         <div>
           <p className="text-xs uppercase tracking-widest text-amber-400">Official console</p>
           <h1 className="text-3xl font-semibold">Registration</h1>
-          <p className="mt-2 text-slate-300">
-            Roll mutations are 3-of-5. Ballot definition is a government clerk task. Voters are
-            VRI; candidates, initiatives, and propositions are election definition. Seat id still
-            stands in for PIV.
-          </p>
+          {labChrome() && (
+            <p className="mt-2 text-slate-300">
+              Roll mutations are 3-of-5. Ballot definition is a government clerk task. Voters are
+              VRI; candidates, initiatives, and propositions are election definition. Seat id still
+              stands in for PIV.
+            </p>
+          )}
         </div>
         <label className="text-sm">
           Actor seat
@@ -402,8 +405,9 @@ export default function Official() {
         </label>
       </header>
 
-      <p className="text-sm text-emerald-400">{log}</p>
+      {labChrome() && log ? <p className="text-sm text-emerald-400">{log}</p> : null}
 
+      {labChrome() && (
       <section className="rounded-xl border border-amber-700 bg-amber-950/40 p-5 space-y-3">
         <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
           Passkey PLACEHOLDER — not PIV, not voter login
@@ -434,6 +438,7 @@ export default function Official() {
           </button>
         </div>
       </section>
+      )}
 
       <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
         <div className="flex items-center justify-between">
@@ -480,6 +485,7 @@ export default function Official() {
             </button>
           </div>
         </div>
+        {labChrome() && (
         <p className="text-sm text-slate-400">
           Not the voter roll. Government seat only. Layout packs as many races as will fit on
           each letter sheet, then paginates. Publish freezes the style (cached page); print
@@ -487,6 +493,7 @@ export default function Official() {
           are per precinct style. Write-in ovals are occupancy; handwriting is a later count
           crop, not optical character recognition. Other seats get 403.
         </p>
+        )}
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-3">
         <ul className="space-y-2 text-sm">
@@ -538,7 +545,7 @@ export default function Official() {
         <div className="flex flex-wrap items-end gap-2">
           <input
             className="w-72 rounded-md bg-slate-950 px-2 py-1 font-mono text-sm ring-1 ring-slate-700"
-            placeholder="printed U (random, not time-ordered)"
+            placeholder="printed code"
             value={printCode}
             onChange={(e) => setPrintCode(e.target.value)}
           />
@@ -769,7 +776,7 @@ export default function Official() {
         </form>
 
         <form onSubmit={onSoftDelete} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
-          <h2 className="text-lg font-medium">Propose soft-delete</h2>
+          <h2 className="text-lg font-medium">Propose removal</h2>
           <input
             className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
             placeholder="record id"
@@ -783,14 +790,18 @@ export default function Official() {
             onChange={(e) => setReason(e.target.value)}
           />
           <button type="submit" className="rounded-md bg-amber-600 px-4 py-2 text-sm text-white">
-            Propose valid=false
+            Propose removal
           </button>
         </form>
       </section>
 
       <form onSubmit={onCutoff} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
         <h2 className="text-lg font-medium">Publish freeze cutoff</h2>
-        <p className="text-sm text-slate-400">Legislative date. Software publishes; it does not invent the number of days.</p>
+        {labChrome() && (
+          <p className="text-sm text-slate-400">
+            Legislative date. Software publishes; it does not invent the number of days.
+          </p>
+        )}
         <input
           className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
           value={cutoff}
@@ -813,8 +824,26 @@ export default function Official() {
           <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
             Lookup
           </button>
-          {record && (
+          {record && labChrome() && (
             <pre className="overflow-x-auto text-xs text-slate-300">{JSON.stringify(record, null, 2)}</pre>
+          )}
+          {record && !labChrome() && (
+            <dl className="text-sm space-y-1">
+              <div>
+                <dt className="text-slate-400">Name</dt>
+                <dd>
+                  {record.given_name} {record.family_name}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-slate-400">Precinct</dt>
+                <dd>{record.precinct_id}</dd>
+              </div>
+              <div>
+                <dt className="text-slate-400">Status</dt>
+                <dd>{record.valid === false ? "removed" : "active"}</dd>
+              </div>
+            </dl>
           )}
         </form>
 
@@ -836,16 +865,24 @@ export default function Official() {
         </form>
       </section>
 
-      <p className="text-xs text-slate-500">
-        There is no hard-delete control. That would be a bug.{" "}
-        <a className="underline" href="/">
-          Public board
-        </a>
-        {" · "}
-        <a className="underline" href="/docs">
-          API docs
-        </a>
-      </p>
+      {labChrome() ? (
+        <p className="text-xs text-slate-500">
+          There is no hard-delete control. That would be a bug.{" "}
+          <a className="underline" href="/?lab=1">
+            Public board
+          </a>
+          {" · "}
+          <a className="underline" href="/docs">
+            API docs
+          </a>
+        </p>
+      ) : (
+        <p className="text-xs text-slate-500">
+          <a className="underline" href="/">
+            Public board
+          </a>
+        </p>
+      )}
     </main>
   );
 }

@@ -59,9 +59,10 @@
       <p class="kicker">ZTE web demo</p>
       <h1>Captured functionality</h1>
       <p class="lede">
-        Paper is ground truth. These stills are the live React surfaces (<code>/</code>,
-        <code>/official</code>, OpenAPI), a 300 dpi issued sheet, and iOS Simulator
-        ACK/board (no App Store). Kotlin waits. Scan and software counters are not required for a hand count.
+        These stills are the live React surfaces projected users see (<code>/</code>,
+        <code>/official</code>), plus OpenAPI, a 300 dpi issued sheet, and iOS Simulator
+        ACK/board (no App Store). Architecture lectures stay behind <code>?lab=1</code>.
+        Kotlin waits. Scan and software counters are not required for a hand count.
         Live: <a href="https://twinforces.github.io/zte/">twinforces.github.io/zte</a>.
         Recapture: run registration + Vite, then <code>python3 scripts/seed_demo.py</code>.
         Implementation, election-day order, and cost lists:
@@ -103,7 +104,7 @@
         </figure>
         <figure>
           <img src="shots/ios-ack.png" alt="iPhone Simulator ACK: You voted. We got it." />
-          <figcaption>“You voted. We got it.” Timestamp only. No contest list.</figcaption>
+          <figcaption>“You voted. We got it.” Timestamp only.</figcaption>
         </figure>
       </section>
 
@@ -122,12 +123,12 @@
       <section id="official">
         <h2>Official console</h2>
         <p class="lede">
-          Seat id stands in for PIV. Passkeys are a labeled PLACEHOLDER. Roll mutations
-          are 3-of-5. Election definition is a government clerk task.
+          Clerk glass: pending proposals, ballot definition, registration, removal.
+          Passkey PLACEHOLDER and 3-of-5 lectures are <code>?lab=1</code> only.
         </p>
         <figure>
-          <img src="shots/03-official-passkey.png" alt="Passkey placeholder and pending 3-of-5 registration" />
-          <figcaption>Passkey disclaimer. One RegisterVoter still pending 1/3 (Hedy Lamarr).</figcaption>
+          <img src="shots/03-official-passkey.png" alt="Official console pending RegisterVoter" />
+          <figcaption>Pending RegisterVoter 1/3 (Hedy Lamarr). No PLACEHOLDER wall.</figcaption>
         </figure>
         <figure>
           <img src="shots/09-official-ballot-viewport.png" alt="Ballot definition list beside live letter face" />
@@ -139,13 +140,13 @@
         <figure>
           <img src="shots/06-official-roll.png" alt="Full official console including lookup and precinct mirror" />
           <figcaption>
-            Full clerk page: propose, soft-delete, freeze cutoff, official PII lookup,
+            Full clerk page: propose, removal, freeze cutoff, official lookup,
             precinct mirror (4 rows after cutoff).
           </figcaption>
         </figure>
         <figure>
           <img src="shots/05-official-propose.png" alt="Propose registration and freeze cutoff forms" />
-          <figcaption>Propose registration / soft-delete / cutoff. There is no hard-delete control.</figcaption>
+          <figcaption>Propose registration, removal, and freeze cutoff.</figcaption>
         </figure>
       </section>
 

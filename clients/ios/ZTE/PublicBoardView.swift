@@ -8,22 +8,20 @@ struct PublicBoardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("ZTE public board")
+                        Text("Public board")
                             .font(.caption)
                             .textCase(.uppercase)
                             .tracking(1.6)
                             .foregroundStyle(ZTETheme.muted)
-                        Text("Paper is ground truth")
+                        Text("Election")
                             .font(.largeTitle.weight(.semibold))
-                        Text("Ordinary personal view is an ACK. Counts and name frequencies are public. Marks are not.")
-                            .foregroundStyle(ZTETheme.muted)
                     }
 
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Aggregates").font(.headline)
                         HStack {
                             metric("Active", "\(board.activeCount)")
-                            metric("Removed (soft)", "\(board.removedCount)")
+                            metric("Removed", "\(board.removedCount)")
                         }
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Freeze cutoff").font(.caption).foregroundStyle(ZTETheme.muted)

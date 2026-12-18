@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Projected-user glass hides lab lectures (active)
+
+**What:** Default `/`, `/official`, and iOS Views are clerk/voter glass. `?lab=1` restores PLACEHOLDER and lectures. Stills recaptured.
+
+**Why:** Demo screenshots were teaching the architecture instead of showing the product.
+
+**How:** `labChrome.js`; iOS Views; [demo](demo/).
+
+**Hash:** pending
+
 ## iOS Simulator screenshots (active)
 
 **What:** SwiftUI ACK and public board. Simulator stills. No App Store.

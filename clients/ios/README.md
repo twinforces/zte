@@ -1,6 +1,6 @@
 # iOS client (Simulator screenshots)
 
-Native SwiftUI. M-V-VM: `PersonalStatusViewModel` matches `services/personal-view/viewmodel.py`. Ordinary view is **You voted. We got it.** No contest list. No App Store. No device provisioning. Signing is off (`CODE_SIGNING_ALLOWED=NO`).
+Native SwiftUI. M-V-VM: `PersonalStatusViewModel` matches `services/personal-view/viewmodel.py`. Ordinary view is **You voted. We got it.** Architecture lectures stay off the glass. No App Store. No device provisioning. Signing is off (`CODE_SIGNING_ALLOWED=NO`).
 
 Frozen CQRS fixtures drive the stills so a registration process is not required.
 

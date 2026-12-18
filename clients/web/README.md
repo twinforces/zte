@@ -2,7 +2,7 @@
 
 **Why M-V-VM:** election rules do not live in Tailwind. The ViewModel (`src/viewmodels/personalStatus.js`, Python twin in `services/personal-view/viewmodel.py`) refuses PII on the ACK screen.
 
-Ordinary view: **You voted. We got it.** Public `/` shows aggregates and last-name / first-name frequencies. No marks, no `E`/`U`/checksum.
+Ordinary view: **You voted. We got it.** Public `/` shows aggregates and last-name / first-name frequencies. No marks, no `E`/`U`/checksum. Architecture lectures, API docs, and the passkey PLACEHOLDER wall stay behind `?lab=1`.
 
 ```
 # terminal 1

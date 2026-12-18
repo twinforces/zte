@@ -17,4 +17,4 @@ cd clients/web && npm run dev -- --host 127.0.0.1 --port 5173
 python3 scripts/seed_demo.py
 ```
 
-`seed_demo.py` writes `seed.json` (demo record ids) and `shots/ballot-sheet.png`. Clerk stills are taken against Vite on 5173. iOS Simulator stills: `./scripts/ios_screenshots.sh` → `shots/ios-public-board.png` and `shots/ios-ack.png`. No App Store. Kotlin is not in this gallery.
+`seed_demo.py` writes `seed.json` (demo record ids) and `shots/ballot-sheet.png`. Clerk stills are taken against Vite on 5173 **without** `?lab=1` (lectures and PLACEHOLDER walls are implementer-only). iOS Simulator stills: `./scripts/ios_screenshots.sh` → `shots/ios-public-board.png` and `shots/ios-ack.png`. No App Store. Kotlin is not in this gallery.

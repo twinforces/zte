@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Projected-user glass hides lab lectures
+
+**What:** Public board, ACK, official console, and iOS Simulator stills drop architecture lectures, PLACEHOLDER walls, JSON dumps, and “no contest list” asides. Implementers append `?lab=1`. Demo gallery recaptured.
+
+**Why:** Projected users do not need the lab manifesto on the product glass.
+
+**How:** `labChrome.js`; Views in `clients/web` and `clients/ios`; [11-clients-mvvm.md](architecture/11-clients-mvvm.md); `docs/demo/shots/`.
+
+**Hash:** pending
+
 ## 2026-12-17 — iOS Simulator screenshots (no App Store)
 
 **What:** SwiftUI public board + ACK on the iPhone Simulator. `./scripts/ios_screenshots.sh` writes gallery stills. Signing off.

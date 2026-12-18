@@ -8,15 +8,13 @@ struct AckView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("ZTE personal view")
+                        Text("Your status")
                             .font(.caption)
                             .textCase(.uppercase)
                             .tracking(1.6)
                             .foregroundStyle(ZTETheme.muted)
-                        Text("Your status")
+                        Text("Election")
                             .font(.largeTitle.weight(.semibold))
-                        Text("You voted. We got it. No contest list.")
-                            .foregroundStyle(ZTETheme.muted)
                     }
 
                     VStack(alignment: .leading, spacing: 12) {
@@ -27,9 +25,6 @@ struct AckView: View {
                                 .font(.title.weight(.medium))
                             if let at = screen.at {
                                 Text(at).font(.subheadline).foregroundStyle(ZTETheme.muted)
-                            }
-                            if let note = screen.note {
-                                Text(note).font(.footnote).foregroundStyle(ZTETheme.muted)
                             }
                         }
                     }

@@ -6,7 +6,6 @@ enum ScreenshotFixtures {
         "@type": "ZTE.PersonalViewAck",
         "kind": "participation",
         "at": "2026-11-03T20:15:00Z",
-        "note": "Participation only. No contest list.",
     ]
 
     static let board = PersonalStatusViewModel.Board(

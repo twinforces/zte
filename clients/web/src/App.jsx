@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import { labChrome } from "./labChrome.js";
 import { publicBoard, screenFromPersonalStatus } from "./viewmodels/personalStatus.js";
 
 async function getQuery(name, params = {}) {
   const q = new URLSearchParams(params);
   const url = `/queries/${name}${q.toString() ? `?${q}` : ""}`;
-  const r = await fetch(url);
+  const r = await fetch(url, { cache: "no-store" });
   const data = await r.json();
   if (!r.ok) {
     throw new Error(data.message || data.code || r.statusText);
@@ -55,20 +56,19 @@ export default function App() {
   return (
     <main className="mx-auto max-w-3xl p-6 space-y-10">
       <header>
-        <p className="text-xs uppercase tracking-widest text-slate-400">ZTE public board</p>
-        <h1 className="text-3xl font-semibold">Paper is ground truth</h1>
-        <p className="mt-2 text-slate-300">
-          Ordinary personal view is an ACK. Counts and name frequencies are public. Marks are not.
-        </p>
-        <p className="mt-2 text-sm">
-          <a className="text-emerald-400 underline" href="/official">
-            Official console
-          </a>
-          {" · "}
-          <a className="text-emerald-400 underline" href="/docs">
-            API docs
-          </a>
-        </p>
+        <p className="text-xs uppercase tracking-widest text-slate-400">Public board</p>
+        <h1 className="text-3xl font-semibold">Election</h1>
+        {labChrome() && (
+          <p className="mt-2 text-sm">
+            <a className="text-emerald-400 underline" href="/official?lab=1">
+              Official console
+            </a>
+            {" · "}
+            <a className="text-emerald-400 underline" href="/docs">
+              API docs
+            </a>
+          </p>
+        )}
       </header>
 
       <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
@@ -81,7 +81,7 @@ export default function App() {
               <dd className="text-2xl">{board.active_count}</dd>
             </div>
             <div>
-              <dt className="text-slate-400">Removed (soft)</dt>
+              <dt className="text-slate-400">Removed</dt>
               <dd className="text-2xl">{board.removed_count}</dd>
             </div>
             <div className="col-span-2">
@@ -100,7 +100,6 @@ export default function App() {
 
       <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
         <h2 className="text-lg font-medium">Your status</h2>
-        <p className="text-sm text-slate-400">You voted. We got it. No contest list.</p>
         <form onSubmit={onAck} className="mt-4 flex gap-2">
           <input
             className="flex-1 rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
