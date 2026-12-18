@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Run a virtual Lane County election: marked occupancy sheets, shuffle, count.
+
+Skip the scanner. Comic-book voters, E-019 precinct styles, Go and Rust
+occupancy CLIs.
+
+  python3 scripts/virtual_election.py
+  python3 scripts/virtual_election.py --limit 16 --out /tmp/virtual-lane
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "services" / "counting"))
+sys.path.insert(0, str(ROOT / "services" / "ballot-production"))
+sys.path.insert(0, str(ROOT / "services" / "registration"))
+sys.path.insert(0, str(ROOT / "services" / "capture"))
+
+from virtual_election import err_counts, run_election  # noqa: E402
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--limit", type=int, default=8, help="comic voters (default 8)")
+    p.add_argument(
+        "--out",
+        type=Path,
+        default=ROOT / "build" / "virtual-election",
+        help="sheet PNG directory",
+    )
+    args = p.parse_args(argv)
+    result = run_election(args.out, limit=args.limit)
+    summary = {
+        "voters": result["voters"],
+        "sheets": result["sheets"],
+        "stray_extra_pixels": (result["stray"] or {}).get("extra_pixels"),
+        "orders_differ": result["orders_differ"],
+        "hashes_match": result["hashes_match"],
+        "mismatches": len(result["mismatches"]),
+        "go_cvr": result["go_report"]["cvr_report_sha256"],
+        "rust_cvr": result["rust_report"]["cvr_report_sha256"],
+        "tally": err_counts(result["err"]),
+    }
+    print(json.dumps(summary, indent=2))
+    if result["mismatches"] or not result["hashes_match"]:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

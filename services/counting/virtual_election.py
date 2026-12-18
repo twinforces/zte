@@ -1,0 +1,402 @@
+"""Virtual Lane election: comic roll → marked occupancy sheets → shuffle → count.
+
+Skip the scanner. Paint ovals from a known wire, scrub one stray, permute
+with the virtual shuffler, then run the Go and Rust occupancy CLIs.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+from copy import deepcopy
+from io import BytesIO
+from pathlib import Path
+from typing import Any
+
+from PIL import Image, ImageDraw
+
+from comic_voters import comic_roll
+from lane_county_proof import PRECINCT_STYLES, contest_by_name, parse_lane_county_proof, stamp_designer_fields
+from layout import HEIGHT, layout_style, paint_book_png, paint_png, stamp_book
+from nist_out import counter_report, occupancy_err
+from stray import detect_stray
+from virtual_shuffle import virtual_shuffle
+
+ROOT = Path(__file__).resolve().parents[2]
+GO_BIN = ROOT / "services" / "counters" / "go" / "build" / "zte-counter-go"
+RUST_BIN = ROOT / "services" / "counters" / "rust" / "target" / "release" / "zte-counter-rust"
+GO_BUILD = ROOT / "services" / "counters" / "go" / "build.sh"
+RUST_BUILD = ROOT / "services" / "counters" / "rust" / "build.sh"
+STAMP = "2026-12-18T16:00:00Z"
+SET_ID = "virtual-lane"
+THRESHOLD = os.environ.get("ZTE_MARK_FILL_THRESHOLD", "0.10")
+
+
+def slug(text: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return s or "x"
+
+
+def _with_ids(contest: dict) -> dict:
+    row = deepcopy(contest)
+    row["id"] = slug(row["name"])
+    if row.get("jurisdiction"):
+        row["group"] = row["jurisdiction"]
+    for opt in row["options"]:
+        opt["id"] = slug(f"{row['id']}:{opt['name']}")
+    return row
+
+
+def catalog_contests() -> dict[str, dict]:
+    catalog = parse_lane_county_proof()
+    needles: list[str] = []
+    for names in PRECINCT_STYLES.values():
+        needles.extend(names)
+    unique = list(dict.fromkeys(needles))
+    stamped = stamp_designer_fields([contest_by_name(catalog, n) for n in unique])
+    return {c["name"]: _with_ids(c) for c in stamped}
+
+
+def precinct_spec(precinct: str, by_name: dict[str, dict]) -> dict:
+    catalog = parse_lane_county_proof()
+    contests = [
+        by_name[contest_by_name(catalog, n)["name"]] for n in PRECINCT_STYLES[precinct]
+    ]
+    return {
+        "ballot_style_id": precinct,
+        "title": f"Lane County · {precinct}",
+        "contests": contests,
+    }
+
+
+def style_books() -> dict[str, dict]:
+    by_name = catalog_contests()
+    books: dict[str, dict] = {}
+    for precinct in PRECINCT_STYLES:
+        book, errors = layout_style(precinct_spec(precinct, by_name))
+        if errors or book is None:
+            raise RuntimeError(f"{precinct} layout: {errors}")
+        books[precinct] = book
+    return books
+
+
+def assign_roll(
+    *,
+    limit: int | None = None,
+    people: list[dict] | None = None,
+) -> list[dict]:
+    precincts = list(PRECINCT_STYLES)
+    roll = people if people is not None else comic_roll()
+    if limit is not None:
+        roll = roll[:limit]
+    out = []
+    for i, person in enumerate(roll):
+        out.append(
+            {
+                **person,
+                "precinct_id": precincts[i % len(precincts)],
+                "printed_code": f"aaaaaaaa-bbbb-4ccc-8ddd-{i:012d}",
+            }
+        )
+    return out
+
+
+def _contest_boxes(book: dict) -> dict[str, list[dict]]:
+    by: dict[str, list[dict]] = {}
+    for face in book.get("faces") or []:
+        for r in face.get("selection_regions") or []:
+            by.setdefault(r["contest_id"], []).append(r)
+    return by
+
+
+def choose_marks(book: dict, voter_key: str, contests: list[dict]) -> set[str]:
+    """Deterministic occupancy. Not a voter preference model."""
+    marked: set[str] = set()
+    for cid, boxes in _contest_boxes(book).items():
+        ordinary = [b for b in boxes if ":write-in" not in (b.get("option_id") or "")]
+        write_ins = [b for b in boxes if ":write-in" in (b.get("option_id") or "")]
+        vf = 1
+        for c in contests:
+            if c.get("id") == cid:
+                vf = int(c.get("vote_for") or 1)
+                break
+        digest = hashlib.sha256(f"{voter_key}:{cid}".encode()).digest()
+        n = int.from_bytes(digest[:2], "big")
+        if ordinary and n % 11 == 0 and write_ins:
+            marked.add(write_ins[0]["option_id"])
+            continue
+        if not ordinary:
+            if write_ins:
+                marked.add(write_ins[0]["option_id"])
+            continue
+        if n % 7 == 0:
+            continue
+        take = min(vf, len(ordinary))
+        order = sorted(
+            ordinary,
+            key=lambda b: hashlib.sha256(
+                f"{voter_key}:{b['option_id']}".encode()
+            ).hexdigest(),
+        )
+        for b in order[:take]:
+            marked.add(b["option_id"])
+    return marked
+
+
+def intended_wire(book: dict, ballot_id: str, marked: set[str]) -> dict:
+    marks = []
+    for face in book.get("faces") or []:
+        for r in face.get("selection_regions") or []:
+            oid = r["option_id"]
+            marks.append(
+                {"option_id": oid, "state": "mark" if oid in marked else "no_mark"}
+            )
+    marks.sort(key=lambda m: m["option_id"])
+    return {"@type": "ZTE.WireBallot", "ballot_id": ballot_id, "marks": marks}
+
+
+def geometry_for_face(face: dict, vote_for: dict[str, int]) -> dict:
+    regions = [
+        {
+            "option_id": r["option_id"],
+            "contest_id": r["contest_id"],
+            "x": r["x"],
+            "y": r["y"],
+            "width": r["width"],
+            "height": r["height"],
+        }
+        for r in face.get("selection_regions") or []
+    ]
+    vf = {
+        r["contest_id"]: vote_for.get(r["contest_id"], 1)
+        for r in regions
+        if r.get("contest_id")
+    }
+    return {"vote_for": vf, "regions": regions}
+
+
+def contests_vote_for(contests: list[dict]) -> dict[str, int]:
+    return {c["id"]: int(c.get("vote_for") or 1) for c in contests}
+
+
+def scribble(png: bytes) -> bytes:
+    im = Image.open(BytesIO(png)).convert("L")
+    d = ImageDraw.Draw(im)
+    y = min(HEIGHT // 2, im.size[1] - 40)
+    d.line([(40, y), (220, y + 40)], fill=0, width=10)
+    buf = BytesIO()
+    im.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def paint_sheets(
+    voter: dict,
+    style: dict,
+    contests: list[dict],
+    dest: Path,
+    *,
+    stray: bool,
+) -> tuple[list[dict], dict | None]:
+    u = voter["printed_code"]
+    book = stamp_book(style, u)
+    marked = choose_marks(book, voter["catalog_name"], contests)
+    vf = contests_vote_for(contests)
+    event = None
+    if stray:
+        dirty = scribble(paint_book_png(book, marked))
+        event = detect_stray(dirty, book, u)
+        if event is None:
+            raise RuntimeError("expected stray ink on the poison sheet")
+    sheets = []
+    dest.mkdir(parents=True, exist_ok=True)
+    for face in book["faces"]:
+        page = int(face.get("page") or 1)
+        ballot_id = f"{u}/p{page}"
+        png = paint_png(face, marked)
+        path = dest / f"{ballot_id.replace('/', '-')}.png"
+        path.write_bytes(png)
+        geo = geometry_for_face(face, vf)
+        geo_path = dest / f"{path.stem}.geometry.json"
+        geo_path.write_text(json.dumps(geo), encoding="utf-8")
+        sheets.append(
+            {
+                "ballot_id": ballot_id,
+                "voter_u": u,
+                "precinct_id": voter["precinct_id"],
+                "page": page,
+                "png": str(path),
+                "geometry": str(geo_path),
+                "wire": intended_wire(
+                    {"faces": [face]},
+                    ballot_id,
+                    marked,
+                ),
+            }
+        )
+    return sheets, event
+
+
+def ensure_counter(name: str) -> Path:
+    if name == "go":
+        path, build, tool = GO_BIN, GO_BUILD, "go"
+    elif name == "rust":
+        path, build, tool = RUST_BIN, RUST_BUILD, "cargo"
+    else:
+        raise ValueError(name)
+    if path.is_file():
+        return path
+    if not shutil.which(tool):
+        raise FileNotFoundError(f"{tool} toolchain missing for {name} counter")
+    subprocess.run(["/bin/sh", str(build)], check=True, cwd=ROOT)
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    return path
+
+
+def run_counter(binary: Path, sheet: dict) -> dict:
+    proc = subprocess.run(
+        [
+            str(binary),
+            "--png",
+            sheet["png"],
+            "--geometry",
+            sheet["geometry"],
+            "--ballot-id",
+            sheet["ballot_id"],
+            "--threshold",
+            THRESHOLD,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return json.loads(proc.stdout)
+
+
+def mark_set(wire: dict) -> set[tuple[str, str]]:
+    return {(m["option_id"], m["state"]) for m in wire.get("marks") or []}
+
+
+def option_contest(books: dict[str, dict]) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for book in books.values():
+        for face in book.get("faces") or []:
+            for r in face.get("selection_regions") or []:
+                out[r["option_id"]] = r["contest_id"]
+    return out
+
+
+def all_vote_for(by_precinct_contests: dict[str, list]) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for contests in by_precinct_contests.values():
+        out.update(contests_vote_for(contests))
+    return out
+
+
+def run_election(
+    out_dir: Path,
+    *,
+    limit: int = 8,
+    people: list[dict] | None = None,
+) -> dict[str, Any]:
+    books = style_books()
+    by_name = catalog_contests()
+    contests_of = {
+        p: [by_name[contest_by_name(parse_lane_county_proof(), n)["name"]] for n in names]
+        for p, names in PRECINCT_STYLES.items()
+    }
+    voters = assign_roll(limit=limit, people=people)
+    sheets: list[dict] = []
+    stray_event = None
+    for i, voter in enumerate(voters):
+        precinct = voter["precinct_id"]
+        bunch, event = paint_sheets(
+            voter,
+            books[precinct],
+            contests_of[precinct],
+            out_dir / precinct,
+            stray=(i == 0),
+        )
+        if event:
+            stray_event = event
+        sheets.extend(bunch)
+
+    go_bin = ensure_counter("go")
+    rust_bin = ensure_counter("rust")
+    go_shuf = virtual_shuffle(
+        sheets,
+        seed="virtual-go",
+        counter_id="go",
+        image_set_id=SET_ID,
+        shuffled_at=STAMP,
+    )
+    rust_shuf = virtual_shuffle(
+        sheets,
+        seed="virtual-rust",
+        counter_id="rust",
+        image_set_id=SET_ID,
+        shuffled_at=STAMP,
+    )
+    go_wires = [run_counter(go_bin, s) for s in go_shuf["items"]]
+    rust_wires = [run_counter(rust_bin, s) for s in rust_shuf["items"]]
+
+    by_go = {w["ballot_id"]: w for w in go_wires}
+    by_rust = {w["ballot_id"]: w for w in rust_wires}
+    mismatches = []
+    for sheet in sheets:
+        bid = sheet["ballot_id"]
+        want = mark_set(sheet["wire"])
+        g = mark_set(by_go[bid])
+        r = mark_set(by_rust[bid])
+        if g != want or r != want:
+            mismatches.append({"ballot_id": bid, "want": sorted(want), "go": sorted(g), "rust": sorted(r)})
+
+    oc = option_contest(books)
+    vf = all_vote_for(contests_of)
+    go_rep = counter_report(
+        counter_id="go",
+        image_set_id=SET_ID,
+        wires=go_wires,
+        option_contest=oc,
+        generated_at=STAMP,
+        vote_for=vf,
+        completed_at=STAMP,
+    )
+    rust_rep = counter_report(
+        counter_id="rust",
+        image_set_id=SET_ID,
+        wires=rust_wires,
+        option_contest=oc,
+        generated_at=STAMP,
+        vote_for=vf,
+        completed_at=STAMP,
+    )
+    err = occupancy_err(go_wires, oc, generated_at=STAMP, vote_for=vf)
+    return {
+        "voters": len(voters),
+        "sheets": len(sheets),
+        "stray": stray_event,
+        "go_shuffle": go_shuf["record"],
+        "rust_shuffle": rust_shuf["record"],
+        "mismatches": mismatches,
+        "go_report": go_rep["report"],
+        "rust_report": rust_rep["report"],
+        "err": err,
+        "hashes_match": go_rep["report"]["contest_result_sha256"]
+        == rust_rep["report"]["contest_result_sha256"],
+        "orders_differ": go_shuf["record"]["order"] != rust_shuf["record"]["order"],
+    }
+
+
+def err_counts(err: dict) -> dict[str, dict[str, int]]:
+    out: dict[str, dict[str, int]] = {}
+    for contest in err["Election"][0]["Contest"]:
+        cid = contest["@id"]
+        out[cid] = {
+            s["@id"]: s["VoteCounts"][0]["Count"] for s in contest["ContestSelection"]
+        }
+    return out

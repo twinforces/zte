@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Virtual Lane election
+
+**What:** Lab election without a scan: comic roll on the four E-019 precincts, occupancy paint, one stray then cleaned faces, virtual shuffle, Go and Rust counters, ERR tally.
+
+**Why:** Confirm the pieces already in the tree actually close a count.
+
+**How:** `virtual_election.py`; `scripts/virtual_election.py`; `test_virtual_election.py`; [virtual-election.md](virtual-election.md).
+
+**Hash:** pending
+
 ## 2026-12-18 — Link Pages to grok.me rules
 
 **What:** Demo Pages and README call [zero-trust-elections.grok.me](https://zero-trust-elections.grok.me) the rules and philosophy site.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Virtual Lane election (active)
+
+**What:** Assign comic voters to Lane precincts, paint marked occupancy sheets, shuffle, count with Go and Rust.
+
+**Why:** The scanner is not required to prove styles, roll, stray scrub, and the counters agree.
+
+**How:** `services/counting/virtual_election.py`; `scripts/virtual_election.py`; `pytest tests/harness/test_virtual_election.py`.
+
+**Hash:** pending
+
 ## Link Pages to grok.me rules (active)
 
 **What:** Point the stills site at grok.me for rules and philosophy.
