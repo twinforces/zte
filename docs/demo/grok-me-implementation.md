@@ -71,9 +71,11 @@ Cool because the parts are ordinary: letter paper, a printer, scanners that alre
 - **Observer box** — ~$30–65/week, ~$140–280/month on-demand. OpenSearch, Grafana, Redis; Graylog optional. Not Fabric.
 - **Fabric always-up** — ~$30–35/week, ~$140/month on-demand. So the network still exists when spots vanish.
 - **Four AWS spots** — ~$45–65/week, ~$175–230/month. Fabric only. Fine if they vanish and rejoin.
+- **Seven AWS instances** — ~$125–170/week, ~$540–745/month. Those four rows together. Two stay up; five may vanish.
 - **Epson ES-590W** — $449.99. Scan the shuffled pack and score the mix. Second one +$449.99.
 - **Ten YubiKey 5 FIPS** — $880–1,200.
 - **Hardware CA** — ~$1,900 (two YubiHSM 2 FIPS).
+- **Seven Linux PCs** — ~$2,950–$5,300 (16–32 GB + KVM). Same seven jobs. 64 GB class ~$10,650–$10,900.
 - **Mac Studio, max RAM** — $22,299–29,799. Daily development. RAM cannot be added later.
 - **Cannot buy** — Freeze law, mulligan, a CAC, observers.
 

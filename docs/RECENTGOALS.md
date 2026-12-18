@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Seven AWS plus seven Linux PCs (active)
+
+**What:** Collected AWS bill for seven instances. Seven Linux PCs as the metal match.
+
+**Why:** Five boxes was Fabric-only. Observer, seed, and load-test are extra machines.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## Recapture clerk desk stills (active)
 
 **What:** Hub, register, create, and design stills without lab chrome.

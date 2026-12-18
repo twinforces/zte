@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Seven AWS instances together; seven Linux PCs back
+
+**What:** Leftover menu sums the seven AWS roles (~$125–170/week, ~$540–745/month). Seven 16–32 GB Linux PCs plus KVM (~$2,950–$5,300) match those jobs.
+
+**Why:** Cloud bill is one check. Metal needs seven boxes, not five, once observer, seed, load-test, and four peers exist.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Recapture clerk desk stills
 
 **What:** Gallery stills for `/official` hub, register, create, and ballotdesign. No `?lab=1`.
