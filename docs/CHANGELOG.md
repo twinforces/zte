@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [docs/demo/shots](demo/shots/); [index.html](demo/index.html).
 
-**Hash:** pending
+**Hash:** `aec0691cc130973bab6208445ba77ed9d89307b0`
 
 ## 2026-12-17 — Rough clerk desks under /official
 

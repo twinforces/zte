@@ -8,7 +8,7 @@
 
 **How:** [docs/demo/shots](demo/shots/).
 
-**Hash:** pending
+**Hash:** `aec0691cc130973bab6208445ba77ed9d89307b0`
 
 ## Rough clerk desks (active)
 
