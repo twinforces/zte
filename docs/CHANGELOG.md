@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Observer box separate from Fabric spots
+
+**What:** Leftover AWS is two rows: one on-demand observer (OpenSearch, Grafana, Redis; Graylog optional) and five Fabric spots. Sinks do not share peer VMs.
+
+**Why:** Killing a ledger node must not take down public search or charts. OpenSearch is not Fabric.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Collator session + ADF; AWS spots; drop CL6 and hosted board
 
 **What:** Leftover check list drops public-board rent, CL6, automatic tower, and five mini-PCs. Collator time is a one-shot IRL riffle test. ES-590W scans that pack. Five AWS 16 GB spots (~$60–80/week). Board stays screenshots or grok.me.

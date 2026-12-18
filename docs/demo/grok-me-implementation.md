@@ -61,12 +61,14 @@ Cool because the parts are ordinary: letter paper, a printer, scanners that alre
 
 - `/official/register`, `/official/create`, `/official/ballotdesign`, voter edit.
 - Public board: screenshots we have, or grok.me. HTTPS on a name we already own.
+- Point live services at OpenSearch / Grafana / Graylog once a sink box exists.
 - Kotlin, ship iOS, real writer keys, mail later.
 
 ### What a check can buy (cheapest first)
 
 - **Collator time** — ask. One session on a real tower (local shop, maker in England). Not a CL6.
-- **Five AWS spots** — ~$60–80/week, ~$250–300/month. Fine if they vanish.
+- **Observer box** — ~$30–65/week, ~$140–280/month on-demand. OpenSearch, Grafana, Redis; Graylog optional. Not Fabric.
+- **Five AWS spots** — ~$60–80/week, ~$250–300/month. Fabric only. Fine if they vanish.
 - **Epson ES-590W** — $449.99. Scan the shuffled pack and score the mix. Second one +$449.99.
 - **Ten YubiKey 5 FIPS** — $880–1,200.
 - **Hardware CA** — ~$1,900 (two YubiHSM 2 FIPS).

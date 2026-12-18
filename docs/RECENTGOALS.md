@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Observer box vs Fabric spots (active)
+
+**What:** One on-demand sink box; five spot Fabric peers. OpenSearch/Grafana/Graylog not on ledger VMs.
+
+**Why:** Public search and charts are not endorsement. Spot death is only the ledger test.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## Leftover: collator session, ADF, AWS spots (active)
 
 **What:** One IRL collator session plus ES-590W. AWS spots instead of five PCs. No CL6, no hosted board.
