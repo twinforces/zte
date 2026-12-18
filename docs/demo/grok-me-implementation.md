@@ -66,12 +66,13 @@ Cool because the parts are ordinary: letter paper, a printer, scanners that alre
 
 ### What a check can buy (Dec 2026 street)
 
-- **Mac for Docker Jepsen** — $2,500–3,500 (M5 Max 64–128 GB). Not a $22k 512 GB RAM Ultra.
+- **Mac Studio, max RAM** — $22,299–29,799. M5 Ultra 512 GB unified (soldered). Elections Compose plus fraud/DOT local models. Cannot add RAM later.
+- **Five mini-PCs** — $2,000–3,500 (16–32 GB class) or ~$7,500 (64 GB × 5). Independent Fabric/Jepsen kernels. Not 512 GB in one box.
 - **10-bin collator (lab)** — $6,000 used FC-10 delivered, $8,100–10,300 new.
 - **Fujitsu fi-8170 ADF** — $800–1,100; a dual-scan pair ~$2,100.
 - **Ten YubiKey 5 FIPS 140-3** — $880–1,200. CAC is issued, not sold.
 - **Two YubiHSM 2 FIPS** — ~$1,900 hardware CA.
-- **Lab kit** — about $12k–16k. Clerk UIs are not in that total.
+- **Lab kit with Studio** — about $32k–36k. **With five mini-PCs instead** — about $12k–18k. Clerk UIs are not in that total.
 - **Cannot buy** — Freeze law, mulligan, observers, a federal PIV issuer, a county fleet.
 
 If you find a failure that is not already in the red-team catalog, that is a bug.

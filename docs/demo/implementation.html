@@ -500,14 +500,29 @@
             </thead>
             <tbody>
               <tr>
-                <td>Mac for Docker Jepsen</td>
-                <td>$2,500–3,500</td>
+                <td>Mac Studio, max RAM</td>
+                <td>$22,299–29,799</td>
                 <td>—</td>
                 <td>
-                  Always-on Studio (M5 Max, 64–128 GB unified, 512 GB SSD from about $2,499).
-                  RAM enough to Compose a full Fabric 2.5.16 node set and partition it.
-                  A 512 GB <em>RAM</em> Ultra is about $22,299; that is a local-model machine,
-                  not this lab.
+                  M5 Ultra, <strong>512 GB unified</strong> (soldered; you cannot add RAM later).
+                  Floor is $22,299 (36-core / 80-core, 1 TB SSD). 4 TB is $23,799; 16 TB is $29,799.
+                  Elections Compose/Jepsen is a tenant. The RAM is for fraud work too — local models
+                  if an administration picks up one of the fourteen fraud reports or the DOT reports.
+                  A Linux tower does not dodge the bill: in this memory market the DIMMs are the expense.
+                </td>
+              </tr>
+              <tr>
+                <td>Five mini-PCs (cluster)</td>
+                <td>$2,000–7,500</td>
+                <td>—</td>
+                <td>
+                  Alternative to putting every Fabric process on one kernel. Five small boxes,
+                  five clocks, real <code>iptables</code> between them.
+                  Jepsen-adequate 16–32 GB class ≈ $400–700 each ($2,000–3,500 for five).
+                  64 GB class (Beelink GTi15 / Minisforum UM890 Pro street) ≈ $1,500 each
+                  ($7,500 for five). Still less RAM in one place than the Studio, and no unified
+                  512 GB for the fraud models. Pick one row, not both, unless you want a Studio
+                  plus a five-node nemesis.
                 </td>
               </tr>
               <tr>
@@ -571,20 +586,32 @@
                 </td>
               </tr>
               <tr>
-                <td>Lab kit (hardware)</td>
-                <td>≈ $12,000–16,000</td>
+                <td>Lab kit with max-RAM Studio</td>
+                <td>≈ $32,000–36,000</td>
                 <td>—</td>
                 <td>
-                  Studio for Jepsen + used collator + one fi-8170 + ten YubiKeys + HSM pair.
+                  512 GB Studio ($22,299) + used collator + one fi-8170 + ten YubiKeys + HSM pair.
                   Add a second scanner ~$1,000. Clerk UIs are not in this total.
+                </td>
+              </tr>
+              <tr>
+                <td>Lab kit with five mini-PCs</td>
+                <td>≈ $12,000–18,000</td>
+                <td>—</td>
+                <td>
+                  Same paper and keys, cluster instead of the Studio. Use this if the fraud
+                  models are not in scope and you only need independent Fabric nodes.
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="fine">
-          Sources, Dec 2026: Apple Mac Studio; Yubico US store; MBM / PFS collator listings;
-          Adorama / B&amp;H fi-8170; HID OMNIKEY street.
+          Sources, Dec 2026:
+          <a href="https://www.apple.com/shop/buy-mac/mac-studio">Apple Mac Studio</a>
+          (512 GB unified $22,299);
+          Beelink / Minisforum 64 GB mini-PCs ~$1,499–$1,575;
+          Yubico US store; MBM / PFS collator listings; Adorama / B&amp;H fi-8170.
         </p>
         <h3>A check cannot buy</h3>
         <ul class="tight">

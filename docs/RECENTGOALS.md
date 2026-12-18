@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Not-yet: max-RAM Studio (active)
+
+**What:** 512 GB Studio as the funded Mac; five mini-PCs as the cluster alternative.
+
+**Why:** Soldered RAM; fraud reports and DOT work share the box.
+
+**How:** [implementation.html](demo/implementation.html).
+
+**Hash:** pending
+
 ## Not-yet: time vs hardware (active)
 
 **What:** Clerk UIs and live Fabric Jepsen are $0 time. Check buys Studio/collator/ADF/keys/HSM.

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-17 — Not-yet: max-RAM Studio and five mini-PCs
+
+**What:** Price the compute row at M5 Ultra 512 GB unified ($22,299–29,799, soldered). Add a five mini-PC cluster alternative ($2k–7.5k). Lab kit with Studio ≈ $32k–36k.
+
+**Why:** RAM cannot be added later. The box is also for fraud/DOT local models, not only election Compose. Mini-PCs are the independent-kernel Jepsen option.
+
+**How:** [implementation.html](demo/implementation.html) `#not-yet`.
+
+**Hash:** pending
+
 ## 2026-12-17 — Not-yet: clerk routes are time, Jepsen box is hardware
 
 **What:** `#not-yet` splits time (`/official/register`, `/official/create`, `/official/ballotdesign`, voter edit, live Fabric Jepsen) from a check (Studio, collator, ADF, YubiKeys, YubiHSM). Dropped cloud-Fabric-as-the-gap.
