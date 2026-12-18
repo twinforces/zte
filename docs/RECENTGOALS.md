@@ -8,11 +8,11 @@
 
 **How:** [26-shufflers.md](architecture/26-shufflers.md).
 
-**Hash:** pending
+**Hash:** `a050450e015b3c479d14ecd8c3772eff922f091b`
 
 ## Five-cycle 6-bin riffle (active)
 
-**What:** Riffle into CL6 trays. ~5 cycles ≈ prime-step from 100 piles. \(k \sim U\{2..n\}\) stays unpublished.
+**What:** Hands riffle ~5 cycles ≈ prime-step from 100 piles. \(k \sim U\{2..n\}\) stays unpublished. CL6 is a gatherer.
 
 **Why:** Mix saturates; a 100-bin machine does not exist.
 

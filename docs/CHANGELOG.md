@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** [26-shufflers.md](architecture/26-shufflers.md); [implementation.html](demo/implementation.html) `#not-yet`.
 
-**Hash:** pending
+**Hash:** `a050450e015b3c479d14ecd8c3772eff922f091b`
 
 ## 2026-12-17 — Five riffle cycles: 6-bin ≈ prime-from-100
 
