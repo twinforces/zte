@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Test rows for Lane samples and oracles (active)
+
+**What:** Add four Python lab rows to the Test language tables.
+
+**Why:** Sample ballots, comic roll, felon oracle, and PO-box geolocate oracle were missing from “What is built.”
+
+**How:** [README](../README.md); [implementation.html](demo/implementation.html).
+
+**Hash:** pending
+
 ## Plain-language Pages copy (active)
 
 **What:** Demo Pages speak to clerks and funders, not the recapture script.

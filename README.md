@@ -129,6 +129,10 @@ Load-bearing HTTP is Go and Rust with the same feature set. Python is tests, the
 | Subsystem | C++ | Go | Rust | Python | JS | Swift | Kotlin |
 |---|---|---|---|---|---|---|---|
 | pytest / Playwright harness | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| Sample ballots from Lane County | ❌ | ❌ | ❌ | lab | ❌ | ❌ | ❌ |
+| Sample voters from comics | ❌ | ❌ | ❌ | lab | ❌ | ❌ | ❌ |
+| Felon oracle | ❌ | ❌ | ❌ | lab | ❌ | ❌ | ❌ |
+| Geolocate oracle (PO-box residence) | ❌ | ❌ | ❌ | lab | ❌ | ❌ | ❌ |
 | Occupancy / shuffle fixtures | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
 | Dual-scan / OpenCV / eSCL lab | ❌ | ❌ | ❌ | lab | ❌ | ❌ | ❌ |
 | Occupancy-tamper mutation | ❌ | ❌ | ❌ | lab | ❌ | ❌ | ❌ |

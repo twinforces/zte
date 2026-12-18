@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Test rows for Lane samples and oracles
+
+**What:** Language tables list Sample ballots from Lane County, Sample voters from comics, Felon oracle, and Geolocate oracle (PO-box residence) as Python lab.
+
+**Why:** Those fixtures were already in the repo; the “What is built” Test section still stopped at pytest.
+
+**How:** [README](../README.md) Test table; [implementation.html](demo/implementation.html) Test table.
+
+**Hash:** pending
+
 ## 2026-12-18 — Plain-language Pages copy
 
 **What:** Gallery and implementation captions drop recapture commands, lab flags, and protocol jargon.
