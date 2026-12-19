@@ -277,6 +277,25 @@ def create_app(
     )
 
     @app.middleware("http")
+    async def command_transaction(request, call_next):
+        # Table stake: every Command is one transaction. Preflight/apply
+        # then commit, or withhold. Nested begin (SubmitElectionDefinition)
+        # only commits ink at the outer POST.
+        if request.method != "POST" or "/commands/" not in str(request.url.path):
+            return await call_next(request)
+        ledger.begin_tx()
+        try:
+            response = await call_next(request)
+            if 200 <= response.status_code < 400:
+                ledger.commit_tx()
+            else:
+                ledger.rollback_tx()
+            return response
+        except Exception:
+            ledger.rollback_tx()
+            raise
+
+    @app.middleware("http")
     async def no_store_gets(request, call_next):
         # Browser GET cache of ListPending/ListContests would hide new 3-of-5 rows.
         response = await observe_http(obs, request, call_next, log=logsink)
@@ -418,6 +437,7 @@ def create_app(
             "SoftDeleteOption",
             "SoftDeleteParty",
             "AssignStyleContest",
+            "SubmitElectionDefinition",
             "SoftDeleteStyleContest",
             "PublishBallotDefinition",
             "IssueBallotSheet",

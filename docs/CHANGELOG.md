@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Commands are transactions; clerk KVC port
+
+**What:** Table stake: every Command is preflight-then-all-or-none. Nested Submit shares the outer POST tx. Create desk uses KVC fields, enum types, TTL `useQuery`, and DataTable. `generatedModels.js` from OpenAPI + NIST kinds.
+
+**Why:** Call 1, call 2, call 3 is still wrong for any C. SkyControl already solved dumb form types and list fetch/cache; port the useful bits, not Coffee.
+
+**How:** `ledger.begin_tx` depth; FastAPI command middleware; `clients/web/src/kvc/`; `scripts/gen_web_models.py`.
+
+**Hash:** pending
+
 ## 2026-12-19 — SubmitElectionDefinition graph write
 
 **What:** `SubmitElectionDefinition` accepts parties, contests (nested options and precincts), options, and reporting units in one POST. Preflight includes intra-payload pointers. DuckDB transaction; Fabric ink waits for commit. Create desk queues form fields and Submits once.

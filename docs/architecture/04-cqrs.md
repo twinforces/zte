@@ -28,7 +28,8 @@ Worth doing **later**, not instead:
 - Time fields are UTC [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) / [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339.html).
 - Errors use the shared envelope (`ZTE.Error`).
 - Read models for the public may lag; the bulletin board says `as_of` on every aggregate.
-- **Graph writes:** `SubmitElectionDefinition` is one command whose JSON body is a forest of definition leaves. Preflight the whole payload (including pointers to objects that only exist in this request), then append all facts or none. Do not ask the browser to sequence `DefineContest` / `DefineOption` / `AssignStyleContest`. A closed laptop after Submit is the expected client. Failure is withhold, not hard-delete. [20-yaml.md](20-yaml.md), [election_graph.md](../services/election_graph.md).
+- **Every Command is a transaction** (table stake). One POST: preflight, then append/enqueue all side effects or withhold. Nested helpers (`SubmitElectionDefinition`) share that outer transaction. Do not ask the browser to sequence commands. A closed laptop after Submit is the expected client. Failure is withhold, not hard-delete. [20-yaml.md](20-yaml.md), [election_graph.md](../services/election_graph.md).
+- **Graph writes:** `SubmitElectionDefinition` is the multi-object case of that rule: one JSON forest of definition leaves, including pointers to objects that only exist in this request.
 
 ## Command vs query ownership (sketch)
 

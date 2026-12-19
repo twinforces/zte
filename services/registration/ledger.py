@@ -210,6 +210,7 @@ class Ledger:
         self.ballot_issue_key = None
         self.fabric = None
         self._tx_fabric: list[dict] | None = None
+        self._tx_depth = 0
         self.revoked = RevokedCache(ttl=ttl_seconds(), loader=self._revoked_ids)
         now = utc_now()
         for seat_id, label in BOOTSTRAP_SEATS:
@@ -323,13 +324,18 @@ class Ledger:
         return fid
 
     def begin_tx(self) -> None:
-        if self._tx_fabric is not None:
-            raise RuntimeError("nested ledger tx")
-        self.con.execute("BEGIN")
-        self._tx_fabric = []
+        if self._tx_depth == 0:
+            self.con.execute("BEGIN")
+            self._tx_fabric = []
+        self._tx_depth += 1
 
     def commit_tx(self) -> None:
-        queued = self._tx_fabric
+        if self._tx_depth == 0:
+            return
+        self._tx_depth -= 1
+        if self._tx_depth > 0:
+            return
+        queued = self._tx_fabric or []
         self._tx_fabric = None
         if queued and self.fabric is not None:
             for ink in queued:
@@ -337,6 +343,9 @@ class Ledger:
         self.con.execute("COMMIT")
 
     def rollback_tx(self) -> None:
+        if self._tx_depth == 0:
+            return
+        self._tx_depth = 0
         self._tx_fabric = None
         self.con.execute("ROLLBACK")
 

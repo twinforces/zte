@@ -1,9 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { labChrome } from "./labChrome.js";
 import { getQuery, postCommand } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import { VOTE_VARIATIONS } from "./vriForm.js";
 import { groupContests } from "./groupContests.js";
+import { useQuery } from "./kvc/useQuery.js";
+import DataTable from "./kvc/DataTable.jsx";
+import KvcField from "./kvc/KvcField.jsx";
+import { MODELS } from "./kvc/generatedModels.js";
+import { TypeEnum } from "./kvc/uiTypes.js";
 
 export default function CreateDesk({ actor, setActor, log, note }) {
   const [contestName, setContestName] = useState("Mayor");
@@ -26,53 +31,27 @@ export default function CreateDesk({ actor, setActor, log, note }) {
   const [optionName, setOptionName] = useState("");
   const [optionParty, setOptionParty] = useState("");
   const [optionSeq, setOptionSeq] = useState("🦊,💀");
-  const [contests, setContests] = useState([]);
-  const [parties, setParties] = useState([]);
-  const [partyAbbr, setPartyAbbr] = useState("");
-  const [partyName, setPartyName] = useState("");
+  const [partyModel, setPartyModel] = useState({ abbreviation: "", name: "" });
+  const [unitModel, setUnitModel] = useState({ Type: "precinct", name: "" });
   const [primaryParty, setPrimaryParty] = useState("");
   const [ballotPrecinct, setBallotPrecinct] = useState("p1");
-  const [unitType, setUnitType] = useState("precinct");
-  const [unitName, setUnitName] = useState("");
-  const [units, setUnits] = useState([]);
+  const contestsQ = useQuery("ListContests", {}, actor);
+  const partiesQ = useQuery("ListParties", {}, actor);
+  const unitsQ = useQuery("ListReportingUnits", {}, actor);
+  const contests = contestsQ.data?.contests || [];
+  const parties = (partiesQ.data?.parties || []).filter((p) => p.valid !== false);
+  const units = (unitsQ.data?.items || []).filter((u) => u.valid !== false);
   const [draftParties, setDraftParties] = useState([]);
   const [draftUnits, setDraftUnits] = useState([]);
   const [draftContests, setDraftContests] = useState([]);
   const [draftOptions, setDraftOptions] = useState([]);
   const [draftAssignments, setDraftAssignments] = useState([]);
 
-  const refreshContests = useCallback(async () => {
-    try {
-      const body = await getQuery("ListContests", {}, actor);
-      setContests(body.contests || []);
-    } catch (e) {
-      note(e.message);
-    }
-  }, [actor, note]);
-
-  const refreshParties = useCallback(async () => {
-    try {
-      const body = await getQuery("ListParties", {}, actor);
-      setParties((body.parties || []).filter((p) => p.valid !== false));
-    } catch (e) {
-      note(e.message);
-    }
-  }, [actor, note]);
-
-  const refreshUnits = useCallback(async () => {
-    try {
-      const body = await getQuery("ListReportingUnits", {}, actor);
-      setUnits((body.items || []).filter((u) => u.valid !== false));
-    } catch (e) {
-      note(e.message);
-    }
-  }, [actor, note]);
-
-  useEffect(() => {
-    refreshContests();
-    refreshParties();
-    refreshUnits();
-  }, [refreshContests, refreshParties, refreshUnits]);
+  function refreshCatalog() {
+    contestsQ.refetch();
+    partiesQ.refetch();
+    unitsQ.refetch();
+  }
 
   async function onDefineContest(ev) {
     ev.preventDefault();
@@ -136,17 +115,22 @@ export default function CreateDesk({ actor, setActor, log, note }) {
     ev.preventDefault();
     setDraftParties((d) => [
       ...d,
-      { abbreviation: partyAbbr.trim(), name: partyName.trim() },
+      {
+        abbreviation: (partyModel.abbreviation || "").trim(),
+        name: (partyModel.name || "").trim(),
+      },
     ]);
-    setPartyAbbr("");
-    setPartyName("");
+    setPartyModel({ abbreviation: "", name: "" });
     note("queued party (not on the ledger until Submit)");
   }
 
   async function onDefineUnit(ev) {
     ev.preventDefault();
-    setDraftUnits((d) => [...d, { Type: unitType, name: unitName.trim() }]);
-    setUnitName("");
+    setDraftUnits((d) => [
+      ...d,
+      { Type: unitModel.Type, name: (unitModel.name || "").trim() },
+    ]);
+    setUnitModel({ Type: unitModel.Type, name: "" });
     note("queued reporting unit (not on the ledger until Submit)");
   }
 
@@ -216,9 +200,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
       setDraftContests([]);
       setDraftOptions([]);
       setDraftAssignments([]);
-      await refreshContests();
-      await refreshParties();
-      await refreshUnits();
+      refreshCatalog();
     } catch (e) {
       note(e.message);
     }
@@ -295,7 +277,8 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               </ul>
             </div>
           )}
-          {contests.length === 0 && draftContests.length === 0 && (
+          {contestsQ.loading && <p className="text-slate-500">Loading contests…</p>}
+          {contests.length === 0 && draftContests.length === 0 && !contestsQ.loading && (
             <p className="text-slate-500">No accepted contests</p>
           )}
           {groupContests(contests).map((loc) => {
@@ -366,26 +349,27 @@ export default function CreateDesk({ actor, setActor, log, note }) {
             <p className="text-sm text-slate-400">
               This election&apos;s qualified parties. Not a builtin Democrat / Republican list.
             </p>
-            <ul className="text-sm text-slate-300">
-              {parties.length === 0 && <li className="text-slate-500">No parties yet</li>}
-              {parties.map((p) => (
-                <li key={p.id}>
-                  {p.abbreviation} · {p.name}
-                </li>
-              ))}
-            </ul>
-            <input
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              placeholder="abbreviation (party id on options)"
-              value={partyAbbr}
-              onChange={(e) => setPartyAbbr(e.target.value)}
+            <DataTable
+              loading={partiesQ.loading}
+              empty="No parties yet"
+              rows={parties}
+              columns={[
+                { key: "abbreviation", title: "id" },
+                { key: "name", title: "name" },
+              ]}
+            />
+            <KvcField
+              model={partyModel}
+              setModel={setPartyModel}
+              fieldName="abbreviation"
+              field={MODELS.DefineParty.fields.abbreviation}
               required
             />
-            <input
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              placeholder="party name"
-              value={partyName}
-              onChange={(e) => setPartyName(e.target.value)}
+            <KvcField
+              model={partyModel}
+              setModel={setPartyModel}
+              fieldName="name"
+              field={MODELS.DefineParty.fields.name}
               required
             />
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
@@ -397,37 +381,29 @@ export default function CreateDesk({ actor, setActor, log, note }) {
             <p className="text-sm text-slate-400">
               NIST geography for this election. Precincts, districts, drop boxes. Not a GIS novel.
             </p>
-            <ul className="text-sm text-slate-300">
-              {units.length === 0 && <li className="text-slate-500">No units yet</li>}
-              {units.map((u) => (
-                <li key={u.id}>
-                  {u.Type} · {u.Name?.Text?.[0]?.Value || u.Name || u.Number || u.id}
-                </li>
-              ))}
-            </ul>
-            <select
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              value={unitType}
-              onChange={(e) => setUnitType(e.target.value)}
-            >
-              <option value="precinct">precinct</option>
-              <option value="county">county</option>
-              <option value="city">city</option>
-              <option value="town">town</option>
-              <option value="ward">ward</option>
-              <option value="drop-box">drop-box</option>
-              <option value="polling-place">polling-place</option>
-              <option value="congressional">congressional</option>
-              <option value="state-house">state-house</option>
-              <option value="state-senate">state-senate</option>
-              <option value="school">school</option>
-              <option value="other">other</option>
-            </select>
-            <input
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              placeholder="unit name or number"
-              value={unitName}
-              onChange={(e) => setUnitName(e.target.value)}
+            <DataTable
+              loading={unitsQ.loading}
+              empty="No units yet"
+              rows={units.map((u) => ({
+                ...u,
+                label: u.Name?.Text?.[0]?.Value || u.Name || u.Number || u.id,
+              }))}
+              columns={[
+                { key: "Type", title: "type" },
+                { key: "label", title: "name" },
+              ]}
+            />
+            <KvcField
+              model={unitModel}
+              setModel={setUnitModel}
+              fieldName="Type"
+              field={MODELS.DefineReportingUnit.fields.Type}
+            />
+            <KvcField
+              model={unitModel}
+              setModel={setUnitModel}
+              fieldName="name"
+              field={MODELS.DefineReportingUnit.fields.name}
               required
             />
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
@@ -464,20 +440,13 @@ export default function CreateDesk({ actor, setActor, log, note }) {
                 </button>
               )}
             </div>
-            <select
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              value={contestKind}
-              onChange={(e) => setContestKind(e.target.value)}
-            >
-              <option value="candidate_office">candidate office</option>
-              <option value="initiative">initiative</option>
-              <option value="proposition">proposition</option>
-              <option value="retention">retention</option>
-              <option value="party">party</option>
-              <option value="straight_party">straight party</option>
-              <option value="party_preference">party preference</option>
-              <option value="activation">activation</option>
-            </select>
+            <KvcField
+              model={{ kind: contestKind }}
+              setModel={(next) => setContestKind(next.kind)}
+              fieldName="kind"
+              type={TypeEnum.fromValues(MODELS.DefineContest.fields.kind.values)}
+              label="kind"
+            />
             <select
               className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
               value={voteVariation}

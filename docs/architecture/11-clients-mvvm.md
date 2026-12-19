@@ -8,6 +8,8 @@ When we reach coding, Model-View-ViewModel keeps election rules out of widgets. 
 
 Facts: VRI records as shown to the voter, ERR aggregates, **last-name and first-name frequencies**, image commitment status, ACKs, EEL-derived notifications. Models do not call Fabric or OpenSearch; they consume CQRS query DTOs. Frequency tables are public counts, not PII.
 
+Clerk React ports the useful SkyControl bits (not the whole Coffee tree): **key-value coding** late-binds form fields to objects; **UIType** formats/validates/sorts because HTML is always a string (enums are pick-one); **dataFetcher + TTL cache** so the first popup to need a list requests it (spinny) and the rest reuse; **DataTable** from rows + column types. Client models regenerate from `zte-cqrs.yaml` (`scripts/gen_web_models.py`), the OpenAPI stand-in for protobuf/Mako. Existence checks stay on the server. Code: `clients/web/src/kvc/`.
+
 ## ViewModels
 
 Choose what is on screen (which election, which ACK, which disagreement banner). Never hold scanner PNGs of ordinary ballots in the voter app. Ordinary personal view is **you voted, we got it**. Contest-level or page-id detail is **canary-only**.

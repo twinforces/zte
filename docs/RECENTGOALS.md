@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Commands are transactions; clerk KVC port (active)
+
+**What:** Every Command POST is one nested-safe ledger transaction. Clerk React ports KVC types, TTL query cache, and DataTable from SkyControl. Models regenerate from OpenAPI.
+
+**Why:** Partial writes on a ledger are weeds. HTML is always a string; lists should load once with a spinny, not per popup.
+
+**How:** registration command middleware; `clients/web/src/kvc/`; `scripts/gen_web_models.py`; `pytest tests/harness/test_command_tx.py`; `npm test`.
+
+**Hash:** pending
+
 ## SubmitElectionDefinition graph write (active)
 
 **What:** One clerk command takes the forest that would have been successive POSTs, preflights it, then appends every fact or none.
