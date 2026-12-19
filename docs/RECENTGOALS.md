@@ -8,7 +8,7 @@
 
 **How:** `address.py`; AddressUses; SCHEMA_SUPERSET.md; demo shots 20–25.
 
-**Hash:** pending
+**Hash:** `8a4add95207b44b4b7ee1328c956ef3d03e09153`
 
 ## NIST gallery and record history (active)
 

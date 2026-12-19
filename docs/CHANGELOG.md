@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/registration/address.py`; `GET /queries/AddressUses`; `docs/architecture/SCHEMA_SUPERSET.md`; stills `20-nist-hub.png` … `25-nist-eel.png`; `pytest tests/harness/test_address_book.py tests/harness/test_party_catalog.py tests/harness/test_openapi_spec.py`.
 
-**Hash:** pending
+**Hash:** `8a4add95207b44b4b7ee1328c956ef3d03e09153`
 
 ## 2026-12-19 — NIST gallery and record history
 
