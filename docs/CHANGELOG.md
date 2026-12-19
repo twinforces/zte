@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Canonical addresses and NIST page stills
+
+**What:** Parallel Address / Geocoding rows (canonical string, unrounded lat/long, colocator grid, master_id uses). Inventory of published election schemas. Screenshots of the NIST type pages.
+
+**Why:** Humility: ZTE is a superset of known schemas unless we refuse. Rounding the stored point loses fraud work. 0.0001° is a string join, not the coordinate.
+
+**How:** `services/registration/address.py`; `GET /queries/AddressUses`; `docs/architecture/SCHEMA_SUPERSET.md`; stills `20-nist-hub.png` … `25-nist-eel.png`; `pytest tests/harness/test_address_book.py tests/harness/test_party_catalog.py tests/harness/test_openapi_spec.py`.
+
+**Hash:** pending
+
 ## 2026-12-19 — NIST gallery and record history
 
 **What:** Gallery hub `docs/demo/nist/` with a page per NIST type. Official query `RecordHistory` lists who / what / when / why for any record id. Commands stamp `actor_key_id` and UTC `at` on facts.

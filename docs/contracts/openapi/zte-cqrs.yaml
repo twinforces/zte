@@ -260,6 +260,7 @@ paths:
               - Compensation
               - OfficialVoterRecord
               - RecordHistory
+              - AddressUses
               - PrecinctMirror
               - PublicAggregates
               - LastNameFrequencies

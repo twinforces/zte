@@ -22,6 +22,7 @@ from fastapi.responses import JSONResponse, Response
 
 from fabric_ledger import FABRIC_VERSION, FabricLedgerDriver
 from ledger_driver import observe_ledger
+from address import colocator_key, persist_from_register, unrounded, uses_for
 from ledger import Ledger, utc_now
 from passkey_placeholder import (
     bind_credential,
@@ -147,36 +148,26 @@ def _err(code: str, message: str, status: int) -> JSONResponse:
     )
 
 
-def colocator_key(lat, lon) -> str | None:
-    """Round to 0.0001 degrees (~same building). Not a public-board field."""
-    try:
-        la = float(f"{float(lat):.4f}")
-        lo = float(f"{float(lon):.4f}")
-    except (TypeError, ValueError):
-        return None
-    return f"LL:{la:.4f}:{lo:.4f}"
-
-
 def _enrich_geocode(body: dict) -> dict:
     voter = body.get("Voter") if isinstance(body.get("Voter"), dict) else {}
     addr = voter.get("ResidenceAddress") if isinstance(voter.get("ResidenceAddress"), dict) else {}
-    lat = body.get("latitude")
-    lon = body.get("longitude")
+    lat = unrounded(body.get("latitude"))
+    lon = unrounded(body.get("longitude"))
     if lat is None:
-        lat = addr.get("AddressLatitude")
+        lat = unrounded(addr.get("AddressLatitude"))
     if lon is None:
-        lon = addr.get("AddressLongitude")
+        lon = unrounded(addr.get("AddressLongitude"))
     latlng = body.get("LatLng") if isinstance(body.get("LatLng"), dict) else {}
     if lat is None:
-        lat = latlng.get("Latitude")
+        lat = unrounded(latlng.get("Latitude"))
     if lon is None:
-        lon = latlng.get("Longitude")
+        lon = unrounded(latlng.get("Longitude"))
     key = colocator_key(lat, lon)
     if key and not body.get("colocator"):
         body = {**body, "colocator": key}
     if lat is not None and lon is not None:
         if addr:
-            addr = {**addr, "AddressLatitude": float(lat), "AddressLongitude": float(lon)}
+            addr = {**addr, "AddressLatitude": lat, "AddressLongitude": lon}
             voter = {**voter, "ResidenceAddress": addr}
             body = {**body, "Voter": voter}
         if not latlng:
@@ -184,8 +175,8 @@ def _enrich_geocode(body: dict) -> dict:
                 **body,
                 "LatLng": {
                     "@type": "VRI.LatLng",
-                    "Latitude": float(lat),
-                    "Longitude": float(lon),
+                    "Latitude": lat,
+                    "Longitude": lon,
                     "Source": body.get("geocode_source") or "clerk",
                 },
             }
@@ -949,6 +940,19 @@ def create_app(
                 "body": {
                     "@type": "ZTE.HardwareKeyList",
                     "keys": ledger.list_keys(),
+                },
+            }
+        if name == "AddressUses":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            if not id:
+                return _err("missing_id", "id is owner, address, colocator, or canonical", 400)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.AddressUses",
+                    "id": id,
+                    "items": uses_for(ledger, id),
                 },
             }
         if name == "RecordHistory":
@@ -1988,6 +1992,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             "ZTE.RegisterVoter",
             {"@type": "ZTE.RegisterVoter", "voter_id": vid, **body},
         )
+        persist_from_register(ledger, vid, body)
         return tx, {"voter_id": vid}
     if command_name == "SoftDeleteVoter":
         rid = body["record_id"]

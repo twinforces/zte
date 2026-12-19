@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Canonical addresses and NIST page stills (active)
+
+**What:** 990-style Address uses plus unrounded points; NIST gallery stills; schema humility inventory.
+
+**Why:** Do not assume we know more than working systems. Do not round the stored coordinate.
+
+**How:** `address.py`; AddressUses; SCHEMA_SUPERSET.md; demo shots 20–25.
+
+**Hash:** pending
+
 ## NIST gallery and record history (active)
 
 **What:** Organize the Pages gallery by NIST type. Inspect any record’s ledger trail (who, what, why). Stamp writers on append.

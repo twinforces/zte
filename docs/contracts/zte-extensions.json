@@ -885,6 +885,50 @@
         "HavaIdRequired": { "type": "boolean" }
       }
     },
+    "ZTE.Address": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["@type", "id", "owner_id", "address_type"],
+      "properties": {
+        "@type": { "const": "ZTE.Address" },
+        "id": { "type": "string" },
+        "master_id": { "type": "string" },
+        "owner_id": { "type": "string" },
+        "address_type": { "enum": ["residence", "mailing", "previous"] },
+        "canonical_address": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "colocator": { "type": "string" },
+        "geocoding_id": { "type": "string" }
+      }
+    },
+    "ZTE.Geocoding": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["@type", "id", "canonical_address", "geocoding_status"],
+      "properties": {
+        "@type": { "const": "ZTE.Geocoding" },
+        "id": { "type": "string" },
+        "canonical_address": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "colocator": { "type": "string" },
+        "geocoding_status": { "enum": ["pending", "ok", "bad"] }
+      }
+    },
+    "ZTE.AddressUses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "id", "items"],
+      "properties": {
+        "@type": { "const": "ZTE.AddressUses" },
+        "id": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ZTE.Address" }
+        }
+      }
+    },
     "ZTE.HistoryLine": {
       "type": "object",
       "additionalProperties": true,

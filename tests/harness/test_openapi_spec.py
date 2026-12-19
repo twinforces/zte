@@ -61,6 +61,7 @@ IMPLEMENTED_QUERIES = {
     "Compensation",
     "OfficialVoterRecord",
     "RecordHistory",
+    "AddressUses",
     "PrecinctMirror",
     "PublicAggregates",
     "LastNameFrequencies",

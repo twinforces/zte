@@ -22,7 +22,7 @@ Vendored JSON schemas (unmodified NIST CDF snapshots) stay in [third_party/nist-
 | EEL | NIST SP 1500-101, *Election Event Logging Common Data Format Specification* Version 1.0 (Apr 2020) | [PDF](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1500-101.pdf), [DOI](https://doi.org/10.6028/NIST.SP.1500-101), [HTML](https://pages.nist.gov/ElectionEventLogging/), [GitHub](https://github.com/usnistgov/ElectionEventLogging) |
 | Ballot Definition | NIST SP 1500-20, *Ballot Definition Common Data Format Specification* Version 1.0 (Jan 2023) | [PDF](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1500-20.pdf), [DOI](https://doi.org/10.6028/NIST.SP.1500-20), [GitHub](https://github.com/usnistgov/BallotDefinition) |
 
-ZTE uses the **JSON** schemas only. NIST also publishes XML/XSD; those are not on the ZTE CQRS wire. See [03-nist-cdf-profile.md](../architecture/03-nist-cdf-profile.md).
+ZTE uses the **JSON** schemas only. NIST also publishes XML/XSD; those are not on the ZTE CQRS wire. See [03-nist-cdf-profile.md](../architecture/03-nist-cdf-profile.md). Other published election shapes (VIP, ERIC field list, Dominion EMS domain, OASIS EML): [SCHEMA_SUPERSET.md](../architecture/SCHEMA_SUPERSET.md).
 
 ## Voluntary Voting System Guidelines (EAC)
 
