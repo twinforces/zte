@@ -19,8 +19,10 @@ info:
     GET /export/ballot-definition.yaml is the YAML forest of that snapshot.
     DefineContest / DefineOption / DefineParty / DefineReportingUnit /
     SoftDeleteContest / SoftDeleteOption / SoftDeleteParty / AssignStyleContest /
-    SoftDeleteStyleContest / PublishBallotDefinition are government clerk
-    commands (gov seat only), not 3-of-5. Layout hints and contest membership
+    SoftDeleteStyleContest / PublishBallotDefinition / SubmitElectionDefinition
+    are government clerk commands (gov seat only), not 3-of-5.
+    SubmitElectionDefinition takes call-1, call-2, call-3 objects in one POST,
+    preflights the graph, then appends all facts or none. Layout hints and contest membership
     are per precinct ballot style; catalog contests hold defaults. Parties are
     this election's catalog, not a builtin Democrat/Republican table.
     RecordElectionEvent / RecordVoterParticipation / RecordBallotRequestResponse
@@ -193,6 +195,7 @@ paths:
               - SoftDeleteContest
               - SoftDeleteOption
               - SoftDeleteParty
+              - SubmitElectionDefinition
               - AssignStyleContest
               - SoftDeleteStyleContest
               - PublishBallotDefinition

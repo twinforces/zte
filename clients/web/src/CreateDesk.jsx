@@ -35,6 +35,11 @@ export default function CreateDesk({ actor, setActor, log, note }) {
   const [unitType, setUnitType] = useState("precinct");
   const [unitName, setUnitName] = useState("");
   const [units, setUnits] = useState([]);
+  const [draftParties, setDraftParties] = useState([]);
+  const [draftUnits, setDraftUnits] = useState([]);
+  const [draftContests, setDraftContests] = useState([]);
+  const [draftOptions, setDraftOptions] = useState([]);
+  const [draftAssignments, setDraftAssignments] = useState([]);
 
   const refreshContests = useCallback(async () => {
     try {
@@ -71,96 +76,149 @@ export default function CreateDesk({ actor, setActor, log, note }) {
 
   async function onDefineContest(ev) {
     ev.preventDefault();
-    try {
-      const r = await postCommand("DefineContest", actor, {
-        name: contestName.trim() || undefined,
-        kind: contestKind,
-        vote_for: Number(voteFor) || 1,
-        VotesAllowed: Number(voteFor) || 1,
-        VoteVariation: voteVariation,
-        NumberElected: Number(numberElected) || 1,
-        NumberRunoff: numberRunoff === "" ? undefined : Number(numberRunoff),
-        HasRotation: hasRotation,
-        ElectionDistrictId: electionDistrictId || undefined,
-        SequenceOrder: sequenceOrder === "" ? undefined : Number(sequenceOrder),
-        OtherVoteVariation: voteVariation === "other" ? otherVoteVariation : undefined,
-        write_in: contestWriteIn,
-        break_before: contestBreakBefore,
-        keep_together: contestKeepTogether,
-        group: contestGroup || undefined,
-        divider_after: contestDividerAfter,
-        PrimaryPartyIds: primaryParty ? [primaryParty] : undefined,
-      });
-      note(`contest ${r.status} ${r.contest_id}`);
-      await refreshContests();
-    } catch (e) {
-      note(e.message);
-    }
+    const key = crypto.randomUUID();
+    setDraftContests((d) => [
+      ...d,
+      {
+        key,
+        stylePrecincts: [],
+        body: {
+          name: contestName.trim() || undefined,
+          kind: contestKind,
+          vote_for: Number(voteFor) || 1,
+          VotesAllowed: Number(voteFor) || 1,
+          VoteVariation: voteVariation,
+          NumberElected: Number(numberElected) || 1,
+          NumberRunoff: numberRunoff === "" ? undefined : Number(numberRunoff),
+          HasRotation: hasRotation,
+          ElectionDistrictId: electionDistrictId || undefined,
+          SequenceOrder: sequenceOrder === "" ? undefined : Number(sequenceOrder),
+          OtherVoteVariation: voteVariation === "other" ? otherVoteVariation : undefined,
+          write_in: contestWriteIn,
+          break_before: contestBreakBefore,
+          keep_together: contestKeepTogether,
+          group: contestGroup || undefined,
+          divider_after: contestDividerAfter,
+          PrimaryPartyIds: primaryParty ? [primaryParty] : undefined,
+        },
+      },
+    ]);
+    setOptionContestId(`draft:${key}`);
+    note("queued contest (not on the ledger until Submit)");
   }
 
   async function onDefineOption(ev) {
     ev.preventDefault();
-    try {
-      const sequence = optionSeq
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-      const r = await postCommand("DefineOption", actor, {
-        contest_id: optionContestId,
-        name: optionName.trim() || undefined,
-        party_id: optionParty || undefined,
-        sequence,
-        CandidatePreElectionStatus: optionStatus,
-      });
-      note(`option ${r.status} ${r.name || r.option_id}`);
-      await refreshContests();
-    } catch (e) {
-      note(e.message);
-    }
+    const sequence = optionSeq
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const body = {
+      contest_id: optionContestId.startsWith("draft:") ? undefined : optionContestId,
+      name: optionName.trim() || undefined,
+      party_id: optionParty || undefined,
+      sequence,
+      CandidatePreElectionStatus: optionStatus,
+    };
+    setDraftOptions((d) => [
+      ...d,
+      {
+        draftContestKey: optionContestId.startsWith("draft:")
+          ? optionContestId.slice(6)
+          : null,
+        body,
+      },
+    ]);
+    note("queued option (not on the ledger until Submit)");
   }
 
   async function onDefineParty(ev) {
     ev.preventDefault();
-    try {
-      const r = await postCommand("DefineParty", actor, {
-        abbreviation: partyAbbr.trim(),
-        name: partyName.trim(),
-      });
-      note(`party ${r.status} ${r.abbreviation}`);
-      setPartyAbbr("");
-      setPartyName("");
-      await refreshParties();
-    } catch (e) {
-      note(e.message);
-    }
+    setDraftParties((d) => [
+      ...d,
+      { abbreviation: partyAbbr.trim(), name: partyName.trim() },
+    ]);
+    setPartyAbbr("");
+    setPartyName("");
+    note("queued party (not on the ledger until Submit)");
   }
 
   async function onDefineUnit(ev) {
     ev.preventDefault();
-    try {
-      const r = await postCommand("DefineReportingUnit", actor, {
-        Type: unitType,
-        name: unitName.trim(),
-      });
-      note(`unit ${r.status} ${r.id}`);
-      setUnitName("");
-      await refreshUnits();
-    } catch (e) {
-      note(e.message);
-    }
+    setDraftUnits((d) => [...d, { Type: unitType, name: unitName.trim() }]);
+    setUnitName("");
+    note("queued reporting unit (not on the ledger until Submit)");
   }
 
   async function onAssignStyle(contestId) {
-    try {
-      const r = await postCommand("AssignStyleContest", actor, {
+    if (contestId.startsWith("draft:")) {
+      const key = contestId.slice(6);
+      setDraftContests((d) =>
+        d.map((c) =>
+          c.key === key
+            ? {
+                ...c,
+                stylePrecincts: [
+                  ...new Set([...(c.stylePrecincts || []), ballotPrecinct]),
+                ],
+              }
+            : c
+        )
+      );
+      note(`queued ${ballotPrecinct} on draft contest`);
+      return;
+    }
+    setDraftAssignments((d) => [
+      ...d,
+      {
         precinct_id: ballotPrecinct,
         contest_id: contestId,
         break_before: contestBreakBefore,
         keep_together: contestKeepTogether,
         group: contestGroup || undefined,
         divider_after: contestDividerAfter,
-      });
-      note(`style ${r.status} ${ballotPrecinct} ${r.assignment_id}`);
+      },
+    ]);
+    note(`queued style ${ballotPrecinct} (not on the ledger until Submit)`);
+  }
+
+  const draftCount =
+    draftParties.length +
+    draftUnits.length +
+    draftContests.length +
+    draftOptions.length +
+    draftAssignments.length;
+
+  async function onSubmitDefinition() {
+    const items = [
+      ...draftParties.map((body) => ({ command: "DefineParty", body })),
+      ...draftUnits.map((body) => ({ command: "DefineReportingUnit", body })),
+      ...draftContests.map((c) => ({
+        command: "DefineContest",
+        body: {
+          ...c.body,
+          options: draftOptions
+            .filter((o) => o.draftContestKey === c.key)
+            .map((o) => o.body),
+          style_precincts: c.stylePrecincts || [],
+        },
+      })),
+      ...draftOptions
+        .filter((o) => !o.draftContestKey)
+        .map((o) => ({ command: "DefineOption", body: o.body })),
+      ...draftAssignments.map((body) => ({ command: "AssignStyleContest", body })),
+    ];
+    try {
+      const r = await postCommand("SubmitElectionDefinition", actor, { items });
+      note(`submit ${r.status} ${r.item_count} objects`);
+      setDraftParties([]);
+      setDraftUnits([]);
+      setDraftContests([]);
+      setDraftOptions([]);
+      setDraftAssignments([]);
+      await refreshContests();
+      await refreshParties();
+      await refreshUnits();
     } catch (e) {
       note(e.message);
     }
@@ -171,9 +229,18 @@ export default function CreateDesk({ actor, setActor, log, note }) {
       {labChrome() && (
         <p className="text-sm text-slate-400">
           Contests, candidates, measures, precinct styles. Government seat only. Not the voter roll.
+          Queue objects, then Submit once. Closing the laptop after Submit is fine; successive posts are not.
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={draftCount === 0}
+          onClick={onSubmitDefinition}
+          className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white disabled:bg-slate-700"
+        >
+          Submit definition{draftCount ? ` (${draftCount})` : ""}
+        </button>
         <label className="text-sm text-slate-300">
           Precinct style
           <input
@@ -185,7 +252,52 @@ export default function CreateDesk({ actor, setActor, log, note }) {
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-2 text-sm">
-          {contests.length === 0 && <p className="text-slate-500">No accepted contests</p>}
+          {draftCount > 0 && (
+            <div className="rounded-xl border border-amber-700 bg-slate-900 p-3 text-amber-200">
+              <p className="font-medium">Uncommitted draft</p>
+              <ul className="mt-1 space-y-1 text-sm">
+                {draftParties.map((p, i) => (
+                  <li key={`p-${i}`}>party {p.abbreviation}</li>
+                ))}
+                {draftUnits.map((u, i) => (
+                  <li key={`u-${i}`}>
+                    unit {u.Type} {u.name}
+                  </li>
+                ))}
+                {draftContests.map((c) => (
+                  <li key={c.key}>
+                    contest {c.body.name || c.body.kind}
+                    {c.stylePrecincts?.length ? ` → ${c.stylePrecincts.join(", ")}` : ""}
+                    <button
+                      type="button"
+                      className="ml-2 text-xs text-emerald-400"
+                      onClick={() => setOptionContestId(`draft:${c.key}`)}
+                    >
+                      add options
+                    </button>
+                    <button
+                      type="button"
+                      className="ml-2 text-xs text-emerald-400"
+                      onClick={() => onAssignStyle(`draft:${c.key}`)}
+                    >
+                      Put on {ballotPrecinct}
+                    </button>
+                  </li>
+                ))}
+                {draftOptions.map((o, i) => (
+                  <li key={`o-${i}`}>option {o.body.name || "(clone)"}</li>
+                ))}
+                {draftAssignments.map((a, i) => (
+                  <li key={`a-${i}`}>
+                    style {a.precinct_id} {a.contest_id}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {contests.length === 0 && draftContests.length === 0 && (
+            <p className="text-slate-500">No accepted contests</p>
+          )}
           {groupContests(contests).map((loc) => {
             const showParty = loc.parties.length > 1 || loc.parties[0].party !== "all";
             const open = loc.count <= 8 && !loc.location.startsWith("Precinct committee");
@@ -277,7 +389,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               required
             />
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
-              Add party
+              Queue party
             </button>
           </form>
           <form onSubmit={onDefineUnit} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
@@ -319,7 +431,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               required
             />
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
-              Add unit
+              Queue unit
             </button>
           </form>
           <form onSubmit={onDefineContest} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
@@ -436,6 +548,11 @@ export default function CreateDesk({ actor, setActor, log, note }) {
                   closed primary · {p.abbreviation} · {p.name}
                 </option>
               ))}
+              {draftParties.map((p, i) => (
+                <option key={`draft-${i}`} value={p.abbreviation}>
+                  draft · {p.abbreviation} · {p.name}
+                </option>
+              ))}
             </select>
             <label className="flex items-center gap-2 text-sm text-slate-300">
               <input
@@ -484,7 +601,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               Divider after
             </label>
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
-              Add contest
+              Queue contest
             </button>
           </form>
           <form onSubmit={onDefineOption} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
@@ -528,6 +645,11 @@ export default function CreateDesk({ actor, setActor, log, note }) {
                   {p.abbreviation} · {p.name}
                 </option>
               ))}
+              {draftParties.map((p, i) => (
+                <option key={`draft-opt-${i}`} value={p.abbreviation}>
+                  draft · {p.abbreviation} · {p.name}
+                </option>
+              ))}
             </select>
             <input
               className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
@@ -545,7 +667,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               <option value="withdrawn">withdrawn</option>
             </select>
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
-              Add option
+              Queue option
             </button>
           </form>
         </div>

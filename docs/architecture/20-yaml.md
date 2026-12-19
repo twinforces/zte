@@ -12,7 +12,7 @@ YAML can:
 
 If the file is huge, the **data** is huge. Aliasing did not create it.
 
-CQRS **HTTP bodies stay JSON** (one JSON value per request). YAML is the on-disk and export format. Ingest may compile a forest to JSON for a single command, or keep the graph in the ballot subsystem.
+CQRS **HTTP bodies stay JSON** (one JSON value per request). YAML is the on-disk and export format. Ingest may compile a forest to JSON for a single command. That command is `SubmitElectionDefinition`: preflight the graph, then append all facts or none. Do not sequence leaf POSTs from the browser.
 
 ## Where files come from
 

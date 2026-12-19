@@ -84,6 +84,12 @@ from sheet_sign import (
 )
 from yaml_flow import dump_forest
 
+from election_graph import (
+    GraphError,
+    apply_graph,
+    expand_items,
+    preflight as preflight_graph,
+)
 from nist_catalog import (
     CONTEST_KINDS,
     GOV_CATALOG_COMMANDS,
@@ -117,6 +123,7 @@ ELECTION_DEF_COMMANDS = frozenset(
         "SoftDeleteStyleContest",
         "PublishBallotDefinition",
         "IssueBallotSheet",
+        "SubmitElectionDefinition",
         *GOV_CATALOG_COMMANDS,
     }
 )
@@ -1410,6 +1417,33 @@ def _compensate(
     )
 
 
+def _submit_election_definition(
+    ledger: Ledger, body: dict, actor: str, idem: str | None
+) -> Any:
+    """Preflight the forest, then append every leaf or none."""
+    try:
+        items = expand_items(body.get("items"))
+        preflight_graph(ledger, items)
+    except GraphError as e:
+        return _err(e.code, e.message, e.status)
+
+    def apply_one(command_name: str, leaf: dict) -> tuple[str, dict]:
+        if command_name in GOV_CATALOG_COMMANDS:
+            return apply_nist(ledger, command_name, leaf, actor)
+        return _apply(ledger, command_name, leaf)
+
+    try:
+        tx, extras = apply_graph(ledger, items, apply_one)
+    except RuntimeError as e:
+        return _err("apply_failed", str(e), 409)
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    return _ok_cmd(
+        tx,
+        {"status": "accepted", "item_count": len(extras), "items": extras},
+    )
+
+
 def _gov_clerk(
     ledger: Ledger,
     command_name: str,
@@ -1429,6 +1463,8 @@ def _gov_clerk(
             "election definition needs the government seat",
             403,
         )
+    if command_name == "SubmitElectionDefinition":
+        return _submit_election_definition(ledger, body, actor, idem)
     if command_name in GOV_CATALOG_COMMANDS:
         msg = validate_nist(command_name, body)
         if msg:
@@ -2025,7 +2061,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         )
         return tx, {"record_id": rid}
     if command_name == "DefineContest":
-        cid = uuidv7()
+        cid = (body.get("id") or "").strip() or uuidv7()
         now = utc_now()
         vote_for = int(body.get("vote_for") or 1)
         keep = body.get("keep_together")
@@ -2091,7 +2127,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         if not name:
             name = next_clone_name(_used_clone_names(ledger))
             body = {**body, "name": name}
-        oid = uuidv7()
+        oid = (body.get("id") or "").strip() or uuidv7()
         now = utc_now()
         ledger.con.execute(
             """
@@ -2114,7 +2150,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         )
         return tx, {"option_id": oid, "name": name}
     if command_name == "DefineParty":
-        pid = uuidv7()
+        pid = (body.get("id") or "").strip() or uuidv7()
         now = utc_now()
         abbr = (body.get("abbreviation") or body.get("Abbreviation") or "").strip()
         name = (body.get("name") or "").strip()

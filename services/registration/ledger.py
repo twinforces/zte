@@ -209,6 +209,7 @@ class Ledger:
         )
         self.ballot_issue_key = None
         self.fabric = None
+        self._tx_fabric: list[dict] | None = None
         self.revoked = RevokedCache(ttl=ttl_seconds(), loader=self._revoked_ids)
         now = utc_now()
         for seat_id, label in BOOTSTRAP_SEATS:
@@ -311,13 +312,33 @@ class Ledger:
         if actor and "actor_key_id" not in body:
             body["actor_key_id"] = actor
         ink = {**body, "fact_type": fact_type}
-        if self.fabric is not None:
+        if self._tx_fabric is not None:
+            self._tx_fabric.append(ink)
+        elif self.fabric is not None:
             self.fabric.append(ink)
         self.con.execute(
             "INSERT INTO facts (id, fact_type, body_json, ts) VALUES (?, ?, ?, ?)",
             [fid, fact_type, json.dumps(body), utc_now()],
         )
         return fid
+
+    def begin_tx(self) -> None:
+        if self._tx_fabric is not None:
+            raise RuntimeError("nested ledger tx")
+        self.con.execute("BEGIN")
+        self._tx_fabric = []
+
+    def commit_tx(self) -> None:
+        queued = self._tx_fabric
+        self._tx_fabric = None
+        if queued and self.fabric is not None:
+            for ink in queued:
+                self.fabric.append(ink)
+        self.con.execute("COMMIT")
+
+    def rollback_tx(self) -> None:
+        self._tx_fabric = None
+        self.con.execute("ROLLBACK")
 
     def idempotent(self, key: str | None) -> str | None:
         if not key:

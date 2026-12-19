@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## SubmitElectionDefinition graph write (active)
+
+**What:** One clerk command takes the forest that would have been successive POSTs, preflights it, then appends every fact or none.
+
+**Why:** The UI cannot sequence call 1, call 2, call 3. People close the laptop after Submit. Partial graphs on a ledger are worse than bad rows in a mutable store.
+
+**How:** `POST /commands/SubmitElectionDefinition`; `election_graph.py`; Create desk queues then Submit; `pytest tests/harness/test_election_graph.py`.
+
+**Hash:** pending
+
 ## Lane 2026 page stills (active)
 
 **What:** Screenshot the nested Lane gallery pages and hang them on implementation.html.

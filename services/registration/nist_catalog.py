@@ -396,7 +396,7 @@ def apply(ledger: Ledger, command_name: str, body: dict, actor: str) -> tuple[st
         )
         return tx, {"record_id": rid}
     kind = KIND_FOR_COMMAND[command_name]
-    oid = uuidv7()
+    oid = (body.get("id") or "").strip() or uuidv7()
     now = utc_now()
     payload = dict(body)
     payload["actor_key_id"] = actor

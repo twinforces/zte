@@ -406,6 +406,7 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
         "DefineOption",
         "DefineParty",
         "DefineReportingUnit",
+        "SubmitElectionDefinition",
         "RecordElectionEvent",
         "IssueBallotSheet",
         "LoadCanaryEnvelope",
@@ -919,6 +920,159 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                 json!({"id":cid,"bind_sha256":bind,"coupon_sha256":csha,"claimed_at":utc_now()}),
             );
             let out = json!({"accepted":true,"ledger_tx_id":cid,"claim_id":cid,"bind_sha256":bind});
+            if !idem.is_empty() {
+                l.idem.insert(idem, out.clone());
+            }
+            write_json(stream, 200, &out, &[]);
+        }
+        "SubmitElectionDefinition" => {
+            if seat != "gov" {
+                err(stream, 403, "gov_required", "election definition needs the government seat");
+                return;
+            }
+            let raw = match b.get("items").and_then(|x| x.as_array()) {
+                Some(v) if !v.is_empty() => v.clone(),
+                _ => {
+                    err(stream, 400, "missing_field", "body.items required");
+                    return;
+                }
+            };
+            let saved_c = l.contests.clone();
+            let saved_p = l.parties.clone();
+            let saved_n = l.nist.clone();
+            let saved_f = l.facts.clone();
+            let mut extras: Vec<Value> = Vec::new();
+            let mut known_c: std::collections::HashSet<String> = l
+                .contests
+                .iter()
+                .filter(|(_, v)| v.get("valid") == Some(&json!(true)))
+                .map(|(k, _)| k.clone())
+                .collect();
+            let restore = |l: &mut Ledger| {
+                l.contests = saved_c.clone();
+                l.parties = saved_p.clone();
+                l.nist = saved_n.clone();
+                l.facts = saved_f.clone();
+            };
+            let mut leaves: Vec<(String, Value)> = Vec::new();
+            for it in &raw {
+                let cmd = s(it.get("command"));
+                let mut leaf = it.get("body").cloned().unwrap_or_else(|| json!({}));
+                if cmd == "DefineContest" {
+                    let cid = {
+                        let existing = s(leaf.get("id"));
+                        if existing.is_empty() { uuidv7() } else { existing }
+                    };
+                    if let Some(obj) = leaf.as_object_mut() {
+                        obj.insert("id".into(), json!(cid));
+                    }
+                    let opts = leaf.get("options").cloned().unwrap_or_else(|| json!([]));
+                    if let Some(obj) = leaf.as_object_mut() {
+                        obj.remove("options");
+                        obj.remove("style_precincts");
+                    }
+                    leaves.push((cmd, leaf));
+                    if let Some(arr) = opts.as_array() {
+                        for o in arr {
+                            let mut ob = o.clone();
+                            if let Some(obj) = ob.as_object_mut() {
+                                obj.insert("contest_id".into(), json!(cid));
+                            }
+                            leaves.push(("DefineOption".into(), ob));
+                        }
+                    }
+                    continue;
+                }
+                leaves.push((cmd, leaf));
+            }
+            let mut failed = false;
+            for (cmd, leaf) in leaves {
+                if failed {
+                    break;
+                }
+                match cmd.as_str() {
+                    "DefineContest" => {
+                        let kind = s(leaf.get("kind"));
+                        if !contest_kind_ok(&kind) {
+                            restore(&mut l);
+                            err(stream, 400, "bad_kind", "kind must be a NIST contest class ZTE serves");
+                            failed = true;
+                            continue;
+                        }
+                        if kind == "candidate_office" && s(leaf.get("name")).is_empty() {
+                            restore(&mut l);
+                            err(stream, 400, "missing_field", "body.name required");
+                            failed = true;
+                            continue;
+                        }
+                        let cid = {
+                            let existing = s(leaf.get("id"));
+                            if existing.is_empty() { uuidv7() } else { existing }
+                        };
+                        l.contests.insert(
+                            cid.clone(),
+                            json!({"id":cid,"name":s(leaf.get("name")),"kind":kind,"valid":true,"options":[]}),
+                        );
+                        known_c.insert(cid.clone());
+                        extras.push(json!({"command":"DefineContest","contest_id":cid}));
+                    }
+                    "DefineParty" => {
+                        let name = s(leaf.get("name"));
+                        let mut abbr = s(leaf.get("abbreviation"));
+                        if abbr.is_empty() {
+                            abbr = s(leaf.get("Abbreviation"));
+                        }
+                        if name.is_empty() || abbr.is_empty() {
+                            restore(&mut l);
+                            err(stream, 400, "missing_field", "body.name and abbreviation required");
+                            failed = true;
+                            continue;
+                        }
+                        let pid = uuidv7();
+                        l.parties.insert(
+                            pid.clone(),
+                            json!({"id":pid,"abbreviation":abbr,"name":name,"valid":true}),
+                        );
+                        extras.push(json!({"command":"DefineParty","party_id":pid}));
+                    }
+                    "DefineOption" => {
+                        let cid = s(leaf.get("contest_id"));
+                        if !known_c.contains(&cid) {
+                            restore(&mut l);
+                            err(stream, 400, "no_contest", "contest_id is not an accepted contest");
+                            failed = true;
+                            continue;
+                        }
+                        extras.push(json!({"command":"DefineOption","contest_id":cid}));
+                    }
+                    "AssignStyleContest" => {
+                        let cid = s(leaf.get("contest_id"));
+                        if !known_c.contains(&cid) {
+                            restore(&mut l);
+                            err(stream, 400, "no_contest", "contest_id is not an accepted contest");
+                            failed = true;
+                            continue;
+                        }
+                        extras.push(json!({"command":"AssignStyleContest","contest_id":cid}));
+                    }
+                    "DefineReportingUnit" => {
+                        extras.push(json!({"command":"DefineReportingUnit"}));
+                    }
+                    _ => {
+                        restore(&mut l);
+                        err(stream, 400, "unknown_graph_command", "not a definition leaf");
+                        failed = true;
+                    }
+                }
+            }
+            if failed {
+                return;
+            }
+            let tx = uuidv7();
+            let out = json!({
+                "accepted":true,"status":"accepted","ledger_tx_id":tx,
+                "item_count":extras.len(),"items":extras
+            });
             if !idem.is_empty() {
                 l.idem.insert(idem, out.clone());
             }

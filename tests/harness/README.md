@@ -3,7 +3,8 @@
 **Why:** Models, ViewModels, CQRS contract tests, end-to-end, and Jepsen-style LedgerDriver tests should share one language. Playwright bindings are allowed. This harness is not bound to the triple-counter language rule.
 
 - `test_registration_http.py` — CQRS happy path.
-- `test_registration_http_native.py` — Go / Rust voter-list HTTP (3-of-5, freeze, ACK).
+- `test_election_graph.py` — `SubmitElectionDefinition` preflights a forest and appends all facts or none.
+- `test_registration_http_native.py` — Go / Rust voter-list HTTP (3-of-5, freeze, ACK). Graph Submit is all-or-none.
 - `test_capture_http_native.py` — Go / Rust scanning HTTP (PNG hopper, door logs).
 - `test_registration_attacks.py` — toxic-office DETECTED / patched rows (hard-delete, skip 3-of-5, freeze, ACK leak, last-name cohort).
 - `test_personal_status_vm.py` — ACK ViewModel refuses PII.

@@ -80,7 +80,7 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 	seat := s.ledger.seatFor(actor)
 	needsSeat := map[string]bool{
 		"RegisterVoter": true, "SoftDeleteVoter": true, "EndorsePending": true, "PublishRollCutoff": true,
-		"EnrollHardwareKey": true, "RevokeHardwareKey": true, "CompensateCommand": true, "DefineContest": true, "DefineOption": true, "DefineParty": true, "DefineReportingUnit": true, "RecordElectionEvent": true, "IssueBallotSheet": true,
+		"EnrollHardwareKey": true, "RevokeHardwareKey": true, "CompensateCommand": true, "DefineContest": true, "DefineOption": true, "DefineParty": true, "DefineReportingUnit": true, "SubmitElectionDefinition": true, "RecordElectionEvent": true, "IssueBallotSheet": true,
 		"LoadCanaryEnvelope": true, "NoteImageCommitment": true,
 	}
 	if needsSeat[name] && seat == "" {
@@ -360,6 +360,8 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		s.loadCanary(w, env.Body, idem)
 	case "RecordCanaryClaim":
 		s.claimCanary(w, env.Body, idem)
+	case "SubmitElectionDefinition":
+		s.submitElection(w, env.Body, seat, actor, idem)
 	case "NoteImageCommitment":
 		printed := str(env.Body["printed_code"])
 		if printed == "" {

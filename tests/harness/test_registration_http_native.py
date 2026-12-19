@@ -377,3 +377,66 @@ def test_reporting_unit_and_event_log(reg: str) -> None:
     lines = hist.json()["body"]["lines"]
     assert any(l.get("who") == "gov" for l in lines)
     assert any("Event" in (l.get("what") or "") or l.get("what", "").endswith("RecordElectionEvent") for l in lines)
+
+
+def test_submit_election_definition_all_or_none(reg: str) -> None:
+    denied = _cmd(reg, "SubmitElectionDefinition", "party-a", {"items": []})
+    assert denied.status_code == 403
+    bad = _cmd(
+        reg,
+        "SubmitElectionDefinition",
+        "gov",
+        {
+            "items": [
+                {
+                    "command": "DefineContest",
+                    "body": {"name": "Mayor", "kind": "candidate_office"},
+                },
+                {
+                    "command": "DefineOption",
+                    "body": {
+                        "contest_id": "missing",
+                        "name": "Dan",
+                        "sequence": ["🦊", "💀"],
+                    },
+                },
+            ]
+        },
+    )
+    assert bad.status_code == 400
+    assert bad.json()["code"] == "no_contest"
+    listed = httpx.get(
+        f"{reg}/queries/ListContests",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    )
+    names = [c["name"] for c in listed.json()["body"]["contests"]]
+    assert "Mayor" not in names
+    ok = _cmd(
+        reg,
+        "SubmitElectionDefinition",
+        "gov",
+        {
+            "items": [
+                {
+                    "command": "DefineContest",
+                    "body": {
+                        "name": "US Senate",
+                        "kind": "candidate_office",
+                        "options": [
+                            {"name": "Ada", "sequence": ["🦊", "💀"]},
+                        ],
+                    },
+                }
+            ]
+        },
+    )
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["status"] == "accepted"
+    listed = httpx.get(
+        f"{reg}/queries/ListContests",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    )
+    names = [c["name"] for c in listed.json()["body"]["contests"]]
+    assert "US Senate" in names

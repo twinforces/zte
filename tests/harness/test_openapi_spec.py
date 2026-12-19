@@ -30,6 +30,7 @@ IMPLEMENTED_COMMANDS = {
     "DefinePollingLocation",
     "DefineHeader",
     "DefineCoalition",
+    "SubmitElectionDefinition",
     "RecordPartyRegistration",
     "SoftDeleteNistObject",
     "RecordElectionEvent",

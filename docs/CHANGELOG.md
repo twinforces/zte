@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — SubmitElectionDefinition graph write
+
+**What:** `SubmitElectionDefinition` accepts parties, contests (nested options and precincts), options, and reporting units in one POST. Preflight includes intra-payload pointers. DuckDB transaction; Fabric ink waits for commit. Create desk queues form fields and Submits once.
+
+**Why:** Successive leaf POSTs leave a half-written catalog when the third call fails or the clerk closes the laptop. A ledger cannot quietly unwrite.
+
+**How:** `services/registration/election_graph.py`; `POST /commands/SubmitElectionDefinition`; `tests/harness/test_election_graph.py`.
+
+**Hash:** pending
+
 ## 2026-12-19 — Lane 2026 page stills
 
 **What:** Capture the nested Lane gallery (hub, November precincts and catalog, May places, May catalog, Eugene nest). Stills on implementation.html.
