@@ -8,7 +8,7 @@
 
 **How:** `generatedModels.js` + `clerkModels.js`; `npm test` kvc gap tests.
 
-**Hash:** pending
+**Hash:** `3b70a7d62e7aef90b6766fc631454f80d8c54b8e`
 
 ## Commands are transactions; clerk KVC port (active)
 

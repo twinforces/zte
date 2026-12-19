@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `scripts/gen_web_models.py` writes `GENERATED_MODELS`; `mergeModels`; UIType getters; Create desk imports `clerkModels.js`.
 
-**Hash:** pending
+**Hash:** `3b70a7d62e7aef90b6766fc631454f80d8c54b8e`
 
 ## 2026-12-19 — Commands are transactions; clerk KVC port
 
