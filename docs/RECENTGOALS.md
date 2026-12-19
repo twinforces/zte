@@ -8,7 +8,7 @@
 
 **How:** `docs/demo/lane/`; `group_contests`; `groupContests.js`; Design `page` + `party_id`.
 
-**Hash:** pending
+**Hash:** `466b3d36f04b9e42817f1760db271181cec78cb0`
 
 ## Lane County 2026 full catalog tests (active)
 

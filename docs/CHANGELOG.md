@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `lane_gallery.py`; `groupContests.js`; `pytest tests/harness/test_lane_gallery.py`; `npm test` groupContests.
 
-**Hash:** pending
+**Hash:** `466b3d36f04b9e42817f1760db271181cec78cb0`
 
 ## 2026-12-19 — Lane County 2026 primary and general catalog tests
 
