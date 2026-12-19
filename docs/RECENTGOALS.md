@@ -8,7 +8,7 @@
 
 **How:** `DefineParty` / `ListParties`; NIST lat/long + `colocator`; `EnrollHardwareKey` email; `/official/create`, `/official/register`, `/official/clerks`.
 
-**Hash:** pending
+**Hash:** `853af5efb8259c69377c00ab5b8f8574ddf4e34c`
 
 ## Absentee reconciliation, in-person overrides mail (active)
 

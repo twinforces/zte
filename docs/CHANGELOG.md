@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Python/Go/Rust registration; `/official/create`, `/official/register`, `/official/clerks`; `pytest tests/harness/test_party_catalog.py tests/harness/test_openapi_spec.py tests/harness/test_registration_http_native.py`.
 
-**Hash:** pending
+**Hash:** `853af5efb8259c69377c00ab5b8f8574ddf4e34c`
 
 ## 2026-12-18 — Absentee reconciliation, in-person overrides mail
 
