@@ -8,7 +8,7 @@
 
 **How:** registration command middleware; `clients/web/src/kvc/`; `scripts/gen_web_models.py`; `pytest tests/harness/test_command_tx.py`; `npm test`.
 
-**Hash:** pending
+**Hash:** `34575c83e412f87cd195bd57acdf32abc668f217`
 
 ## SubmitElectionDefinition graph write (active)
 

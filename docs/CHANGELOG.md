@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ledger.begin_tx` depth; FastAPI command middleware; `clients/web/src/kvc/`; `scripts/gen_web_models.py`.
 
-**Hash:** pending
+**Hash:** `34575c83e412f87cd195bd57acdf32abc668f217`
 
 ## 2026-12-19 — SubmitElectionDefinition graph write
 
