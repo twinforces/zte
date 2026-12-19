@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `docs/demo/shots/26-lane-hub.png` … `32-lane-pe26-eugene.png`; Chrome headless against `python3 -m http.server` in `docs/demo`.
 
-**Hash:** pending
+**Hash:** `c04bbb33fea863ac449c116562757a351ff1ff21`
 
 ## 2026-12-19 — Lane ballots nested by place and party
 

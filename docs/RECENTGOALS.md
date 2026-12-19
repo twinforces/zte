@@ -8,7 +8,7 @@
 
 **How:** Headless Chrome 1440×2200 (catalogs 2800); `shots/26-lane-hub.png` … `32-lane-pe26-eugene.png`.
 
-**Hash:** pending
+**Hash:** `c04bbb33fea863ac449c116562757a351ff1ff21`
 
 ## Lane ballots nested by place and party (active)
 
