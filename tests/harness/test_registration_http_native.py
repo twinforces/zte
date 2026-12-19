@@ -366,3 +366,14 @@ def test_reporting_unit_and_event_log(reg: str) -> None:
     assert log.status_code == 200
     types = [e.get("Type") for e in log.json()["body"]["events"]]
     assert "StartElection" in types
+    eid = ev.json()["id"]
+    hist = httpx.get(
+        f"{reg}/queries/RecordHistory",
+        params={"id": eid},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    )
+    assert hist.status_code == 200, hist.text
+    lines = hist.json()["body"]["lines"]
+    assert any(l.get("who") == "gov" for l in lines)
+    assert any("Event" in (l.get("what") or "") or l.get("what", "").endswith("RecordElectionEvent") for l in lines)

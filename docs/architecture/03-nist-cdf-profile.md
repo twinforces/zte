@@ -38,7 +38,7 @@ Use `BallotDefinition.BallotDefinition` for grid, registration marks, contest ge
 
 ### Election Event Logging ([SP 1500-101](https://doi.org/10.6028/NIST.SP.1500-101)) — election-meaningful events
 
-Use `EventLogging.Event` (and device envelope) for official console actions, driver-visible election events, and ledger-adjacent audit events. Command `RecordElectionEvent`; query `ElectionEventLog`. GELF/Graylog remains for ops logs. Do not dump stack traces into EEL.
+Use `EventLogging.Event` (and device envelope) for official console actions, driver-visible election events, and ledger-adjacent audit events. Command `RecordElectionEvent`; query `ElectionEventLog`. GELF/Graylog remains for ops logs. Do not dump stack traces into EEL. Inspect any record’s ink with official query `RecordHistory` (who / what / when / why). That join is not Fabric key versioning.
 
 VRI participation and ballot-request outcomes are live enrolled facts (`RecordVoterParticipation`, `RecordBallotRequestResponse`), not 3-of-5. Query `VoterParticipation` and `VoterRecordResults`.
 

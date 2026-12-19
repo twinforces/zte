@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — NIST gallery and record history
+
+**What:** Gallery hub `docs/demo/nist/` with a page per NIST type. Official query `RecordHistory` lists who / what / when / why for any record id. Commands stamp `actor_key_id` and UTC `at` on facts.
+
+**Why:** Clerks should see types by purpose, not one screenshot dump. Fabric world-state is a cache of unique facts; history is the join, not an overwrite. Oregon’s live list is not this interchange.
+
+**How:** `GET /queries/RecordHistory?id=`; clerk Record history panel; Python/Go/Rust; capture/counting/audit stamp the command card on stored records; `pytest tests/harness/test_nist_catalog.py tests/harness/test_openapi_spec.py tests/harness/test_registration_http_native.py`.
+
+**Hash:** pending
+
 ## 2026-12-18 — Recapture create desk with NIST catalog
 
 **What:** Recapture `/official/create` with party catalog, reporting units, and Lane races. Update gallery captions.

@@ -9,6 +9,7 @@ is the cache. There is no hard_delete on purpose — that method would be a bug.
 from __future__ import annotations
 
 import json
+from contextvars import ContextVar
 from datetime import datetime, timezone
 
 import duckdb
@@ -17,6 +18,7 @@ from revoked_cache import RevokedCache, ttl_seconds
 from uuidv7 import uuidv7
 
 UTC = timezone.utc
+_ACTOR: ContextVar[str | None] = ContextVar("zte_ledger_actor", default=None)
 
 # Slice-1 seats. Labels are jurisdiction data; tests need a stable five.
 BOOTSTRAP_SEATS = (
@@ -265,11 +267,49 @@ class Ledger:
             return 0
         return rebuild_from_facts(self, facts)
 
+    def stamp_actor(self, actor: str | None) -> None:
+        """Request-scoped writer. Every fact gets who when the command has a card."""
+        _ACTOR.set(actor)
+
+    def record_history(self, record_id: str) -> list[dict]:
+        """Facts that are this id, or mention it. Fabric does not overwrite one key."""
+        needle = f'"{record_id}"'
+        rows = self.con.execute(
+            """
+            SELECT id, fact_type, body_json, ts
+            FROM facts
+            WHERE id = ? OR instr(body_json, ?) > 0
+            ORDER BY ts, id
+            """,
+            [record_id, needle],
+        ).fetchall()
+        lines = []
+        for fid, ftype, raw, ts in rows:
+            body = json.loads(raw)
+            why = body.get("reason") or body.get("Description") or body.get("why")
+            lines.append(
+                {
+                    "@type": "ZTE.HistoryLine",
+                    "fact_id": fid,
+                    "who": body.get("actor_key_id") or body.get("key_id"),
+                    "what": body.get("@type") or ftype,
+                    "when": body.get("at") or ts,
+                    "why": why,
+                    "body": body,
+                }
+            )
+        return lines
+
     def append_fact(self, fact_type: str, body: dict) -> str:
         fid = body.get("id") or uuidv7()
         body = {**body, "id": fid}
         if "@type" not in body:
             body["@type"] = fact_type
+        if "at" not in body:
+            body["at"] = utc_now()
+        actor = body.get("actor_key_id") or _ACTOR.get()
+        if actor and "actor_key_id" not in body:
+            body["actor_key_id"] = actor
         ink = {**body, "fact_type": fact_type}
         if self.fabric is not None:
             self.fabric.append(ink)

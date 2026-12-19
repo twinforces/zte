@@ -60,6 +60,7 @@ IMPLEMENTED_QUERIES = {
     "ListHardwareKeys",
     "Compensation",
     "OfficialVoterRecord",
+    "RecordHistory",
     "PrecinctMirror",
     "PublicAggregates",
     "LastNameFrequencies",

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ZTE · Election event logging</title>
+    <link rel="stylesheet" href="../demo.css" />
+  </head>
+  <body>
+    <main>
+      <p class="kicker">NIST · election event logging</p>
+      <h1>Election event logging</h1>
+      <p class="lede">
+        Special Publication 1500-101. Purpose: an official, time-ordered log of
+        election-meaningful events (polls open, a sheet voided, a key revoked).
+        That is not Graylog. Stack traces stay in ops logs. UserId on an event
+        may be a hardware card, not a password table.
+        <a href="https://doi.org/10.6028/NIST.SP.1500-101">DOI</a>
+        ·
+        <a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1500-101.pdf">PDF</a>
+      </p>
+      <nav>
+        <a href="index.html">NIST types</a>
+        <a href="vri.html">Voter records</a>
+        <a href="../index.html">Gallery</a>
+        <a href="../swagger.html">API</a>
+      </nav>
+
+      <section>
+        <h2>What officials query</h2>
+        <p class="lede">
+          Command RecordElectionEvent. Query ElectionEventLog. Every ledger fact
+          also carries who (enrolled card), what (command type), when (UTC), and
+          why when a removal or compensation names a reason. Inspect any record
+          with RecordHistory.
+        </p>
+        <p class="lede">
+          Fabric’s block file is the append-only journal of those facts. World
+          state is a cache. History of a voter is the facts that mention that
+          id, not a silent overwrite of one key.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,5 +1,6 @@
 import { labChrome, labSuffix } from "./labChrome.js";
 import { SEATS } from "./officialApi.js";
+import RecordHistory from "./RecordHistory.jsx";
 
 const DESKS = [
   { id: "hub", href: "/official", label: "Desks" },
@@ -56,6 +57,7 @@ export default function OfficialShell({ desk, title, actor, setActor, log, child
       </header>
       {labChrome() && log ? <p className="text-sm text-emerald-400">{log}</p> : null}
       {children}
+      <RecordHistory actor={actor} />
       {labChrome() ? (
         <p className="text-xs text-slate-500">
           There is no hard-delete control. That would be a bug.{" "}

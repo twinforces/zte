@@ -381,15 +381,18 @@ def apply(ledger: Ledger, command_name: str, body: dict, actor: str) -> tuple[st
         ledger.con.execute(
             "UPDATE nist_objects SET valid = FALSE WHERE id = ?", [rid]
         )
+        attr = {
+            "@type": "ZTE.SoftDeleteAttribution",
+            "record_id": rid,
+            "kind": "nist_object",
+            "valid": False,
+            "at": utc_now(),
+        }
+        if body.get("reason"):
+            attr["reason"] = body["reason"]
         tx = ledger.append_fact(
             "ZTE.SoftDeleteAttribution",
-            {
-                "@type": "ZTE.SoftDeleteAttribution",
-                "record_id": rid,
-                "kind": "nist_object",
-                "valid": False,
-                "at": utc_now(),
-            },
+            attr,
         )
         return tx, {"record_id": rid}
     kind = KIND_FOR_COMMAND[command_name]

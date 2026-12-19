@@ -146,6 +146,8 @@ def create_app(
                 400,
             )
         body = payload.get("body") or {}
+        meta = payload.get("meta") if isinstance(payload.get("meta"), dict) else {}
+        actor = meta.get("actor_key_id")
         if name == "SubmitObserverReport":
             precinct = (body.get("precinct_id") or "").strip()
             party = (body.get("party_id") or "").strip()
@@ -163,6 +165,8 @@ def create_app(
                 category=(body.get("category") or "").strip() or None,
                 submitted_at=body.get("submitted_at") or utc_now(),
             )
+            if actor:
+                rec["actor_key_id"] = actor
             app.state.reports.append(rec)
             index = public_index(app.state.reports, as_of=rec["submitted_at"])
             board.publish(index)

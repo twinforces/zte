@@ -266,6 +266,7 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		}
 		cid := uuidv7()
 		s.ledger.contests[cid] = map[string]any{"id": cid, "name": str(env.Body["name"]), "kind": kind, "valid": true}
+		s.ledger.note("ZTE.DefineContest", actor, map[string]any{"id": cid, "contest_id": cid, "name": str(env.Body["name"]), "kind": kind})
 		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "ledger_tx_id": cid, "contest_id": cid})
 	case "DefineParty":
 		if seat != "gov" {
@@ -321,6 +322,7 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		rid := uuidv7()
 		doc := map[string]any{"id": rid, "kind": "reporting_unit", "valid": true, "@type": "ElectionResults.ReportingUnit", "Type": unitType, "Name": unitName}
 		s.ledger.nist[rid] = doc
+		s.ledger.note("ZTE.DefineReportingUnit", actor, doc)
 		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "ledger_tx_id": rid, "id": rid, "kind": "reporting_unit"})
 	case "RecordElectionEvent":
 		evType := str(env.Body["Type"])
@@ -337,6 +339,7 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 			doc["Description"] = d
 		}
 		s.ledger.nist[eid] = doc
+		s.ledger.note("ZTE.RecordElectionEvent", actor, doc)
 		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "ledger_tx_id": eid, "id": eid, "event_id": eid, "kind": "election_event"})
 	case "IssueBallotSheet":
 		if seat != "gov" {
@@ -489,6 +492,19 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 		writeJSON(w, http.StatusOK, map[string]any{
 			"as_of": asOf,
 			"body":  map[string]any{"@type": "ZTE.CompensationList", "compensations": s.ledger.compensations},
+		})
+	case "RecordHistory":
+		if s.ledger.seatFor(actor) == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		if id == "" {
+			errJSON(w, http.StatusBadRequest, "missing_id", "id query is the record id")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{
+			"as_of": asOf,
+			"body":  map[string]any{"@type": "ZTE.RecordHistory", "id": id, "lines": s.ledger.history(id)},
 		})
 	case "OfficialVoterRecord":
 		if s.ledger.seatFor(actor) == "" {

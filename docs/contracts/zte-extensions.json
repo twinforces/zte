@@ -885,6 +885,33 @@
         "HavaIdRequired": { "type": "boolean" }
       }
     },
+    "ZTE.HistoryLine": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["@type", "fact_id", "what", "when"],
+      "properties": {
+        "@type": { "const": "ZTE.HistoryLine" },
+        "fact_id": { "type": "string" },
+        "who": { "type": ["string", "null"] },
+        "what": { "type": "string" },
+        "when": { "$ref": "#/definitions/ZTE.UtcInstant" },
+        "why": { "type": ["string", "null"] },
+        "body": { "type": "object" }
+      }
+    },
+    "ZTE.RecordHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "id", "lines"],
+      "properties": {
+        "@type": { "const": "ZTE.RecordHistory" },
+        "id": { "type": "string" },
+        "lines": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ZTE.HistoryLine" }
+        }
+      }
+    },
     "ZTE.PendingProposal": {
       "type": "object",
       "additionalProperties": false,

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ZTE demo — NIST interchange types</title>
+    <link rel="stylesheet" href="../demo.css" />
+  </head>
+  <body>
+    <main>
+      <p class="kicker">Zero-trust elections · NIST</p>
+      <h1>Five interchange types. Paper is still the record.</h1>
+      <p class="lede">
+        The National Institute of Standards and Technology already modeled US
+        voter records, results, ballot geometry, counted sheets, and official
+        events. ZTE uses those JSON shapes so clerks are not learning a private
+        dialect. XML is not on the wire.
+        Spec list:
+        <a href="https://github.com/twinforces/zte/blob/main/docs/sources/REFERENCES.md">REFERENCES</a>.
+        What we refuse:
+        <a href="https://github.com/twinforces/zte/blob/main/docs/architecture/NIST_NO.md">NIST_NO</a>.
+      </p>
+      <nav>
+        <a href="../index.html">Gallery</a>
+        <a href="vri.html">Voter records</a>
+        <a href="err.html">Election results</a>
+        <a href="ballot-definition.html">Ballot definition</a>
+        <a href="cvr.html">Cast vote records</a>
+        <a href="eel.html">Event log</a>
+        <a href="../implementation.html">Implementation</a>
+        <a href="../swagger.html">API</a>
+      </nav>
+
+      <div class="cards">
+        <a class="card" href="vri.html">
+          <h2>Voter records interchange</h2>
+          <p>
+            Who is on the roll: name, numbered address, ids, party, status.
+            Special Publication 1500-102. Clerk Register desk.
+          </p>
+        </a>
+        <a class="card" href="err.html">
+          <h2>Election results</h2>
+          <p>
+            Contests, parties, geography, and public counts. Special Publication
+            1500-100 revision 2. Clerk Create desk and the public board.
+          </p>
+        </a>
+        <a class="card" href="ballot-definition.html">
+          <h2>Ballot definition</h2>
+          <p>
+            Letter geometry, ovals, write-in boxes. Special Publication 1500-20.
+            Clerk Design desk and the printed sheet.
+          </p>
+        </a>
+        <a class="card" href="cvr.html">
+          <h2>Cast vote records</h2>
+          <p>
+            Occupancy after the cameras, from independent counters. Special
+            Publication 1500-103. Scanners must not emit this.
+          </p>
+        </a>
+        <a class="card" href="eel.html">
+          <h2>Election event logging</h2>
+          <p>
+            Official “what happened” on the ledger. Special Publication 1500-101.
+            Ops logs stay in Graylog.
+          </p>
+        </a>
+      </div>
+
+      <section>
+        <h2>Purpose of this gallery</h2>
+        <p class="lede">
+          Each type has a job. Mixing them is how a scanner becomes a counter
+          and a roll becomes an election result. The stills below live on the
+          type pages. This is not a live election.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

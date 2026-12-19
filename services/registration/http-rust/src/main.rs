@@ -63,6 +63,7 @@ struct Ledger {
     committed_u: HashMap<String, bool>,
     challenges: HashMap<String, bool>,
     compensations: Vec<Value>,
+    facts: Vec<Value>,
 }
 
 fn bind_sha(coupon: &str, printed: &str) -> String {
@@ -176,7 +177,59 @@ fn new_ledger() -> Ledger {
         committed_u: HashMap::new(),
         challenges: HashMap::new(),
         compensations: Vec::new(),
+        facts: Vec::new(),
     }
+}
+
+fn note(l: &mut Ledger, fact_type: &str, actor: &str, mut body: Value) {
+    if s(body.get("id")).is_empty() {
+        body["id"] = json!(uuidv7());
+    }
+    if s(body.get("@type")).is_empty() {
+        body["@type"] = json!(fact_type);
+    }
+    if s(body.get("at")).is_empty() {
+        body["at"] = json!(utc_now());
+    }
+    if !actor.is_empty() && s(body.get("actor_key_id")).is_empty() {
+        body["actor_key_id"] = json!(actor);
+    }
+    body["fact_type"] = json!(fact_type);
+    l.facts.push(body);
+}
+
+fn history_lines(l: &Ledger, id: &str) -> Vec<Value> {
+    let needle = format!("\"{}\"", id);
+    l.facts
+        .iter()
+        .filter_map(|f| {
+            let raw = f.to_string();
+            if s(f.get("id")) != id && !raw.contains(&needle) {
+                return None;
+            }
+            let mut why = s(f.get("reason"));
+            if why.is_empty() {
+                why = s(f.get("Description"));
+            }
+            let mut what = s(f.get("@type"));
+            if what.is_empty() {
+                what = s(f.get("fact_type"));
+            }
+            let mut who = s(f.get("actor_key_id"));
+            if who.is_empty() {
+                who = s(f.get("key_id"));
+            }
+            Some(json!({
+                "@type": "ZTE.HistoryLine",
+                "fact_id": s(f.get("id")),
+                "who": who,
+                "what": what,
+                "when": s(f.get("at")),
+                "why": why,
+                "body": f,
+            }))
+        })
+        .collect()
 }
 
 fn in_scope(k: &HwKey, precinct: &str) -> bool {
@@ -451,7 +504,7 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                     err(stream, 409, "duplicate_seat", "this seat already signed");
                     return;
                 }
-                p.sigs.insert(seat, actor);
+                p.sigs.insert(seat, actor.clone());
                 let n = p.sigs.len();
                 if n < M {
                     let out = json!({"accepted":true,"ledger_tx_id":pid,"proposal_id":pid,"status":"pending","signatures":n,"m":M});
@@ -482,12 +535,24 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                     },
                 );
                 out["voter_id"] = json!(vid);
+                note(
+                    &mut l,
+                    "ZTE.RegisterVoter",
+                    &actor,
+                    json!({"id":vid,"voter_id":vid,"given_name":s(body.get("given_name")),"family_name":s(body.get("family_name")),"precinct_id":s(body.get("precinct_id"))}),
+                );
             } else if cmd == "SoftDeleteVoter" {
                 let rid = s(body.get("record_id"));
                 if let Some(v) = l.voters.get_mut(&rid) {
                     v.valid = false;
                 }
                 out["record_id"] = json!(rid);
+                note(
+                    &mut l,
+                    "ZTE.SoftDeleteAttribution",
+                    &actor,
+                    json!({"record_id":rid,"valid":false,"reason":s(body.get("reason"))}),
+                );
             }
             if !idem.is_empty() {
                 l.idem.insert(idem, out.clone());
@@ -681,10 +746,9 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                 return;
             }
             let rid = uuidv7();
-            l.nist.insert(
-                rid.clone(),
-                json!({"id":rid,"kind":"reporting_unit","valid":true,"@type":"ElectionResults.ReportingUnit","Type":unit_type,"Name":unit_name}),
-            );
+            let doc = json!({"id":rid,"kind":"reporting_unit","valid":true,"@type":"ElectionResults.ReportingUnit","Type":unit_type,"Name":unit_name});
+            l.nist.insert(rid.clone(), doc.clone());
+            note(&mut l, "ZTE.DefineReportingUnit", &actor, doc);
             write_json(
                 stream,
                 200,
@@ -707,7 +771,8 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
             if !desc.is_empty() {
                 doc["Description"] = json!(desc);
             }
-            l.nist.insert(eid.clone(), doc);
+            l.nist.insert(eid.clone(), doc.clone());
+            note(&mut l, "ZTE.RecordElectionEvent", &actor, doc);
             write_json(
                 stream,
                 200,
@@ -1174,6 +1239,25 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 stream,
                 200,
                 &json!({"as_of":as_of,"body":{"@type":"ZTE.ListReportingUnits","items":items}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "RecordHistory" => {
+            let actor = actor.clone().unwrap_or_default();
+            if seat_of(&l, &actor).is_empty() {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            let id = q.get("id").cloned().unwrap_or_default();
+            if id.is_empty() {
+                err(stream, 400, "missing_id", "id query is the record id");
+                return;
+            }
+            let lines = history_lines(&l, &id);
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.RecordHistory","id":id,"lines":lines}}),
                 &[("Cache-Control", "no-store")],
             );
         }

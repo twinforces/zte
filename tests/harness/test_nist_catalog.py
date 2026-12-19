@@ -98,6 +98,27 @@ def test_election_event_log_and_participation(client: TestClient) -> None:
         headers={"X-ZTE-Actor-Key-Id": "gov"},
     ).json()["body"]
     assert recs["@type"] == "VRI.VoterRecordResults"
+    hist = client.get(
+        "/queries/RecordHistory",
+        params={"id": vid},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    ).json()["body"]
+    assert hist["@type"] == "ZTE.RecordHistory"
+    assert any(line.get("what") == "ZTE.RegisterVoter" for line in hist["lines"])
+    assert any(line.get("who") for line in hist["lines"])
+    gone = cmd(
+        client,
+        "SoftDeleteNistObject",
+        "gov",
+        {"record_id": ev.json()["id"], "reason": "test close"},
+    )
+    assert gone.status_code == 200
+    ev_hist = client.get(
+        "/queries/RecordHistory",
+        params={"id": ev.json()["id"]},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    ).json()["body"]["lines"]
+    assert any(line.get("why") == "test close" for line in ev_hist)
     assert any(r["id"] == vid for r in recs["VoterRecord"])
 
 

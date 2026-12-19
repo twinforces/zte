@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## NIST gallery and record history (active)
+
+**What:** Organize the Pages gallery by NIST type. Inspect any record’s ledger trail (who, what, why). Stamp writers on append.
+
+**Why:** Types have jobs. Mixing them is how a scanner becomes a counter. Fabric does not version one voter key.
+
+**How:** `docs/demo/nist/`; `RecordHistory`; actor stamp on `append_fact` and sibling APIs.
+
+**Hash:** pending
+
 ## Recapture create desk with NIST catalog (active)
 
 **What:** Gallery still of `/official/create` showing this election’s parties, reporting units, and extra contest kinds on the Lane sample.

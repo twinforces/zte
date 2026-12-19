@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"sort"
 	"strings"
 	"sync"
@@ -81,6 +82,7 @@ func newLedger() *ledger {
 		voters:    map[string]*voter{},
 		frozen:    map[string]*voter{},
 		idem:       map[string]map[string]any{},
+		facts:         []map[string]any{},
 		compensations: []map[string]any{},
 		contests:      map[string]map[string]any{},
 		parties:       map[string]map[string]any{},
@@ -154,6 +156,60 @@ func (l *ledger) liveCount(seat string) int {
 		}
 	}
 	return n
+}
+
+func (l *ledger) note(factType, actor string, body map[string]any) {
+	cp := map[string]any{}
+	for k, v := range body {
+		cp[k] = v
+	}
+	if str(cp["id"]) == "" {
+		cp["id"] = uuidv7()
+	}
+	if str(cp["@type"]) == "" {
+		cp["@type"] = factType
+	}
+	if str(cp["at"]) == "" {
+		cp["at"] = utcNow()
+	}
+	if actor != "" && str(cp["actor_key_id"]) == "" {
+		cp["actor_key_id"] = actor
+	}
+	cp["fact_type"] = factType
+	l.facts = append(l.facts, cp)
+}
+
+func (l *ledger) history(id string) []map[string]any {
+	needle := `"` + id + `"`
+	lines := []map[string]any{}
+	for _, f := range l.facts {
+		raw, _ := json.Marshal(f)
+		if str(f["id"]) != id && !strings.Contains(string(raw), needle) {
+			continue
+		}
+		why := str(f["reason"])
+		if why == "" {
+			why = str(f["Description"])
+		}
+		what := str(f["@type"])
+		if what == "" {
+			what = str(f["fact_type"])
+		}
+		who := str(f["actor_key_id"])
+		if who == "" {
+			who = str(f["key_id"])
+		}
+		lines = append(lines, map[string]any{
+			"@type":   "ZTE.HistoryLine",
+			"fact_id": str(f["id"]),
+			"who":     who,
+			"what":    what,
+			"when":    str(f["at"]),
+			"why":     why,
+			"body":    f,
+		})
+	}
+	return lines
 }
 
 func (l *ledger) propose(command string, body map[string]any, seat, actor, idem string, shrink bool) map[string]any {
@@ -230,6 +286,14 @@ func (l *ledger) apply(p *proposal) (map[string]any, string) {
 			Extra: body,
 		}
 		l.voters[vid] = v
+		actor := ""
+		for _, a := range p.Sigs {
+			actor = a
+		}
+		l.note("ZTE.RegisterVoter", actor, map[string]any{
+			"id": vid, "voter_id": vid, "given_name": v.Given, "family_name": v.Family,
+			"precinct_id": v.Precinct,
+		})
 		return map[string]any{"voter_id": vid}, ""
 	}
 	if p.Command == "SoftDeleteVoter" {
@@ -239,6 +303,13 @@ func (l *ledger) apply(p *proposal) (map[string]any, string) {
 			return nil, "apply_failed"
 		}
 		v.Valid = false
+		actor := ""
+		for _, a := range p.Sigs {
+			actor = a
+		}
+		l.note("ZTE.SoftDeleteAttribution", actor, map[string]any{
+			"record_id": rid, "valid": false, "reason": str(body["reason"]),
+		})
 		return map[string]any{"record_id": rid}, ""
 	}
 	return nil, "apply_failed"

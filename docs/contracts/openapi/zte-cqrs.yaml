@@ -24,7 +24,8 @@ info:
     are per precinct ballot style; catalog contests hold defaults. Parties are
     this election's catalog, not a builtin Democrat/Republican table.
     RecordElectionEvent / RecordVoterParticipation / RecordBallotRequestResponse
-    are live enrolled facts. Refusals: docs/architecture/NIST_NO.md.
+    are live enrolled facts. RecordHistory is the official who/what/when/why
+    join over facts that mention a record id. Refusals: docs/architecture/NIST_NO.md.
   contact:
     name: twinforces/zte
 servers:
@@ -258,6 +259,7 @@ paths:
               - ListHardwareKeys
               - Compensation
               - OfficialVoterRecord
+              - RecordHistory
               - PrecinctMirror
               - PublicAggregates
               - LastNameFrequencies

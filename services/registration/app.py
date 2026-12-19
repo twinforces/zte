@@ -384,6 +384,7 @@ def create_app(
         if prior:
             return _ok_cmd(prior)
         actor = meta.get("actor_key_id")
+        ledger.stamp_actor(actor)
         seat = ledger.seat_for_key(actor)
         if name in (
             "RegisterVoter",
@@ -948,6 +949,19 @@ def create_app(
                 "body": {
                     "@type": "ZTE.HardwareKeyList",
                     "keys": ledger.list_keys(),
+                },
+            }
+        if name == "RecordHistory":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            if not id:
+                return _err("missing_id", "id query is the record id", 400)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.RecordHistory",
+                    "id": id,
+                    "lines": ledger.record_history(id),
                 },
             }
         if name == "OfficialVoterRecord":

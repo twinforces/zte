@@ -385,6 +385,8 @@ def create_app(
                 400,
             )
         body = payload.get("body") or {}
+        meta = payload.get("meta") if isinstance(payload.get("meta"), dict) else {}
+        actor = meta.get("actor_key_id")
         if name == "ShuffleLabHopper":
             seed = (body.get("seed") or "").strip()
             if not seed:
@@ -450,6 +452,8 @@ def create_app(
                     return _err("hopper_empty", "lab hopper is empty", 409)
             if "total" in cap or "cvr" in cap or "contest" in str(cap).lower():
                 return _err("scanner_totals_forbidden", "images only", 400)
+            if actor:
+                cap["actor_key_id"] = actor
             app.state.captures.append(cap)
             return {"accepted": True, "status": "accepted", "body": cap}
         if name == "RecordImageCapture":
@@ -472,6 +476,8 @@ def create_app(
                 "pair_id": body.get("pair_id") or "manual",
                 "scanner_role": body.get("scanner_role") or "a",
             }
+            if actor:
+                cap["actor_key_id"] = actor
             app.state.captures.append(cap)
             return {"accepted": True, "status": "accepted", "body": cap}
         if name == "CommitImagePair":

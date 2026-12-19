@@ -181,6 +181,8 @@ def create_app(
                 400,
             )
         body = payload.get("body") or {}
+        meta = payload.get("meta") if isinstance(payload.get("meta"), dict) else {}
+        actor = meta.get("actor_key_id")
         if name == "RecordCounterReport":
             counter_id = (body.get("counter_id") or "").strip()
             set_id = (body.get("image_set_id") or "").strip()
@@ -202,6 +204,8 @@ def create_app(
                 "interpretation_log_sha256": body.get("interpretation_log_sha256"),
                 "completed_at": body.get("completed_at") or utc_now(),
             }
+            if actor:
+                row["actor_key_id"] = actor
             if wires is not None:
                 row["wires"] = wires
             if wires is None and not _has_hashes(row):
@@ -266,6 +270,8 @@ def create_app(
                 "reason": reason,
                 "recorded_at": utc_now(),
             }
+            if actor:
+                rec["actor_key_id"] = actor
             if body.get("contest_id"):
                 rec["contest_id"] = body.get("contest_id")
             if body.get("image_set_id"):
