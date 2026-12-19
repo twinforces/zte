@@ -8,7 +8,7 @@
 
 **How:** `docs/demo/nist/`; `RecordHistory`; actor stamp on `append_fact` and sibling APIs.
 
-**Hash:** pending
+**Hash:** `e6d04673ff72723093aa76802327164ac3374144`
 
 ## Recapture create desk with NIST catalog (active)
 

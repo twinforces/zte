@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `GET /queries/RecordHistory?id=`; clerk Record history panel; Python/Go/Rust; capture/counting/audit stamp the command card on stored records; `pytest tests/harness/test_nist_catalog.py tests/harness/test_openapi_spec.py tests/harness/test_registration_http_native.py`.
 
-**Hash:** pending
+**Hash:** `e6d04673ff72723093aa76802327164ac3374144`
 
 ## 2026-12-18 — Recapture create desk with NIST catalog
 
