@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Recapture create desk with NIST catalog
+
+**What:** Recapture `/official/create` with party catalog, reporting units, and Lane races. Update gallery captions.
+
+**Why:** The still was the old contest list. The new geography and kinds need to be visible on Pages.
+
+**How:** Live seed plus `11-official-create.png`; `docs/demo/index.html` and `implementation.html`.
+
+**Hash:** pending
+
 ## 2026-12-18 — NIST catalog objects ZTE serves
 
 **What:** Government catalog for reporting units, offices, administration, polling locations, headers, coalitions, party-registration counts; extra contest kinds; live EEL, voter participation, and ballot-request responses; PrecinctClose ERR BallotCounts. Conscious refusals documented.

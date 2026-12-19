@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Recapture create desk with NIST catalog (active)
+
+**What:** Gallery still of `/official/create` showing this election’s parties, reporting units, and extra contest kinds on the Lane sample.
+
+**Why:** Brian and clerks should see the catalog glass, not an empty form.
+
+**How:** Seed live API; tall still `docs/demo/shots/11-official-create.png`; captions on index and implementation.
+
+**Hash:** pending
+
 ## NIST catalog objects ZTE serves (active)
 
 **What:** Serve the NIST classes that can be facts: reporting units, offices, administration, polling locations, headers, coalitions, extra contest kinds, EEL, voter participation, ballot-request responses, VRI record-results, ERR BallotCounts on precinct close. Refusals in NIST_NO.md.
