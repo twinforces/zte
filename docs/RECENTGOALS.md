@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## NIST catalog objects ZTE serves (active)
+
+**What:** Serve the NIST classes that can be facts: reporting units, offices, administration, polling locations, headers, coalitions, extra contest kinds, EEL, voter participation, ballot-request responses, VRI record-results, ERR BallotCounts on precinct close. Refusals in NIST_NO.md.
+
+**Why:** If NIST defined it and it does not break paper, occupancy, or soft-delete, clerks need it. Completeness is not every XML class.
+
+**How:** `nist_objects` table; government Define* plus live RecordElectionEvent / RecordVoterParticipation / RecordBallotRequestResponse; CreateDesk kinds and reporting units; Go/Rust kinds plus DefineReportingUnit and RecordElectionEvent; `pytest tests/harness/test_nist_catalog.py tests/harness/test_openapi_spec.py tests/harness/test_precinct_close.py tests/harness/test_registration_http_native.py`.
+
+**Hash:** pending
+
 ## Party catalog, lat/long, clerk card email (active)
 
 **What:** Clerk UI and commands for this election's party catalog, register lat/long plus geocode status, and hardware card → seat/role/email.

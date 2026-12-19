@@ -326,3 +326,43 @@ def test_define_party_and_enroll_email(reg: str) -> None:
         {"key_id": "civic-bill", "seat_id": "gov", "email": "bill@example.test"},
     )
     assert steal.status_code == 403
+
+
+def test_reporting_unit_and_event_log(reg: str) -> None:
+    denied = _cmd(
+        reg,
+        "DefineReportingUnit",
+        "party-a",
+        {"Type": "precinct", "name": "101"},
+    )
+    assert denied.status_code == 403
+    ok = _cmd(
+        reg,
+        "DefineReportingUnit",
+        "gov",
+        {"Type": "precinct", "name": "101"},
+    )
+    assert ok.status_code == 200, ok.text
+    listed = httpx.get(
+        f"{reg}/queries/ListReportingUnits",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    )
+    assert listed.status_code == 200
+    names = [u.get("Name") for u in listed.json()["body"]["items"]]
+    assert "101" in names
+    ev = _cmd(
+        reg,
+        "RecordElectionEvent",
+        "gov",
+        {"Type": "StartElection", "Description": "polls open"},
+    )
+    assert ev.status_code == 200, ev.text
+    log = httpx.get(
+        f"{reg}/queries/ElectionEventLog",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    )
+    assert log.status_code == 200
+    types = [e.get("Type") for e in log.json()["body"]["events"]]
+    assert "StartElection" in types

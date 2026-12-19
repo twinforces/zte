@@ -17,12 +17,14 @@ info:
     Preview stacks every paginated letter face. Layout packs races to save paper.
     PublishBallotDefinition snapshots the style (template barcode, not a souvenir U).
     GET /export/ballot-definition.yaml is the YAML forest of that snapshot.
-    DefineContest / DefineOption / DefineParty / SoftDeleteContest /
-    SoftDeleteOption / SoftDeleteParty / AssignStyleContest /
+    DefineContest / DefineOption / DefineParty / DefineReportingUnit /
+    SoftDeleteContest / SoftDeleteOption / SoftDeleteParty / AssignStyleContest /
     SoftDeleteStyleContest / PublishBallotDefinition are government clerk
     commands (gov seat only), not 3-of-5. Layout hints and contest membership
     are per precinct ballot style; catalog contests hold defaults. Parties are
     this election's catalog, not a builtin Democrat/Republican table.
+    RecordElectionEvent / RecordVoterParticipation / RecordBallotRequestResponse
+    are live enrolled facts. Refusals: docs/architecture/NIST_NO.md.
   contact:
     name: twinforces/zte
 servers:
@@ -163,6 +165,17 @@ paths:
               - DefineContest
               - DefineOption
               - DefineParty
+              - DefineReportingUnit
+              - DefineOffice
+              - DefineElectionAdministration
+              - DefinePollingLocation
+              - DefineHeader
+              - DefineCoalition
+              - RecordPartyRegistration
+              - SoftDeleteNistObject
+              - RecordElectionEvent
+              - RecordVoterParticipation
+              - RecordBallotRequestResponse
               - SoftDeleteContest
               - SoftDeleteOption
               - SoftDeleteParty
@@ -252,6 +265,16 @@ paths:
               - ListPendingProposals
               - ListContests
               - ListParties
+              - ListReportingUnits
+              - ListOffices
+              - ListElectionAdministrations
+              - ListPollingLocations
+              - ListHeaders
+              - ListCoalitions
+              - ListPartyRegistrations
+              - ElectionEventLog
+              - VoterParticipation
+              - VoterRecordResults
               - ListBallotStyles
               - NextCloneName
               - NextMeasureLine

@@ -872,7 +872,7 @@ def create_app(
                 stuffing_extra=len(app.state.duplicates),
                 unused=app.state.unused_stock,
             )
-            return {"body": close_json(people, sheets)}
+            return {"body": close_json(people, sheets, gp_unit_id=id or "precinct")}
         if name == "AbsenteeReconciliation":
             key = (id or "").strip()
             rows = list(app.state.reconciliations)

@@ -177,8 +177,15 @@ func precinctCloseJSON(s *captureStore) map[string]any {
 	stuff := len(s.duplicates)
 	sheetAccounted := countedN + spoiled + len(prov) + s.unused + mailOutstanding - stuff
 	sheetRem := supplied - sheetAccounted
+	gid := "precinct"
 	return map[string]any{
 		"@type": "ZTE.PrecinctClose",
+		"BallotCounts": []map[string]any{
+			{"@type": "ElectionResults.BallotCounts", "GpUnitId": gid, "Type": "total", "BallotsCast": countedN},
+			{"@type": "ElectionResults.BallotCounts", "GpUnitId": gid, "Type": "election-day", "BallotsCast": succ},
+			{"@type": "ElectionResults.BallotCounts", "GpUnitId": gid, "Type": "absentee-mail", "BallotsOutstanding": mailOutstanding},
+			{"@type": "ElectionResults.BallotCounts", "GpUnitId": gid, "Type": "provisional", "BallotsCast": provN},
+		},
 		"people": map[string]any{
 			"checked_in": peopleChecked, "successful_votes": succ,
 			"walkaway": walkN, "void_unreplaced": voidN, "provisional_held": provN,

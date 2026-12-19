@@ -174,6 +174,54 @@ def _project(ledger: Any, path: str) -> int:
     )
     con.execute(
         """
+        INSERT INTO nist_objects (id, kind, valid, created_at, body_json)
+        SELECT
+          e.id,
+          CASE e.fact_type
+            WHEN 'ZTE.DefineReportingUnit' THEN 'reporting_unit'
+            WHEN 'ZTE.DefineOffice' THEN 'office'
+            WHEN 'ZTE.DefineElectionAdministration' THEN 'election_administration'
+            WHEN 'ZTE.DefinePollingLocation' THEN 'polling_location'
+            WHEN 'ZTE.DefineHeader' THEN 'header'
+            WHEN 'ZTE.DefineCoalition' THEN 'coalition'
+            WHEN 'ZTE.RecordPartyRegistration' THEN 'party_registration'
+            WHEN 'ZTE.RecordElectionEvent' THEN 'election_event'
+            WHEN 'ZTE.RecordVoterParticipation' THEN 'voter_participation'
+            WHEN 'ZTE.RecordBallotRequestResponse' THEN 'request_response'
+          END,
+          TRUE,
+          ?,
+          e.body_json
+        FROM fabric_export e
+        WHERE e.fact_type IN (
+          'ZTE.DefineReportingUnit',
+          'ZTE.DefineOffice',
+          'ZTE.DefineElectionAdministration',
+          'ZTE.DefinePollingLocation',
+          'ZTE.DefineHeader',
+          'ZTE.DefineCoalition',
+          'ZTE.RecordPartyRegistration',
+          'ZTE.RecordElectionEvent',
+          'ZTE.RecordVoterParticipation',
+          'ZTE.RecordBallotRequestResponse'
+        )
+          AND NOT EXISTS (SELECT 1 FROM nist_objects n WHERE n.id = e.id)
+        """,
+        [ts],
+    )
+    con.execute(
+        """
+        UPDATE nist_objects SET valid = FALSE
+        WHERE id IN (
+          SELECT json_extract_string(e.body_json, '$.record_id')
+          FROM fabric_export e
+          WHERE e.fact_type = 'ZTE.SoftDeleteAttribution'
+            AND json_extract_string(e.body_json, '$.kind') = 'nist_object'
+        )
+        """
+    )
+    con.execute(
+        """
         INSERT INTO style_contests (
           id, precinct_id, contest_id, break_before, keep_together,
           group_label, divider_after, valid, created_at

@@ -82,8 +82,18 @@ from sheet_sign import (
 )
 from yaml_flow import dump_forest
 
-CONTEST_KINDS = frozenset({"candidate_office", "initiative", "proposition"})
-MEASURE_KINDS = frozenset({"initiative", "proposition"})
+from nist_catalog import (
+    CONTEST_KINDS,
+    GOV_CATALOG_COMMANDS,
+    LIST_QUERY,
+    LIVE_CATALOG_COMMANDS,
+    MEASURE_KINDS,
+    apply as apply_nist,
+    list_kind as list_nist_kind,
+    participation_for,
+    validate as validate_nist,
+    voter_record_results,
+)
 
 # Contract file is the public spec. FastAPI /docs and /redoc must not invent
 # a second dialect (no hard-delete, named commands only).
@@ -105,6 +115,7 @@ ELECTION_DEF_COMMANDS = frozenset(
         "SoftDeleteStyleContest",
         "PublishBallotDefinition",
         "IssueBallotSheet",
+        *GOV_CATALOG_COMMANDS,
     }
 )
 HARD_DELETE_NAMES = {
@@ -124,6 +135,7 @@ SCOPE_COMMANDS = frozenset(
         "PrintIssuedBatch",
         "LoadCanaryEnvelope",
         "RecordCanaryClaim",
+        "RecordVoterParticipation",
     }
 )
 
@@ -385,6 +397,17 @@ def create_app(
             "DefineContest",
             "DefineOption",
             "DefineParty",
+            "DefineReportingUnit",
+            "DefineOffice",
+            "DefineElectionAdministration",
+            "DefinePollingLocation",
+            "DefineHeader",
+            "DefineCoalition",
+            "RecordPartyRegistration",
+            "SoftDeleteNistObject",
+            "RecordElectionEvent",
+            "RecordVoterParticipation",
+            "RecordBallotRequestResponse",
             "SoftDeleteContest",
             "SoftDeleteOption",
             "SoftDeleteParty",
@@ -618,7 +641,17 @@ def create_app(
             )
 
         if name in ELECTION_DEF_COMMANDS:
-            return _gov_clerk(ledger, name, body, seat, idem)
+            return _gov_clerk(ledger, name, body, seat, actor, idem)
+
+        if name in LIVE_CATALOG_COMMANDS:
+            msg = validate_nist(name, body)
+            if msg:
+                code = "missing_field" if "required" in msg else "bad_request"
+                return _err(code, msg, 400)
+            tx, extra = apply_nist(ledger, name, body, actor)
+            if idem:
+                ledger.remember_idempotency(idem, tx)
+            return _ok_cmd(tx, {"status": "accepted", **extra})
 
         if name == "PrintIssuedSheet":
             if seat != GOV_SEAT:
@@ -1027,6 +1060,43 @@ def create_app(
                     "contests": _list_contests(ledger),
                 },
             }
+        if name in LIST_QUERY:
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            kind = LIST_QUERY[name]
+            key = "events" if kind == "election_event" else "items"
+            nist_type = (
+                "EventLogging.ElectionEventLog"
+                if kind == "election_event"
+                else f"ZTE.{name}"
+            )
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": nist_type,
+                    key: list_nist_kind(ledger, kind),
+                },
+            }
+        if name == "VoterParticipation":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            if not id:
+                return _err("missing_id", "id query is the voter_id", 400)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.VoterParticipationList",
+                    "voter_id": id,
+                    "items": participation_for(ledger, id),
+                },
+            }
+        if name == "VoterRecordResults":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            return {
+                "as_of": as_of,
+                "body": voter_record_results(ledger),
+            }
         if name == "ListParties":
             if not ledger.seat_for_key(x_zte_actor_key_id):
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
@@ -1310,7 +1380,12 @@ def _compensate(
 
 
 def _gov_clerk(
-    ledger: Ledger, command_name: str, body: dict, seat: str, idem: str | None
+    ledger: Ledger,
+    command_name: str,
+    body: dict,
+    seat: str,
+    actor: str,
+    idem: str | None,
 ) -> Any:
     """Election definition is a government clerk task, not 3-of-5.
 
@@ -1323,6 +1398,19 @@ def _gov_clerk(
             "election definition needs the government seat",
             403,
         )
+    if command_name in GOV_CATALOG_COMMANDS:
+        msg = validate_nist(command_name, body)
+        if msg:
+            code = (
+                "bad_kind"
+                if "Type must" in msg
+                else ("missing_field" if "required" in msg else "bad_request")
+            )
+            return _err(code, msg, 400)
+        tx, extra = apply_nist(ledger, command_name, body, actor)
+        if idem:
+            ledger.remember_idempotency(idem, tx)
+        return _ok_cmd(tx, {"status": "accepted", **extra})
     err = _validate_election_def(ledger, command_name, body)
     if err:
         return err
@@ -1340,7 +1428,7 @@ def _validate_election_def(ledger: Ledger, command_name: str, body: dict) -> Any
         if body.get("kind") not in CONTEST_KINDS:
             return _err(
                 "bad_kind",
-                "kind must be candidate_office, initiative, or proposition",
+                "kind must be a NIST contest class ZTE serves",
                 400,
             )
         if body.get("kind") not in MEASURE_KINDS and not (body.get("name") or "").strip():

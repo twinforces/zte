@@ -20,7 +20,7 @@ Use `VRI.VoterRecordsRequest` / `VRI.VoterRecordsResponse` (and related lookup t
 
 ### ERR v2 ([SP 1500-100r2](https://doi.org/10.6028/NIST.SP.1500-100r2)) — election definition and public aggregates
 
-Use `ElectionResults.ElectionReport` for pre-election definition (contests, candidates, ballot styles, geopolitics) and for **public aggregates**. Clerk admin: `DefineContest` / `DefineOption` / `DefineParty` (kinds `candidate_office`, `initiative`, `proposition`) as a **government clerk** task, not 3-of-5. Parties are this election's catalog. Closed primaries store NIST `PrimaryPartyIds` on the contest. `AssignStyleContest` maps those contests onto a precinct ballot style (local measures do not appear everywhere). That is **not** VRI and not `RegisterVoter`. Last-name and first-name frequencies are `ZTE.LastNameFrequencyReport` and `ZTE.FirstNameFrequencyReport` published beside ERR contest totals, not inside a forked ERR schema. Last name is a loose ethnicity proxy; first name is a loose sex proxy. Counts only.
+Use `ElectionResults.ElectionReport` for pre-election definition (contests, candidates, ballot styles, geopolitics) and for **public aggregates**. Clerk admin: `DefineContest` / `DefineOption` / `DefineParty` / `DefineReportingUnit` / `DefineOffice` / `DefineElectionAdministration` / `DefinePollingLocation` / `DefineHeader` / `DefineCoalition` / `RecordPartyRegistration` (kinds `candidate_office`, `initiative`, `proposition`, `retention`, `party`, `straight_party`, `party_preference`, `activation`) as a **government clerk** task, not 3-of-5. Parties are this election's catalog. Closed primaries store NIST `PrimaryPartyIds` on the contest. `AssignStyleContest` maps those contests onto a precinct ballot style (local measures do not appear everywhere). That is **not** VRI and not `RegisterVoter`. Night close publishes ERR `BallotCounts` (election-day / absentee-mail / provisional / total) from door facts, not from the scanner. Conscious refusals: [NIST_NO.md](NIST_NO.md). Last-name and first-name frequencies are `ZTE.LastNameFrequencyReport` and `ZTE.FirstNameFrequencyReport` published beside ERR contest totals, not inside a forked ERR schema. Last name is a loose ethnicity proxy; first name is a loose sex proxy. Counts only.
 
 **Forbidden on scanners:** `ElectionResults.ContestResult` or any counts.
 
@@ -38,7 +38,9 @@ Use `BallotDefinition.BallotDefinition` for grid, registration marks, contest ge
 
 ### Election Event Logging ([SP 1500-101](https://doi.org/10.6028/NIST.SP.1500-101)) — election-meaningful events
 
-Use `EventLogging.Event` (and device envelope) for official console actions, driver-visible election events, and ledger-adjacent audit events. GELF/Graylog remains for ops logs. Do not dump stack traces into EEL.
+Use `EventLogging.Event` (and device envelope) for official console actions, driver-visible election events, and ledger-adjacent audit events. Command `RecordElectionEvent`; query `ElectionEventLog`. GELF/Graylog remains for ops logs. Do not dump stack traces into EEL.
+
+VRI participation and ballot-request outcomes are live enrolled facts (`RecordVoterParticipation`, `RecordBallotRequestResponse`), not 3-of-5. Query `VoterParticipation` and `VoterRecordResults`.
 
 ## Profile enforcement (later)
 

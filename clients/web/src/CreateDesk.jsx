@@ -31,6 +31,9 @@ export default function CreateDesk({ actor, setActor, log, note }) {
   const [partyName, setPartyName] = useState("");
   const [primaryParty, setPrimaryParty] = useState("");
   const [ballotPrecinct, setBallotPrecinct] = useState("p1");
+  const [unitType, setUnitType] = useState("precinct");
+  const [unitName, setUnitName] = useState("");
+  const [units, setUnits] = useState([]);
 
   const refreshContests = useCallback(async () => {
     try {
@@ -50,10 +53,20 @@ export default function CreateDesk({ actor, setActor, log, note }) {
     }
   }, [actor, note]);
 
+  const refreshUnits = useCallback(async () => {
+    try {
+      const body = await getQuery("ListReportingUnits", {}, actor);
+      setUnits((body.items || []).filter((u) => u.valid !== false));
+    } catch (e) {
+      note(e.message);
+    }
+  }, [actor, note]);
+
   useEffect(() => {
     refreshContests();
     refreshParties();
-  }, [refreshContests, refreshParties]);
+    refreshUnits();
+  }, [refreshContests, refreshParties, refreshUnits]);
 
   async function onDefineContest(ev) {
     ev.preventDefault();
@@ -116,6 +129,21 @@ export default function CreateDesk({ actor, setActor, log, note }) {
       setPartyAbbr("");
       setPartyName("");
       await refreshParties();
+    } catch (e) {
+      note(e.message);
+    }
+  }
+
+  async function onDefineUnit(ev) {
+    ev.preventDefault();
+    try {
+      const r = await postCommand("DefineReportingUnit", actor, {
+        Type: unitType,
+        name: unitName.trim(),
+      });
+      note(`unit ${r.status} ${r.id}`);
+      setUnitName("");
+      await refreshUnits();
     } catch (e) {
       note(e.message);
     }
@@ -222,6 +250,48 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               Add party
             </button>
           </form>
+          <form onSubmit={onDefineUnit} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+            <h2 className="text-lg font-medium">Reporting units</h2>
+            <p className="text-sm text-slate-400">
+              NIST geography for this election. Precincts, districts, drop boxes. Not a GIS novel.
+            </p>
+            <ul className="text-sm text-slate-300">
+              {units.length === 0 && <li className="text-slate-500">No units yet</li>}
+              {units.map((u) => (
+                <li key={u.id}>
+                  {u.Type} · {u.Name?.Text?.[0]?.Value || u.Name || u.Number || u.id}
+                </li>
+              ))}
+            </ul>
+            <select
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              value={unitType}
+              onChange={(e) => setUnitType(e.target.value)}
+            >
+              <option value="precinct">precinct</option>
+              <option value="county">county</option>
+              <option value="city">city</option>
+              <option value="town">town</option>
+              <option value="ward">ward</option>
+              <option value="drop-box">drop-box</option>
+              <option value="polling-place">polling-place</option>
+              <option value="congressional">congressional</option>
+              <option value="state-house">state-house</option>
+              <option value="state-senate">state-senate</option>
+              <option value="school">school</option>
+              <option value="other">other</option>
+            </select>
+            <input
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              placeholder="unit name or number"
+              value={unitName}
+              onChange={(e) => setUnitName(e.target.value)}
+              required
+            />
+            <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
+              Add unit
+            </button>
+          </form>
           <form onSubmit={onDefineContest} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
             <h2 className="text-lg font-medium">Add contest</h2>
             <div className="flex gap-2">
@@ -260,6 +330,11 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               <option value="candidate_office">candidate office</option>
               <option value="initiative">initiative</option>
               <option value="proposition">proposition</option>
+              <option value="retention">retention</option>
+              <option value="party">party</option>
+              <option value="straight_party">straight party</option>
+              <option value="party_preference">party preference</option>
+              <option value="activation">activation</option>
             </select>
             <select
               className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"

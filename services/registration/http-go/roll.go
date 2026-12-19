@@ -52,6 +52,7 @@ type ledger struct {
 	compensations []map[string]any
 	contests   map[string]map[string]any
 	parties    map[string]map[string]any
+	nist       map[string]map[string]any
 	envelopes  map[string]*canaryEnv
 	slips      map[string]bool
 	claims     map[string]map[string]any
@@ -83,6 +84,7 @@ func newLedger() *ledger {
 		compensations: []map[string]any{},
 		contests:      map[string]map[string]any{},
 		parties:       map[string]map[string]any{},
+		nist:          map[string]map[string]any{},
 		envelopes:  map[string]*canaryEnv{},
 		slips:      map[string]bool{},
 		claims:     map[string]map[string]any{},

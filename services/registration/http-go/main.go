@@ -80,7 +80,7 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 	seat := s.ledger.seatFor(actor)
 	needsSeat := map[string]bool{
 		"RegisterVoter": true, "SoftDeleteVoter": true, "EndorsePending": true, "PublishRollCutoff": true,
-		"EnrollHardwareKey": true, "RevokeHardwareKey": true, "CompensateCommand": true, "DefineContest": true, "DefineOption": true, "DefineParty": true, "IssueBallotSheet": true,
+		"EnrollHardwareKey": true, "RevokeHardwareKey": true, "CompensateCommand": true, "DefineContest": true, "DefineOption": true, "DefineParty": true, "DefineReportingUnit": true, "RecordElectionEvent": true, "IssueBallotSheet": true,
 		"LoadCanaryEnvelope": true, "NoteImageCommitment": true,
 	}
 	if needsSeat[name] && seat == "" {
@@ -256,8 +256,8 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 			return
 		}
 		kind := str(env.Body["kind"])
-		if kind != "candidate_office" && kind != "initiative" && kind != "proposition" {
-			errJSON(w, http.StatusBadRequest, "bad_kind", "kind must be candidate_office, initiative, or proposition")
+		if !contestKindOK(kind) {
+			errJSON(w, http.StatusBadRequest, "bad_kind", "kind must be a NIST contest class ZTE serves")
 			return
 		}
 		if kind == "candidate_office" && str(env.Body["name"]) == "" {
@@ -294,6 +294,50 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		pid := uuidv7()
 		s.ledger.parties[pid] = map[string]any{"id": pid, "abbreviation": abbr, "name": name, "valid": true}
 		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "ledger_tx_id": pid, "party_id": pid, "abbreviation": abbr, "name": name})
+	case "DefineReportingUnit":
+		if seat != "gov" {
+			errJSON(w, http.StatusForbidden, "gov_required", "election definition needs the government seat")
+			return
+		}
+		unitType := str(env.Body["Type"])
+		if unitType == "" {
+			unitType = str(env.Body["type"])
+		}
+		if !reportingUnitTypeOK(unitType) {
+			errJSON(w, http.StatusBadRequest, "bad_kind", "Type must be an ElectionResults.ReportingUnitType")
+			return
+		}
+		unitName := str(env.Body["name"])
+		if unitName == "" {
+			unitName = str(env.Body["Name"])
+		}
+		if unitName == "" {
+			unitName = str(env.Body["Number"])
+		}
+		if unitName == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "body.name or Number required")
+			return
+		}
+		rid := uuidv7()
+		doc := map[string]any{"id": rid, "kind": "reporting_unit", "valid": true, "@type": "ElectionResults.ReportingUnit", "Type": unitType, "Name": unitName}
+		s.ledger.nist[rid] = doc
+		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "ledger_tx_id": rid, "id": rid, "kind": "reporting_unit"})
+	case "RecordElectionEvent":
+		evType := str(env.Body["Type"])
+		if evType == "" {
+			evType = str(env.Body["type"])
+		}
+		if evType == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "body.Type required")
+			return
+		}
+		eid := uuidv7()
+		doc := map[string]any{"id": eid, "kind": "election_event", "valid": true, "@type": "EventLogging.Event", "Id": eid, "Type": evType, "Disposition": "success"}
+		if d := str(env.Body["Description"]); d != "" {
+			doc["Description"] = d
+		}
+		s.ledger.nist[eid] = doc
+		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "ledger_tx_id": eid, "id": eid, "event_id": eid, "kind": "election_event"})
 	case "IssueBallotSheet":
 		if seat != "gov" {
 			errJSON(w, http.StatusForbidden, "gov_required", "election definition needs the government seat")
@@ -517,6 +561,30 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 			prows = append(prows, p)
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{"@type": "ZTE.PartyList", "parties": prows}})
+	case "ListReportingUnits":
+		if s.ledger.seatFor(actor) == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		items := []map[string]any{}
+		for _, n := range s.ledger.nist {
+			if str(n["kind"]) == "reporting_unit" {
+				items = append(items, n)
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{"@type": "ZTE.ListReportingUnits", "items": items}})
+	case "ElectionEventLog":
+		if s.ledger.seatFor(actor) == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		events := []map[string]any{}
+		for _, n := range s.ledger.nist {
+			if str(n["kind"]) == "election_event" {
+				events = append(events, n)
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{"@type": "EventLogging.ElectionEventLog", "events": events}})
 	case "NextPrintedCode":
 		if s.ledger.seatFor(actor) == "" {
 			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
@@ -596,6 +664,25 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 	default:
 		errJSON(w, http.StatusNotFound, "unknown_query", "no handler for "+name)
 	}
+}
+
+func contestKindOK(kind string) bool {
+	switch kind {
+	case "candidate_office", "initiative", "proposition", "retention", "party", "straight_party", "party_preference", "activation":
+		return true
+	}
+	return false
+}
+
+func reportingUnitTypeOK(t string) bool {
+	switch t {
+	case "ballot-batch", "ballot-style-area", "borough", "city", "city-council", "combined-precinct",
+		"congressional", "country", "county", "county-council", "drop-box", "judicial", "municipality",
+		"other", "polling-place", "precinct", "school", "special", "split-precinct", "state", "state-house",
+		"state-senate", "town", "township", "utility", "village", "vote-center", "ward", "water":
+		return true
+	}
+	return false
 }
 
 func main() {

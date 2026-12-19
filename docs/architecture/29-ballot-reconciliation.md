@@ -83,7 +83,7 @@ unique_persons_checked_in
 
 **Logged nonvotes** (attributed facts, not a second vote): walk-away after check-in; spoil / void / fleeing with **no counted replacement**; HAVA provisional still held; rejected provisional. A spoil-then-replacement is still **one** successful vote; the voided sheet lives in the inventory identity, not as a second person.
 
-A stuffed extra sheet (`ZTE.DuplicateSheetEvent`) is a sheet remainder, not another person. Software does not auto-void the *race*. Government labels the *sheet*. Queries: `GET /queries/PrecinctClose`, `GET /queries/AbsenteeReconciliation`. Government commands `RecordCheckIn`, `RecordBallotIssued`, `RecordWalkaway`, `RecordSheetVoid` (reason spoil / void / fleeing / absentee_superseded), `RecordProvisionalHeld`, `RecordMailReceived`, `RecordMailCounted`, `ReconcileAbsentee`. Software does not auto-void the race. `PeopleClose` / `SheetClose` in `services/capture/close.py`.
+A stuffed extra sheet (`ZTE.DuplicateSheetEvent`) is a sheet remainder, not another person. Software does not auto-void the *race*. Government labels the *sheet*. Queries: `GET /queries/PrecinctClose` (ZTE people/sheets plus ERR `BallotCounts` by CountItemType), `GET /queries/AbsenteeReconciliation`. Government commands `RecordCheckIn`, `RecordBallotIssued`, `RecordWalkaway`, `RecordSheetVoid` (reason spoil / void / fleeing / absentee_superseded), `RecordProvisionalHeld`, `RecordMailReceived`, `RecordMailCounted`, `ReconcileAbsentee`. Software does not auto-void the race. `PeopleClose` / `SheetClose` in `services/capture/close.py`.
 
 ## Absentee reconciliation (in-person overrides mail)
 

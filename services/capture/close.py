@@ -164,9 +164,45 @@ def precinct_close(
     return people, sheets
 
 
-def close_json(people: PeopleClose, sheets: SheetClose) -> dict:
+def ballot_counts(
+    people: PeopleClose, sheets: SheetClose, gp_unit_id: str = "precinct"
+) -> list[dict]:
+    """ERR canvass buckets from door facts. Not scanner contest totals."""
+    gid = gp_unit_id or "precinct"
+    return [
+        {
+            "@type": "ElectionResults.BallotCounts",
+            "GpUnitId": gid,
+            "Type": "total",
+            "BallotsCast": sheets.cast_counted,
+        },
+        {
+            "@type": "ElectionResults.BallotCounts",
+            "GpUnitId": gid,
+            "Type": "election-day",
+            "BallotsCast": people.successful_votes,
+        },
+        {
+            "@type": "ElectionResults.BallotCounts",
+            "GpUnitId": gid,
+            "Type": "absentee-mail",
+            "BallotsOutstanding": sheets.mail_outstanding,
+        },
+        {
+            "@type": "ElectionResults.BallotCounts",
+            "GpUnitId": gid,
+            "Type": "provisional",
+            "BallotsCast": people.provisional_held,
+        },
+    ]
+
+
+def close_json(
+    people: PeopleClose, sheets: SheetClose, gp_unit_id: str = "precinct"
+) -> dict:
     return {
         "@type": "ZTE.PrecinctClose",
+        "BallotCounts": ballot_counts(people, sheets, gp_unit_id),
         "people": {
             "checked_in": people.checked_in,
             "successful_votes": people.successful_votes,

@@ -67,6 +67,8 @@ def test_http_walkaway_and_void_unreplaced() -> None:
     assert voided.status_code == 200
     assert voided.json()["body"]["@type"] == "ZTE.SheetVoid"
     close = client.get("/queries/PrecinctClose").json()["body"]
+    types = {row["Type"] for row in close["BallotCounts"]}
+    assert types == {"total", "election-day", "absentee-mail", "provisional"}
     assert close["people"]["checked_in"] == 2
     assert close["people"]["walkaway"] == 1
     assert close["people"]["void_unreplaced"] == 1

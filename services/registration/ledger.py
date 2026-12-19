@@ -129,6 +129,13 @@ class Ledger:
               created_at VARCHAR NOT NULL,
               nist_json VARCHAR
             );
+            CREATE TABLE IF NOT EXISTS nist_objects (
+              id VARCHAR PRIMARY KEY,
+              kind VARCHAR NOT NULL,
+              valid BOOLEAN NOT NULL,
+              created_at VARCHAR NOT NULL,
+              body_json VARCHAR NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS contest_options (
               id VARCHAR PRIMARY KEY,
               contest_id VARCHAR NOT NULL,
@@ -233,13 +240,12 @@ class Ledger:
         )
         self.con.execute(
             """
-            CREATE TABLE IF NOT EXISTS parties (
+            CREATE TABLE IF NOT EXISTS nist_objects (
               id VARCHAR PRIMARY KEY,
-              abbreviation VARCHAR NOT NULL,
-              name VARCHAR NOT NULL,
+              kind VARCHAR NOT NULL,
               valid BOOLEAN NOT NULL,
               created_at VARCHAR NOT NULL,
-              nist_json VARCHAR
+              body_json VARCHAR NOT NULL
             )
             """
         )

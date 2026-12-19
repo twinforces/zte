@@ -56,6 +56,7 @@ struct Ledger {
     idem: HashMap<String, Value>,
     contests: HashMap<String, Value>,
     parties: HashMap<String, Value>,
+    nist: HashMap<String, Value>,
     envelopes: HashMap<String, CanaryEnv>,
     slips: HashMap<String, bool>,
     claims: HashMap<String, Value>,
@@ -168,6 +169,7 @@ fn new_ledger() -> Ledger {
         idem: HashMap::new(),
         contests: HashMap::new(),
         parties: HashMap::new(),
+        nist: HashMap::new(),
         envelopes: HashMap::new(),
         slips: HashMap::new(),
         claims: HashMap::new(),
@@ -350,6 +352,8 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
         "DefineContest",
         "DefineOption",
         "DefineParty",
+        "DefineReportingUnit",
+        "RecordElectionEvent",
         "IssueBallotSheet",
         "LoadCanaryEnvelope",
         "NoteImageCommitment",
@@ -595,8 +599,8 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                 return;
             }
             let kind = s(b.get("kind"));
-            if !["candidate_office", "initiative", "proposition"].contains(&kind.as_str()) {
-                err(stream, 400, "bad_kind", "kind must be candidate_office, initiative, or proposition");
+            if !contest_kind_ok(&kind) {
+                err(stream, 400, "bad_kind", "kind must be a NIST contest class ZTE serves");
                 return;
             }
             if kind == "candidate_office" && s(b.get("name")).is_empty() {
@@ -649,6 +653,65 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                 stream,
                 200,
                 &json!({"accepted":true,"status":"accepted","ledger_tx_id":pid,"party_id":pid,"abbreviation":abbr,"name":name}),
+                &[],
+            );
+        }
+        "DefineReportingUnit" => {
+            if seat != "gov" {
+                err(stream, 403, "gov_required", "election definition needs the government seat");
+                return;
+            }
+            let mut unit_type = s(b.get("Type"));
+            if unit_type.is_empty() {
+                unit_type = s(b.get("type"));
+            }
+            if !reporting_unit_type_ok(&unit_type) {
+                err(stream, 400, "bad_kind", "Type must be an ElectionResults.ReportingUnitType");
+                return;
+            }
+            let mut unit_name = s(b.get("name"));
+            if unit_name.is_empty() {
+                unit_name = s(b.get("Name"));
+            }
+            if unit_name.is_empty() {
+                unit_name = s(b.get("Number"));
+            }
+            if unit_name.is_empty() {
+                err(stream, 400, "missing_field", "body.name or Number required");
+                return;
+            }
+            let rid = uuidv7();
+            l.nist.insert(
+                rid.clone(),
+                json!({"id":rid,"kind":"reporting_unit","valid":true,"@type":"ElectionResults.ReportingUnit","Type":unit_type,"Name":unit_name}),
+            );
+            write_json(
+                stream,
+                200,
+                &json!({"accepted":true,"status":"accepted","ledger_tx_id":rid,"id":rid,"kind":"reporting_unit"}),
+                &[],
+            );
+        }
+        "RecordElectionEvent" => {
+            let mut ev_type = s(b.get("Type"));
+            if ev_type.is_empty() {
+                ev_type = s(b.get("type"));
+            }
+            if ev_type.is_empty() {
+                err(stream, 400, "missing_field", "body.Type required");
+                return;
+            }
+            let eid = uuidv7();
+            let desc = s(b.get("Description"));
+            let mut doc = json!({"id":eid,"kind":"election_event","valid":true,"@type":"EventLogging.Event","Id":eid,"Type":ev_type,"Disposition":"success"});
+            if !desc.is_empty() {
+                doc["Description"] = json!(desc);
+            }
+            l.nist.insert(eid.clone(), doc);
+            write_json(
+                stream,
+                200,
+                &json!({"accepted":true,"status":"accepted","ledger_tx_id":eid,"id":eid,"event_id":eid,"kind":"election_event"}),
                 &[],
             );
         }
@@ -1095,6 +1158,44 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 &[("Cache-Control", "no-store")],
             );
         }
+        "ListReportingUnits" => {
+            let actor = actor.clone().unwrap_or_default();
+            if seat_of(&l, &actor).is_empty() {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            let items: Vec<Value> = l
+                .nist
+                .values()
+                .filter(|n| s(n.get("kind")) == "reporting_unit")
+                .cloned()
+                .collect();
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.ListReportingUnits","items":items}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "ElectionEventLog" => {
+            let actor = actor.clone().unwrap_or_default();
+            if seat_of(&l, &actor).is_empty() {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            let events: Vec<Value> = l
+                .nist
+                .values()
+                .filter(|n| s(n.get("kind")) == "election_event")
+                .cloned()
+                .collect();
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"EventLogging.ElectionEventLog","events":events}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
         "NextPrintedCode" => {
             let actor = actor.clone().unwrap_or_default();
             if seat_of(&l, &actor).is_empty() {
@@ -1174,6 +1275,55 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
         }
         _ => err(stream, 404, "unknown_query", &format!("no handler for {name}")),
     }
+}
+
+fn contest_kind_ok(kind: &str) -> bool {
+    matches!(
+        kind,
+        "candidate_office"
+            | "initiative"
+            | "proposition"
+            | "retention"
+            | "party"
+            | "straight_party"
+            | "party_preference"
+            | "activation"
+    )
+}
+
+fn reporting_unit_type_ok(t: &str) -> bool {
+    matches!(
+        t,
+        "ballot-batch"
+            | "ballot-style-area"
+            | "borough"
+            | "city"
+            | "city-council"
+            | "combined-precinct"
+            | "congressional"
+            | "country"
+            | "county"
+            | "county-council"
+            | "drop-box"
+            | "judicial"
+            | "municipality"
+            | "other"
+            | "polling-place"
+            | "precinct"
+            | "school"
+            | "special"
+            | "split-precinct"
+            | "state"
+            | "state-house"
+            | "state-senate"
+            | "town"
+            | "township"
+            | "utility"
+            | "village"
+            | "vote-center"
+            | "ward"
+            | "water"
+    )
 }
 
 fn main() {

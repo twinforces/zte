@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — NIST catalog objects ZTE serves
+
+**What:** Government catalog for reporting units, offices, administration, polling locations, headers, coalitions, party-registration counts; extra contest kinds; live EEL, voter participation, and ballot-request responses; PrecinctClose ERR BallotCounts. Conscious refusals documented.
+
+**Why:** NIST already modeled geography, events, and canvass buckets. Skipping them left holes. XML, scanner CVR, OCR write-ins, and DRE stay out.
+
+**How:** `services/registration/nist_catalog.py`; `docs/architecture/NIST_NO.md`; Python/Go/Rust; CreateDesk; `pytest tests/harness/test_nist_catalog.py tests/harness/test_openapi_spec.py tests/harness/test_precinct_close.py tests/harness/test_registration_http_native.py`.
+
+**Hash:** pending
+
 ## 2026-12-18 — Party catalog, lat/long, clerk card email
 
 **What:** Government `DefineParty` catalog; Register stores NIST lat/long, `geocode_status`, and building `colocator`; enroll maps a hardware card to seat, role, and email.
