@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/registration/nist_catalog.py`; `docs/architecture/NIST_NO.md`; Python/Go/Rust; CreateDesk; `pytest tests/harness/test_nist_catalog.py tests/harness/test_openapi_spec.py tests/harness/test_precinct_close.py tests/harness/test_registration_http_native.py`.
 
-**Hash:** pending
+**Hash:** `a61276d25f00d7eb723ff2720b19cc7cb417c98a`
 
 ## 2026-12-18 — Party catalog, lat/long, clerk card email
 

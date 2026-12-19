@@ -8,7 +8,7 @@
 
 **How:** `nist_objects` table; government Define* plus live RecordElectionEvent / RecordVoterParticipation / RecordBallotRequestResponse; CreateDesk kinds and reporting units; Go/Rust kinds plus DefineReportingUnit and RecordElectionEvent; `pytest tests/harness/test_nist_catalog.py tests/harness/test_openapi_spec.py tests/harness/test_precinct_close.py tests/harness/test_registration_http_native.py`.
 
-**Hash:** pending
+**Hash:** `a61276d25f00d7eb723ff2720b19cc7cb417c98a`
 
 ## Party catalog, lat/long, clerk card email (active)
 
