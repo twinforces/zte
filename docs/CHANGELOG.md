@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Generation gap and Skyport form fields
+
+**What:** `generatedModels.js` is only names, enums, and wire types. Clerk labels, placeholders, subText, and info live in `clerkModels.js`. KvcField shows required star, info toggle, help, and human validation errors after blur.
+
+**Why:** Regenerating from OpenAPI must not wipe clerk copy. Codes like `required` are not Skyport fields.
+
+**How:** `scripts/gen_web_models.py` writes `GENERATED_MODELS`; `mergeModels`; UIType getters; Create desk imports `clerkModels.js`.
+
+**Hash:** pending
+
 ## 2026-12-19 — Commands are transactions; clerk KVC port
 
 **What:** Table stake: every Command is preflight-then-all-or-none. Nested Submit shares the outer POST tx. Create desk uses KVC fields, enum types, TTL `useQuery`, and DataTable. `generatedModels.js` from OpenAPI + NIST kinds.

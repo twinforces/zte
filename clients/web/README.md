@@ -15,7 +15,7 @@ cd clients/web && npm install && npm run dev
 
 `/official` is the clerk hub. `/official/register` is the VRI roll desk (name, address, ids, classifications, request; 3-of-5 add/remove/cutoff/lookup/mirror; correction is a new line plus removal, not `UpdateVoter`). `/official/create` queues ERR contests, parties, units, and options then `SubmitElectionDefinition` (one transactional POST). `/official/ballotdesign` is BallotFormat plus the 300 dpi face (`GET /preview/ballot.png`), symbols, publish, and issue. YAML forest downloads from `/export/ballot-definition.yaml`. `/docs` proxies to FastAPI Swagger built from `zte-cqrs.yaml`. Vite proxies `/preview` and `/export` to the registration service.
 
-Clerk glass uses `src/kvc/` (SkyControl port): KVC fields, UIType validation, TTL query cache, DataTable. `python3 scripts/gen_web_models.py` regenerates command/query names and field enums from the OpenAPI spec.
+Clerk glass uses `src/kvc/` (SkyControl port): KVC fields, UIType validation, TTL query cache, DataTable. `python3 scripts/gen_web_models.py` overwrites `generatedModels.js` (names and types only). Clerk labels and help stay in `clerkModels.js` (generation gap). KvcField shows Skyport-style help, info, and validation errors.
 
 `npm test` runs the ViewModel and kvc node tests. Python harness also covers the same vectors.
 

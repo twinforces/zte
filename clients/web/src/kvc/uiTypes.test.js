@@ -25,5 +25,20 @@ describe("uiTypes", () => {
     const t = new TypeString({ required: true });
     assert.equal(t.validate("  "), "required");
     assert.equal(t.validate("DEM"), null);
+    assert.equal(t.errorMessage("required"), "This field is required");
+  });
+
+  it("exposes Skyport help getters from the field", () => {
+    const t = new TypeString({
+      required: true,
+      placeholder: "DEM",
+      subText: "catalog id",
+      infoTitle: "Abbreviation",
+      infoContent: "Not a national party code.",
+    });
+    assert.equal(t.getPlaceholder(), "DEM");
+    assert.equal(t.getSubText(), "catalog id");
+    assert.equal(t.getInfoTitle(), "Abbreviation");
+    assert.match(t.getInfoContent(), /national party/);
   });
 });

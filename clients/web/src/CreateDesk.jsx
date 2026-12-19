@@ -7,8 +7,7 @@ import { groupContests } from "./groupContests.js";
 import { useQuery } from "./kvc/useQuery.js";
 import DataTable from "./kvc/DataTable.jsx";
 import KvcField from "./kvc/KvcField.jsx";
-import { MODELS } from "./kvc/generatedModels.js";
-import { TypeEnum } from "./kvc/uiTypes.js";
+import { MODELS } from "./kvc/clerkModels.js";
 
 export default function CreateDesk({ actor, setActor, log, note }) {
   const [contestName, setContestName] = useState("Mayor");
@@ -444,8 +443,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               model={{ kind: contestKind }}
               setModel={(next) => setContestKind(next.kind)}
               fieldName="kind"
-              type={TypeEnum.fromValues(MODELS.DefineContest.fields.kind.values)}
-              label="kind"
+              field={MODELS.DefineContest.fields.kind}
             />
             <select
               className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"

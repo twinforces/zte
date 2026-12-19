@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Generation gap and Skyport form fields (active)
+
+**What:** Generation-gap client models (generated base, clerk subclass). KvcField matches Skyport: help text, info, human errors.
+
+**Why:** A regen must not eat clerk copy. Validation codes are not the form.
+
+**How:** `generatedModels.js` + `clerkModels.js`; `npm test` kvc gap tests.
+
+**Hash:** pending
+
 ## Commands are transactions; clerk KVC port (active)
 
 **What:** Every Command POST is one nested-safe ledger transaction. Clerk React ports KVC types, TTL query cache, and DataTable from SkyControl. Models regenerate from OpenAPI.

@@ -1,17 +1,64 @@
 /** Field types: HTML values are strings; a type formats, validates, and sorts. */
 
+const DEFAULT_ERRORS = {
+  required: "This field is required",
+  "too long": "This value is too long",
+  "not a number": "Enter a number",
+  "not an integer": "Enter a whole number",
+  "below minimum": "Below the minimum",
+  "above maximum": "Above the maximum",
+  "not in list": "Pick a value from the list",
+};
+
 export class UIType {
+  constructor(field = {}) {
+    this.label = field.label || null;
+    this.placeholder = field.placeholder || null;
+    this.subText = field.subText || null;
+    this.infoTitle = field.infoTitle || null;
+    this.infoContent = field.infoContent || null;
+    this.rightLabel = field.rightLabel || null;
+    this.errors = field.errors || {};
+  }
   fromInput(value) {
     return value;
   }
   toInput(value) {
     return value == null ? "" : String(value);
   }
+  blurFormat(value) {
+    return value;
+  }
+  focusFormat(value) {
+    return value;
+  }
   displayFormat(value) {
     return value == null ? "" : String(value);
   }
   validate(value) {
     return null;
+  }
+  errorMessage(code) {
+    if (!code) return null;
+    return this.errors[code] || DEFAULT_ERRORS[code] || code;
+  }
+  getPlaceholder() {
+    return this.placeholder || "";
+  }
+  getSubText() {
+    return this.subText || "";
+  }
+  getInfoTitle() {
+    return this.infoTitle || this.label || "Help";
+  }
+  getInfoContent() {
+    return this.infoContent || "";
+  }
+  getRightLabel() {
+    return this.rightLabel || "";
+  }
+  getLabel() {
+    return this.label || "";
   }
   compare(a, b) {
     const sa = this.displayFormat(a).toUpperCase();
@@ -26,10 +73,13 @@ export class UIType {
 }
 
 export class TypeString extends UIType {
-  constructor({ required = false, maxLength = null } = {}) {
-    super();
+  constructor({ required = false, maxLength = null, ...rest } = {}) {
+    super(rest);
     this.required = required;
     this.maxLength = maxLength;
+  }
+  blurFormat(value) {
+    return value == null ? "" : String(value).trim();
   }
   validate(value) {
     const s = value == null ? "" : String(value).trim();
@@ -40,8 +90,14 @@ export class TypeString extends UIType {
 }
 
 export class TypeNumber extends UIType {
-  constructor({ required = false, min = null, max = null, integer = true } = {}) {
-    super();
+  constructor({
+    required = false,
+    min = null,
+    max = null,
+    integer = true,
+    ...rest
+  } = {}) {
+    super(rest);
     this.required = required;
     this.min = min;
     this.max = max;
@@ -64,6 +120,15 @@ export class TypeNumber extends UIType {
     if (this.max != null && n > this.max) return "above maximum";
     return null;
   }
+  errorMessage(code) {
+    if (code === "below minimum" && this.min != null) {
+      return this.errors[code] || `Must be at least ${this.min}`;
+    }
+    if (code === "above maximum" && this.max != null) {
+      return this.errors[code] || `Must be at most ${this.max}`;
+    }
+    return super.errorMessage(code);
+  }
   compare(a, b) {
     const na = Number(a);
     const nb = Number(b);
@@ -77,8 +142,8 @@ export class TypeNumber extends UIType {
 }
 
 export class TypeEnum extends UIType {
-  constructor(values, { required = false } = {}) {
-    super();
+  constructor(values, { required = false, ...rest } = {}) {
+    super(rest);
     this.values = values.map((v) =>
       typeof v === "string" ? { value: v, label: v } : v,
     );
@@ -105,6 +170,9 @@ export class TypeEnum extends UIType {
 }
 
 export class TypeBoolean extends UIType {
+  constructor(field = {}) {
+    super(field);
+  }
   fromInput(value) {
     return value === true || value === "true" || value === "on";
   }

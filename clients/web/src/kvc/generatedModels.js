@@ -1,4 +1,6 @@
-/** Generated from docs/contracts/openapi/zte-cqrs.yaml. Do not hand-edit. */
+/** Generated from docs/contracts/openapi/zte-cqrs.yaml. Do not hand-edit.
+ * Clerk labels, placeholders, and help live in clerkModels.js (generation gap).
+ */
 
 export const COMMANDS = [
   "EnrollHardwareKey",
@@ -176,24 +178,25 @@ export const REPORTING_UNIT_TYPES = [
   "water",
 ];
 
-export const MODELS = {
+/** Contract types only. Help text belongs on the clerk subclass. */
+export const GENERATED_MODELS = {
   DefineParty: {
     fields: {
-      abbreviation: { type: "string", required: true, label: "abbreviation" },
-      name: { type: "string", required: true, label: "party name" },
+      abbreviation: { type: "string", required: true },
+      name: { type: "string", required: true },
     },
   },
   DefineContest: {
     fields: {
-      name: { type: "string", label: "contest name" },
-      kind: { type: "enum", required: true, values: CONTEST_KINDS, label: "kind" },
-      vote_for: { type: "number", min: 1, integer: true, label: "votes allowed" },
+      name: { type: "string" },
+      kind: { type: "enum", required: true, values: CONTEST_KINDS },
+      vote_for: { type: "number", min: 1, integer: true },
     },
   },
   DefineReportingUnit: {
     fields: {
-      Type: { type: "enum", required: true, values: REPORTING_UNIT_TYPES, label: "unit type" },
-      name: { type: "string", required: true, label: "unit name" },
+      Type: { type: "enum", required: true, values: REPORTING_UNIT_TYPES },
+      name: { type: "string", required: true },
     },
   },
 };

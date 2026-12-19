@@ -8,7 +8,7 @@ When we reach coding, Model-View-ViewModel keeps election rules out of widgets. 
 
 Facts: VRI records as shown to the voter, ERR aggregates, **last-name and first-name frequencies**, image commitment status, ACKs, EEL-derived notifications. Models do not call Fabric or OpenSearch; they consume CQRS query DTOs. Frequency tables are public counts, not PII.
 
-Clerk React ports the useful SkyControl bits (not the whole Coffee tree): **key-value coding** late-binds form fields to objects; **UIType** formats/validates/sorts because HTML is always a string (enums are pick-one); **dataFetcher + TTL cache** so the first popup to need a list requests it (spinny) and the rest reuse; **DataTable** from rows + column types. Client models regenerate from `zte-cqrs.yaml` (`scripts/gen_web_models.py`), the OpenAPI stand-in for protobuf/Mako. Existence checks stay on the server. Code: `clients/web/src/kvc/`.
+Clerk React ports the useful SkyControl bits (not the whole Coffee tree): **key-value coding** late-binds form fields to objects; **UIType** formats/validates/sorts because HTML is always a string (enums are pick-one); **dataFetcher + TTL cache** so the first popup to need a list requests it (spinny) and the rest reuse; **DataTable** from rows + column types. Client models use the **generation gap**: `scripts/gen_web_models.py` overwrites `generatedModels.js` (OpenAPI names and NIST enums); `clerkModels.js` holds labels, placeholders, subText, and info bubbles and is not regenerated. KvcField is a Skyport FormRow: required star, info toggle, help text, human errors after blur. Existence checks stay on the server. Code: `clients/web/src/kvc/`.
 
 ## ViewModels
 

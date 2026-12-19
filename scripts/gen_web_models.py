@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Emit clerk UI field models from the CQRS OpenAPI contract.
+"""Emit clerk UI *base* field models from the CQRS OpenAPI contract.
 
-SkyControl generated client objects from protobuf via Mako. ZTE's wire is
-JSON/OpenAPI. Regenerating this file is how the Create desk tracks server
-command and query names plus clerk field enums.
+SkyControl used the generation-gap pattern: protobuf/Mako wrote
+`FooBase.coffee` (do not hand-edit); `Foo.coffee` was generated once and
+kept clerk labels, help, and overrides. ZTE's wire is JSON/OpenAPI.
+This script only overwrites `generatedModels.js` (names, enums, types).
+Clerk copy lives in `clerkModels.js` and is never written here.
 """
 
 from __future__ import annotations
@@ -33,7 +35,9 @@ def main() -> None:
     queries = spec["paths"]["/queries/{name}"]["get"]["parameters"][0]["schema"]["enum"]
     kinds = sorted(CONTEST_KINDS)
     units = sorted(REPORTING_UNIT_TYPES)
-    text = f"""/** Generated from docs/contracts/openapi/zte-cqrs.yaml. Do not hand-edit. */
+    text = f"""/** Generated from docs/contracts/openapi/zte-cqrs.yaml. Do not hand-edit.
+ * Clerk labels, placeholders, and help live in clerkModels.js (generation gap).
+ */
 
 export const COMMANDS = {js_list(commands)};
 
@@ -43,24 +47,25 @@ export const CONTEST_KINDS = {js_list(kinds)};
 
 export const REPORTING_UNIT_TYPES = {js_list(units)};
 
-export const MODELS = {{
+/** Contract types only. Help text belongs on the clerk subclass. */
+export const GENERATED_MODELS = {{
   DefineParty: {{
     fields: {{
-      abbreviation: {{ type: "string", required: true, label: "abbreviation" }},
-      name: {{ type: "string", required: true, label: "party name" }},
+      abbreviation: {{ type: "string", required: true }},
+      name: {{ type: "string", required: true }},
     }},
   }},
   DefineContest: {{
     fields: {{
-      name: {{ type: "string", label: "contest name" }},
-      kind: {{ type: "enum", required: true, values: CONTEST_KINDS, label: "kind" }},
-      vote_for: {{ type: "number", min: 1, integer: true, label: "votes allowed" }},
+      name: {{ type: "string" }},
+      kind: {{ type: "enum", required: true, values: CONTEST_KINDS }},
+      vote_for: {{ type: "number", min: 1, integer: true }},
     }},
   }},
   DefineReportingUnit: {{
     fields: {{
-      Type: {{ type: "enum", required: true, values: REPORTING_UNIT_TYPES, label: "unit type" }},
-      name: {{ type: "string", required: true, label: "unit name" }},
+      Type: {{ type: "enum", required: true, values: REPORTING_UNIT_TYPES }},
+      name: {{ type: "string", required: true }},
     }},
   }},
 }};
