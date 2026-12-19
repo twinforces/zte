@@ -73,6 +73,7 @@ from layout import (
     style_page_hash,
     style_page_png,
 )
+from primary_style import contest_visible_to_party
 from poison import DEFAULT_KINDS, poison_pack
 from print_ipp import MemoryPrintDriver, default_print_driver, observe_print, pdf_sha256
 from sheet_sign import (
@@ -300,6 +301,7 @@ def create_app(
     def preview_ballot_png(
         printed_code: str | None = Query(default="U-PREVIEW"),
         precinct_id: str | None = Query(default=None),
+        party_id: str | None = Query(default=None),
         page: int | None = Query(default=None),
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
@@ -309,7 +311,9 @@ def create_app(
         """
         if not ledger.seat_for_key(x_zte_actor_key_id):
             return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
-        spec = _ballot_spec(ledger, printed_code or "U-PREVIEW", precinct_id)
+        spec = _ballot_spec(
+            ledger, printed_code or "U-PREVIEW", precinct_id, party_id=party_id
+        )
         book, errors = layout_ballot(spec)
         if errors:
             return _err(
@@ -329,12 +333,15 @@ def create_app(
     def preview_ballot_pdf(
         printed_code: str | None = Query(default="U-PREVIEW"),
         precinct_id: str | None = Query(default=None),
+        party_id: str | None = Query(default=None),
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
         """Print-ready letter PDF (one page per face). Not a CQRS command."""
         if not ledger.seat_for_key(x_zte_actor_key_id):
             return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
-        spec = _ballot_spec(ledger, printed_code or "U-PREVIEW", precinct_id)
+        spec = _ballot_spec(
+            ledger, printed_code or "U-PREVIEW", precinct_id, party_id=party_id
+        )
         book, errors = layout_ballot(spec)
         if errors:
             return _err(
@@ -820,6 +827,7 @@ def create_app(
         id: str | None = Query(default=None),
         precinct_id: str | None = Query(default=None),
         printed_code: str | None = Query(default=None),
+        party_id: str | None = Query(default=None),
         hour_window_start: str | None = Query(default=None),
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
@@ -1188,7 +1196,12 @@ def create_app(
         if name == "BallotFacePreview":
             if not ledger.seat_for_key(x_zte_actor_key_id):
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
-            spec = _ballot_spec(ledger, printed_code or "U-PREVIEW", precinct_id)
+            spec = _ballot_spec(
+                ledger,
+                printed_code or "U-PREVIEW",
+                precinct_id,
+                party_id=party_id,
+            )
             book, errors = layout_ballot(spec)
             if errors:
                 return _err(
@@ -2239,7 +2252,12 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         return tx, {"record_id": rid}
     if command_name == "PublishBallotDefinition":
         precinct_id = (body.get("precinct_id") or "").strip() or "official-preview"
-        spec = _ballot_spec(ledger, precinct_id, precinct_id if precinct_id != "official-preview" else None)
+        spec = _ballot_spec(
+            ledger,
+            precinct_id,
+            precinct_id if precinct_id != "official-preview" else None,
+            party_id=body.get("party_id"),
+        )
         book, errors = layout_style(spec)
         if errors:
             raise RuntimeError("; ".join(e.get("code", "error") for e in errors))
@@ -2299,7 +2317,9 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             raise RuntimeError("no ballot issue key")
         precinct_id = (body.get("precinct_id") or "").strip() or "official-preview"
         spec_pid = precinct_id if precinct_id != "official-preview" else None
-        spec = _ballot_spec(ledger, precinct_id, spec_pid)
+        spec = _ballot_spec(
+            ledger, precinct_id, spec_pid, party_id=body.get("party_id")
+        )
         book, errors = layout_style(spec)
         if errors:
             raise RuntimeError("; ".join(e.get("code", "error") for e in errors))
@@ -2623,7 +2643,10 @@ def _latest_published(ledger: Ledger, precinct_id: str | None) -> dict | None:
 
 
 def _ballot_spec(
-    ledger: Ledger, printed_code: str, precinct_id: str | None = None
+    ledger: Ledger,
+    printed_code: str,
+    precinct_id: str | None = None,
+    party_id: str | None = None,
 ) -> dict:
     catalog = [c for c in _list_contests(ledger) if c["valid"]]
     by_id = {c["id"]: c for c in catalog}
@@ -2636,6 +2659,8 @@ def _ballot_spec(
             c = by_id.get(row["contest_id"])
             if not c:
                 continue
+            if not contest_visible_to_party(c, party_id):
+                continue
             laid = _layout_contest(c, row)
             if laid:
                 source.append(laid)
@@ -2644,6 +2669,8 @@ def _ballot_spec(
         title = f"Official preview · {precinct_id}"
     else:
         for c in catalog:
+            if not contest_visible_to_party(c, party_id):
+                continue
             laid = _layout_contest(c)
             if laid:
                 contests.append(laid)

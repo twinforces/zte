@@ -36,6 +36,8 @@ def _commit_contests(
         }
         if c.get("jurisdiction"):
             body["group"] = c["jurisdiction"]
+        if c.get("PrimaryPartyIds"):
+            body["PrimaryPartyIds"] = c["PrimaryPartyIds"]
         cid = commit_cmd(client, "DefineContest", body)["contest_id"]
         ids[c["name"]] = cid
         for opt in c["options"]:
@@ -61,10 +63,15 @@ def _assign(client: TestClient, precinct: str, ids: dict[str, str], names: list[
         )
 
 
-def _preview(client: TestClient, precinct: str, printed: str) -> dict:
+def _preview(
+    client: TestClient, precinct: str, printed: str, *, party_id: str | None = None
+) -> dict:
+    params: dict[str, str] = {"printed_code": printed, "precinct_id": precinct}
+    if party_id is not None:
+        params["party_id"] = party_id
     r = client.get(
         "/queries/BallotFacePreview",
-        params={"printed_code": printed, "precinct_id": precinct},
+        params=params,
         headers={"X-ZTE-Actor-Key-Id": "gov"},
     )
     assert r.status_code == 200, r.text

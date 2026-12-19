@@ -1,8 +1,10 @@
-"""Parse Lane County Nov 3 2026 proof ballot content into designer commands.
+"""Parse Lane County 2026 proof ballot content into designer commands.
 
-The PDF is a county-wide contest catalog, not one precinct style. Local
-measures and city offices do not appear on every ballot. Yes/No lines for
-measures are Oregon convention; the proof does not print those ovals.
+The PDFs are county-wide contest catalogs, not one precinct style. Local
+measures and city offices do not appear on every ballot. Closed primary
+races carry a party on the office line; the general does not. Yes/No
+lines for measures are Oregon convention; the proof does not print those
+ovals.
 """
 
 from __future__ import annotations
@@ -18,9 +20,14 @@ PROOF_DIR = ROOT / "third_party" / "lane-county-or"
 PROOF_PDF = PROOF_DIR / "GE26_E_019_Web.pdf"
 PROOF_TEXT = PROOF_DIR / "GE26_E_019_Web.layout.txt"
 PROOF_SHA256 = "e6ff45b981612ff1064a240447595e7697c7ee2d8535cfa0a9c59a790a8e5cb0"
+PRIMARY_PDF = PROOF_DIR / "PE26_E_019.pdf"
+PRIMARY_TEXT = PROOF_DIR / "PE26_E_019.layout.txt"
+PRIMARY_SHA256 = "26a68de04cec11b40f4bd9ed43a68f9a65f265dff374cdc8439d62abe580bd15"
 
 CONTEST_COUNT = 72
 FILED_CANDIDATES = 112
+PRIMARY_CONTEST_COUNT = 196
+PRIMARY_FILED_CANDIDATES = 404
 
 PRECINCT_STYLES = {
     "lane-dunes": [
@@ -55,6 +62,37 @@ PRECINCT_STYLES = {
     ],
 }
 
+# Geography plus party: Oregon closed primary. NAV skips partisan races.
+PRIMARY_PRECINCT_STYLES = {
+    "lane-eugene": [
+        "US Senator (Democrat)",
+        "US Senator (Republican)",
+        "US Representative, 4th District (Democrat)",
+        "US Representative, 4th District (Republican)",
+        "Governor (Democrat)",
+        "Governor (Republican)",
+        "Commissioner of the Bureau of Labor and Industries",
+        "Sheriff",
+        "East Commissioner Position 5",
+        "Springfield Commissioner Position 2",
+        "City of Eugene Councilor Ward 5",
+        "Measure 120",
+        "Measure 20-373",
+        "Measure 20-380",
+        "Measure 20-376",
+    ],
+    "lane-dunes": [
+        "US Senator (Democrat)",
+        "US Senator (Republican)",
+        "Sheriff",
+        "West Commissioner Position 1",
+        "Measure 120",
+        "Measure 20-373",
+        "Measure 20-380",
+        "Measure 20-379",
+    ],
+}
+
 SKIP_NEEDLES = (
     "this report includes",
     "individual ballots",
@@ -77,10 +115,16 @@ SECTION_HEADS = {
     "partisan state offices",
     "statewide partisan",
     "nonpartisan state offices",
+    "statewide nonpartisan",
     "county offices",
     "city offices",
     "district offices",
 }
+PRIMARY_PARTY_LINE = re.compile(
+    r"^(?P<title>.+?)\s+(?P<party>Democrat|Republican)\s+Vote for\s+",
+    re.I,
+)
+PRIMARY_PARTY_ABBR = {"democrat": "DEM", "republican": "REP"}
 ORDINANCE_MEASURES = frozenset({"20-386", "20-388"})
 FILED = re.compile(r"Number Candidates Filed:\s*(\d+)")
 MEASURE = re.compile(r"Measure No:\s*(\S+)")
@@ -129,8 +173,15 @@ def _split_term_tail(line: str) -> tuple[str, str | None]:
     return st, None
 
 
+def parse_lane_county_primary(text: str | None = None) -> list[dict]:
+    """May 19 2026 closed primary catalog (E-019 dated 2026-03-27)."""
+    return parse_lane_county_proof(
+        text if text is not None else PRIMARY_TEXT.read_text()
+    )
+
+
 def parse_lane_county_proof(text: str | None = None) -> list[dict]:
-    """Return contest dicts from the vendored E-019 layout text."""
+    """Return contest dicts from a vendored E-019 layout text."""
     raw = (text if text is not None else PROOF_TEXT.read_text()).splitlines()
     lines = [ln.rstrip() for ln in raw]
     contests: list[dict] = []
@@ -200,6 +251,10 @@ def _read_measure(
             key, rest = "question", st.split(":", 1)[1].strip()
         elif low.startswith("summary:"):
             key, rest = "summary", st.split(":", 1)[1].strip()
+        elif low.startswith("measure designation:"):
+            key, rest = "question", st.split(":", 1)[1].strip()
+        elif low.startswith("result of yes:") or low.startswith("result of no:"):
+            key, rest = "question", st.split(":", 1)[1].strip()
         if key:
             field = key
             if rest:
@@ -225,6 +280,7 @@ def _read_measure(
         "measure_no": number,
         "caption": caption,
         "question": question,
+        "primary_party": None,
         "options": [
             {"name": "Yes", "party": None},
             {"name": "No", "party": None},
@@ -239,8 +295,15 @@ def _read_office(
     lines: list[str], i: int, jurisdiction: str | None, section: str | None
 ) -> dict:
     ln = lines[i]
-    left, right = re.split(r"\s+Vote for\s+", ln, maxsplit=1)
-    title = left.strip()
+    primary_party: str | None = None
+    pm = PRIMARY_PARTY_LINE.search(ln)
+    if pm:
+        primary_party = pm.group("party").title()
+        left = pm.group("title")
+        right = re.split(r"\s+Vote for\s+", ln, maxsplit=1)[1]
+    else:
+        left, right = re.split(r"\s+Vote for\s+", ln, maxsplit=1)
+    title = left.strip().rstrip(" -")
     rm = re.match(r"(\d+)\s*(.*)$", right.strip())
     if not rm:
         raise ValueError(f"missing vote_for on {ln!r}")
@@ -269,6 +332,9 @@ def _read_office(
         # Candidate column is ~11 spaces; title wrap is ~9.
         if _lead(nxt) >= 10:
             break
+        if primary_party and st.lower() in {"democrat", "republican"}:
+            i += 1
+            continue
         body, tail = _split_term_tail(nxt)
         if tail:
             term = _squash(f"{term} {tail}")
@@ -311,6 +377,17 @@ def _read_office(
             party = None
         options.append({"name": name, "party": party})
         i += 1
+    if primary_party and title.lower() in {"democrat", "republican"}:
+        primary_party = title.title()
+        title = "Precinct Committee Person"
+    if (
+        title.lower().startswith("precinct committee person")
+        and jurisdiction
+        and re.fullmatch(r"\d+", jurisdiction)
+    ):
+        title = f"Precinct Committee Person {jurisdiction}"
+    if primary_party:
+        title = f"{title} ({primary_party})"
     return {
         "name": _squash(title),
         "kind": "candidate_office",
@@ -318,6 +395,7 @@ def _read_office(
         "term": _squash(term) or None,
         "jurisdiction": jurisdiction,
         "section": section,
+        "primary_party": primary_party,
         "measure_no": None,
         "caption": None,
         "question": None,
@@ -350,8 +428,16 @@ def _finalize_names(contests: list[dict]) -> None:
         c["name"] = _squash(f"{base} ({extra})")
 
 
-def sequence_pool() -> list[list[str]]:
-    return [list(p) for p in permutations(SLOPPY_EXAMPLE_ALLOW_LIST, 2)]
+def sequence_pool(length: int = 2) -> list[list[str]]:
+    return [list(p) for p in permutations(SLOPPY_EXAMPLE_ALLOW_LIST, length)]
+
+
+def primary_party_ids(contest: dict) -> list[str] | None:
+    party = contest.get("primary_party")
+    if not party:
+        return None
+    slug = PRIMARY_PARTY_ABBR.get(party.lower())
+    return [slug] if slug else None
 
 
 def party_id_for(option: dict, contest: dict | None = None) -> str:
@@ -359,6 +445,8 @@ def party_id_for(option: dict, contest: dict | None = None) -> str:
         return "measure"
     slug = _party_id(option.get("party"))
     if slug == "np" and contest is not None:
+        if contest.get("primary_party"):
+            return _party_id(contest["primary_party"])
         return f"np:{contest['name']}"
     return slug
 
@@ -371,20 +459,24 @@ def stamp_designer_fields(
     Slot 0 is one glyph per party_id so a precinct style that mixes federal
     and city races still passes the designer party_slot check. Nonpartisan
     offices get their own party_id so n-of-m councils are not capped at
-    eight county-wide. `reuse` is for a catalog-only define (too many
-    Democrats for nine glyphs); do not layout that catalog as one style.
+    eight county-wide. A closed primary Governor field can exceed eight
+    same-party names; then slot 2 of a three-glyph sequence distinguishes
+    them. `reuse` is for a catalog-only define (too many Democrats for
+    nine glyphs); do not layout that catalog as one style.
     """
-    unused = sequence_pool()
+    unused = sequence_pool(2)
     glyph_for: dict[str, str] = {}
     out: list[dict] = []
+    length = 2
 
     def take(pid: str) -> list[str]:
+        nonlocal length
         if pid not in glyph_for:
             remaining: dict[str, int] = {}
             for s in unused:
                 remaining[s[0]] = remaining.get(s[0], 0) + 1
             if not remaining:
-                unused.extend(sequence_pool())
+                unused.extend(sequence_pool(length))
                 for s in unused:
                     remaining[s[0]] = remaining.get(s[0], 0) + 1
             glyph_for[pid] = max(remaining, key=remaining.get)
@@ -392,14 +484,23 @@ def stamp_designer_fields(
         for i, s in enumerate(unused):
             if s[0] == g:
                 return unused.pop(i)
+        if length < 3:
+            length = 3
+            unused.extend(sequence_pool(3))
+            for i, s in enumerate(unused):
+                if s[0] == g:
+                    return unused.pop(i)
         if reuse:
-            for s in sequence_pool():
+            for s in sequence_pool(2):
                 if s[0] == g:
                     return s
         raise ValueError(f"no unused sequence left for party {pid} glyph {g}")
 
     for c in contests:
         stamped = {**c, "options": []}
+        ids = primary_party_ids(c)
+        if ids:
+            stamped["PrimaryPartyIds"] = ids
         for opt in c["options"]:
             pid = party_id_for(opt, c)
             stamped["options"].append({**opt, "party_id": pid, "sequence": take(pid)})
@@ -426,6 +527,8 @@ def designer_commands(contests: list[dict] | None = None) -> list[tuple[str, dic
         }
         if c.get("group") or c.get("jurisdiction"):
             body["group"] = c.get("group") or c["jurisdiction"]
+        if c.get("PrimaryPartyIds"):
+            body["PrimaryPartyIds"] = c["PrimaryPartyIds"]
         cmds.append(("DefineContest", body))
         for opt in c["options"]:
             cmds.append(

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Lane County 2026 primary and general catalog tests
+
+**What:** Vendored May 19 2026 Lane E-019 proof (196 contests, 404 filed). Closed-primary layout filter on `PrimaryPartyIds`. November general stays one mixed-party US Senate contest.
+
+**Why:** Oregon primaries are closed. A test suite that only rebuilt the general would miss the party split.
+
+**How:** `PE26_E_019.pdf`; `lane_county_proof.parse_lane_county_primary`; `contest_visible_to_party`; query `party_id` on BallotFacePreview; `pytest tests/harness/test_lane_county_primary.py tests/harness/test_lane_county_proof.py tests/harness/test_lane_county_designer.py`.
+
+**Hash:** pending
+
 ## 2026-12-19 — Canonical addresses and NIST page stills
 
 **What:** Parallel Address / Geocoding rows (canonical string, unrounded lat/long, colocator grid, master_id uses). Inventory of published election schemas. Screenshots of the NIST type pages.

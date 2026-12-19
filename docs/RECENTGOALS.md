@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Lane County 2026 full catalog tests (active)
+
+**What:** Vendor the May 19 2026 primary E-019 proof beside the November general. Pytest parses both and layouts Democratic, Republican, and non-affiliated Eugene/Dunes styles.
+
+**Why:** Storing `PrimaryPartyIds` without filtering would print both parties’ nominating races on one sheet. The kitchen-sink Mayor race never caught that.
+
+**How:** `third_party/lane-county-or/PE26_E_019.pdf`; `primary_style.py`; `tests/harness/test_lane_county_primary.py`.
+
+**Hash:** pending
+
 ## Canonical addresses and NIST page stills (active)
 
 **What:** 990-style Address uses plus unrounded points; NIST gallery stills; schema humility inventory.

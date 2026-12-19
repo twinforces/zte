@@ -50,6 +50,7 @@ def test_federal_and_n_of_m_city_races() -> None:
     contests = parse_lane_county_proof()
     sen = contest_by_name(contests, "US Senator")
     assert sen["vote_for"] == 1
+    assert sen.get("primary_party") is None
     assert [o["name"] for o in sen["options"]] == [
         "David Brock Smith",
         "Jeff Merkley",
@@ -57,6 +58,9 @@ def test_federal_and_n_of_m_city_races() -> None:
         "Chris Henry",
     ]
     assert sen["options"][1]["party"] == "Democrat, Working Families"
+    parties = {o["party"] for o in sen["options"]}
+    assert any("Democrat" in (p or "") for p in parties)
+    assert any("Republican" in (p or "") for p in parties)
     dunes = contest_by_name(contests, "City of Dunes City Councilor")
     assert dunes["vote_for"] == 3
     assert len(dunes["options"]) == 4

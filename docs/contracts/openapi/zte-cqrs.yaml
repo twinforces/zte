@@ -60,6 +60,14 @@ paths:
           schema:
             type: string
           description: Ballot style key. Local measures live on some precincts only.
+        - in: query
+          name: party_id
+          schema:
+            type: string
+          description: >
+            Closed-primary affiliation (DEM, REP, NAV). Contests with
+            PrimaryPartyIds hide from the other party and from unaffiliated
+            voters. Omit on the November general.
         - in: header
           name: X-ZTE-Actor-Key-Id
           required: true
@@ -95,6 +103,11 @@ paths:
           name: precinct_id
           schema:
             type: string
+        - in: query
+          name: party_id
+          schema:
+            type: string
+          description: Closed-primary affiliation (DEM, REP, NAV).
         - in: header
           name: X-ZTE-Actor-Key-Id
           required: true
@@ -331,6 +344,11 @@ paths:
           schema:
             type: string
           description: Paper unique U (minted as random UUIDv4; UUIDv7 is timestamped_u)
+        - in: query
+          name: party_id
+          schema:
+            type: string
+          description: Closed-primary affiliation for BallotFacePreview (DEM, REP, NAV).
         - in: header
           name: X-ZTE-Actor-Key-Id
           schema:
