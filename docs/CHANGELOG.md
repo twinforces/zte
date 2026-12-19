@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `PE26_E_019.pdf`; `lane_county_proof.parse_lane_county_primary`; `contest_visible_to_party`; query `party_id` on BallotFacePreview; `pytest tests/harness/test_lane_county_primary.py tests/harness/test_lane_county_proof.py tests/harness/test_lane_county_designer.py`.
 
-**Hash:** pending
+**Hash:** `762b02b55bd6460ff5428569caa81fdd04feee1f`
 
 ## 2026-12-19 — Canonical addresses and NIST page stills
 

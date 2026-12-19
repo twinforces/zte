@@ -8,7 +8,7 @@
 
 **How:** `third_party/lane-county-or/PE26_E_019.pdf`; `primary_style.py`; `tests/harness/test_lane_county_primary.py`.
 
-**Hash:** pending
+**Hash:** `762b02b55bd6460ff5428569caa81fdd04feee1f`
 
 ## Canonical addresses and NIST page stills (active)
 
