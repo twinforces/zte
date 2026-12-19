@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/registration/election_graph.py`; `POST /commands/SubmitElectionDefinition`; `tests/harness/test_election_graph.py`.
 
-**Hash:** pending
+**Hash:** `9d2f8118d9f4599d5c3f670de41fa1512c680317`
 
 ## 2026-12-19 — Lane 2026 page stills
 

@@ -8,7 +8,7 @@
 
 **How:** `POST /commands/SubmitElectionDefinition`; `election_graph.py`; Create desk queues then Submit; `pytest tests/harness/test_election_graph.py`.
 
-**Hash:** pending
+**Hash:** `9d2f8118d9f4599d5c3f670de41fa1512c680317`
 
 ## Lane 2026 page stills (active)
 
