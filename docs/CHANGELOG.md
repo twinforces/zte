@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Lane ballots nested by place and party
+
+**What:** Pages hub links into `docs/demo/lane/` (election → precinct → party). Create desk groups contests the same way. Design desk paints one face (`page`) and accepts `party_id`.
+
+**Why:** A 196-contest primary must not render as one contact sheet.
+
+**How:** `lane_gallery.py`; `groupContests.js`; `pytest tests/harness/test_lane_gallery.py`; `npm test` groupContests.
+
+**Hash:** pending
+
 ## 2026-12-19 — Lane County 2026 primary and general catalog tests
 
 **What:** Vendored May 19 2026 Lane E-019 proof (196 contests, 404 filed). Closed-primary layout filter on `PrimaryPartyIds`. November general stays one mixed-party US Senate contest.

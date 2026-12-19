@@ -30,3 +30,94 @@ def contest_visible_to_party(contest: dict, party_id: str | None) -> bool:
     if not slug or slug in UNAFFILIATED:
         return False
     return any(slug == str(p).strip().upper() for p in ids)
+
+
+PARTY_LABEL = {"all": "All voters", "DEM": "Democrat", "REP": "Republican", "NAV": "Non-affiliated"}
+
+
+def contest_location(contest: dict) -> str:
+    name = contest.get("name") or ""
+    if name.lower().startswith("precinct committee person"):
+        return "Precinct committee person"
+    loc = (contest.get("group") or contest.get("jurisdiction") or "").strip()
+    if loc and not loc.isdigit():
+        return loc
+    section = (contest.get("section") or "").strip()
+    if section:
+        low = section.lower()
+        if low in {"federal", "federal offices"}:
+            return "Federal offices"
+        if "nonpartisan" in low:
+            return "Nonpartisan offices"
+        if "partisan" in low:
+            return "Partisan state offices"
+        if "county" in low:
+            return "County offices"
+        if "city" in low:
+            return "City offices"
+        return section
+    return "County-wide"
+
+
+def contest_party_key(contest: dict) -> str:
+    ids = list(contest.get("PrimaryPartyIds") or [])
+    if not ids:
+        party = contest.get("primary_party")
+        if party:
+            low = str(party).lower()
+            if "democrat" in low:
+                ids = ["DEM"]
+            elif "republican" in low:
+                ids = ["REP"]
+    if not ids:
+        return "all"
+    return ",".join(str(p).strip().upper() for p in ids)
+
+
+def contest_party_label(key: str) -> str:
+    return PARTY_LABEL.get(key, key)
+
+
+def group_contests(contests: list[dict]) -> list[dict]:
+    """Nest catalog rows: location → party (when a closed primary splits them)."""
+    buckets: dict[str, dict[str, list[dict]]] = {}
+    order: list[str] = []
+    for c in contests:
+        loc = contest_location(c)
+        if loc not in buckets:
+            buckets[loc] = {}
+            order.append(loc)
+        pk = contest_party_key(c)
+        buckets[loc].setdefault(pk, []).append(c)
+
+    def loc_rank(name: str) -> tuple[int, str]:
+        if name == "County-wide":
+            return (0, name)
+        if name.lower().startswith("precinct committee"):
+            return (2, name)
+        return (1, name)
+
+    def party_rank(key: str) -> tuple[int, str]:
+        known = {"all": 0, "DEM": 1, "REP": 2, "NAV": 3}
+        return (known.get(key, 9), key)
+
+    out = []
+    for loc in sorted(order, key=loc_rank):
+        parties = buckets[loc]
+        party_rows = []
+        for pk in sorted(parties, key=party_rank):
+            party_rows.append(
+                {
+                    "party": pk,
+                    "label": contest_party_label(pk),
+                    "contests": parties[pk],
+                }
+            )
+        out.append(
+            {
+                "location": loc,
+                "parties": party_rows,
+                "count": sum(len(p["contests"]) for p in party_rows),
+            }
+        )
+    return out

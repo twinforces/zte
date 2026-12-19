@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Lane ballots nested by place and party (active)
+
+**What:** Gallery and Create desk nest contests by geography, then closed-primary party. Design desk previews one letter page, not a stacked book.
+
+**Why:** The May E-019 catalog is 196 races. One page of images or cards is unreadable.
+
+**How:** `docs/demo/lane/`; `group_contests`; `groupContests.js`; Design `page` + `party_id`.
+
+**Hash:** pending
+
 ## Lane County 2026 full catalog tests (active)
 
 **What:** Vendor the May 19 2026 primary E-019 proof beside the November general. Pytest parses both and layouts Democratic, Republican, and non-affiliated Eugene/Dunes styles.

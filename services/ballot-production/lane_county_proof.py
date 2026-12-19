@@ -218,6 +218,7 @@ def parse_lane_county_proof(text: str | None = None) -> list[dict]:
             continue
         if s.lower() in SECTION_HEADS:
             section = _squash(s)
+            jurisdiction = None
             i += 1
             continue
         jurisdiction = _squash(s)

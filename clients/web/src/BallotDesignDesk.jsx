@@ -8,6 +8,9 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
   const [preview, setPreview] = useState(null);
   const [ballotPng, setBallotPng] = useState(null);
   const [ballotPrecinct, setBallotPrecinct] = useState("p1");
+  const [partyId, setPartyId] = useState("");
+  const [page, setPage] = useState(1);
+  const [styles, setStyles] = useState([]);
   const [printCode, setPrintCode] = useState("U-PREVIEW");
   const [publishedId, setPublishedId] = useState("");
   const [contests, setContests] = useState([]);
@@ -23,6 +26,8 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
     try {
       const body = await getQuery("ListContests", {}, actor);
       setContests(body.contests || []);
+      const stylesBody = await getQuery("ListBallotStyles", {}, actor);
+      setStyles(stylesBody.styles || []);
     } catch (e) {
       note(e.message);
     }
@@ -31,11 +36,19 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
   const refreshBallot = useCallback(async () => {
     try {
       const q = { printed_code: printCode || "U-PREVIEW", precinct_id: ballotPrecinct };
+      if (partyId) q.party_id = partyId;
       const face = await getQuery("BallotFacePreview", q, actor);
       setPreview(face);
-      const r = await fetch(
-        `/preview/ballot.png?printed_code=${encodeURIComponent(printCode || "U-PREVIEW")}&precinct_id=${encodeURIComponent(ballotPrecinct)}`,
-        {
+      const pages = face.page_count || 1;
+      const faceNo = Math.min(Math.max(1, page), pages);
+      if (faceNo !== page) setPage(faceNo);
+      const pngQ = new URLSearchParams({
+        printed_code: printCode || "U-PREVIEW",
+        precinct_id: ballotPrecinct,
+        page: String(faceNo),
+      });
+      if (partyId) pngQ.set("party_id", partyId);
+      const r = await fetch(`/preview/ballot.png?${pngQ}`, {
           cache: "no-store",
           headers: { "X-ZTE-Actor-Key-Id": actor },
         },
@@ -62,7 +75,7 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
       });
       note(e.message);
     }
-  }, [actor, ballotPrecinct, printCode, note]);
+  }, [actor, ballotPrecinct, partyId, page, printCode, note]);
 
   useEffect(() => {
     refreshContests();
@@ -82,6 +95,7 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
     try {
       const r = await postCommand("IssueBallotSheet", actor, {
         precinct_id: ballotPrecinct,
+        party_id: partyId || undefined,
       });
       setPrintCode(r.printed_code);
       note(
@@ -96,6 +110,7 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
     try {
       const r = await postCommand("PublishBallotDefinition", actor, {
         precinct_id: ballotPrecinct,
+        party_id: partyId || undefined,
         BallotFormat: {
           "@type": "BallotDefinition.BallotFormat",
           ShortEdge: Number(shortEdge),
@@ -132,9 +147,38 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
         <input
           className="w-28 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
           placeholder="precinct"
+          list="ballot-styles"
           value={ballotPrecinct}
           onChange={(e) => setBallotPrecinct(e.target.value)}
         />
+        <datalist id="ballot-styles">
+          {styles.map((s) => (
+            <option key={s.precinct_id} value={s.precinct_id} />
+          ))}
+        </datalist>
+        <select
+          className="rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
+          value={partyId}
+          onChange={(e) => setPartyId(e.target.value)}
+          title="Closed primary affiliation"
+        >
+          <option value="">All assigned</option>
+          <option value="DEM">Democrat</option>
+          <option value="REP">Republican</option>
+          <option value="NAV">Non-affiliated</option>
+        </select>
+        <label className="text-sm text-slate-400">
+          Page
+          <input
+            className="ml-2 w-16 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
+            type="number"
+            min="1"
+            max={preview?.page_count || 1}
+            value={page}
+            onChange={(e) => setPage(Number(e.target.value) || 1)}
+          />
+          <span className="ml-1">/ {preview?.page_count || 1}</span>
+        </label>
         <input
           className="w-20 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
           type="number"
@@ -293,7 +337,7 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
           {ballotPng ? (
             <img
               src={ballotPng}
-              alt="Ballot face from current contests"
+              alt={`Ballot face page ${page} of ${preview?.page_count || 1}`}
               className="mx-auto h-auto w-full max-w-full"
             />
           ) : (

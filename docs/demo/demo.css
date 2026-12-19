@@ -96,3 +96,16 @@ th { color: var(--muted); font-weight: 600; }
 @media (min-width: 880px) {
   .two { grid-template-columns: 1fr 1fr; }
 }
+.catalog details.place {
+  margin: 0.65rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+.catalog summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.catalog .muted { color: var(--muted); font-weight: 400; }
+.catalog ul { margin: 0.35rem 0 0.6rem 1.1rem; }
+.catalog h3 { margin: 0.75rem 0 0.2rem; font-size: 0.95rem; }

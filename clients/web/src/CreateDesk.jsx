@@ -3,6 +3,7 @@ import { labChrome } from "./labChrome.js";
 import { getQuery, postCommand } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import { VOTE_VARIATIONS } from "./vriForm.js";
+import { groupContests } from "./groupContests.js";
 
 export default function CreateDesk({ actor, setActor, log, note }) {
   const [contestName, setContestName] = useState("Mayor");
@@ -183,41 +184,70 @@ export default function CreateDesk({ actor, setActor, log, note }) {
         </label>
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
-        <ul className="space-y-2 text-sm">
-          {contests.length === 0 && <li className="text-slate-500">No accepted contests</li>}
-          {contests.map((c) => (
-            <li key={c.id} className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-              <button type="button" className="text-left" onClick={() => setOptionContestId(c.id)}>
-                <span className={c.valid ? "" : "text-slate-500 line-through"}>
-                  {c.kind} · {c.name}
-                  {c.VoteVariation ? ` · ${c.VoteVariation}` : ""}
-                  {c.vote_for ? ` · vote for ${c.vote_for}` : ""}
-                  {c.write_in ? " · write-in" : ""}
-                  {c.group ? ` · ${c.group}` : ""}
-                  {c.PrimaryPartyIds?.length ? ` · primary ${c.PrimaryPartyIds.join(",")}` : ""}
-                </span>
-                <span className="block font-mono text-xs text-slate-500">{c.id}</span>
-              </button>
-              {c.valid && (
-                <button
-                  type="button"
-                  className="mt-2 text-xs text-emerald-400"
-                  onClick={() => onAssignStyle(c.id)}
-                >
-                  Put on {ballotPrecinct}
-                </button>
-              )}
-              <ul className="mt-2 text-slate-300">
-                {(c.options || []).map((o) => (
-                  <li key={o.id}>
-                    {o.name}
-                    {o.party_id ? ` · ${o.party_id}` : ""} {(o.sequence || []).join(" ")}
-                  </li>
+        <div className="space-y-2 text-sm">
+          {contests.length === 0 && <p className="text-slate-500">No accepted contests</p>}
+          {groupContests(contests).map((loc) => {
+            const showParty = loc.parties.length > 1 || loc.parties[0].party !== "all";
+            const open = loc.count <= 8 && !loc.location.startsWith("Precinct committee");
+            return (
+              <details
+                key={loc.location}
+                className="rounded-xl border border-slate-800 bg-slate-900 p-3"
+                defaultOpen={open}
+              >
+                <summary className="cursor-pointer font-medium text-slate-200">
+                  {loc.location}{" "}
+                  <span className="font-normal text-slate-500">({loc.count})</span>
+                </summary>
+                {loc.parties.map((party) => (
+                  <div key={party.party} className="mt-2">
+                    {showParty && (
+                      <h3 className="text-xs uppercase tracking-wide text-emerald-500">
+                        {party.label}
+                      </h3>
+                    )}
+                    <ul className="space-y-2">
+                      {party.contests.map((c) => (
+                        <li key={c.id} className="rounded-lg border border-slate-800 p-3">
+                          <button
+                            type="button"
+                            className="text-left"
+                            onClick={() => setOptionContestId(c.id)}
+                          >
+                            <span className={c.valid ? "" : "text-slate-500 line-through"}>
+                              {c.kind} · {c.name}
+                              {c.VoteVariation ? ` · ${c.VoteVariation}` : ""}
+                              {c.vote_for ? ` · vote for ${c.vote_for}` : ""}
+                              {c.write_in ? " · write-in" : ""}
+                            </span>
+                            <span className="block font-mono text-xs text-slate-500">{c.id}</span>
+                          </button>
+                          {c.valid && (
+                            <button
+                              type="button"
+                              className="mt-2 text-xs text-emerald-400"
+                              onClick={() => onAssignStyle(c.id)}
+                            >
+                              Put on {ballotPrecinct}
+                            </button>
+                          )}
+                          <ul className="mt-2 text-slate-300">
+                            {(c.options || []).map((o) => (
+                              <li key={o.id}>
+                                {o.name}
+                                {o.party_id ? ` · ${o.party_id}` : ""} {(o.sequence || []).join(" ")}
+                              </li>
+                            ))}
+                          </ul>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
+              </details>
+            );
+          })}
+        </div>
         <div className="grid gap-4">
           <form onSubmit={onDefineParty} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
             <h2 className="text-lg font-medium">Party catalog</h2>
