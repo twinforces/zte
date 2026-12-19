@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Lane 2026 page stills
+
+**What:** Capture the nested Lane gallery (hub, November precincts and catalog, May places, May catalog, Eugene nest). Stills on implementation.html.
+
+**Why:** The structure only reads if someone can see a place page and a party-split catalog, not 196 letter scans.
+
+**How:** `docs/demo/shots/26-lane-hub.png` … `32-lane-pe26-eugene.png`; Chrome headless against `python3 -m http.server` in `docs/demo`.
+
+**Hash:** pending
+
 ## 2026-12-19 — Lane ballots nested by place and party
 
 **What:** Pages hub links into `docs/demo/lane/` (election → precinct → party). Create desk groups contests the same way. Design desk paints one face (`page`) and accepts `party_id`.

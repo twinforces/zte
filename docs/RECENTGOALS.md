@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Lane 2026 page stills (active)
+
+**What:** Screenshot the nested Lane gallery pages and hang them on implementation.html.
+
+**Why:** Pages visitors should see the outline, not guess that 196 races live on one contact sheet.
+
+**How:** Headless Chrome 1440×2200 (catalogs 2800); `shots/26-lane-hub.png` … `32-lane-pe26-eugene.png`.
+
+**Hash:** pending
+
 ## Lane ballots nested by place and party (active)
 
 **What:** Gallery and Create desk nest contests by geography, then closed-primary party. Design desk previews one letter page, not a stacked book.
