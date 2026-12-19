@@ -36,6 +36,8 @@ struct HwKey {
     seat: String,
     valid: bool,
     scope: String,
+    email: String,
+    role: String,
 }
 
 struct Revoked {
@@ -53,6 +55,7 @@ struct Ledger {
     cutoff: Option<String>,
     idem: HashMap<String, Value>,
     contests: HashMap<String, Value>,
+    parties: HashMap<String, Value>,
     envelopes: HashMap<String, CanaryEnv>,
     slips: HashMap<String, bool>,
     claims: HashMap<String, Value>,
@@ -146,6 +149,8 @@ fn new_ledger() -> Ledger {
                 seat: s.to_string(),
                 valid: true,
                 scope: "*".into(),
+                email: String::new(),
+                role: "official".into(),
             },
         );
     }
@@ -162,6 +167,7 @@ fn new_ledger() -> Ledger {
         cutoff: None,
         idem: HashMap::new(),
         contests: HashMap::new(),
+        parties: HashMap::new(),
         envelopes: HashMap::new(),
         slips: HashMap::new(),
         claims: HashMap::new(),
@@ -343,6 +349,7 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
         "CompensateCommand",
         "DefineContest",
         "DefineOption",
+        "DefineParty",
         "IssueBallotSheet",
         "LoadCanaryEnvelope",
         "NoteImageCommitment",
@@ -515,15 +522,30 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
             if scope.is_empty() {
                 scope = "*".into();
             }
+            let mut target = s(b.get("seat_id"));
+            if target.is_empty() {
+                target = seat.clone();
+            }
+            if target != seat && seat != "gov" {
+                err(stream, 403, "gov_required", "mapping a card onto another seat needs the government seat");
+                return;
+            }
+            let email = s(b.get("email"));
+            let mut role = s(b.get("role"));
+            if role.is_empty() {
+                role = "official".into();
+            }
             l.keys.insert(
                 kid.clone(),
                 HwKey {
-                    seat: seat.clone(),
+                    seat: target.clone(),
                     valid: true,
-                    scope,
+                    scope: scope.clone(),
+                    email: email.clone(),
+                    role: role.clone(),
                 },
             );
-            let out = json!({"accepted":true,"ledger_tx_id":uuidv7(),"key_id":kid});
+            let out = json!({"accepted":true,"ledger_tx_id":uuidv7(),"key_id":kid,"seat_id":target,"email":email,"role":role,"precinct_scope":scope});
             if !idem.is_empty() {
                 l.idem.insert(idem, out.clone());
             }
@@ -590,6 +612,43 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                 stream,
                 200,
                 &json!({"accepted":true,"status":"accepted","ledger_tx_id":cid,"contest_id":cid}),
+                &[],
+            );
+        }
+        "DefineParty" => {
+            if seat != "gov" {
+                err(stream, 403, "gov_required", "election definition needs the government seat");
+                return;
+            }
+            let name = s(b.get("name"));
+            let mut abbr = s(b.get("abbreviation"));
+            if abbr.is_empty() {
+                abbr = s(b.get("Abbreviation"));
+            }
+            if name.is_empty() {
+                err(stream, 400, "missing_field", "body.name required");
+                return;
+            }
+            if abbr.is_empty() {
+                err(stream, 400, "missing_field", "body.abbreviation required");
+                return;
+            }
+            let clash = l.parties.values().any(|p| {
+                s(p.get("abbreviation")).eq_ignore_ascii_case(&abbr) && p.get("valid") == Some(&json!(true))
+            });
+            if clash {
+                err(stream, 409, "duplicate_party", "abbreviation already in the catalog");
+                return;
+            }
+            let pid = uuidv7();
+            l.parties.insert(
+                pid.clone(),
+                json!({"id":pid,"abbreviation":abbr,"name":name,"valid":true}),
+            );
+            write_json(
+                stream,
+                200,
+                &json!({"accepted":true,"status":"accepted","ledger_tx_id":pid,"party_id":pid,"abbreviation":abbr,"name":name}),
                 &[],
             );
         }
@@ -876,11 +935,34 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 Some(k) => write_json(
                     stream,
                     200,
-                    &json!({"as_of":as_of,"body":{"@type":"ZTE.HardwareKey","key_id":id,"seat_id":k.seat,"valid":k.valid,"precinct_scope":k.scope}}),
+                    &json!({"as_of":as_of,"body":{"@type":"ZTE.HardwareKey","key_id":id,"seat_id":k.seat,"valid":k.valid,"precinct_scope":k.scope,"email":k.email,"role":k.role}}),
                     &[("Cache-Control", "no-store")],
                 ),
                 None => err(stream, 404, "unknown_key", &id),
             }
+        }
+        "ListHardwareKeys" => {
+            let actor = actor.unwrap_or_default();
+            if seat_of(&l, &actor).is_empty() {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            let rows: Vec<Value> = l
+                .keys
+                .iter()
+                .map(|(id, k)| {
+                    json!({
+                        "key_id":id,"seat_id":k.seat,"valid":k.valid,
+                        "precinct_scope":k.scope,"email":k.email,"role":k.role
+                    })
+                })
+                .collect();
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.HardwareKeyList","keys":rows}}),
+                &[("Cache-Control", "no-store")],
+            );
         }
         "Compensation" => {
             let actor = actor.unwrap_or_default();
@@ -996,6 +1078,20 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 stream,
                 200,
                 &json!({"as_of":as_of,"body":{"@type":"ZTE.ContestList","contests":rows}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "ListParties" => {
+            let actor = actor.clone().unwrap_or_default();
+            if seat_of(&l, &actor).is_empty() {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            let rows: Vec<Value> = l.parties.values().cloned().collect();
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.PartyList","parties":rows}}),
                 &[("Cache-Control", "no-store")],
             );
         }

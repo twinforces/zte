@@ -73,6 +73,15 @@ export const VOTE_VARIATIONS = [
   "other",
 ];
 
+export const GEOCODE_STATUS = ["pending", "ok", "bad"];
+
+export function colocatorKey(lat, lon) {
+  const la = Number(lat);
+  const lo = Number(lon);
+  if (!Number.isFinite(la) || !Number.isFinite(lo)) return "";
+  return `LL:${la.toFixed(4)}:${lo.toFixed(4)}`;
+}
+
 export const MEASUREMENT_UNITS = ["in", "mm", "pt", "pc"];
 export const ORIENTATIONS = ["portrait", "landscape"];
 export const CAPTURE_METHODS = ["omr", "mcdf"];
@@ -94,6 +103,10 @@ export function emptyVriForm() {
     gender: "",
     ethnicity: "",
     party: "",
+    partyAbbreviation: "",
+    latitude: "",
+    longitude: "",
+    geocodeStatus: "pending",
     streetNumber: "",
     streetName: "",
     city: "",
@@ -232,6 +245,12 @@ export function registerBody(form) {
     "@type": "VRI.Voter",
     Name: name,
   };
+  const lat = form.latitude === "" ? NaN : Number(form.latitude);
+  const lon = form.longitude === "" ? NaN : Number(form.longitude);
+  if (residence && Number.isFinite(lat) && Number.isFinite(lon)) {
+    residence.AddressLatitude = lat;
+    residence.AddressLongitude = lon;
+  }
   if (residence) voter.ResidenceAddress = residence;
   if (form.mailingSame && residence) voter.ResidenceAddressIsMailingAddress = true;
   if (mailing) voter.MailingAddress = mailing;
@@ -246,7 +265,12 @@ export function registerBody(form) {
   if (form.dob) voter.DateOfBirth = form.dob;
   if (form.gender) voter.Gender = form.gender;
   if (form.ethnicity) voter.Ethnicity = form.ethnicity;
-  if (form.party) voter.Party = { "@type": "VRI.Party", Name: form.party };
+  if (form.party || form.partyAbbreviation) {
+    const party = { "@type": "VRI.Party" };
+    if (form.party) party.Name = form.party;
+    if (form.partyAbbreviation) party.Abbreviation = form.partyAbbreviation;
+    voter.Party = party;
+  }
   if (contact.length) voter.ContactMethod = contact;
   if (voterIds.length) voter.VoterId = voterIds;
   if (classifications.length) voter.VoterClassification = classifications;
@@ -307,6 +331,16 @@ export function registerBody(form) {
       BallotReceiptPreference: [form.ballotReceipt],
     };
   }
+  if (Number.isFinite(lat) && Number.isFinite(lon)) {
+    body.LatLng = {
+      "@type": "VRI.LatLng",
+      Latitude: lat,
+      Longitude: lon,
+      Source: "clerk",
+    };
+    body.colocator = colocatorKey(lat, lon);
+  }
+  if (form.geocodeStatus) body.geocode_status = form.geocodeStatus;
   if (form.helperType) {
     const helper = { "@type": "VRI.RequestHelper", Type: form.helperType };
     if (form.helperName) {
@@ -349,6 +383,14 @@ export function formFromRecord(rec) {
   next.gender = voter.Gender || "";
   next.ethnicity = voter.Ethnicity || "";
   next.party = voter.Party?.Name || "";
+  next.partyAbbreviation = voter.Party?.Abbreviation || "";
+  next.latitude = String(
+    voter.ResidenceAddress?.AddressLatitude ?? rec.LatLng?.Latitude ?? "",
+  );
+  next.longitude = String(
+    voter.ResidenceAddress?.AddressLongitude ?? rec.LatLng?.Longitude ?? "",
+  );
+  next.geocodeStatus = rec.geocode_status || next.geocodeStatus;
   const res = addrParts(voter.ResidenceAddress);
   next.streetNumber = res.number;
   next.streetName = res.street;

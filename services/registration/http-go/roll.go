@@ -35,6 +35,8 @@ type hwKey struct {
 	Seat  string
 	Valid bool
 	Scope string
+	Email string
+	Role  string
 }
 
 type ledger struct {
@@ -49,6 +51,7 @@ type ledger struct {
 	facts         []map[string]any
 	compensations []map[string]any
 	contests   map[string]map[string]any
+	parties    map[string]map[string]any
 	envelopes  map[string]*canaryEnv
 	slips      map[string]bool
 	claims     map[string]map[string]any
@@ -68,7 +71,7 @@ func newLedger() *ledger {
 	keys := map[string]*hwKey{}
 	for _, s := range bootstrapSeats {
 		seats[s] = s
-		keys[s] = &hwKey{Seat: s, Valid: true, Scope: "*"}
+		keys[s] = &hwKey{Seat: s, Valid: true, Scope: "*", Role: "official"}
 	}
 	return &ledger{
 		seats:     seats,
@@ -79,6 +82,7 @@ func newLedger() *ledger {
 		idem:       map[string]map[string]any{},
 		compensations: []map[string]any{},
 		contests:      map[string]map[string]any{},
+		parties:       map[string]map[string]any{},
 		envelopes:  map[string]*canaryEnv{},
 		slips:      map[string]bool{},
 		claims:     map[string]map[string]any{},

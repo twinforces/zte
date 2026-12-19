@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-18 — Party catalog, lat/long, clerk card email
+
+**What:** Government `DefineParty` catalog; Register stores NIST lat/long, `geocode_status`, and building `colocator`; enroll maps a hardware card to seat, role, and email.
+
+**Why:** Closed primaries and option party need a list for this election. Geocode should not rerun. Clerks are not a password table.
+
+**How:** Python/Go/Rust registration; `/official/create`, `/official/register`, `/official/clerks`; `pytest tests/harness/test_party_catalog.py tests/harness/test_openapi_spec.py tests/harness/test_registration_http_native.py`.
+
+**Hash:** pending
+
 ## 2026-12-18 — Absentee reconciliation, in-person overrides mail
 
 **What:** Mail and door join on `person_id`. In-person `U` supersedes a counted mail `U`. Same printed `U` twice stays stuffing. Night mail totals get a public `AbsenteeReconciliation` delta.

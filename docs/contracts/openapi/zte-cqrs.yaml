@@ -17,10 +17,12 @@ info:
     Preview stacks every paginated letter face. Layout packs races to save paper.
     PublishBallotDefinition snapshots the style (template barcode, not a souvenir U).
     GET /export/ballot-definition.yaml is the YAML forest of that snapshot.
-    DefineContest / DefineOption / SoftDeleteContest / SoftDeleteOption /
-    AssignStyleContest / SoftDeleteStyleContest / PublishBallotDefinition are
-    government clerk commands (gov seat only), not 3-of-5. Layout hints and
-    contest membership are per precinct ballot style; catalog contests hold defaults.
+    DefineContest / DefineOption / DefineParty / SoftDeleteContest /
+    SoftDeleteOption / SoftDeleteParty / AssignStyleContest /
+    SoftDeleteStyleContest / PublishBallotDefinition are government clerk
+    commands (gov seat only), not 3-of-5. Layout hints and contest membership
+    are per precinct ballot style; catalog contests hold defaults. Parties are
+    this election's catalog, not a builtin Democrat/Republican table.
   contact:
     name: twinforces/zte
 servers:
@@ -160,8 +162,10 @@ paths:
               - FinishPasskeyUnlock
               - DefineContest
               - DefineOption
+              - DefineParty
               - SoftDeleteContest
               - SoftDeleteOption
+              - SoftDeleteParty
               - AssignStyleContest
               - SoftDeleteStyleContest
               - PublishBallotDefinition
@@ -238,6 +242,7 @@ paths:
               - Eligibility
               - Aliveness
               - HardwareKey
+              - ListHardwareKeys
               - Compensation
               - OfficialVoterRecord
               - PrecinctMirror
@@ -246,6 +251,7 @@ paths:
               - FirstNameFrequencies
               - ListPendingProposals
               - ListContests
+              - ListParties
               - ListBallotStyles
               - NextCloneName
               - NextMeasureLine

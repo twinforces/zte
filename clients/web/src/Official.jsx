@@ -6,6 +6,7 @@ import OfficialShell from "./OfficialShell.jsx";
 import RegisterDesk from "./RegisterDesk.jsx";
 import CreateDesk from "./CreateDesk.jsx";
 import BallotDesignDesk from "./BallotDesignDesk.jsx";
+import ClerksDesk from "./ClerksDesk.jsx";
 import {
   PASSKEY_DISCLAIMERS,
   b64urlToBuf,
@@ -102,6 +103,9 @@ export default function Official() {
   if (desk === "ballotdesign") {
     return <BallotDesignDesk actor={actor} setActor={setActor} log={log} note={note} />;
   }
+  if (desk === "clerks") {
+    return <ClerksDesk actor={actor} setActor={setActor} log={log} note={note} />;
+  }
 
   return (
     <OfficialShell desk="hub" title="Clerk desks" actor={actor} setActor={setActor} log={log}>
@@ -133,7 +137,7 @@ export default function Official() {
           </div>
         </section>
       )}
-      <section className="grid gap-4 md:grid-cols-3">
+      <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <a
           href={`/official/register${q}`}
           className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
@@ -162,6 +166,16 @@ export default function Official() {
           <p className="mt-2 text-sm text-slate-400">
             Ballot Definition format (edges, orientation, OMR), face, publish,
             issue signed sheets.
+          </p>
+        </a>
+        <a
+          href={`/official/clerks${q}`}
+          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
+        >
+          <h2 className="text-lg font-medium">Clerks</h2>
+          <p className="mt-2 text-sm text-slate-400">
+            Map a hardware card to a seat, role, and email. Revoke the card. No
+            passwords.
           </p>
         </a>
       </section>

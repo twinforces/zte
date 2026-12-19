@@ -154,6 +154,26 @@ def _project(ledger: Any, path: str) -> int:
     )
     con.execute(
         """
+        INSERT INTO parties (id, abbreviation, name, valid, created_at, nist_json)
+        SELECT
+          json_extract_string(e.body_json, '$.party_id'),
+          coalesce(json_extract_string(e.body_json, '$.abbreviation'), ''),
+          coalesce(json_extract_string(e.body_json, '$.name'), ''),
+          TRUE,
+          ?,
+          e.body_json
+        FROM fabric_export e
+        WHERE e.fact_type = 'ZTE.DefineParty'
+          AND json_extract_string(e.body_json, '$.party_id') IS NOT NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM parties p
+            WHERE p.id = json_extract_string(e.body_json, '$.party_id')
+          )
+        """,
+        [ts],
+    )
+    con.execute(
+        """
         INSERT INTO style_contests (
           id, precinct_id, contest_id, break_before, keep_together,
           group_label, divider_after, valid, created_at

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Party catalog, lat/long, clerk card email (active)
+
+**What:** Clerk UI and commands for this election's party catalog, register lat/long plus geocode status, and hardware card → seat/role/email.
+
+**Why:** Parties are election data, not a builtin D/R table. Geocode is slow; 0.0001° is the same building. Clerks are PIV, not passwords.
+
+**How:** `DefineParty` / `ListParties`; NIST lat/long + `colocator`; `EnrollHardwareKey` email; `/official/create`, `/official/register`, `/official/clerks`.
+
+**Hash:** pending
+
 ## Absentee reconciliation, in-person overrides mail (active)
 
 **What:** In-person overrides mail; same `U` twice is stuffing; night count is a published delta.

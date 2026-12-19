@@ -23,9 +23,13 @@ export default function CreateDesk({ actor, setActor, log, note }) {
   const [optionStatus, setOptionStatus] = useState("qualified");
   const [optionContestId, setOptionContestId] = useState("");
   const [optionName, setOptionName] = useState("");
-  const [optionParty, setOptionParty] = useState("a");
+  const [optionParty, setOptionParty] = useState("");
   const [optionSeq, setOptionSeq] = useState("🦊,💀");
   const [contests, setContests] = useState([]);
+  const [parties, setParties] = useState([]);
+  const [partyAbbr, setPartyAbbr] = useState("");
+  const [partyName, setPartyName] = useState("");
+  const [primaryParty, setPrimaryParty] = useState("");
   const [ballotPrecinct, setBallotPrecinct] = useState("p1");
 
   const refreshContests = useCallback(async () => {
@@ -37,9 +41,19 @@ export default function CreateDesk({ actor, setActor, log, note }) {
     }
   }, [actor, note]);
 
+  const refreshParties = useCallback(async () => {
+    try {
+      const body = await getQuery("ListParties", {}, actor);
+      setParties((body.parties || []).filter((p) => p.valid !== false));
+    } catch (e) {
+      note(e.message);
+    }
+  }, [actor, note]);
+
   useEffect(() => {
     refreshContests();
-  }, [refreshContests]);
+    refreshParties();
+  }, [refreshContests, refreshParties]);
 
   async function onDefineContest(ev) {
     ev.preventDefault();
@@ -61,6 +75,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
         keep_together: contestKeepTogether,
         group: contestGroup || undefined,
         divider_after: contestDividerAfter,
+        PrimaryPartyIds: primaryParty ? [primaryParty] : undefined,
       });
       note(`contest ${r.status} ${r.contest_id}`);
       await refreshContests();
@@ -79,12 +94,28 @@ export default function CreateDesk({ actor, setActor, log, note }) {
       const r = await postCommand("DefineOption", actor, {
         contest_id: optionContestId,
         name: optionName.trim() || undefined,
-        party_id: optionParty,
+        party_id: optionParty || undefined,
         sequence,
         CandidatePreElectionStatus: optionStatus,
       });
       note(`option ${r.status} ${r.name || r.option_id}`);
       await refreshContests();
+    } catch (e) {
+      note(e.message);
+    }
+  }
+
+  async function onDefineParty(ev) {
+    ev.preventDefault();
+    try {
+      const r = await postCommand("DefineParty", actor, {
+        abbreviation: partyAbbr.trim(),
+        name: partyName.trim(),
+      });
+      note(`party ${r.status} ${r.abbreviation}`);
+      setPartyAbbr("");
+      setPartyName("");
+      await refreshParties();
     } catch (e) {
       note(e.message);
     }
@@ -135,6 +166,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
                   {c.vote_for ? ` · vote for ${c.vote_for}` : ""}
                   {c.write_in ? " · write-in" : ""}
                   {c.group ? ` · ${c.group}` : ""}
+                  {c.PrimaryPartyIds?.length ? ` · primary ${c.PrimaryPartyIds.join(",")}` : ""}
                 </span>
                 <span className="block font-mono text-xs text-slate-500">{c.id}</span>
               </button>
@@ -150,7 +182,8 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               <ul className="mt-2 text-slate-300">
                 {(c.options || []).map((o) => (
                   <li key={o.id}>
-                    {o.name} {(o.sequence || []).join(" ")}
+                    {o.name}
+                    {o.party_id ? ` · ${o.party_id}` : ""} {(o.sequence || []).join(" ")}
                   </li>
                 ))}
               </ul>
@@ -158,6 +191,37 @@ export default function CreateDesk({ actor, setActor, log, note }) {
           ))}
         </ul>
         <div className="grid gap-4">
+          <form onSubmit={onDefineParty} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+            <h2 className="text-lg font-medium">Party catalog</h2>
+            <p className="text-sm text-slate-400">
+              This election&apos;s qualified parties. Not a builtin Democrat / Republican list.
+            </p>
+            <ul className="text-sm text-slate-300">
+              {parties.length === 0 && <li className="text-slate-500">No parties yet</li>}
+              {parties.map((p) => (
+                <li key={p.id}>
+                  {p.abbreviation} · {p.name}
+                </li>
+              ))}
+            </ul>
+            <input
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              placeholder="abbreviation (party id on options)"
+              value={partyAbbr}
+              onChange={(e) => setPartyAbbr(e.target.value)}
+              required
+            />
+            <input
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              placeholder="party name"
+              value={partyName}
+              onChange={(e) => setPartyName(e.target.value)}
+              required
+            />
+            <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
+              Add party
+            </button>
+          </form>
           <form onSubmit={onDefineContest} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
             <h2 className="text-lg font-medium">Add contest</h2>
             <div className="flex gap-2">
@@ -256,6 +320,18 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               value={electionDistrictId}
               onChange={(e) => setElectionDistrictId(e.target.value)}
             />
+            <select
+              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
+              value={primaryParty}
+              onChange={(e) => setPrimaryParty(e.target.value)}
+            >
+              <option value="">open primary / no party filter</option>
+              {parties.map((p) => (
+                <option key={p.id} value={p.abbreviation}>
+                  closed primary · {p.abbreviation} · {p.name}
+                </option>
+              ))}
+            </select>
             <label className="flex items-center gap-2 text-sm text-slate-300">
               <input
                 type="checkbox"
@@ -336,12 +412,18 @@ export default function CreateDesk({ actor, setActor, log, note }) {
                 Clone name
               </button>
             </div>
-            <input
+            <select
               className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              placeholder="party id"
               value={optionParty}
               onChange={(e) => setOptionParty(e.target.value)}
-            />
+            >
+              <option value="">no party / measure</option>
+              {parties.map((p) => (
+                <option key={p.id} value={p.abbreviation}>
+                  {p.abbreviation} · {p.name}
+                </option>
+              ))}
+            </select>
             <input
               className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
               placeholder="emoji sequence party,candidate"

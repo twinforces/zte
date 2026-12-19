@@ -1,0 +1,143 @@
+import { useCallback, useEffect, useState } from "react";
+import { labChrome } from "./labChrome.js";
+import { getQuery, postCommand, SEATS } from "./officialApi.js";
+import OfficialShell from "./OfficialShell.jsx";
+
+const inp = "w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700";
+
+export default function ClerksDesk({ actor, setActor, log, note }) {
+  const [keys, setKeys] = useState([]);
+  const [keyId, setKeyId] = useState("");
+  const [seatId, setSeatId] = useState("gov");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("official");
+  const [scope, setScope] = useState("*");
+  const [revokeId, setRevokeId] = useState("");
+  const [revokeReason, setRevokeReason] = useState("stolen");
+
+  const refresh = useCallback(async () => {
+    try {
+      const body = await getQuery("ListHardwareKeys", {}, actor);
+      setKeys(body.keys || []);
+    } catch (e) {
+      note(e.message);
+    }
+  }, [actor, note]);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  async function onEnroll(ev) {
+    ev.preventDefault();
+    try {
+      const r = await postCommand("EnrollHardwareKey", actor, {
+        key_id: keyId.trim(),
+        seat_id: seatId,
+        email: email.trim(),
+        role: role.trim() || "official",
+        precinct_scope: scope.trim() || "*",
+      });
+      note(`enrolled ${r.key_id} → ${r.seat_id} ${r.email || ""}`);
+      setKeyId("");
+      setEmail("");
+      await refresh();
+    } catch (e) {
+      note(e.message);
+    }
+  }
+
+  async function onRevoke(ev) {
+    ev.preventDefault();
+    try {
+      const r = await postCommand("RevokeHardwareKey", actor, {
+        key_id: revokeId.trim(),
+        reason: revokeReason.trim(),
+      });
+      note(`revoked ${revokeId} last=${r.last_key_for_seat}`);
+      await refresh();
+    } catch (e) {
+      note(e.message);
+    }
+  }
+
+  return (
+    <OfficialShell desk="clerks" title="Clerk cards" actor={actor} setActor={setActor} log={log}>
+      {labChrome() && (
+        <p className="text-sm text-slate-400">
+          Hardware card to seat, role, and email. No clerk passwords. Revoke is the password change.
+        </p>
+      )}
+      <form onSubmit={onEnroll} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+        <h2 className="text-lg font-medium">Enroll card</h2>
+        <input
+          className={inp}
+          placeholder="key id (card serial)"
+          value={keyId}
+          onChange={(e) => setKeyId(e.target.value)}
+          required
+        />
+        <select className={inp} value={seatId} onChange={(e) => setSeatId(e.target.value)}>
+          {SEATS.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+        <input
+          className={inp}
+          type="email"
+          placeholder="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <input
+          className={inp}
+          placeholder="role"
+          value={role}
+          onChange={(e) => setRole(e.target.value)}
+        />
+        <input
+          className={inp}
+          placeholder="precinct scope (* or comma list)"
+          value={scope}
+          onChange={(e) => setScope(e.target.value)}
+        />
+        <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
+          Enroll
+        </button>
+      </form>
+      <ul className="space-y-2 text-sm">
+        {keys.length === 0 && <li className="text-slate-500">No cards</li>}
+        {keys.map((k) => (
+          <li key={k.key_id} className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+            <span className={k.valid ? "" : "text-slate-500 line-through"}>
+              {k.key_id} · {k.seat_id} · {k.role || "official"}
+            </span>
+            <span className="block font-mono text-xs text-slate-500">
+              {k.email || "no email"} · scope {k.precinct_scope || "*"}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <form onSubmit={onRevoke} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+        <h2 className="text-lg font-medium">Revoke card</h2>
+        <input
+          className={inp}
+          placeholder="key id"
+          value={revokeId}
+          onChange={(e) => setRevokeId(e.target.value)}
+        />
+        <input
+          className={inp}
+          placeholder="reason"
+          value={revokeReason}
+          onChange={(e) => setRevokeReason(e.target.value)}
+        />
+        <button type="submit" className="rounded-md bg-amber-600 px-4 py-2 text-sm text-white">
+          Revoke
+        </button>
+      </form>
+    </OfficialShell>
+  );
+}

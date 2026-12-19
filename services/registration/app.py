@@ -97,8 +97,10 @@ ELECTION_DEF_COMMANDS = frozenset(
     {
         "DefineContest",
         "DefineOption",
+        "DefineParty",
         "SoftDeleteContest",
         "SoftDeleteOption",
+        "SoftDeleteParty",
         "AssignStyleContest",
         "SoftDeleteStyleContest",
         "PublishBallotDefinition",
@@ -131,6 +133,55 @@ def _err(code: str, message: str, status: int) -> JSONResponse:
         status_code=status,
         content={"@type": "ZTE.Error", "code": code, "message": message},
     )
+
+
+def colocator_key(lat, lon) -> str | None:
+    """Round to 0.0001 degrees (~same building). Not a public-board field."""
+    try:
+        la = float(f"{float(lat):.4f}")
+        lo = float(f"{float(lon):.4f}")
+    except (TypeError, ValueError):
+        return None
+    return f"LL:{la:.4f}:{lo:.4f}"
+
+
+def _enrich_geocode(body: dict) -> dict:
+    voter = body.get("Voter") if isinstance(body.get("Voter"), dict) else {}
+    addr = voter.get("ResidenceAddress") if isinstance(voter.get("ResidenceAddress"), dict) else {}
+    lat = body.get("latitude")
+    lon = body.get("longitude")
+    if lat is None:
+        lat = addr.get("AddressLatitude")
+    if lon is None:
+        lon = addr.get("AddressLongitude")
+    latlng = body.get("LatLng") if isinstance(body.get("LatLng"), dict) else {}
+    if lat is None:
+        lat = latlng.get("Latitude")
+    if lon is None:
+        lon = latlng.get("Longitude")
+    key = colocator_key(lat, lon)
+    if key and not body.get("colocator"):
+        body = {**body, "colocator": key}
+    if lat is not None and lon is not None:
+        if addr:
+            addr = {**addr, "AddressLatitude": float(lat), "AddressLongitude": float(lon)}
+            voter = {**voter, "ResidenceAddress": addr}
+            body = {**body, "Voter": voter}
+        if not latlng:
+            body = {
+                **body,
+                "LatLng": {
+                    "@type": "VRI.LatLng",
+                    "Latitude": float(lat),
+                    "Longitude": float(lon),
+                    "Source": body.get("geocode_source") or "clerk",
+                },
+            }
+        if not body.get("geocode_status"):
+            body = {**body, "geocode_status": "ok"}
+    elif not body.get("geocode_status"):
+        body = {**body, "geocode_status": "pending"}
+    return body
 
 
 def _ok_cmd(tx_id: str, extra: dict | None = None) -> dict:
@@ -333,8 +384,10 @@ def create_app(
             "FinishPasskeyRegister",
             "DefineContest",
             "DefineOption",
+            "DefineParty",
             "SoftDeleteContest",
             "SoftDeleteOption",
+            "SoftDeleteParty",
             "AssignStyleContest",
             "SoftDeleteStyleContest",
             "PublishBallotDefinition",
@@ -440,9 +493,24 @@ def create_app(
             kid = (body.get("key_id") or "").strip()
             if not kid:
                 return _err("missing_field", "body.key_id required", 400)
+            target_seat = (body.get("seat_id") or "").strip() or seat
+            if target_seat != seat and seat != GOV_SEAT:
+                return _err(
+                    "gov_required",
+                    "mapping a card onto another seat needs the government seat",
+                    403,
+                )
+            email = (body.get("email") or "").strip()
+            role = (body.get("role") or "official").strip() or "official"
             try:
                 scope = (body.get("precinct_scope") or "*").strip() or "*"
-                ledger.enroll_key(kid, seat, precinct_scope=scope)
+                ledger.enroll_key(
+                    kid,
+                    target_seat,
+                    precinct_scope=scope,
+                    email=email,
+                    role=role,
+                )
             except KeyError:
                 return _err("duplicate_key", "key_id already enrolled or revoked", 409)
             tx = ledger.append_fact(
@@ -450,8 +518,9 @@ def create_app(
                 {
                     "@type": "ZTE.HardwareKeyEnrollment",
                     "key_id": kid,
-                    "seat_id": seat,
-                    "role": body.get("role") or "official",
+                    "seat_id": target_seat,
+                    "role": role,
+                    "email": email or None,
                     "precinct_scope": scope,
                     "enrolled_at": utc_now(),
                     "attestation": body.get("attestation")
@@ -460,7 +529,16 @@ def create_app(
             )
             if idem:
                 ledger.remember_idempotency(idem, tx)
-            return _ok_cmd(tx)
+            return _ok_cmd(
+                tx,
+                {
+                    "key_id": kid,
+                    "seat_id": target_seat,
+                    "role": role,
+                    "email": email or None,
+                    "precinct_scope": scope,
+                },
+            )
 
         if name == "RevokeHardwareKey":
             kid = (body.get("key_id") or "").strip()
@@ -825,6 +903,18 @@ def create_app(
                     "revoked_by": row[5],
                     "reason": row[6],
                     "precinct_scope": row[7] or "*",
+                    "email": row[8] or "",
+                    "role": row[9] or "official",
+                },
+            }
+        if name == "ListHardwareKeys":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.HardwareKeyList",
+                    "keys": ledger.list_keys(),
                 },
             }
         if name == "OfficialVoterRecord":
@@ -935,6 +1025,16 @@ def create_app(
                 "body": {
                     "@type": "ZTE.ContestList",
                     "contests": _list_contests(ledger),
+                },
+            }
+        if name == "ListParties":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.PartyList",
+                    "parties": _list_parties(ledger),
                 },
             }
         if name == "NextMeasureLine":
@@ -1245,6 +1345,21 @@ def _validate_election_def(ledger: Ledger, command_name: str, body: dict) -> Any
             )
         if body.get("kind") not in MEASURE_KINDS and not (body.get("name") or "").strip():
             return _err("missing_field", "body.name required", 400)
+    if command_name == "DefineParty":
+        if not (body.get("name") or "").strip():
+            return _err("missing_field", "body.name required", 400)
+        abbr = (body.get("abbreviation") or body.get("Abbreviation") or "").strip()
+        if not abbr:
+            return _err("missing_field", "body.abbreviation required", 400)
+        taken = ledger.con.execute(
+            """
+            SELECT id FROM parties
+            WHERE valid = TRUE AND lower(abbreviation) = lower(?)
+            """,
+            [abbr],
+        ).fetchone()
+        if taken:
+            return _err("duplicate_party", "abbreviation already in the catalog", 409)
     if command_name == "DefineOption":
         if not body.get("contest_id"):
             return _err("missing_field", "body.contest_id required", 400)
@@ -1278,6 +1393,7 @@ def _validate_election_def(ledger: Ledger, command_name: str, body: dict) -> Any
         "SoftDeleteContest",
         "SoftDeleteOption",
         "SoftDeleteStyleContest",
+        "SoftDeleteParty",
     ) and not body.get("record_id"):
         return _err("missing_field", "body.record_id required", 400)
     return None
@@ -1751,6 +1867,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
     if command_name == "RegisterVoter":
         vid = uuidv7()
         now = utc_now()
+        body = _enrich_geocode(dict(body))
         ledger.con.execute(
             """
             INSERT INTO voters (id, given_name, family_name, precinct_id, valid, created_at, vri_json)
@@ -1876,6 +1993,34 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             {"@type": "ZTE.DefineOption", "option_id": oid, **body},
         )
         return tx, {"option_id": oid, "name": name}
+    if command_name == "DefineParty":
+        pid = uuidv7()
+        now = utc_now()
+        abbr = (body.get("abbreviation") or body.get("Abbreviation") or "").strip()
+        name = (body.get("name") or "").strip()
+        nist = {
+            k: body[k]
+            for k in ("Color", "LogoUri", "ExternalIdentifier")
+            if k in body and body[k] is not None
+        }
+        ledger.con.execute(
+            """
+            INSERT INTO parties (id, abbreviation, name, valid, created_at, nist_json)
+            VALUES (?, ?, ?, TRUE, ?, ?)
+            """,
+            [pid, abbr, name, now, json.dumps(nist) if nist else None],
+        )
+        tx = ledger.append_fact(
+            "ZTE.DefineParty",
+            {
+                "@type": "ZTE.DefineParty",
+                "party_id": pid,
+                "abbreviation": abbr,
+                "name": name,
+                **body,
+            },
+        )
+        return tx, {"party_id": pid, "abbreviation": abbr, "name": name}
     if command_name == "SoftDeleteContest":
         rid = body["record_id"]
         ledger.con.execute("UPDATE contests SET valid = FALSE WHERE id = ?", [rid])
@@ -1901,6 +2046,20 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 "@type": "ZTE.SoftDeleteAttribution",
                 "record_id": rid,
                 "kind": "option",
+                "valid": False,
+                "at": utc_now(),
+            },
+        )
+        return tx, {"record_id": rid}
+    if command_name == "SoftDeleteParty":
+        rid = body["record_id"]
+        ledger.con.execute("UPDATE parties SET valid = FALSE WHERE id = ?", [rid])
+        tx = ledger.append_fact(
+            "ZTE.SoftDeleteAttribution",
+            {
+                "@type": "ZTE.SoftDeleteAttribution",
+                "record_id": rid,
+                "kind": "party",
                 "valid": False,
                 "at": utc_now(),
             },
@@ -2131,6 +2290,29 @@ def _print_issued(
     rec["printed_code"] = printed
     rec["pdf_sha256"] = rec.get("pdf_sha256") or pdf_sha256(pdf)
     return rec
+
+
+def _list_parties(ledger: Ledger) -> list[dict]:
+    rows = ledger.con.execute(
+        """
+        SELECT id, abbreviation, name, valid, created_at, nist_json
+        FROM parties ORDER BY created_at
+        """
+    ).fetchall()
+    out = []
+    for r in rows:
+        extra = json.loads(r[5] or "{}")
+        out.append(
+            {
+                "id": r[0],
+                "abbreviation": r[1],
+                "name": r[2],
+                "valid": r[3],
+                "created_at": r[4],
+                **extra,
+            }
+        )
+    return out
 
 
 def _list_contests(ledger: Ledger) -> list[dict]:

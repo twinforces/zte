@@ -80,7 +80,7 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 	seat := s.ledger.seatFor(actor)
 	needsSeat := map[string]bool{
 		"RegisterVoter": true, "SoftDeleteVoter": true, "EndorsePending": true, "PublishRollCutoff": true,
-		"EnrollHardwareKey": true, "RevokeHardwareKey": true, "CompensateCommand": true, "DefineContest": true, "DefineOption": true, "IssueBallotSheet": true,
+		"EnrollHardwareKey": true, "RevokeHardwareKey": true, "CompensateCommand": true, "DefineContest": true, "DefineOption": true, "DefineParty": true, "IssueBallotSheet": true,
 		"LoadCanaryEnvelope": true, "NoteImageCommitment": true,
 	}
 	if needsSeat[name] && seat == "" {
@@ -157,13 +157,26 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 			errJSON(w, http.StatusConflict, "duplicate_key", "key_id already enrolled or revoked")
 			return
 		}
+		target := str(env.Body["seat_id"])
+		if target == "" {
+			target = seat
+		}
+		if target != seat && seat != "gov" {
+			errJSON(w, http.StatusForbidden, "gov_required", "mapping a card onto another seat needs the government seat")
+			return
+		}
 		scope := str(env.Body["precinct_scope"])
 		if scope == "" {
 			scope = "*"
 		}
-		s.ledger.keys[kid] = &hwKey{Seat: seat, Valid: true, Scope: scope}
+		email := str(env.Body["email"])
+		role := str(env.Body["role"])
+		if role == "" {
+			role = "official"
+		}
+		s.ledger.keys[kid] = &hwKey{Seat: target, Valid: true, Scope: scope, Email: email, Role: role}
 		tx := uuidv7()
-		out := map[string]any{"accepted": true, "ledger_tx_id": tx, "key_id": kid}
+		out := map[string]any{"accepted": true, "ledger_tx_id": tx, "key_id": kid, "seat_id": target, "email": email, "role": role, "precinct_scope": scope}
 		if idem != "" {
 			s.ledger.idem[idem] = out
 		}
@@ -254,6 +267,33 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		cid := uuidv7()
 		s.ledger.contests[cid] = map[string]any{"id": cid, "name": str(env.Body["name"]), "kind": kind, "valid": true}
 		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "ledger_tx_id": cid, "contest_id": cid})
+	case "DefineParty":
+		if seat != "gov" {
+			errJSON(w, http.StatusForbidden, "gov_required", "election definition needs the government seat")
+			return
+		}
+		name := str(env.Body["name"])
+		abbr := str(env.Body["abbreviation"])
+		if abbr == "" {
+			abbr = str(env.Body["Abbreviation"])
+		}
+		if name == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "body.name required")
+			return
+		}
+		if abbr == "" {
+			errJSON(w, http.StatusBadRequest, "missing_field", "body.abbreviation required")
+			return
+		}
+		for _, p := range s.ledger.parties {
+			if strings.EqualFold(str(p["abbreviation"]), abbr) && p["valid"] == true {
+				errJSON(w, http.StatusConflict, "duplicate_party", "abbreviation already in the catalog")
+				return
+			}
+		}
+		pid := uuidv7()
+		s.ledger.parties[pid] = map[string]any{"id": pid, "abbreviation": abbr, "name": name, "valid": true}
+		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "ledger_tx_id": pid, "party_id": pid, "abbreviation": abbr, "name": name})
 	case "IssueBallotSheet":
 		if seat != "gov" {
 			errJSON(w, http.StatusForbidden, "gov_required", "election definition needs the government seat")
@@ -371,9 +411,22 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 			"as_of": asOf,
 			"body": map[string]any{
 				"@type": "ZTE.HardwareKey", "key_id": id, "seat_id": k.Seat, "valid": k.Valid,
-				"precinct_scope": k.Scope,
+				"precinct_scope": k.Scope, "email": k.Email, "role": k.Role,
 			},
 		})
+	case "ListHardwareKeys":
+		if s.ledger.seatFor(actor) == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		rows := []map[string]any{}
+		for id, k := range s.ledger.keys {
+			rows = append(rows, map[string]any{
+				"key_id": id, "seat_id": k.Seat, "valid": k.Valid, "precinct_scope": k.Scope,
+				"email": k.Email, "role": k.Role,
+			})
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{"@type": "ZTE.HardwareKeyList", "keys": rows}})
 	case "Compensation":
 		if s.ledger.seatFor(actor) == "" {
 			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
@@ -454,6 +507,16 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 			rows = append(rows, c)
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{"@type": "ZTE.ContestList", "contests": rows}})
+	case "ListParties":
+		if s.ledger.seatFor(actor) == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		prows := []map[string]any{}
+		for _, p := range s.ledger.parties {
+			prows = append(prows, p)
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{"@type": "ZTE.PartyList", "parties": prows}})
 	case "NextPrintedCode":
 		if s.ledger.seatFor(actor) == "" {
 			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")

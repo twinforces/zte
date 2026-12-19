@@ -60,7 +60,9 @@ class Ledger:
               revoked_at VARCHAR,
               revoked_by VARCHAR,
               reason VARCHAR,
-              precinct_scope VARCHAR NOT NULL DEFAULT '*'
+              precinct_scope VARCHAR NOT NULL DEFAULT '*',
+              email VARCHAR,
+              role VARCHAR
             );
             CREATE TABLE IF NOT EXISTS proposals (
               id VARCHAR PRIMARY KEY,
@@ -118,6 +120,14 @@ class Ledger:
               valid BOOLEAN NOT NULL,
               created_at VARCHAR NOT NULL,
               err_json VARCHAR
+            );
+            CREATE TABLE IF NOT EXISTS parties (
+              id VARCHAR PRIMARY KEY,
+              abbreviation VARCHAR NOT NULL,
+              name VARCHAR NOT NULL,
+              valid BOOLEAN NOT NULL,
+              created_at VARCHAR NOT NULL,
+              nist_json VARCHAR
             );
             CREATE TABLE IF NOT EXISTS contest_options (
               id VARCHAR PRIMARY KEY,
@@ -215,6 +225,24 @@ class Ledger:
         self.con.execute(
             "UPDATE hardware_keys SET precinct_scope = '*' WHERE precinct_scope IS NULL"
         )
+        self.con.execute(
+            "ALTER TABLE hardware_keys ADD COLUMN IF NOT EXISTS email VARCHAR"
+        )
+        self.con.execute(
+            "ALTER TABLE hardware_keys ADD COLUMN IF NOT EXISTS role VARCHAR"
+        )
+        self.con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS parties (
+              id VARCHAR PRIMARY KEY,
+              abbreviation VARCHAR NOT NULL,
+              name VARCHAR NOT NULL,
+              valid BOOLEAN NOT NULL,
+              created_at VARCHAR NOT NULL,
+              nist_json VARCHAR
+            )
+            """
+        )
 
     def attach_fabric(self, driver: object) -> None:
         """Permissioned ink. DuckDB stays the query working set."""
@@ -278,7 +306,12 @@ class Ledger:
         return row[0] if row else None
 
     def enroll_key(
-        self, key_id: str, seat_id: str, precinct_scope: str = "*"
+        self,
+        key_id: str,
+        seat_id: str,
+        precinct_scope: str = "*",
+        email: str = "",
+        role: str = "official",
     ) -> None:
         row = self.con.execute(
             "SELECT key_id FROM hardware_keys WHERE key_id = ?", [key_id]
@@ -289,10 +322,10 @@ class Ledger:
         self.con.execute(
             """
             INSERT INTO hardware_keys
-              (key_id, seat_id, valid, enrolled_at, precinct_scope)
-            VALUES (?, ?, TRUE, ?, ?)
+              (key_id, seat_id, valid, enrolled_at, precinct_scope, email, role)
+            VALUES (?, ?, TRUE, ?, ?, ?, ?)
             """,
-            [key_id, seat_id, utc_now(), scope],
+            [key_id, seat_id, utc_now(), scope, email or None, role or "official"],
         )
 
     def precinct_scope(self, key_id: str | None) -> str:
@@ -331,11 +364,35 @@ class Ledger:
         return self.con.execute(
             """
             SELECT key_id, seat_id, valid, enrolled_at, revoked_at, revoked_by, reason,
-                   precinct_scope
+                   precinct_scope, email, role
             FROM hardware_keys WHERE key_id = ?
             """,
             [key_id],
         ).fetchone()
+
+    def list_keys(self) -> list[dict]:
+        rows = self.con.execute(
+            """
+            SELECT key_id, seat_id, valid, enrolled_at, revoked_at, revoked_by, reason,
+                   precinct_scope, email, role
+            FROM hardware_keys ORDER BY enrolled_at
+            """
+        ).fetchall()
+        return [
+            {
+                "key_id": r[0],
+                "seat_id": r[1],
+                "valid": bool(r[2]),
+                "enrolled_at": r[3],
+                "revoked_at": r[4],
+                "revoked_by": r[5],
+                "reason": r[6],
+                "precinct_scope": r[7] or "*",
+                "email": r[8] or "",
+                "role": r[9] or "official",
+            }
+            for r in rows
+        ]
 
     def revoke_key(self, key_id: str, by: str, reason: str) -> dict:
         row = self.key_row(key_id)

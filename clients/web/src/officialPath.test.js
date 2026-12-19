@@ -9,6 +9,7 @@ describe("officialDesk", () => {
     assert.equal(officialDesk("/official/register"), "register");
     assert.equal(officialDesk("/official/create"), "create");
     assert.equal(officialDesk("/official/ballotdesign"), "ballotdesign");
+    assert.equal(officialDesk("/official/clerks"), "clerks");
   });
 
   it("ignores the public board", () => {

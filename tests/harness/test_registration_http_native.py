@@ -274,3 +274,55 @@ def test_precinct_scope_and_compensate(reg: str) -> None:
     )
     assert listed.status_code == 200
     assert listed.json()["body"]["compensations"]
+
+
+def test_define_party_and_enroll_email(reg: str) -> None:
+    denied = _cmd(
+        reg,
+        "DefineParty",
+        "party-a",
+        {"abbreviation": "DEM", "name": "Democratic"},
+    )
+    assert denied.status_code == 403
+    ok = _cmd(
+        reg,
+        "DefineParty",
+        "gov",
+        {"abbreviation": "DEM", "name": "Democratic"},
+    )
+    assert ok.status_code == 200, ok.text
+    listed = httpx.get(
+        f"{reg}/queries/ListParties",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    )
+    assert listed.status_code == 200
+    names = [p["abbreviation"] for p in listed.json()["body"]["parties"]]
+    assert "DEM" in names
+    extra = _cmd(
+        reg,
+        "EnrollHardwareKey",
+        "gov",
+        {
+            "key_id": "gov-mail",
+            "email": "clerk@lane.example.test",
+            "role": "clerk",
+            "seat_id": "gov",
+        },
+    )
+    assert extra.status_code == 200, extra.text
+    one = httpx.get(
+        f"{reg}/queries/HardwareKey",
+        params={"id": "gov-mail"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    )
+    assert one.status_code == 200
+    assert one.json()["body"]["email"] == "clerk@lane.example.test"
+    steal = _cmd(
+        reg,
+        "EnrollHardwareKey",
+        "civic",
+        {"key_id": "civic-bill", "seat_id": "gov", "email": "bill@example.test"},
+    )
+    assert steal.status_code == 403

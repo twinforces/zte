@@ -15,6 +15,8 @@ import {
   SIGNATURE_TYPES,
   VOTER_ID_TYPES,
   VOTER_STATUS,
+  GEOCODE_STATUS,
+  colocatorKey,
   emptyVriForm,
   formFromRecord,
   registerBody,
@@ -41,6 +43,7 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
   const [record, setRecord] = useState(null);
   const [mirrorPrecinct, setMirrorPrecinct] = useState("p1");
   const [mirror, setMirror] = useState(null);
+  const [parties, setParties] = useState([]);
 
   const patch = (partial) => setForm((prev) => ({ ...prev, ...partial }));
 
@@ -53,9 +56,19 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
     }
   }, [actor, note]);
 
+  const refreshParties = useCallback(async () => {
+    try {
+      const body = await getQuery("ListParties", {}, actor);
+      setParties((body.parties || []).filter((p) => p.valid !== false));
+    } catch (e) {
+      note(e.message);
+    }
+  }, [actor, note]);
+
   useEffect(() => {
     refreshPending();
-  }, [refreshPending]);
+    refreshParties();
+  }, [refreshPending, refreshParties]);
 
   async function onEndorse(pid) {
     try {
@@ -257,6 +270,41 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
             <Field label="Previous ZIP">
               <input className={inp} value={form.prevZip} onChange={(e) => patch({ prevZip: e.target.value })} />
             </Field>
+            <Field label="Latitude">
+              <input
+                className={inp}
+                inputMode="decimal"
+                placeholder="44.0496"
+                value={form.latitude}
+                onChange={(e) => patch({ latitude: e.target.value })}
+              />
+            </Field>
+            <Field label="Longitude">
+              <input
+                className={inp}
+                inputMode="decimal"
+                placeholder="-123.1050"
+                value={form.longitude}
+                onChange={(e) => patch({ longitude: e.target.value })}
+              />
+            </Field>
+            <Field label="Geocode status">
+              <select
+                className={inp}
+                value={form.geocodeStatus}
+                onChange={(e) => patch({ geocodeStatus: e.target.value })}
+              >
+                {GEOCODE_STATUS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <p className="md:col-span-3 text-xs text-slate-500">
+              Colocator {colocatorKey(form.latitude, form.longitude) || "(needs lat/long)"} ·
+              round 0.0001° is the same building. Fail stays bad until a clerk reaches out.
+            </p>
           </div>
         </fieldset>
 
@@ -273,7 +321,29 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
               <input className={inp} value={form.ethnicity} onChange={(e) => patch({ ethnicity: e.target.value })} />
             </Field>
             <Field label="Party">
-              <input className={inp} value={form.party} onChange={(e) => patch({ party: e.target.value })} />
+              <select
+                className={inp}
+                value={form.partyAbbreviation || form.party}
+                onChange={(e) => {
+                  const abbr = e.target.value;
+                  const hit = parties.find((p) => p.abbreviation === abbr || p.name === abbr);
+                  patch({
+                    partyAbbreviation: hit ? hit.abbreviation : "",
+                    party: hit ? hit.name : abbr,
+                  });
+                }}
+              >
+                <option value="">unset</option>
+                {parties.map((p) => (
+                  <option key={p.id} value={p.abbreviation}>
+                    {p.abbreviation} · {p.name}
+                  </option>
+                ))}
+                {form.party &&
+                  !parties.some(
+                    (p) => p.abbreviation === form.partyAbbreviation || p.name === form.party,
+                  ) && <option value={form.partyAbbreviation || form.party}>{form.party}</option>}
+              </select>
             </Field>
             <Field label="Email">
               <input className={inp} type="email" value={form.email} onChange={(e) => patch({ email: e.target.value })} />
