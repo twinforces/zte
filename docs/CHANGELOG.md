@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Live seed plus `11-official-create.png`; `docs/demo/index.html` and `implementation.html`.
 
-**Hash:** pending
+**Hash:** 
 
 ## 2026-12-18 — NIST catalog objects ZTE serves
 

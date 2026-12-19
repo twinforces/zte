@@ -8,7 +8,7 @@
 
 **How:** Seed live API; tall still `docs/demo/shots/11-official-create.png`; captions on index and implementation.
 
-**Hash:** pending
+**Hash:** 
 
 ## NIST catalog objects ZTE serves (active)
 
