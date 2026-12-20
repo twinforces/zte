@@ -315,7 +315,12 @@ export default function CreateDesk({ actor, setActor, log, note }) {
             </div>
           )}
           {contestsQ.loading && <p className="text-slate-500">Loading contests…</p>}
-          {contests.length === 0 && draftContests.length === 0 && !contestsQ.loading && (
+          {contestsQ.error ? (
+            <p className="text-amber-400" role="alert">
+              {String(contestsQ.error.message || contestsQ.error)}
+            </p>
+          ) : null}
+          {contests.length === 0 && draftContests.length === 0 && !contestsQ.loading && !contestsQ.error && (
             <p className="text-slate-500">No accepted contests</p>
           )}
           {groupContests(contests).map((loc) => {

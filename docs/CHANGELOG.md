@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Create desk shows query errors
+
+**What:** Create desk prints ListContests fetch errors instead of a blank “No accepted contests”.
+
+**Why:** A 401 or proxy miss looked like an empty catalog. Lane was on the ledger and still looked missing.
+
+**How:** `contestsQ.error` on the left column.
+
+**Hash:** pending
+
 ## 2026-12-19 — Create desk fields all KvcField
 
 **What:** Contest, option, and precinct-style boxes on Create desk use the same KVC models as party and unit (labels, help, info, errors). Generated types cover DefineContest extras, DefineOption, and AssignStyleContest.

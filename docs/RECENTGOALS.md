@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Create desk shows query errors (active)
+
+**What:** Surface ListContests errors on Create desk.
+
+**Why:** Empty copy hid a failed fetch when Lane was already seeded.
+
+**How:** `contestsQ.error` next to the catalog.
+
+**Hash:** pending
+
 ## Create desk fields all KvcField (active)
 
 **What:** Every Create desk form field is a KvcField bound to clerkModels.
