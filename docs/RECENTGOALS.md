@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Duplicate clerk list needs are zero cost (active)
+
+**What:** Same list, two places on a desk, one flight. Popups plug in.
+
+**Why:** Parent-threaded catalogs make the UI a tree of props, not widgets.
+
+**How:** `docs/clients/kvc.md`; architecture clients note.
+
+**Hash:** pending
+
 ## QueryGate maps clerk views onto data needs (active)
 
 **What:** QueryGate wrap = view tree becomes data dependency tree.

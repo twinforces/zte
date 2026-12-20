@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Duplicate clerk list needs are zero cost
+
+**What:** A second Create popup (or Design table) that needs the same list does not pay a GET. Clerk widgets stay pluggable.
+
+**Why:** Threading catalog arrays from Official into every field is how the desk stops composing.
+
+**How:** `docs/clients/kvc.md`; architecture clients note.
+
+**Hash:** pending
+
 ## 2026-12-19 — QueryGate maps clerk views onto data needs
 
 **What:** Clerk docs state that wrapping a desk or popup in QueryGate turns layout into a data dependency tree.
