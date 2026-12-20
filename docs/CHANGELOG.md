@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `RegisterDesk.jsx` RECORD_PATHS; grumpy-react `VerticalTable`.
 
-**Hash:** pending
+**Hash:** `6b3c95503d255061e333d50d2344bf73e3d35f1c`
 
 ## 2026-12-19 — To-one fields name their list GET
 
