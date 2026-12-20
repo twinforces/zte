@@ -4,6 +4,7 @@ import { SEATS } from "./officialApi.js";
 import RecordHistory from "./RecordHistory.jsx";
 import {
   defaultWhat,
+  defaultWhy,
   readStoredWhy,
   resolveWhy,
   setAuditSlot,
@@ -43,7 +44,7 @@ export default function OfficialShell({
 
   useEffect(() => {
     const sess = readStoredWhy(storage);
-    if (!sess.edited) setWhy(what);
+    if (!sess.edited) setWhy(defaultWhy(what));
   }, [what, storage]);
 
   useEffect(() => {

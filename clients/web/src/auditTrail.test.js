@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   defaultWhat,
+  defaultWhy,
   resolveWhy,
   whyIsCustom,
   readStoredWhy,
@@ -19,16 +20,27 @@ describe("audit trail defaults", () => {
   });
 
   it("keeps a clerk why for the session", () => {
+    assert.equal(defaultWhy("Creating ballot"), "Creating ballot for testing");
     assert.equal(
       resolveWhy("Creating ballot", "HAVA id batch", true),
       "HAVA id batch",
     );
-    assert.equal(resolveWhy("Creating ballot", "HAVA id batch", false), "Creating ballot");
-    assert.equal(resolveWhy("Updating voter info", "   ", true), "Updating voter info");
+    assert.equal(
+      resolveWhy("Creating ballot", "HAVA id batch", false),
+      "Creating ballot for testing",
+    );
+    assert.equal(
+      resolveWhy("Updating voter info", "   ", true),
+      "Updating voter info for testing",
+    );
   });
 
   it("treats the form default as not custom", () => {
     assert.equal(whyIsCustom("Creating ballot", "Creating ballot"), false);
+    assert.equal(
+      whyIsCustom("Creating ballot for testing", "Creating ballot"),
+      false,
+    );
     assert.equal(whyIsCustom("HAVA id batch", "Creating ballot"), true);
     assert.equal(whyIsCustom("", "Creating ballot"), false);
   });
@@ -40,7 +52,7 @@ describe("audit trail defaults", () => {
       setItem: (k, v) => store.set(k, String(v)),
       removeItem: (k) => store.delete(k),
     };
-    writeStoredWhy(storage, "Creating ballot", false);
+    writeStoredWhy(storage, "Creating ballot for testing", false);
     assert.deepEqual(readStoredWhy(storage), { why: "", edited: false });
     writeStoredWhy(storage, "HAVA id batch", true);
     assert.deepEqual(readStoredWhy(storage), { why: "HAVA id batch", edited: true });

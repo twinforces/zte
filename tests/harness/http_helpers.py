@@ -58,9 +58,11 @@ def commit_register(
     return r3.json()["voter_id"]
 
 
-def commit_cmd(client: TestClient, name: str, body: dict) -> dict:
+def commit_cmd(
+    client: TestClient, name: str, body: dict, why: str | None = None
+) -> dict:
     """Election definition: government clerk, one command, live immediately."""
-    r = cmd(client, name, "gov", body)
+    r = cmd(client, name, "gov", body, why=why)
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "accepted"
     return r.json()

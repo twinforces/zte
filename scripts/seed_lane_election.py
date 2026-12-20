@@ -40,6 +40,8 @@ from lane_county_proof import (  # noqa: E402
 SHOTS = ROOT / "docs" / "demo" / "shots"
 SEED = ROOT / "docs" / "demo" / "seed-lane.json"
 LIVE = "http://127.0.0.1:8000"
+BALLOT_WHY = "Creating ballot for testing"
+ROLL_WHY = "Updating voter info for testing"
 
 
 class LiveResponse:
@@ -81,7 +83,7 @@ def _commit_contests(client, contests: list[dict]) -> dict[str, str]:
         }
         if c.get("jurisdiction"):
             body["group"] = c["jurisdiction"]
-        cid = commit_cmd(client, "DefineContest", body)["contest_id"]
+        cid = commit_cmd(client, "DefineContest", body, why=BALLOT_WHY)["contest_id"]
         ids[c["name"]] = cid
         for opt in c["options"]:
             commit_cmd(
@@ -93,6 +95,7 @@ def _commit_contests(client, contests: list[dict]) -> dict[str, str]:
                     "party_id": opt["party_id"],
                     "sequence": opt["sequence"],
                 },
+                why=BALLOT_WHY,
             )
     return ids
 
@@ -103,6 +106,7 @@ def _assign(client, precinct: str, ids: dict[str, str], names: list[str]) -> Non
             client,
             "AssignStyleContest",
             {"precinct_id": precinct, "contest_id": ids[name]},
+            why=BALLOT_WHY,
         )
 
 
@@ -120,10 +124,10 @@ def _register(client, person: dict, addr: dict) -> str:
             "ResidenceAddress": residence_address(addr),
         },
     }
-    r = cmd(client, "RegisterVoter", "gov", body)
+    r = cmd(client, "RegisterVoter", "gov", body, why=ROLL_WHY)
     pid = r.json()["proposal_id"]
-    cmd(client, "EndorsePending", "party-a", {"proposal_id": pid})
-    done = cmd(client, "EndorsePending", "party-b", {"proposal_id": pid})
+    cmd(client, "EndorsePending", "party-a", {"proposal_id": pid}, why=ROLL_WHY)
+    done = cmd(client, "EndorsePending", "party-b", {"proposal_id": pid}, why=ROLL_WHY)
     assert done.json()["status"] == "accepted", done.text
     return done.json()["voter_id"]
 
@@ -164,7 +168,7 @@ def _register_pending(client, person: dict, addr: dict) -> str:
             "ResidenceAddress": residence_address(addr),
         },
     }
-    r = cmd(client, "RegisterVoter", "gov", body)
+    r = cmd(client, "RegisterVoter", "gov", body, why=ROLL_WHY)
     assert r.status_code == 200, r.text
     return r.json()["proposal_id"]
 
@@ -202,7 +206,9 @@ def main() -> int:
             ids,
             [contest_by_name(catalog, n)["name"] for n in names],
         )
-        commit_cmd(client, "PublishBallotDefinition", {"precinct_id": precinct})
+        commit_cmd(
+            client, "PublishBallotDefinition", {"precinct_id": precinct}, why=BALLOT_WHY
+        )
 
     SHOTS.mkdir(parents=True, exist_ok=True)
     pages = {}

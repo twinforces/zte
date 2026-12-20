@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Default why ends with for testing (active)
+
+**What:** Official why defaults to “{action} for testing”. Lane seed writes that onto facts.
+
+**Why:** The inspector should show a lab reason on every imported row.
+
+**How:** `auditTrail.js` `defaultWhy`; seed `BALLOT_WHY` / `ROLL_WHY`.
+
+**Hash:** pending
+
 ## Official who / what / why bar (active)
 
 **What:** Sticky clerk why under official nav; who and what are the seat and desk.

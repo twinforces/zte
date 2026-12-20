@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Default why ends with for testing
+
+**What:** Desk why defaults are the action plus “for testing”. Custom why still sticks. Seed Lane stamps the same copy on ballot and roll commands.
+
+**Why:** Lab trails must not look like a live canvass.
+
+**How:** `defaultWhy`; `seed_lane_election.py` `CommandMeta.why`.
+
+**Hash:** pending
+
 ## 2026-12-19 — Official who / what / why bar
 
 **What:** Official console shows who and what as read-only under the nav. Why is editable, defaults from the desk, and sticks for the session. Commands stamp that why on facts.

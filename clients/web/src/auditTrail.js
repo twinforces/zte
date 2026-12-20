@@ -41,16 +41,21 @@ export function defaultWhat(desk, schemaName) {
   return DESK_WHAT[desk] || "Official work";
 }
 
+export function defaultWhy(what) {
+  return `${what || "Official work"} for testing`;
+}
+
 export function resolveWhy(what, storedWhy, edited) {
   const stored = storedWhy == null ? "" : String(storedWhy);
   if (edited && stored.trim() !== "") return stored;
-  return what || "Official work";
+  return defaultWhy(what);
 }
 
 export function whyIsCustom(why, what) {
   const text = why == null ? "" : String(why).trim();
   if (!text) return false;
-  return text !== String(what || "").trim();
+  const action = String(what || "").trim();
+  return text !== action && text !== defaultWhy(action);
 }
 
 export function readStoredWhy(storage) {
