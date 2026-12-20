@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Registration handlers; OpenAPI enum; `schemaCatalog.js` GET-only schemas; `SchemaBrowser` hides Edit when there is no Command.
 
-**Hash:** pending
+**Hash:** `c70dee803abd0b63c9718b308bf3d8cca0b7728e`
 
 ## 2026-12-19 — Ballot design is a catalog schema
 

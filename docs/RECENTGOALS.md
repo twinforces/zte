@@ -8,7 +8,7 @@
 
 **How:** `ListVoters`; `ListPublishedBallotDefinitions`; inspect-only schemas; Vite `ListCaptures` → :8001.
 
-**Hash:** pending
+**Hash:** `c70dee803abd0b63c9718b308bf3d8cca0b7728e`
 
 ## Ballot design is a catalog schema (active)
 
