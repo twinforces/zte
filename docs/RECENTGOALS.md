@@ -8,7 +8,7 @@
 
 **How:** `precinctUnits.js`; `RegisterDesk` RelationPopup; `schemaCatalog` `ElectionEvent`.
 
-**Hash:** pending
+**Hash:** `c147794fca0562a46ad397db44cae519cb66ea81`
 
 ## Create sequences and pending endorse (active)
 

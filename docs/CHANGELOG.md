@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `RelationPopup` on `RegisterVoter.precinct_id` and `ListVoters`; `ElectionEvent` schema on `ElectionEventLog`.
 
-**Hash:** pending
+**Hash:** `c147794fca0562a46ad397db44cae519cb66ea81`
 
 ## 2026-12-19 — Create sequences and pending endorse
 
