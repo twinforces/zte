@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `contestsQ.error` on the left column.
 
-**Hash:** pending
+**Hash:** `3874af9d1e405f6021a8e6baadeb16c0c8a00449`
 
 ## 2026-12-19 — Create desk fields all KvcField
 

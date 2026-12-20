@@ -8,7 +8,7 @@
 
 **How:** `contestsQ.error` next to the catalog.
 
-**Hash:** pending
+**Hash:** `3874af9d1e405f6021a8e6baadeb16c0c8a00449`
 
 ## Create desk fields all KvcField (active)
 
