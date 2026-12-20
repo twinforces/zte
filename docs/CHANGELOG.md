@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `clerkModels.js` field copy; Create desk `contestModel` / `optionModel` / `styleModel`; KvcField `action` for poem line and clone name.
 
-**Hash:** pending
+**Hash:** `bdc6e3ff191fc7bd92fa2021c2f1104a9491e3d2`
 
 ## 2026-12-19 — Generation gap and Skyport form fields
 

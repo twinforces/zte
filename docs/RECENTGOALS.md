@@ -8,7 +8,7 @@
 
 **How:** contest/option/style models; `npm test` kvc gap tests.
 
-**Hash:** pending
+**Hash:** `bdc6e3ff191fc7bd92fa2021c2f1104a9491e3d2`
 
 ## Generation gap and Skyport form fields (active)
 
