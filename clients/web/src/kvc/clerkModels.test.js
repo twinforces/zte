@@ -35,7 +35,7 @@ describe("generation gap", () => {
 });
 
 describe("smart fields", () => {
-  it("copies Skyport help onto the type and maps error codes", () => {
+  it("copies field help onto the type and maps error codes", () => {
     const t = typeFromField(MODELS.DefineParty.fields.abbreviation);
     assert.equal(t.getPlaceholder(), "DEM");
     assert.match(t.getSubText(), /party catalog/);

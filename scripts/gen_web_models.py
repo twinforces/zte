@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Emit clerk UI *base* field models from the CQRS OpenAPI contract.
 
-SkyControl used the generation-gap pattern: protobuf/Mako wrote
-`FooBase.coffee` (do not hand-edit); `Foo.coffee` was generated once and
-kept clerk labels, help, and overrides. ZTE's wire is JSON/OpenAPI.
-This script only overwrites `generatedModels.js` (names, enums, types).
-Clerk copy lives in `clerkModels.js` and is never written here.
+Generation-gap: this script only overwrites `generatedModels.js`
+(names, enums, types). Clerk copy lives in `clerkModels.js` and is
+never written here. ZTE's wire is JSON/OpenAPI.
 """
 
 from __future__ import annotations

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Drop product-origin names from public docs
+
+**What:** Remove SkyControl and Skyport names from clerk docs, comments, and tests.
+
+**Why:** Public ZTE and grumpy-react should not advertise another product.
+
+**How:** CHANGELOG/RECENTGOALS, architecture notes, clients/web README, kvc.md, clerkModels, gen_web_models.py.
+
+**Hash:** pending
+
 ## 2026-12-19 — Clerk web uses grumpy-react
 
 **What:** Create and Design import KVC, DataTable, QueryGate, and the TTL cache from the sibling `grumpy-react` package. ZTE keeps generated + clerk models only.
@@ -16,7 +26,7 @@ Long-term history. What / Why / How + git hash.
 
 **What:** DataTable builds from a list of key paths plus a pencil column. QueryGate wraps Create and Design so ListContests and ListReportingUnits (precincts) share one TTL cache.
 
-**Why:** SkyControl’s win was “give me a smart table from these paths” and wrap the widgets that need a list so the UI stays fresh without repeating “give me the precincts.”
+**Why:** “Give me a smart table from these paths” and wrap the widgets that need a list so the UI stays fresh without repeating “give me the precincts.”
 
 **How:** `tableHelper.js` `columnsFromKeyPaths` / `pickKeyPaths`; DataTable `keyPaths` + ✎ working copy (not SQL update / hard-delete); `QueryGate` + `useQueries`; Design precinct table; Create party/unit pencils.
 
@@ -36,17 +46,17 @@ Long-term history. What / Why / How + git hash.
 
 **What:** Contest, option, and precinct-style boxes on Create desk use the same KVC models as party and unit (labels, help, info, errors). Generated types cover DefineContest extras, DefineOption, and AssignStyleContest.
 
-**Why:** Remaining raw inputs skipped Skyport help and the generation gap.
+**Why:** Remaining raw inputs skipped field help and the generation gap.
 
 **How:** `clerkModels.js` field copy; Create desk `contestModel` / `optionModel` / `styleModel`; KvcField `action` for poem line and clone name.
 
 **Hash:** `bdc6e3ff191fc7bd92fa2021c2f1104a9491e3d2`
 
-## 2026-12-19 — Generation gap and Skyport form fields
+## 2026-12-19 — Generation gap and typed form fields
 
 **What:** `generatedModels.js` is only names, enums, and wire types. Clerk labels, placeholders, subText, and info live in `clerkModels.js`. KvcField shows required star, info toggle, help, and human validation errors after blur.
 
-**Why:** Regenerating from OpenAPI must not wipe clerk copy. Codes like `required` are not Skyport fields.
+**Why:** Regenerating from OpenAPI must not wipe clerk copy. Codes like `required` are not form fields.
 
 **How:** `scripts/gen_web_models.py` writes `GENERATED_MODELS`; `mergeModels`; UIType getters; Create desk imports `clerkModels.js`.
 
@@ -56,7 +66,7 @@ Long-term history. What / Why / How + git hash.
 
 **What:** Table stake: every Command is preflight-then-all-or-none. Nested Submit shares the outer POST tx. Create desk uses KVC fields, enum types, TTL `useQuery`, and DataTable. `generatedModels.js` from OpenAPI + NIST kinds.
 
-**Why:** Call 1, call 2, call 3 is still wrong for any C. SkyControl already solved dumb form types and list fetch/cache; port the useful bits, not Coffee.
+**Why:** Call 1, call 2, call 3 is still wrong for any C. Dumb form types and a shared list cache belong in the UI kit, not a one-off desk.
 
 **How:** `ledger.begin_tx` depth; FastAPI command middleware; `clients/web/src/kvc/`; `scripts/gen_web_models.py`.
 

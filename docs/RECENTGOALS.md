@@ -1,8 +1,18 @@
 # RECENTGOALS
 
+## Drop product-origin names from public docs (active)
+
+**What:** Public ZTE copy has no SkyControl or Skyport names.
+
+**Why:** The clerk kit is grumpy-react.
+
+**How:** Docs, clerk comments, gen_web_models.py, npm test name.
+
+**Hash:** pending
+
 ## Clerk web uses grumpy-react (active)
 
-**What:** Depend on sibling grumpy-react for SkyControl form/table/cache; keep clerk models in ZTE.
+**What:** Depend on sibling grumpy-react for form/table/cache; keep clerk models in ZTE.
 
 **Why:** Generic UI kit should not live only in an election repo.
 
@@ -14,7 +24,7 @@
 
 **What:** Smart tables from key paths with a pencil column; QueryGate so Create and Design share precinct/contest lists.
 
-**Why:** Repeat “list of precincts” queries and hand-built tables are the tax SkyControl already paid.
+**Why:** Repeat “list of precincts” queries and hand-built tables are a tax every desk paid.
 
 **How:** `tableHelper.js`; DataTable ✎ → form working copy; Official `QueryGate`; `npm test` tableHelper.
 
@@ -40,9 +50,9 @@
 
 **Hash:** `bdc6e3ff191fc7bd92fa2021c2f1104a9491e3d2`
 
-## Generation gap and Skyport form fields (active)
+## Generation gap and typed form fields (active)
 
-**What:** Generation-gap client models (generated base, clerk subclass). KvcField matches Skyport: help text, info, human errors.
+**What:** Generation-gap client models (generated base, clerk subclass). KvcField: help text, info, human errors.
 
 **Why:** A regen must not eat clerk copy. Validation codes are not the form.
 
@@ -52,7 +62,7 @@
 
 ## Commands are transactions; clerk KVC port (active)
 
-**What:** Every Command POST is one nested-safe ledger transaction. Clerk React ports KVC types, TTL query cache, and DataTable from SkyControl. Models regenerate from OpenAPI.
+**What:** Every Command POST is one nested-safe ledger transaction. Clerk React uses KVC types, TTL query cache, and DataTable from grumpy-react. Models regenerate from OpenAPI.
 
 **Why:** Partial writes on a ledger are weeds. HTML is always a string; lists should load once with a spinny, not per popup.
 

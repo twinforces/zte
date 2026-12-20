@@ -3,7 +3,7 @@
  * https://en.wikipedia.org/wiki/Generation_gap_(software)
  *
  * GENERATED_MODELS holds wire types. This file adds clerk labels, placeholders,
- * subText, and info bubbles the way SkyControl MessageTemplate.coffee did.
+ * subText, and info bubbles.
  */
 import { mergeModels } from "grumpy-react";
 import { GENERATED_MODELS } from "./generatedModels.js";
