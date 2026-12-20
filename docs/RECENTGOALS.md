@@ -8,7 +8,7 @@
 
 **How:** `RelationPopup` on units, parties, contests; draft units carry `id`; `npm test` clerk models.
 
-**Hash:** pending
+**Hash:** `d01c9ad3df5ac87bcfb178892be8b9e8e46e716a`
 
 ## Drop product-origin names from public docs (active)
 

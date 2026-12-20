@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** grumpy-react `RelationPopup`; CreateDesk rows = ledger + drafts; `DefineReportingUnit` body keeps `id`.
 
-**Hash:** pending
+**Hash:** `d01c9ad3df5ac87bcfb178892be8b9e8e46e716a`
 
 ## 2026-12-19 — Drop product-origin names from public docs
 
