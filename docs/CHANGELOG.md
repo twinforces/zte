@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `officialApi.js`; `docs/clients/kvc.md`.
 
-**Hash:** pending
+**Hash:** `4a52750cb42a250b53c1b4b1ebd832d6a49d2ea4`
 
 ## 2026-12-19 — Create party and unit use EditForm
 

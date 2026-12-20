@@ -8,7 +8,7 @@
 
 **How:** `postCommand` → `flushOnWrite("POST")`.
 
-**Hash:** pending
+**Hash:** `4a52750cb42a250b53c1b4b1ebd832d6a49d2ea4`
 
 ## Create party and unit use EditForm (active)
 
