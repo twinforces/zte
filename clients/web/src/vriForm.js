@@ -92,7 +92,7 @@ export function emptyVriForm() {
   return {
     given: "",
     family: "",
-    precinct: "p1",
+    precinct: "",
     prefix: "",
     middle: "",
     suffix: "",

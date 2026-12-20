@@ -67,6 +67,7 @@ describe("smart fields", () => {
       MODELS.RecordPartyRegistration.fields.GpUnitId,
       MODELS.PublishBallotDefinition.fields.precinct_id,
       MODELS.PublishBallotDefinition.fields.party_id,
+      MODELS.RegisterVoter.fields.precinct_id,
     ];
     for (const field of pointers) {
       assert.equal(getRequest(field.request).name, field.request);

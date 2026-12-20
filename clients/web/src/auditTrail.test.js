@@ -17,6 +17,7 @@ describe("audit trail defaults", () => {
     assert.equal(defaultWhat("clerks"), "Enrolling clerk card");
     assert.equal(defaultWhat("schema", "Voter"), "Updating voter info");
     assert.equal(defaultWhat("schema", "BallotDesign"), "Creating ballot");
+    assert.equal(defaultWhat("schema", "ElectionEvent"), "Recording election event");
   });
 
   it("keeps a clerk why for the session", () => {

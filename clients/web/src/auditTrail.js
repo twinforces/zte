@@ -32,6 +32,7 @@ export const SCHEMA_WHAT = {
   Printer: "Printing ballots",
   Capture: "Recording capture",
   PublishedBallot: "Publishing ballot definition",
+  ElectionEvent: "Recording election event",
 };
 
 export function defaultWhat(desk, schemaName) {

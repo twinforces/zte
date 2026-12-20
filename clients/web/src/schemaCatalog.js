@@ -20,6 +20,7 @@ import {
   PRINTER_PATHS,
   CAPTURE_PATHS,
   PUBLISHED_PATHS,
+  EVENT_PATHS,
 } from "./requestRepo.js";
 
 function asList(value) {
@@ -303,4 +304,20 @@ registerSchema({
   idKey: "id",
   keyPaths: PUBLISHED_PATHS,
   empty: "No published ballot definitions yet.",
+});
+registerSchema({
+  name: "ElectionEvent",
+  title: "Election event",
+  request: "ElectionEventLog",
+  idKey: "id",
+  keyPaths: EVENT_PATHS,
+  inspectPaths: [
+    ...EVENT_PATHS,
+    "Sequence",
+    "Severity",
+    "Details",
+    "valid",
+    "created_at",
+  ],
+  empty: "No election events on this ledger.",
 });

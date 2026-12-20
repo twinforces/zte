@@ -25,6 +25,7 @@ describe("schema catalog", () => {
       "Printer",
       "Capture",
       "PublishedBallot",
+      "ElectionEvent",
     ]) {
       assert.ok(names.includes(name), name);
     }
@@ -33,5 +34,7 @@ describe("schema catalog", () => {
     assert.equal(getSchema("Option").request, "ListContests");
     assert.equal(getSchema("Voter").command, undefined);
     assert.equal(getSchema("Capture").request, "ListCaptures");
+    assert.equal(getSchema("ElectionEvent").request, "ElectionEventLog");
+    assert.equal(getSchema("ElectionEvent").command, undefined);
   });
 });

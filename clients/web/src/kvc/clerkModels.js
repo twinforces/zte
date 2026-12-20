@@ -10,6 +10,18 @@ import { GENERATED_MODELS } from "./generatedModels.js";
 import { VOTE_VARIATIONS } from "../vriForm.js";
 
 export const CLERK_FIELDS = {
+  RegisterVoter: {
+    fields: {
+      precinct_id: {
+        request: "ListReportingUnits",
+        label: "precinct",
+        subText: "Pick a precinct reporting unit. Do not paste the id.",
+        infoTitle: "Precinct",
+        infoContent:
+          "The roll stores the reporting-unit id. County and city units stay out of this picker. Existence is a server check.",
+      },
+    },
+  },
   DefineParty: {
     fields: {
       abbreviation: {

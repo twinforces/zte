@@ -40,9 +40,10 @@ export default function SchemaDesk({ actor, setActor, log, note }) {
       {labChrome() && (
         <p className="text-sm text-slate-400">
           Search and inspect catalog types plus the roll, keys, pending 3-of-5,
-          printers, captures, and published faces. Empty lists mean this ledger
-          has no rows of that kind yet. Catalog types still edit; roll and
-          devices are inspect-only. Create still queues a graph Submit.
+          printers, captures, published faces, and the election event log.
+          Empty lists mean this ledger has no rows of that kind yet. Catalog
+          types still edit; roll, devices, and events are inspect-only. Create
+          still queues a graph Submit.
         </p>
       )}
       <label className="text-sm text-slate-400">

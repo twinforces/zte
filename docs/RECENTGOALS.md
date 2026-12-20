@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Register picker, correction, event log (active)
+
+**What:** Precinct and find-voter popups on Register; one Propose correction; Catalog ElectionEvent inspect.
+
+**Why:** Clerk glass still leaked UUIDs and hid correction and the EEL list.
+
+**How:** `precinctUnits.js`; `RegisterDesk` RelationPopup; `schemaCatalog` `ElectionEvent`.
+
+**Hash:** pending
+
 ## Create sequences and pending endorse (active)
 
 **What:** Unique occupancy sequences on Queue option; already-signed pending rows say already signed.

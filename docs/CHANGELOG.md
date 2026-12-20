@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Register picker, correction, event log
+
+**What:** Register picks a precinct and a live voter from catalog popups. Propose correction is one button on the add form (remove plus add). Catalog searches the NIST election event log.
+
+**Why:** From-scratch film still pasted a precinct UUID. Correction lived on a second card. Event log was the list left off the picker.
+
+**How:** `RelationPopup` on `RegisterVoter.precinct_id` and `ListVoters`; `ElectionEvent` schema on `ElectionEventLog`.
+
+**Hash:** pending
+
 ## 2026-12-19 — Create sequences and pending endorse
 
 **What:** Queue option assigns the next unused two-glyph sequence. Pending inbox hides Endorse after this seat already signed.

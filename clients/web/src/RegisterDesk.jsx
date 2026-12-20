@@ -2,9 +2,11 @@ import { useState } from "react";
 import { labChrome } from "./labChrome.js";
 import { getQuery, postCommand } from "./officialApi.js";
 import { useQuery } from "grumpy-react";
-import { VerticalTable } from "grumpy-react/ui";
+import { RelationPopup, VerticalTable } from "grumpy-react/ui";
 import OfficialShell from "./OfficialShell.jsx";
 import PendingInbox from "./PendingInbox.jsx";
+import { MODELS } from "./kvc/clerkModels.js";
+import { precinctRowsFromQueryData } from "./precinctUnits.js";
 import {
   ASSERTION,
   BALLOT_RECEIPT,
@@ -63,7 +65,7 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
   const [cutoff, setCutoff] = useState("2026-12-16T00:00:00Z");
   const [lookupId, setLookupId] = useState("");
   const [record, setRecord] = useState(null);
-  const [mirrorPrecinct, setMirrorPrecinct] = useState("p1");
+  const [mirrorPrecinct, setMirrorPrecinct] = useState("");
   const [mirror, setMirror] = useState(null);
 
   const patch = (partial) => setForm((prev) => ({ ...prev, ...partial }));
@@ -143,12 +145,18 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
     }
   }
 
-  async function onLookup(ev) {
-    ev.preventDefault();
+  async function loadRecord(id) {
+    const target = String(id || "").trim();
+    if (!target) {
+      setRecord(null);
+      setRecordId("");
+      return;
+    }
     try {
-      const rec = await getQuery("OfficialVoterRecord", { id: lookupId }, actor);
+      const rec = await getQuery("OfficialVoterRecord", { id: target }, actor);
       setRecord(rec);
-      setRecordId(lookupId);
+      setRecordId(target);
+      setLookupId(target);
       setForm(formFromRecord(rec));
     } catch (e) {
       setRecord(null);
@@ -178,8 +186,56 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
       <form onSubmit={onRegister} className="space-y-6">
         <p className="text-sm text-slate-400">
           Voter Records Interchange (NIST SP 1500-102). 3-of-5. There is no in-place
-          edit command.
+          edit command. Correction is one Propose correction: remove this line and
+          add the form as a new line. The old row stays in the book.
         </p>
+
+        <fieldset className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
+          <legend className="px-1 text-lg font-medium">Find and correct</legend>
+          <p className="text-sm text-slate-400">
+            Pick a live row. The add form fills. Edit it, then Propose correction.
+          </p>
+          <RelationPopup
+            actor={actor}
+            field={{ request: "ListVoters", label: "existing record" }}
+            value={recordId}
+            onChange={(id) => {
+              void loadRecord(id);
+            }}
+            pickLabel="Find voter"
+            empty="No voter records"
+            allowClear
+          />
+          <div className="flex flex-wrap gap-2">
+            <input
+              className={inp}
+              placeholder="or paste record id"
+              value={lookupId}
+              onChange={(e) => setLookupId(e.target.value)}
+            />
+            <button
+              type="button"
+              className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white"
+              onClick={() => void loadRecord(lookupId)}
+            >
+              Lookup
+            </button>
+          </div>
+          {record && labChrome() && (
+            <pre className="overflow-x-auto text-xs text-slate-300">
+              {JSON.stringify(record, null, 2)}
+            </pre>
+          )}
+          {record && !labChrome() && (
+            <VerticalTable object={record} keyPaths={RECORD_PATHS} empty="No record" />
+          )}
+          {recordId ? (
+            <p className="text-sm text-amber-200">
+              Correcting {recordId}. Propose correction queues removal plus a new
+              RegisterVoter.
+            </p>
+          ) : null}
+        </fieldset>
 
         <fieldset className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
           <legend className="px-1 text-lg font-medium">Name</legend>
@@ -208,9 +264,18 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
             <Field label="Previous last">
               <input className={inp} value={form.previousLast} onChange={(e) => patch({ previousLast: e.target.value })} />
             </Field>
-            <Field label="Precinct">
-              <input className={inp} required value={form.precinct} onChange={(e) => patch({ precinct: e.target.value })} />
-            </Field>
+            <div className="md:col-span-3">
+              <RelationPopup
+                actor={actor}
+                field={MODELS.RegisterVoter.fields.precinct_id}
+                extractRows={precinctRowsFromQueryData}
+                value={form.precinct}
+                onChange={(id) => patch({ precinct: id })}
+                pickLabel="Choose precinct"
+                empty="No precincts yet"
+                allowClear={false}
+              />
+            </div>
           </div>
         </fieldset>
 
@@ -589,42 +654,30 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
           </div>
         </fieldset>
 
-        <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
-          Propose add
-        </button>
-      </form>
-
-      <section className="grid gap-6 md:grid-cols-2">
-        <form onSubmit={onLookup} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
-          <h2 className="text-lg font-medium">Find and correct</h2>
-          <p className="text-sm text-slate-400">
-            Lookup fills the add form. Correction proposes removal of this row and a new
-            registration. The old line stays in the book.
-          </p>
-          <input
-            className={inp}
-            placeholder="record id"
-            value={lookupId}
-            onChange={(e) => setLookupId(e.target.value)}
-          />
+        <div className="flex flex-wrap items-end gap-3">
           <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
-            Lookup
+            Propose add
           </button>
-          {record && labChrome() && (
-            <pre className="overflow-x-auto text-xs text-slate-300">{JSON.stringify(record, null, 2)}</pre>
-          )}
-          {record && !labChrome() && (
-            <VerticalTable object={record} keyPaths={RECORD_PATHS} empty="No record" />
-          )}
           <button
             type="button"
-            className="rounded-md bg-slate-100 px-4 py-2 text-sm text-slate-900"
+            disabled={!recordId}
+            className="rounded-md bg-slate-100 px-4 py-2 text-sm text-slate-900 disabled:bg-slate-800 disabled:text-slate-500"
             onClick={onCorrect}
           >
             Propose correction
           </button>
-        </form>
+          <Field label="Correction / removal reason">
+            <input
+              className={inp}
+              placeholder="moved"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </Field>
+        </div>
+      </form>
 
+      <section className="grid gap-6 md:grid-cols-2">
         <form onSubmit={onSoftDelete} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
           <h2 className="text-lg font-medium">Propose removal</h2>
           <input
@@ -632,12 +685,6 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
             placeholder="record id"
             value={recordId}
             onChange={(e) => setRecordId(e.target.value)}
-          />
-          <input
-            className={inp}
-            placeholder="reason"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
           />
           <button type="submit" className="rounded-md bg-amber-600 px-4 py-2 text-sm text-white">
             Propose removal
@@ -661,10 +708,15 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
 
         <form onSubmit={onMirror} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
           <h2 className="text-lg font-medium">Precinct mirror</h2>
-          <input
-            className={inp}
+          <RelationPopup
+            actor={actor}
+            field={MODELS.RegisterVoter.fields.precinct_id}
+            extractRows={precinctRowsFromQueryData}
             value={mirrorPrecinct}
-            onChange={(e) => setMirrorPrecinct(e.target.value)}
+            onChange={(id) => setMirrorPrecinct(id)}
+            pickLabel="Choose precinct"
+            empty="No precincts yet"
+            allowClear={false}
           />
           <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
             Load mirror

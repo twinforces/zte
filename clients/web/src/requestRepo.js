@@ -94,6 +94,14 @@ export const PUBLISHED_PATHS = [
   { key: "yaml_sha256", title: "yaml sha256" },
   { key: "published_at", title: "published" },
 ];
+export const EVENT_PATHS = [
+  "id",
+  "Type",
+  "Disposition",
+  { key: "TimeStamp", title: "when" },
+  { key: "Description", title: "description" },
+  { key: "UserId", title: "who" },
+];
 
 function items(body) {
   return (body?.items || []).filter((row) => row.valid !== false);
@@ -194,4 +202,10 @@ registerRequest({
   idKey: "id",
   keyPaths: PUBLISHED_PATHS,
   extractRows: (body) => body?.definitions || [],
+});
+registerRequest({
+  name: "ElectionEventLog",
+  idKey: "id",
+  keyPaths: EVENT_PATHS,
+  extractRows: (body) => body?.events || [],
 });
