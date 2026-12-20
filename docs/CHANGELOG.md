@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `CreateDesk.jsx` RelationPopup `requests`; Register / Clerks / RecordHistory `useQuery`.
 
-**Hash:** pending
+**Hash:** `2e31547c2a76d54acff37578c2702283279543be`
 
 ## 2026-12-19 — Catalog bursts use the request manager
 

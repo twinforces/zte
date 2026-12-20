@@ -8,7 +8,7 @@
 
 **How:** Create `requests` + `extractRows`; Register / Clerks / RecordHistory `useQuery`.
 
-**Hash:** pending
+**Hash:** `2e31547c2a76d54acff37578c2702283279543be`
 
 ## Catalog bursts use the request manager (active)
 
