@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** CHANGELOG/RECENTGOALS, architecture notes, clients/web README, kvc.md, clerkModels, gen_web_models.py.
 
-**Hash:** pending
+**Hash:** `117c461c9773d8a6177df6368447d866d10b5b86`
 
 ## 2026-12-19 — Clerk web uses grumpy-react
 
