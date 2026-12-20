@@ -37,10 +37,22 @@ def test_observer_refuses_roll_and_typesetting() -> None:
     assert disposition("observer", "SubmitObserverReport") == "live"
 
 
-def test_endorser_cosigns_only() -> None:
-    assert disposition("endorser", "EndorsePending") == "live"
-    assert disposition("endorser", "RegisterVoter") == "refuse"
-    assert disposition("clerk", "RegisterVoter") == "pending"
+def test_officialdom_shares_the_command_default() -> None:
+    for role in ("official", "clerk", "registrar", "oracle", "board", "endorser", "auditor"):
+        assert disposition(role, "RegisterVoter") == "pending"
+        assert disposition(role, "DefineContest") == "gov"
+        assert disposition(role, "EndorsePending") == "live"
+
+
+def test_outsiders_are_the_edge() -> None:
+    assert disposition("party", "RegisterVoter") == "pending"
+    assert disposition("party", "EndorsePending") == "live"
+    assert disposition("party", "DefineContest") == "refuse"
+    assert disposition("precinct", "RecordCheckIn") == "live"
+    assert disposition("precinct", "RegisterVoter") == "refuse"
+    assert disposition("canary", "RecordCanaryClaim") == "live"
+    assert disposition("canary", "RegisterVoter") == "refuse"
+    assert disposition("stranger", "RegisterVoter") == "refuse"
 
 
 def test_query_returns_policy_and_cells() -> None:
@@ -74,6 +86,62 @@ def test_observer_role_cannot_register() -> None:
             "family_name": "Lovelace",
             "precinct_id": "p1",
         },
+    )
+    assert denied.status_code == 403
+    assert denied.json()["code"] == "unauthorized_role"
+
+
+def test_precinct_role_cannot_register() -> None:
+    client = TestClient(create_app(":memory:"))
+    enrolled = cmd(
+        client,
+        "EnrollHardwareKey",
+        "gov",
+        {"key_id": "pct-1", "seat_id": "gov", "role": "precinct"},
+    )
+    assert enrolled.status_code == 200, enrolled.text
+    denied = cmd(
+        client,
+        "RegisterVoter",
+        "pct-1",
+        {
+            "@type": "ZTE.RegisterVoter",
+            "given_name": "Ada",
+            "family_name": "Lovelace",
+            "precinct_id": "p1",
+        },
+    )
+    assert denied.status_code == 403
+    assert denied.json()["code"] == "unauthorized_role"
+
+
+def test_party_role_may_propose_pending_roll() -> None:
+    client = TestClient(create_app(":memory:"))
+    enrolled = cmd(
+        client,
+        "EnrollHardwareKey",
+        "gov",
+        {"key_id": "party-watch", "seat_id": "party-a", "role": "party"},
+    )
+    assert enrolled.status_code == 200, enrolled.text
+    proposed = cmd(
+        client,
+        "RegisterVoter",
+        "party-watch",
+        {
+            "@type": "ZTE.RegisterVoter",
+            "given_name": "Ada",
+            "family_name": "Lovelace",
+            "precinct_id": "p1",
+        },
+    )
+    assert proposed.status_code == 200, proposed.text
+    assert proposed.json()["status"] == "pending"
+    denied = cmd(
+        client,
+        "DefineContest",
+        "party-watch",
+        {"kind": "candidate_office", "name": "Mayor"},
     )
     assert denied.status_code == 403
     assert denied.json()["code"] == "unauthorized_role"

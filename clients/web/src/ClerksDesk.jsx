@@ -25,6 +25,9 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
     "board",
     "endorser",
     "auditor",
+    "precinct",
+    "party",
+    "canary",
     "observer",
   ];
 

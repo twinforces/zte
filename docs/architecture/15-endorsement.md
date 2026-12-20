@@ -22,6 +22,8 @@ Dual Go and Rust implementations **refuse the same matrix**. Cedar or Rego may a
 
 The published file is [command-matrix.json](../contracts/command-matrix.json). Clerks read it as `GET /queries/CommandMatrix` (`m`/`n` plus role × command cells). Do not hardcode “3 of 5” in UI copy.
 
+**Officialdom shares one allow-list.** `official`, `clerk` (alias), `registrar`, `oracle`, `board`, `endorser`, and `auditor` get the command default (`pending`, `live`, or `gov` seat). Do not refuse one government job so another government job can type. **Edge roles are people outside that office:** `precinct` staff (floor: check-in, scan, canary envelope), `party` members (pending roll plus EndorsePending, not typesetting), `canary` (claim a slip), `observer` (file a report). Unknown roles are refuse.
+
 Capture door logs (`RecordCheckIn` and kin) stay government facts with public `PrecinctClose`. They are not pending m-of-n per check-in.
 
 ## Default policy (versioned)

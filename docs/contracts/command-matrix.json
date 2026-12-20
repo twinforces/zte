@@ -14,7 +14,18 @@
     "board",
     "endorser",
     "auditor",
+    "precinct",
+    "party",
+    "canary",
     "observer"
+  ],
+  "officialdom": [
+    "official",
+    "registrar",
+    "oracle",
+    "board",
+    "endorser",
+    "auditor"
   ],
   "role_aliases": {
     "clerk": "official"
@@ -25,10 +36,7 @@
       "precinct_scope": true,
       "default": "pending",
       "roles": {
-        "oracle": "refuse",
-        "endorser": "refuse",
-        "auditor": "refuse",
-        "observer": "refuse"
+        "party": "pending"
       },
       "commands": ["RegisterVoter", "SoftDeleteVoter"]
     },
@@ -36,27 +44,18 @@
       "disposition": "live",
       "default": "live",
       "roles": {
-        "observer": "refuse"
+        "party": "live"
       },
       "commands": ["EndorsePending"]
     },
     "keys": {
       "disposition": "live",
       "default": "live",
-      "roles": {
-        "endorser": "refuse",
-        "observer": "refuse"
-      },
       "commands": ["EnrollHardwareKey", "RevokeHardwareKey"]
     },
     "gov_clerk": {
       "disposition": "gov",
       "default": "gov",
-      "roles": {
-        "oracle": "refuse",
-        "endorser": "refuse",
-        "observer": "refuse"
-      },
       "commands": [
         "CompensateCommand",
         "DefineContest",
@@ -86,10 +85,6 @@
     "live_enrolled": {
       "disposition": "live",
       "default": "live",
-      "roles": {
-        "endorser": "refuse",
-        "observer": "refuse"
-      },
       "commands": [
         "PublishRollCutoff",
         "BeginPasskeyChallenge",
@@ -100,36 +95,45 @@
         "RecordBallotRequestResponse"
       ]
     },
-    "canary_oracle": {
+    "canary_office": {
       "disposition": "live",
       "default": "live",
-      "roles": {
-        "endorser": "refuse",
-        "observer": "refuse"
-      },
       "commands": [
-        "LoadCanaryEnvelope",
-        "RecordCanaryClaim",
         "RevealCanary",
         "NoteImageCommitment",
         "CommitTestBallot",
         "RevealTestBallot"
       ]
     },
-    "capture_gov": {
-      "disposition": "gov",
-      "default": "gov",
+    "canary_envelope": {
+      "disposition": "live",
+      "precinct_scope": true,
+      "default": "live",
       "roles": {
-        "oracle": "refuse",
-        "endorser": "refuse",
-        "observer": "refuse"
+        "precinct": "live"
+      },
+      "commands": ["LoadCanaryEnvelope"]
+    },
+    "canary_claim": {
+      "disposition": "live",
+      "precinct_scope": true,
+      "default": "live",
+      "roles": {
+        "precinct": "live",
+        "canary": "live"
+      },
+      "commands": ["RecordCanaryClaim"]
+    },
+    "precinct_floor": {
+      "disposition": "live",
+      "precinct_scope": true,
+      "default": "live",
+      "roles": {
+        "precinct": "live"
       },
       "commands": [
-        "ShuffleLabHopper",
-        "LoadLabHopper",
         "ScanNext",
         "RecordImageCapture",
-        "CommitImagePair",
         "PairScanPasses",
         "RecordCheckIn",
         "RecordBallotIssued",
@@ -138,8 +142,17 @@
         "RecordProvisionalHeld",
         "RecordMailReceived",
         "RecordMailCounted",
+        "RecordUnusedStock"
+      ]
+    },
+    "office_capture": {
+      "disposition": "gov",
+      "default": "gov",
+      "commands": [
+        "ShuffleLabHopper",
+        "LoadLabHopper",
+        "CommitImagePair",
         "ReconcileAbsentee",
-        "RecordUnusedStock",
         "RecordImageSubstitution",
         "PublishImages",
         "RecordCounterReport",
@@ -155,6 +168,11 @@
     "observer_report": {
       "disposition": "live",
       "default": "live",
+      "roles": {
+        "observer": "live",
+        "party": "live",
+        "precinct": "live"
+      },
       "commands": ["SubmitObserverReport"]
     }
   }

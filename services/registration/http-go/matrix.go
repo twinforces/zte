@@ -26,6 +26,7 @@ type commandMatrixFile struct {
 	Type         string                 `json:"@type"`
 	Policy       endorsementPolicy      `json:"endorsement_policy"`
 	Roles        []string               `json:"roles"`
+	Officialdom  []string               `json:"officialdom"`
 	RoleAliases  map[string]string      `json:"role_aliases"`
 	Groups       map[string]matrixGroup `json:"groups"`
 }
@@ -109,6 +110,16 @@ func normalizeRole(role string) string {
 	return role
 }
 
+func inOfficialdom(role string) bool {
+	key := normalizeRole(role)
+	for _, r := range loadCommandMatrix().Officialdom {
+		if r == key {
+			return true
+		}
+	}
+	return false
+}
+
 func commandDisposition(role, command string) string {
 	loadCommandMatrix()
 	g, ok := cmdIndex[command]
@@ -121,8 +132,11 @@ func commandDisposition(role, command string) string {
 			return cell
 		}
 	}
-	if g.Default != "" {
-		return g.Default
+	if inOfficialdom(key) {
+		if g.Default != "" {
+			return g.Default
+		}
+		return "refuse"
 	}
 	return "refuse"
 }

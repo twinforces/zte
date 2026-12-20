@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-20 — Officialdom vs edge roles
+
+**What:** Government roles share one allow-list. Precinct, party, canary, and observer are the outsiders.
+
+**Why:** The first matrix refused oracle/endorser/auditor as if they were not the office. Mostly everyone in government may issue the command; seats still gate typesetting.
+
+**How:** `officialdom` in `command-matrix.json`; outsiders fail closed unless listed; `party` may propose pending roll.
+
+**Hash:** pending
+
 ## 2026-12-20 — Role × command matrix
 
 **What:** Published `command-matrix.json` plus `GET /queries/CommandMatrix`. Pending roll uses EndorsementPolicy m/n. Observer role is refused. Clerk copy reads the query instead of saying 3 of 5.

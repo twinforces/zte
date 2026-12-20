@@ -40,7 +40,13 @@ def command_spec(name: str) -> dict | None:
     return None
 
 
+def in_officialdom(role: str | None) -> bool:
+    key = normalize_role(role)
+    return key in set(load_matrix().get("officialdom") or ())
+
+
 def disposition(role: str | None, command: str) -> str | None:
+    """Officialdom shares the command default. Outsiders are refuse unless listed."""
     spec = command_spec(command)
     if spec is None:
         return None
@@ -48,7 +54,9 @@ def disposition(role: str | None, command: str) -> str | None:
     roles = spec.get("roles") or {}
     if key in roles:
         return roles[key]
-    return spec.get("default") or "refuse"
+    if in_officialdom(key):
+        return spec.get("default") or "refuse"
+    return "refuse"
 
 
 def cells() -> dict[str, dict[str, str]]:

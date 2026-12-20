@@ -16,6 +16,7 @@ struct Loaded {
     n: i64,
     sla: i64,
     roles: Vec<String>,
+    officialdom: Vec<String>,
     aliases: HashMap<String, String>,
     index: HashMap<String, Group>,
 }
@@ -71,6 +72,11 @@ fn load() -> Loaded {
         .and_then(|x| x.as_array())
         .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
         .unwrap_or_default();
+    let officialdom: Vec<String> = v
+        .get("officialdom")
+        .and_then(|x| x.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+        .unwrap_or_default();
     let mut index = HashMap::new();
     if let Some(groups) = v.get("groups").and_then(|x| x.as_object()) {
         for g in groups.values() {
@@ -102,6 +108,7 @@ fn load() -> Loaded {
         n: pol.get("n").and_then(|x| x.as_i64()).unwrap_or(0),
         sla: pol.get("pending_sla_seconds").and_then(|x| x.as_i64()).unwrap_or(0),
         roles,
+        officialdom,
         aliases,
         index,
     }
@@ -129,16 +136,24 @@ fn normalize_role(role: &str) -> String {
         .unwrap_or_else(|| raw.to_string())
 }
 
+fn in_officialdom(key: &str) -> bool {
+    loaded().officialdom.iter().any(|r| r == key)
+}
+
 pub fn disposition(role: &str, command: &str) -> Option<String> {
     let g = loaded().index.get(command)?;
     let key = normalize_role(role);
     if let Some(cell) = g.roles.get(&key) {
         return Some(cell.clone());
     }
-    if g.default.is_empty() {
-        Some("refuse".into())
+    if in_officialdom(&key) {
+        if g.default.is_empty() {
+            Some("refuse".into())
+        } else {
+            Some(g.default.clone())
+        }
     } else {
-        Some(g.default.clone())
+        Some("refuse".into())
     }
 }
 

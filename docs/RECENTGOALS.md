@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Officialdom vs edge roles (active)
+
+**What:** Officialdom shares the command default. Edge roles are precinct, party, canary, observer.
+
+**Why:** Inside the office, do not invent a job that cannot type. Outsiders are the matrix.
+
+**How:** `officialdom` plus fail-closed outsiders in `command-matrix.json`.
+
+**Hash:** pending
+
 ## Role × command matrix (active)
 
 **What:** Published role × command cells and versioned EndorsementPolicy m/n. Clerk glass and pending responses use that policy.
