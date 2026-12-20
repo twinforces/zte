@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Official queries always send the seat header (active)
+
+**What:** Official list GETs always carry the seat header; Create no longer flashes unknown-actor.
+
+**Why:** A clean Lane bootstrap video cannot start on a 401.
+
+**How:** `getQuery` Headers + retry; `fetchOfficialQuery`; empty precinct style until the popup.
+
+**Hash:** pending
+
 ## Create desk relation popups (active)
 
 **What:** Create to-one (and closed-primary party) fields pick from a catalog overlay.
