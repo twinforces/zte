@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `docs/clients/kvc.md`; architecture clients note.
 
-**Hash:** pending
+**Hash:** `54a389c7bc384a35570977a771b137dbe677a255`
 
 ## 2026-12-19 — QueryGate maps clerk views onto data needs
 

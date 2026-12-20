@@ -8,7 +8,7 @@
 
 **How:** `docs/clients/kvc.md`; architecture clients note.
 
-**Hash:** pending
+**Hash:** `54a389c7bc384a35570977a771b137dbe677a255`
 
 ## QueryGate maps clerk views onto data needs (active)
 
