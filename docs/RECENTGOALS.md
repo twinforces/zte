@@ -8,7 +8,7 @@
 
 **How:** `tableHelper.js`; DataTable ✎ → form working copy; Official `QueryGate`; `npm test` tableHelper.
 
-**Hash:** pending
+**Hash:** `632b3d8582e9195d7908ef3126fee0397486e6bf`
 
 ## Create desk shows query errors (active)
 

@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `tableHelper.js` `columnsFromKeyPaths` / `pickKeyPaths`; DataTable `keyPaths` + ✎ working copy (not SQL update / hard-delete); `QueryGate` + `useQueries`; Design precinct table; Create party/unit pencils.
 
-**Hash:** pending
+**Hash:** `632b3d8582e9195d7908ef3126fee0397486e6bf`
 
 ## 2026-12-19 — Create desk shows query errors
 
