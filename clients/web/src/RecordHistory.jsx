@@ -1,55 +1,25 @@
 import { useEffect, useState } from "react";
 import { labChrome } from "./labChrome.js";
-import { getQuery } from "./officialApi.js";
+import { useQuery } from "grumpy-react";
 
 const inp = "w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700";
 
 export default function RecordHistory({ actor, recordId = "", note }) {
   const [id, setId] = useState(recordId);
-  const [lines, setLines] = useState([]);
-  const [err, setErr] = useState("");
+  const historyQ = useQuery("RecordHistory", { id }, actor, {
+    enabled: Boolean(id && actor),
+  });
+  const lines = historyQ.data?.lines || [];
+  const err = historyQ.error ? String(historyQ.error.message || historyQ.error) : "";
 
   useEffect(() => {
     setId(recordId);
   }, [recordId]);
 
-  useEffect(() => {
-    if (!id || !actor) {
-      setLines([]);
-      return;
-    }
-    let cancelled = false;
-    getQuery("RecordHistory", { id }, actor)
-      .then((body) => {
-        if (!cancelled) {
-          setLines(body.lines || []);
-          setErr("");
-        }
-      })
-      .catch((e) => {
-        if (!cancelled) {
-          setLines([]);
-          setErr(e.message);
-          if (note) note(e.message);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [actor, id, note]);
-
-  async function onSubmit(ev) {
+  function onSubmit(ev) {
     ev.preventDefault();
     if (!id) return;
-    try {
-      const body = await getQuery("RecordHistory", { id }, actor);
-      setLines(body.lines || []);
-      setErr("");
-    } catch (e) {
-      setLines([]);
-      setErr(e.message);
-      if (note) note(e.message);
-    }
+    historyQ.refetch();
   }
 
   return (

@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { labChrome } from "./labChrome.js";
-import { getQuery, postCommand, SEATS } from "./officialApi.js";
+import { postCommand, SEATS } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
+import { useQuery } from "grumpy-react";
 
 const inp = "w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700";
 
 export default function ClerksDesk({ actor, setActor, log, note }) {
-  const [keys, setKeys] = useState([]);
   const [keyId, setKeyId] = useState("");
   const [seatId, setSeatId] = useState("gov");
   const [email, setEmail] = useState("");
@@ -14,19 +14,12 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
   const [scope, setScope] = useState("*");
   const [revokeId, setRevokeId] = useState("");
   const [revokeReason, setRevokeReason] = useState("stolen");
+  const keysQ = useQuery("ListHardwareKeys", {}, actor);
+  const keys = keysQ.data?.keys || [];
 
-  const refresh = useCallback(async () => {
-    try {
-      const body = await getQuery("ListHardwareKeys", {}, actor);
-      setKeys(body.keys || []);
-    } catch (e) {
-      note(e.message);
-    }
-  }, [actor, note]);
-
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
+  function refresh() {
+    keysQ.refetch();
+  }
 
   async function onEnroll(ev) {
     ev.preventDefault();

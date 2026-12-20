@@ -225,28 +225,6 @@ export default function CreateDesk({ actor, setActor, log, note }) {
     note(`queued style ${precinctId} (not on the ledger until Submit)`);
   }
 
-  const unitRows = [
-    ...units,
-    ...draftUnits.map((u) => ({
-      ...u,
-      Name: u.Name || { Text: [{ Value: u.name }] },
-    })),
-  ];
-  const partyRows = [
-    ...parties,
-    ...draftParties.map((p) => ({
-      ...p,
-      id: p.abbreviation,
-    })),
-  ];
-  const contestRows = [
-    ...contests,
-    ...draftContests.map((c) => ({
-      id: `draft:${c.key}`,
-      kind: c.body.kind,
-      name: c.body.name || "(untitled)",
-    })),
-  ];
   const ballotPrecinct = styleModel.precinct_id;
 
   const draftCount =
@@ -308,9 +286,17 @@ export default function CreateDesk({ actor, setActor, log, note }) {
         </button>
         <div className="min-w-[16rem]">
           <RelationPopup
+            actor={actor}
             label={MODELS.AssignStyleContest.fields.precinct_id.label}
             field={MODELS.AssignStyleContest.fields.precinct_id}
-            rows={unitRows}
+            requests={[{ name: "ListReportingUnits" }]}
+            extractRows={(data) =>
+              (data.ListReportingUnits?.items || []).filter((u) => u.valid !== false)
+            }
+            rows={draftUnits.map((u) => ({
+              ...u,
+              Name: u.Name || { Text: [{ Value: u.name }] },
+            }))}
             keyPaths={UNIT_PATHS}
             fields={MODELS.DefineReportingUnit.fields}
             value={styleModel.precinct_id}
@@ -594,8 +580,16 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               />
             </div>
             <RelationPopup
+              actor={actor}
               field={MODELS.DefineContest.fields.ElectionDistrictId}
-              rows={unitRows}
+              requests={[{ name: "ListReportingUnits" }]}
+              extractRows={(data) =>
+                (data.ListReportingUnits?.items || []).filter((u) => u.valid !== false)
+              }
+              rows={draftUnits.map((u) => ({
+                ...u,
+                Name: u.Name || { Text: [{ Value: u.name }] },
+              }))}
               keyPaths={UNIT_PATHS}
               fields={MODELS.DefineReportingUnit.fields}
               value={contestModel.ElectionDistrictId}
@@ -606,8 +600,13 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               empty="No reporting units"
             />
             <RelationPopup
+              actor={actor}
               field={MODELS.DefineContest.fields.PrimaryPartyIds}
-              rows={partyRows}
+              requests={[{ name: "ListParties" }]}
+              extractRows={(data) =>
+                (data.ListParties?.parties || []).filter((p) => p.valid !== false)
+              }
+              rows={draftParties.map((p) => ({ ...p, id: p.abbreviation }))}
               keyPaths={PARTY_PATHS}
               fields={MODELS.DefineParty.fields}
               idKey="abbreviation"
@@ -661,8 +660,15 @@ export default function CreateDesk({ actor, setActor, log, note }) {
           <form onSubmit={onDefineOption} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
             <h2 className="text-lg font-medium">Add option</h2>
             <RelationPopup
+              actor={actor}
               field={MODELS.DefineOption.fields.contest_id}
-              rows={contestRows}
+              requests={[{ name: "ListContests" }]}
+              extractRows={(data) => data.ListContests?.contests || []}
+              rows={draftContests.map((c) => ({
+                id: `draft:${c.key}`,
+                kind: c.body.kind,
+                name: c.body.name || "(untitled)",
+              }))}
               keyPaths={CONTEST_PATHS}
               value={optionModel.contest_id}
               onChange={(id) =>
@@ -695,8 +701,13 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               }
             />
             <RelationPopup
+              actor={actor}
               field={MODELS.DefineOption.fields.party_id}
-              rows={partyRows}
+              requests={[{ name: "ListParties" }]}
+              extractRows={(data) =>
+                (data.ListParties?.parties || []).filter((p) => p.valid !== false)
+              }
+              rows={draftParties.map((p) => ({ ...p, id: p.abbreviation }))}
               keyPaths={PARTY_PATHS}
               fields={MODELS.DefineParty.fields}
               idKey="abbreviation"

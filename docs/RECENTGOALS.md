@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Clerk lists go through QueryGate (active)
+
+**What:** Relation popups wrap with QueryGate. Desk list copies use `useQuery`.
+
+**Why:** The request manager should own TTL and in-flight GETs; the wrapper should own the re-render.
+
+**How:** Create `requests` + `extractRows`; Register / Clerks / RecordHistory `useQuery`.
+
+**Hash:** pending
+
 ## Catalog bursts use the request manager (active)
 
 **What:** Clerk desks share the kit cache flight; Create does not skip or retry list GETs.

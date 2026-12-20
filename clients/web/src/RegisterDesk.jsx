@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { labChrome } from "./labChrome.js";
 import { getQuery, postCommand } from "./officialApi.js";
+import { useQuery } from "grumpy-react";
 import OfficialShell from "./OfficialShell.jsx";
 import PendingInbox from "./PendingInbox.jsx";
 import {
@@ -34,7 +35,6 @@ function Field({ label, children }) {
 }
 
 export default function RegisterDesk({ actor, setActor, log, note }) {
-  const [pending, setPending] = useState([]);
   const [form, setForm] = useState(emptyVriForm);
   const [recordId, setRecordId] = useState("");
   const [reason, setReason] = useState("moved");
@@ -43,32 +43,17 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
   const [record, setRecord] = useState(null);
   const [mirrorPrecinct, setMirrorPrecinct] = useState("p1");
   const [mirror, setMirror] = useState(null);
-  const [parties, setParties] = useState([]);
 
   const patch = (partial) => setForm((prev) => ({ ...prev, ...partial }));
 
-  const refreshPending = useCallback(async () => {
-    try {
-      const body = await getQuery("ListPendingProposals", {}, actor);
-      setPending(body.proposals || []);
-    } catch (e) {
-      note(e.message);
-    }
-  }, [actor, note]);
+  const pendingQ = useQuery("ListPendingProposals", {}, actor);
+  const partiesQ = useQuery("ListParties", {}, actor);
+  const pending = pendingQ.data?.proposals || [];
+  const parties = (partiesQ.data?.parties || []).filter((p) => p.valid !== false);
 
-  const refreshParties = useCallback(async () => {
-    try {
-      const body = await getQuery("ListParties", {}, actor);
-      setParties((body.parties || []).filter((p) => p.valid !== false));
-    } catch (e) {
-      note(e.message);
-    }
-  }, [actor, note]);
-
-  useEffect(() => {
-    refreshPending();
-    refreshParties();
-  }, [refreshPending, refreshParties]);
+  function refreshPending() {
+    pendingQ.refetch();
+  }
 
   async function onEndorse(pid) {
     try {

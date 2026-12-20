@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Clerk lists go through QueryGate
+
+**What:** Create popups pass `requests` so QueryGate wraps each picker. Register, clerks, and record history use `useQuery` instead of a desk `getQuery` cache.
+
+**Why:** Ledger rows were a second cache on the desk, and list GETs skipped the request manager.
+
+**How:** `CreateDesk.jsx` RelationPopup `requests`; Register / Clerks / RecordHistory `useQuery`.
+
+**Hash:** pending
+
 ## 2026-12-19 — Catalog bursts use the request manager
 
 **What:** Create always `useQueries` the three lists. Official injects `getQuery` with no gov fallback and no 401 retry. Seat header still required.
