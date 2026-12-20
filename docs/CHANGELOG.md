@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `command_matrix.py`; Go/Rust load the same JSON; `unauthorized_role`; lab copy `pendingLabel`.
 
-**Hash:** pending
+**Hash:** `f724be6930b408671a79e1e16aebd8e628ab5f5f`
 
 ## 2026-12-19 — Register picker, correction, event log
 

@@ -8,7 +8,7 @@
 
 **How:** `docs/contracts/command-matrix.json`; `GET /queries/CommandMatrix`.
 
-**Hash:** pending
+**Hash:** `f724be6930b408671a79e1e16aebd8e628ab5f5f`
 
 ## Register picker, correction, event log (active)
 
