@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `schemaCatalog.js`; `SchemaDesk.jsx`; generated models for Office and the rest.
 
-**Hash:** pending
+**Hash:** `ffb75f1b76fe9b078a23bc68e1cd3c0e26683283`
 
 ## 2026-12-19 — Command POST flushes the query cache
 

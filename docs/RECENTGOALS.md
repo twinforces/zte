@@ -8,7 +8,7 @@
 
 **How:** `/official/schema`; `schemaCatalog.js`; leaf `postCommand`.
 
-**Hash:** pending
+**Hash:** `ffb75f1b76fe9b078a23bc68e1cd3c0e26683283`
 
 ## Command POST flushes the query cache (active)
 
