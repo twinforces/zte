@@ -420,6 +420,9 @@ components:
           format: date-time
         actor_key_id:
           type: string
+        why:
+          type: string
+          description: Clerk session reason. Stamped on facts. Does not replace body.reason.
     CommandResult:
       type: object
       required: ["accepted"]

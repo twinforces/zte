@@ -19,6 +19,7 @@ from uuidv7 import uuidv7
 
 UTC = timezone.utc
 _ACTOR: ContextVar[str | None] = ContextVar("zte_ledger_actor", default=None)
+_WHY: ContextVar[str | None] = ContextVar("zte_ledger_why", default=None)
 
 # Slice-1 seats. Labels are jurisdiction data; tests need a stable five.
 BOOTSTRAP_SEATS = (
@@ -273,6 +274,11 @@ class Ledger:
         """Request-scoped writer. Every fact gets who when the command has a card."""
         _ACTOR.set(actor)
 
+    def stamp_why(self, why: str | None) -> None:
+        """Request-scoped clerk why. Does not replace a command reason."""
+        text = (why or "").strip() or None
+        _WHY.set(text)
+
     def record_history(self, record_id: str) -> list[dict]:
         """Facts that are this id, or mention it. Fabric does not overwrite one key."""
         needle = f'"{record_id}"'
@@ -312,6 +318,9 @@ class Ledger:
         actor = body.get("actor_key_id") or _ACTOR.get()
         if actor and "actor_key_id" not in body:
             body["actor_key_id"] = actor
+        why = body.get("why") or _WHY.get()
+        if why and "why" not in body:
+            body["why"] = why
         ink = {**body, "fact_type": fact_type}
         if self._tx_fabric is not None:
             self._tx_fabric.append(ink)

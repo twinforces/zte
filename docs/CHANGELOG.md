@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Official who / what / why bar
+
+**What:** Official console shows who and what as read-only under the nav. Why is editable, defaults from the desk, and sticks for the session. Commands stamp that why on facts.
+
+**Why:** Record history had a why column with nothing to type.
+
+**How:** `OfficialShell` audit bar; `CommandMeta.why`; `ledger.stamp_why`.
+
+**Hash:** pending
+
 ## 2026-12-19 — Catalog search/inspect for roll and devices
 
 **What:** Catalog picker includes voter, hardware key, pending proposal, printer, capture, and published ballot. Those rows are inspect-only. `ListVoters` and `ListPublishedBallotDefinitions` are official GETs. Vite sends `ListCaptures` to capture :8001.

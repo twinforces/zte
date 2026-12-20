@@ -26,8 +26,8 @@ export default function RecordHistory({ actor, recordId = "", note }) {
     <section className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
       <h2 className="text-lg font-medium">Record history</h2>
       <p className="text-sm text-slate-400">
-        Who (card), what (fact type), when (UTC), why (reason). Facts that mention
-        this id. Not an overwrite of one Fabric key.
+        Who (card), what (fact type), when (UTC), why (session copy or command
+        reason). Facts that mention this id. Not an overwrite of one Fabric key.
       </p>
       <form onSubmit={onSubmit} className="flex flex-wrap gap-2">
         <input

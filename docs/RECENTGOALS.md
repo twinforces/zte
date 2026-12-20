@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Official who / what / why bar (active)
+
+**What:** Sticky clerk why under official nav; who and what are the seat and desk.
+
+**Why:** Every live mutation already has a card. The trail also needs a reason.
+
+**How:** Audit bar; `CommandMeta.why`; RecordHistory already reads `why`.
+
+**Hash:** pending
+
 ## Catalog search/inspect for roll and devices (active)
 
 **What:** `/official/schema` searches and inspects voters, keys, pending 3-of-5, printers, captures, and published faces.

@@ -7,6 +7,25 @@ from fastapi.testclient import TestClient
 from http_helpers import cmd, commit_cmd
 
 
+def test_command_meta_why_stamps_history(client: TestClient) -> None:
+    r = cmd(
+        client,
+        "DefineParty",
+        "gov",
+        {"abbreviation": "WHY", "name": "Why Party"},
+        why="Creating ballot",
+    )
+    assert r.status_code == 200, r.text
+    pid = r.json()["party_id"]
+    hist = client.get(
+        "/queries/RecordHistory",
+        params={"id": pid},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    ).json()["body"]["lines"]
+    assert any(line.get("why") == "Creating ballot" for line in hist)
+    assert any(line.get("who") == "gov" for line in hist)
+
+
 def test_define_party_is_gov_catalog(client: TestClient) -> None:
     denied = cmd(
         client,

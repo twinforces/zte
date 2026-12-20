@@ -1,9 +1,11 @@
 import { flushOnWrite } from "grumpy-react";
+import { getAuditSlot } from "./auditTrail.js";
 
 export const SEATS = ["gov", "party-a", "party-b", "civic", "auditor"];
 
 export function postCommand(name, actor, body) {
   flushOnWrite("POST");
+  const why = String(getAuditSlot().why || "").trim();
   return fetch(`/commands/${name}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -13,6 +15,7 @@ export function postCommand(name, actor, body) {
         idempotency_key: crypto.randomUUID(),
         issued_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
         actor_key_id: actor,
+        ...(why ? { why } : {}),
       },
       body,
     }),

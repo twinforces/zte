@@ -35,6 +35,7 @@ export default function SchemaDesk({ actor, setActor, log, note }) {
       actor={actor}
       setActor={setActor}
       log={log}
+      schemaName={current?.name}
     >
       {labChrome() && (
         <p className="text-sm text-slate-400">

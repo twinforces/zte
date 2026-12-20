@@ -1,6 +1,19 @@
+import { useEffect, useState } from "react";
 import { labChrome, labSuffix } from "./labChrome.js";
 import { SEATS } from "./officialApi.js";
 import RecordHistory from "./RecordHistory.jsx";
+import {
+  defaultWhat,
+  readStoredWhy,
+  resolveWhy,
+  setAuditSlot,
+  whyIsCustom,
+  writeStoredWhy,
+} from "./auditTrail.js";
+
+const trailInp =
+  "w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700";
+const trailRo = `${trailInp} text-slate-400`;
 
 const DESKS = [
   { id: "hub", href: "/official", label: "Desks" },
@@ -11,50 +24,102 @@ const DESKS = [
   { id: "schema", href: "/official/schema", label: "Catalog" },
 ];
 
-export default function OfficialShell({ desk, title, actor, setActor, log, children }) {
+export default function OfficialShell({
+  desk,
+  title,
+  actor,
+  setActor,
+  log,
+  children,
+  schemaName,
+}) {
   const q = labSuffix();
+  const what = defaultWhat(desk, schemaName);
+  const storage = typeof sessionStorage === "undefined" ? null : sessionStorage;
+  const [why, setWhy] = useState(() => {
+    const sess = readStoredWhy(storage);
+    return resolveWhy(what, sess.why, sess.edited);
+  });
+
+  useEffect(() => {
+    const sess = readStoredWhy(storage);
+    if (!sess.edited) setWhy(what);
+  }, [what, storage]);
+
+  useEffect(() => {
+    setAuditSlot({ who: actor, what, why });
+    return () => setAuditSlot({});
+  }, [actor, what, why]);
+
+  function onWhy(ev) {
+    const next = ev.target.value;
+    setWhy(next);
+    writeStoredWhy(storage, next, whyIsCustom(next, what));
+  }
+
   return (
     <main className="mx-auto max-w-6xl space-y-8 p-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-widest text-amber-400">Official console</p>
-          <h1 className="text-3xl font-semibold">{title}</h1>
-          {labChrome() && (
-            <p className="mt-2 text-slate-300">
-              Roll mutations are 3-of-5. Ballot definition is a government clerk task. Seat id still
-              stands in for PIV.
-            </p>
-          )}
-          <nav className="mt-4 flex flex-wrap gap-2 text-sm">
-            {DESKS.map((d) => (
-              <a
-                key={d.id}
-                href={`${d.href}${q}`}
-                className={
-                  d.id === desk
-                    ? "rounded-md bg-emerald-700 px-3 py-1 text-white"
-                    : "rounded-md bg-slate-900 px-3 py-1 text-slate-300 ring-1 ring-slate-700"
-                }
-              >
-                {d.label}
-              </a>
-            ))}
-          </nav>
+      <header className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs uppercase tracking-widest text-amber-400">Official console</p>
+            <h1 className="text-3xl font-semibold">{title}</h1>
+            {labChrome() && (
+              <p className="mt-2 text-slate-300">
+                Roll mutations are 3-of-5. Ballot definition is a government clerk task. Seat id still
+                stands in for PIV.
+              </p>
+            )}
+            <nav className="mt-4 flex flex-wrap gap-2 text-sm">
+              {DESKS.map((d) => (
+                <a
+                  key={d.id}
+                  href={`${d.href}${q}`}
+                  className={
+                    d.id === desk
+                      ? "rounded-md bg-emerald-700 px-3 py-1 text-white"
+                      : "rounded-md bg-slate-900 px-3 py-1 text-slate-300 ring-1 ring-slate-700"
+                  }
+                >
+                  {d.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+          <label className="text-sm">
+            Actor seat
+            <select
+              className="ml-2 rounded-md bg-slate-900 px-2 py-1 ring-1 ring-slate-700"
+              value={actor}
+              onChange={(e) => setActor(e.target.value)}
+            >
+              {SEATS.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
-        <label className="text-sm">
-          Actor seat
-          <select
-            className="ml-2 rounded-md bg-slate-900 px-2 py-1 ring-1 ring-slate-700"
-            value={actor}
-            onChange={(e) => setActor(e.target.value)}
-          >
-            {SEATS.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="grid gap-3 rounded-lg border border-slate-800 bg-slate-900 p-3 sm:grid-cols-3">
+          <label className="block text-xs text-slate-400">
+            Who
+            <input className={`mt-1 ${trailRo}`} value={actor} readOnly />
+          </label>
+          <label className="block text-xs text-slate-400">
+            What
+            <input className={`mt-1 ${trailRo}`} value={what} readOnly />
+          </label>
+          <label className="block text-xs text-slate-400">
+            Why
+            <input
+              className={`mt-1 ${trailInp}`}
+              value={why}
+              onChange={onWhy}
+              placeholder={what}
+            />
+          </label>
+        </div>
       </header>
       {labChrome() && log ? <p className="text-sm text-emerald-400">{log}</p> : null}
       {children}

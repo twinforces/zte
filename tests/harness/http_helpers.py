@@ -7,19 +7,29 @@ import uuid
 from fastapi.testclient import TestClient
 
 
-def meta(actor: str, key: str | None = None) -> dict:
-    return {
+def meta(actor: str, key: str | None = None, why: str | None = None) -> dict:
+    out = {
         "@type": "ZTE.CommandMeta",
         "idempotency_key": key or str(uuid.uuid4()),
         "issued_at": "2026-12-15T20:00:00Z",
         "actor_key_id": actor,
     }
+    if why:
+        out["why"] = why
+    return out
 
 
-def cmd(client: TestClient, name: str, actor: str, body: dict, key: str | None = None):
+def cmd(
+    client: TestClient,
+    name: str,
+    actor: str,
+    body: dict,
+    key: str | None = None,
+    why: str | None = None,
+):
     return client.post(
         f"/commands/{name}",
-        json={"meta": meta(actor, key), "body": body},
+        json={"meta": meta(actor, key, why=why), "body": body},
     )
 
 

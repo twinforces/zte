@@ -409,6 +409,7 @@ def create_app(
             return _ok_cmd(prior)
         actor = meta.get("actor_key_id")
         ledger.stamp_actor(actor)
+        ledger.stamp_why(meta.get("why"))
         seat = ledger.seat_for_key(actor)
         if name in (
             "RegisterVoter",
