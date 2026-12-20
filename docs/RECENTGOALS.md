@@ -8,7 +8,7 @@
 
 **How:** `file:../../../grumpy-react`; Official `QueryFetcherProvider`; `npm test` clerkModels.
 
-**Hash:** pending
+**Hash:** `37e03937b92d9ca18a84d7e3d21094bf24432eb2`
 
 ## TableHelper key paths and QueryGate (active)
 

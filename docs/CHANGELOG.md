@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `file:../../../grumpy-react`; `QueryFetcherProvider` around official desks; deleted the copied `src/kvc` helpers.
 
-**Hash:** pending
+**Hash:** `37e03937b92d9ca18a84d7e3d21094bf24432eb2`
 
 ## 2026-12-19 — TableHelper key paths and QueryGate
 
