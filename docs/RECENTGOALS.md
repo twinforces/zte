@@ -8,7 +8,7 @@
 
 **How:** `requestRepo.js`; clerk `request:` on FooId fields.
 
-**Hash:** pending
+**Hash:** `e35fbcfb09798fb56c92fccc94a35d58244c0679`
 
 ## Duplicate clerk list needs are zero cost (active)
 

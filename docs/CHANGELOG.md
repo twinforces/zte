@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `clients/web/src/requestRepo.js`; `clerkModels.js`; CreateDesk RelationPopup; `npm test` clerk models.
 
-**Hash:** pending
+**Hash:** `e35fbcfb09798fb56c92fccc94a35d58244c0679`
 
 ## 2026-12-19 — Duplicate clerk list needs are zero cost
 
