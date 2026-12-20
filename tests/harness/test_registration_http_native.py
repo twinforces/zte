@@ -326,6 +326,36 @@ def test_define_party_and_enroll_email(reg: str) -> None:
         {"key_id": "civic-bill", "seat_id": "gov", "email": "bill@example.test"},
     )
     assert steal.status_code == 403
+    matrix = httpx.get(
+        f"{reg}/queries/CommandMatrix",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    )
+    assert matrix.status_code == 200, matrix.text
+    body = matrix.json()["body"]
+    assert body["endorsement_policy"]["m"] == 3
+    assert body["endorsement_policy"]["n"] == 5
+    assert body["cells"]["RegisterVoter"]["observer"] == "refuse"
+    obs = _cmd(
+        reg,
+        "EnrollHardwareKey",
+        "gov",
+        {"key_id": "obs-1", "seat_id": "civic", "role": "observer"},
+    )
+    assert obs.status_code == 200, obs.text
+    denied_role = _cmd(
+        reg,
+        "RegisterVoter",
+        "obs-1",
+        {
+            "@type": "ZTE.RegisterVoter",
+            "given_name": "Ada",
+            "family_name": "Lovelace",
+            "precinct_id": "p1",
+        },
+    )
+    assert denied_role.status_code == 403
+    assert denied_role.json()["code"] == "unauthorized_role"
 
 
 def test_reporting_unit_and_event_log(reg: str) -> None:

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-20 — Role × command matrix
+
+**What:** Published `command-matrix.json` plus `GET /queries/CommandMatrix`. Pending roll uses EndorsementPolicy m/n. Observer role is refused. Clerk copy reads the query instead of saying 3 of 5.
+
+**Why:** The matrix was architecture text while handlers still compiled M=3 and the UI still said 3-of-5.
+
+**How:** `command_matrix.py`; Go/Rust load the same JSON; `unauthorized_role`; lab copy `pendingLabel`.
+
+**Hash:** pending
+
 ## 2026-12-19 — Register picker, correction, event log
 
 **What:** Register picks a precinct and a live voter from catalog popups. Propose correction is one button on the add form (remove plus add). Catalog searches the NIST election event log.

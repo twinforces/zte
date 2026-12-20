@@ -87,6 +87,10 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		errJSON(w, http.StatusUnauthorized, "unknown_actor", "actor_key_id is not an enrolled seat")
 		return
 	}
+	if seat != "" && roleRefused(s.ledger.roleFor(actor), name) {
+		errJSON(w, http.StatusForbidden, "unauthorized_role", "role cannot issue "+name)
+		return
+	}
 	switch name {
 	case "RegisterVoter":
 		for _, f := range []string{"given_name", "family_name", "precinct_id"} {
@@ -539,12 +543,19 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 			"as_of": asOf,
 			"body": rec,
 		})
+	case "CommandMatrix":
+		if s.ledger.seatFor(actor) == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": matrixQueryBody()})
 	case "ListPendingProposals":
 		if s.ledger.seatFor(actor) == "" {
 			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
 			return
 		}
 		items := []map[string]any{}
+		m, n := policyMN()
 		for _, p := range s.ledger.proposals {
 			if p.Status != "pending" {
 				continue
@@ -555,7 +566,7 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 			}
 			items = append(items, map[string]any{
 				"id": p.ID, "command_name": p.Command, "status": p.Status,
-				"signatures": len(p.Sigs), "signed_seat_ids": seats, "m": endorsementM,
+				"signatures": len(p.Sigs), "signed_seat_ids": seats, "m": m, "n": n,
 			})
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{"@type": "ZTE.PendingProposalList", "proposals": items}})

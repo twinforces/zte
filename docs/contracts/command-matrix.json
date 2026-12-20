@@ -1,0 +1,161 @@
+{
+  "@type": "ZTE.CommandMatrix",
+  "endorsement_policy": {
+    "@type": "ZTE.EndorsementPolicy",
+    "m": 3,
+    "n": 5,
+    "pending_sla_seconds": 86400
+  },
+  "roles": [
+    "official",
+    "clerk",
+    "registrar",
+    "oracle",
+    "board",
+    "endorser",
+    "auditor",
+    "observer"
+  ],
+  "role_aliases": {
+    "clerk": "official"
+  },
+  "groups": {
+    "pending_roll": {
+      "disposition": "pending",
+      "precinct_scope": true,
+      "default": "pending",
+      "roles": {
+        "oracle": "refuse",
+        "endorser": "refuse",
+        "auditor": "refuse",
+        "observer": "refuse"
+      },
+      "commands": ["RegisterVoter", "SoftDeleteVoter"]
+    },
+    "endorse": {
+      "disposition": "live",
+      "default": "live",
+      "roles": {
+        "observer": "refuse"
+      },
+      "commands": ["EndorsePending"]
+    },
+    "keys": {
+      "disposition": "live",
+      "default": "live",
+      "roles": {
+        "endorser": "refuse",
+        "observer": "refuse"
+      },
+      "commands": ["EnrollHardwareKey", "RevokeHardwareKey"]
+    },
+    "gov_clerk": {
+      "disposition": "gov",
+      "default": "gov",
+      "roles": {
+        "oracle": "refuse",
+        "endorser": "refuse",
+        "observer": "refuse"
+      },
+      "commands": [
+        "CompensateCommand",
+        "DefineContest",
+        "DefineOption",
+        "DefineParty",
+        "DefineReportingUnit",
+        "DefineOffice",
+        "DefineElectionAdministration",
+        "DefinePollingLocation",
+        "DefineHeader",
+        "DefineCoalition",
+        "RecordPartyRegistration",
+        "SoftDeleteNistObject",
+        "SoftDeleteContest",
+        "SoftDeleteOption",
+        "SoftDeleteParty",
+        "SubmitElectionDefinition",
+        "AssignStyleContest",
+        "SoftDeleteStyleContest",
+        "PublishBallotDefinition",
+        "IssueBallotSheet",
+        "PrintIssuedSheet",
+        "PrintIssuedBatch",
+        "PrintPoisonBatch"
+      ]
+    },
+    "live_enrolled": {
+      "disposition": "live",
+      "default": "live",
+      "roles": {
+        "endorser": "refuse",
+        "observer": "refuse"
+      },
+      "commands": [
+        "PublishRollCutoff",
+        "BeginPasskeyChallenge",
+        "FinishPasskeyRegister",
+        "FinishPasskeyUnlock",
+        "RecordElectionEvent",
+        "RecordVoterParticipation",
+        "RecordBallotRequestResponse"
+      ]
+    },
+    "canary_oracle": {
+      "disposition": "live",
+      "default": "live",
+      "roles": {
+        "endorser": "refuse",
+        "observer": "refuse"
+      },
+      "commands": [
+        "LoadCanaryEnvelope",
+        "RecordCanaryClaim",
+        "RevealCanary",
+        "NoteImageCommitment",
+        "CommitTestBallot",
+        "RevealTestBallot"
+      ]
+    },
+    "capture_gov": {
+      "disposition": "gov",
+      "default": "gov",
+      "roles": {
+        "oracle": "refuse",
+        "endorser": "refuse",
+        "observer": "refuse"
+      },
+      "commands": [
+        "ShuffleLabHopper",
+        "LoadLabHopper",
+        "ScanNext",
+        "RecordImageCapture",
+        "CommitImagePair",
+        "PairScanPasses",
+        "RecordCheckIn",
+        "RecordBallotIssued",
+        "RecordWalkaway",
+        "RecordSheetVoid",
+        "RecordProvisionalHeld",
+        "RecordMailReceived",
+        "RecordMailCounted",
+        "ReconcileAbsentee",
+        "RecordUnusedStock",
+        "RecordImageSubstitution",
+        "PublishImages",
+        "RecordCounterReport",
+        "RecordVirtualShuffle",
+        "CropOccupiedWriteIns",
+        "RecordWriteInMarks",
+        "DrawRLASample",
+        "ExpandRLASample",
+        "RecordRLAComparison",
+        "TriggerMulligan"
+      ]
+    },
+    "observer_report": {
+      "disposition": "live",
+      "default": "live",
+      "commands": ["SubmitObserverReport"]
+    }
+  }
+}

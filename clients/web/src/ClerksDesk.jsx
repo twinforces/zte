@@ -15,7 +15,18 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
   const [revokeId, setRevokeId] = useState("");
   const [revokeReason, setRevokeReason] = useState("stolen");
   const keysQ = useQuery("ListHardwareKeys", {}, actor);
+  const matrixQ = useQuery("CommandMatrix", {}, actor);
   const keys = keysQ.data?.keys || [];
+  const roles = matrixQ.data?.roles || [
+    "official",
+    "clerk",
+    "registrar",
+    "oracle",
+    "board",
+    "endorser",
+    "auditor",
+    "observer",
+  ];
 
   function refresh() {
     keysQ.refetch();
@@ -84,12 +95,13 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <input
-          className={inp}
-          placeholder="role"
-          value={role}
-          onChange={(e) => setRole(e.target.value)}
-        />
+        <select className={inp} value={role} onChange={(e) => setRole(e.target.value)}>
+          {roles.map((r) => (
+            <option key={r} value={r}>
+              {r}
+            </option>
+          ))}
+        </select>
         <input
           className={inp}
           placeholder="precinct scope (* or comma list)"

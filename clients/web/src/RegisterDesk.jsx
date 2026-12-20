@@ -185,7 +185,8 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
 
       <form onSubmit={onRegister} className="space-y-6">
         <p className="text-sm text-slate-400">
-          Voter Records Interchange (NIST SP 1500-102). 3-of-5. There is no in-place
+          Voter Records Interchange (NIST SP 1500-102). Remaining toxic roll
+          mutations stay pending until EndorsementPolicy m of n. There is no in-place
           edit command. Correction is one Propose correction: remove this line and
           add the form as a new line. The old row stays in the book.
         </p>

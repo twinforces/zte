@@ -1,4 +1,6 @@
 //! Voter-list CQRS HTTP in Rust. Python is tests only.
+mod matrix;
+
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
@@ -7,8 +9,6 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-
-const M: usize = 3;
 
 struct Voter {
     id: String,
@@ -136,6 +136,19 @@ fn seat_of(l: &Ledger, key: &str) -> String {
         .filter(|k| k.valid)
         .map(|k| k.seat.clone())
         .unwrap_or_default()
+}
+
+fn role_of(l: &Ledger, key: &str) -> String {
+    l.keys
+        .get(key)
+        .map(|k| {
+            if k.role.is_empty() {
+                "official".into()
+            } else {
+                k.role.clone()
+            }
+        })
+        .unwrap_or_else(|| "official".into())
 }
 
 fn live_count(l: &Ledger, seat: &str) -> usize {
@@ -418,6 +431,10 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
         err(stream, 401, "unknown_actor", "actor_key_id is not an enrolled seat");
         return;
     }
+    if !seat.is_empty() && matrix::role_refused(&role_of(&l, &actor), name) {
+        err(stream, 403, "unauthorized_role", &format!("role cannot issue {name}"));
+        return;
+    }
     match name {
         "RegisterVoter" => {
             for f in ["given_name", "family_name", "precinct_id"] {
@@ -445,7 +462,8 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                     sigs,
                 },
             );
-            let out = json!({"accepted":true,"ledger_tx_id":pid,"proposal_id":pid,"status":"pending","signatures":1,"m":M});
+            let (need, total) = matrix::policy_mn();
+            let out = json!({"accepted":true,"ledger_tx_id":pid,"proposal_id":pid,"status":"pending","signatures":1,"m":need,"n":total});
             if !idem.is_empty() {
                 l.idem.insert(idem, out.clone());
             }
@@ -477,7 +495,8 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                     sigs,
                 },
             );
-            let out = json!({"accepted":true,"ledger_tx_id":pid,"proposal_id":pid,"status":"pending","signatures":1,"m":M});
+            let (need, total) = matrix::policy_mn();
+            let out = json!({"accepted":true,"ledger_tx_id":pid,"proposal_id":pid,"status":"pending","signatures":1,"m":need,"n":total});
             if !idem.is_empty() {
                 l.idem.insert(idem, out.clone());
             }
@@ -507,8 +526,9 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                 }
                 p.sigs.insert(seat, actor.clone());
                 let n = p.sigs.len();
-                if n < M {
-                    let out = json!({"accepted":true,"ledger_tx_id":pid,"proposal_id":pid,"status":"pending","signatures":n,"m":M});
+                let (need, total) = matrix::policy_mn();
+                if (n as i64) < need {
+                    let out = json!({"accepted":true,"ledger_tx_id":pid,"proposal_id":pid,"status":"pending","signatures":n,"m":need,"n":total});
                     if !idem.is_empty() {
                         l.idem.insert(idem, out.clone());
                     }
@@ -519,7 +539,8 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                 (p.command.clone(), p.body.clone())
             };
             let (cmd, body) = extra;
-            let mut out = json!({"accepted":true,"ledger_tx_id":uuidv7(),"proposal_id":pid,"status":"accepted","signatures":M,"m":M});
+            let (need, total) = matrix::policy_mn();
+            let mut out = json!({"accepted":true,"ledger_tx_id":uuidv7(),"proposal_id":pid,"status":"accepted","signatures":need,"m":need,"n":total});
             if cmd == "RegisterVoter" {
                 let vid = uuidv7();
                 let now = utc_now();
@@ -1325,6 +1346,19 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 &[("Cache-Control", "no-store")],
             );
         }
+        "CommandMatrix" => {
+            let actor = actor.unwrap_or_default();
+            if seat_of(&l, &actor).is_empty() {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":matrix::query_body()}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
         "ListPendingProposals" => {
             let actor = actor.unwrap_or_default();
             if seat_of(&l, &actor).is_empty() {
@@ -1332,6 +1366,7 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 return;
             }
             let mut items = Vec::new();
+            let (need, total) = matrix::policy_mn();
             for (id, p) in &l.proposals {
                 if p.status != "pending" {
                     continue;
@@ -1339,7 +1374,7 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 let seats: Vec<String> = p.sigs.keys().cloned().collect();
                 items.push(json!({
                     "id":id,"command_name":p.command,"status":p.status,
-                    "signatures":p.sigs.len(),"signed_seat_ids":seats,"m":M
+                    "signatures":p.sigs.len(),"signed_seat_ids":seats,"m":need,"n":total
                 }));
             }
             write_json(

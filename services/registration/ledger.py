@@ -244,6 +244,9 @@ class Ledger:
             "ALTER TABLE hardware_keys ADD COLUMN IF NOT EXISTS role VARCHAR"
         )
         self.con.execute(
+            "UPDATE hardware_keys SET role = 'official' WHERE role IS NULL OR role = ''"
+        )
+        self.con.execute(
             """
             CREATE TABLE IF NOT EXISTS nist_objects (
               id VARCHAR PRIMARY KEY,
@@ -389,6 +392,32 @@ class Ledger:
             [key_id],
         ).fetchone()
         return row[0] if row else None
+
+    def role_for_key(self, key_id: str | None) -> str:
+        if not key_id:
+            return "official"
+        row = self.con.execute(
+            "SELECT role FROM hardware_keys WHERE key_id = ? AND valid = TRUE",
+            [key_id],
+        ).fetchone()
+        return (row[0] if row and row[0] else "official") or "official"
+
+    def endorsement_policy(self) -> dict:
+        from command_matrix import endorsement_policy
+
+        row = self.con.execute(
+            """
+            SELECT body_json FROM facts
+            WHERE fact_type = 'ZTE.EndorsementPolicy'
+            ORDER BY ts DESC, id DESC LIMIT 1
+            """
+        ).fetchone()
+        if row:
+            body = json.loads(row[0])
+            return endorsement_policy(body)
+        policy = endorsement_policy()
+        self.append_fact("ZTE.EndorsementPolicy", dict(policy))
+        return policy
 
     def enroll_key(
         self,

@@ -87,6 +87,7 @@ export const QUERIES = [
   "PublicAggregates",
   "LastNameFrequencies",
   "FirstNameFrequencies",
+  "CommandMatrix",
   "ListPendingProposals",
   "ListContests",
   "ListParties",

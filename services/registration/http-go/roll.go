@@ -8,8 +8,6 @@ import (
 	"time"
 )
 
-const endorsementM = 3
-
 var bootstrapSeats = []string{"gov", "party-a", "party-b", "civic", "auditor"}
 
 type voter struct {
@@ -125,6 +123,14 @@ func (l *ledger) seatFor(key string) string {
 	return k.Seat
 }
 
+func (l *ledger) roleFor(key string) string {
+	k := l.keys[key]
+	if k == nil || k.Role == "" {
+		return "official"
+	}
+	return k.Role
+}
+
 func (l *ledger) inScope(key, precinct string) bool {
 	if precinct == "" {
 		return true
@@ -219,9 +225,10 @@ func (l *ledger) propose(command string, body map[string]any, seat, actor, idem 
 		CreatedAt: utcNow(), Sigs: map[string]string{seat: actor}, Shrink: shrink,
 	}
 	l.proposals[pid] = p
+	m, n := policyMN()
 	out := map[string]any{
 		"accepted": true, "ledger_tx_id": pid, "proposal_id": pid,
-		"status": "pending", "signatures": 1, "m": endorsementM,
+		"status": "pending", "signatures": 1, "m": m, "n": n,
 	}
 	if idem != "" {
 		l.idem[idem] = out
@@ -241,11 +248,12 @@ func (l *ledger) endorse(pid, seat, actor, idem string) (map[string]any, int, st
 		return nil, 409, "duplicate_seat"
 	}
 	p.Sigs[seat] = actor
+	need, total := policyMN()
 	n := len(p.Sigs)
-	if n < endorsementM {
+	if n < need {
 		out := map[string]any{
 			"accepted": true, "ledger_tx_id": pid, "proposal_id": pid,
-			"status": "pending", "signatures": n, "m": endorsementM,
+			"status": "pending", "signatures": n, "m": need, "n": total,
 		}
 		if idem != "" {
 			l.idem[idem] = out
@@ -260,7 +268,7 @@ func (l *ledger) endorse(pid, seat, actor, idem string) (map[string]any, int, st
 	tx := uuidv7()
 	out := map[string]any{
 		"accepted": true, "ledger_tx_id": tx, "proposal_id": pid,
-		"status": "accepted", "signatures": n, "m": endorsementM,
+		"status": "accepted", "signatures": n, "m": need, "n": total,
 	}
 	for k, v := range extra {
 		out[k] = v

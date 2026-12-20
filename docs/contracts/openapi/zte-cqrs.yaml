@@ -20,7 +20,9 @@ info:
     DefineContest / DefineOption / DefineParty / DefineReportingUnit /
     SoftDeleteContest / SoftDeleteOption / SoftDeleteParty / AssignStyleContest /
     SoftDeleteStyleContest / PublishBallotDefinition / SubmitElectionDefinition
-    are government clerk commands (gov seat only), not 3-of-5.
+    are government clerk commands (gov seat only), not pending m-of-n.
+    Role × command cells and EndorsementPolicy m/n live in
+    docs/contracts/command-matrix.json and GET /queries/CommandMatrix.
     SubmitElectionDefinition takes call-1, call-2, call-3 objects in one POST,
     preflights the graph, then appends all facts or none. Layout hints and contest membership
     are per precinct ballot style; catalog contests hold defaults. Parties are
@@ -282,6 +284,7 @@ paths:
               - PublicAggregates
               - LastNameFrequencies
               - FirstNameFrequencies
+              - CommandMatrix
               - ListPendingProposals
               - ListContests
               - ListParties

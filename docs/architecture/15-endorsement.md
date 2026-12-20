@@ -20,7 +20,9 @@ Authorize **published command names and named queries**. Enrollment is the allow
 
 Dual Go and Rust implementations **refuse the same matrix**. Cedar or Rego may appear as tests of that matrix. They are not a blessed county policy engine. Seats exist only to co-sign pending commands. There is no POSIX/IAM ACL on the roll, no per-voter ACL, no runtime GRANT superuser, no VVSG administrator who rewrites roles, and no Zanzibar graph on voter rows.
 
-Capture door logs (`RecordCheckIn` and kin) stay government facts with public `PrecinctClose`. They are not 3-of-5 per check-in.
+The published file is [command-matrix.json](../contracts/command-matrix.json). Clerks read it as `GET /queries/CommandMatrix` (`m`/`n` plus role × command cells). Do not hardcode “3 of 5” in UI copy.
+
+Capture door logs (`RecordCheckIn` and kin) stay government facts with public `PrecinctClose`. They are not pending m-of-n per check-in.
 
 ## Default policy (versioned)
 

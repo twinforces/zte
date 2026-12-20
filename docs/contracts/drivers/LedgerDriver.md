@@ -11,7 +11,7 @@ The roll and commitments need multi-party history that a single office cannot re
 - `query(id)` — current view plus history. History is not optional.
 - Fabric `GetHistoryForKey` versions one world-state key. ZTE fact ids are unique, so a voter’s trail is every fact that mentions that id (`GET /queries/RecordHistory?id=`), not overwrites of one key. World state is a cache; the block file is the journal.
 - Collect who / what / when / why on append: `actor_key_id` (enrolled card), `@type`, UTC `at`, `CommandMeta.why` on the session, and `reason` on removals and compensations (`reason` wins in RecordHistory).
-- Endorsement metadata on mutating calls. Default policy 3-of-5; pending proposals and `ZTE.EndorsementWithholding` are facts. Silence is not an auto-approve.
+- Endorsement metadata on mutating calls. Default `ZTE.EndorsementPolicy` m/n for pending commands; pending proposals and `ZTE.EndorsementWithholding` are facts. Silence is not an auto-approve.
 
 **Forbidden:** hard delete, purge, compact-away, rewrite-in-place. Those methods are bugs.
 

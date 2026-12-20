@@ -273,7 +273,7 @@ registerSchema({
         row.body == null ? "" : JSON.stringify(row.body),
     },
   ],
-  empty: "No pending 3-of-5 proposals.",
+  empty: "No pending proposals.",
 });
 registerSchema({
   name: "Printer",

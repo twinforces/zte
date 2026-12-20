@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "grumpy-react";
 import { labChrome, labSuffix } from "./labChrome.js";
+import { pendingLabel } from "./endorsementPolicy.js";
 import { SEATS } from "./officialApi.js";
 import RecordHistory from "./RecordHistory.jsx";
 import {
@@ -35,6 +37,8 @@ export default function OfficialShell({
   schemaName,
 }) {
   const q = labSuffix();
+  const matrixQ = useQuery("CommandMatrix", {}, actor);
+  const policy = matrixQ.data?.endorsement_policy;
   const what = defaultWhat(desk, schemaName);
   const storage = typeof sessionStorage === "undefined" ? null : sessionStorage;
   const [why, setWhy] = useState(() => {
@@ -67,8 +71,8 @@ export default function OfficialShell({
             <h1 className="text-3xl font-semibold">{title}</h1>
             {labChrome() && (
               <p className="mt-2 text-slate-300">
-                Roll mutations are 3-of-5. Ballot definition is a government clerk task. Seat id still
-                stands in for PIV.
+                Roll mutations wait for {pendingLabel(policy)}. Ballot definition is a government
+                clerk task. Seat id still stands in for PIV.
               </p>
             )}
             <nav className="mt-4 flex flex-wrap gap-2 text-sm">

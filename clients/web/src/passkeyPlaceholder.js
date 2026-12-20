@@ -7,7 +7,7 @@ export const PASSKEY_DISCLAIMERS = [
   "PLACEHOLDER. Does not replace NSA-evaluated hardware for high-assurance writers.",
   "PLACEHOLDER. Platform-synced passkeys (iCloud Keychain, Google Password Manager) are a different threat model than a FIPS token.",
   "PLACEHOLDER. This is not the W3C Digital Credentials API (mDL). Do not mix them.",
-  "PLACEHOLDER. Enrollment of a real writer key remains 3-of-5 PIV. This only binds a credential id to an already enrolled seat for local demo.",
+  "PLACEHOLDER. Enrollment of a real writer key remains PIV plus the published command matrix. This only binds a credential id to an already enrolled seat for local demo.",
 ];
 
 export function b64urlToBuf(text) {

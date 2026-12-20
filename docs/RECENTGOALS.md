@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Role × command matrix (active)
+
+**What:** Published role × command cells and versioned EndorsementPolicy m/n. Clerk glass and pending responses use that policy.
+
+**Why:** Stop saying 3 of 5 as a slogan. Dual stacks refuse the same matrix.
+
+**How:** `docs/contracts/command-matrix.json`; `GET /queries/CommandMatrix`.
+
+**Hash:** pending
+
 ## Register picker, correction, event log (active)
 
 **What:** Precinct and find-voter popups on Register; one Propose correction; Catalog ElectionEvent inspect.

@@ -90,6 +90,7 @@ from election_graph import (
     expand_items,
     preflight as preflight_graph,
 )
+from command_matrix import disposition, query_body as command_matrix_body
 from nist_catalog import (
     CONTEST_KINDS,
     GOV_CATALOG_COMMANDS,
@@ -109,7 +110,6 @@ SPEC_PATH = (
     Path(__file__).resolve().parents[2] / "docs" / "contracts" / "openapi" / "zte-cqrs.yaml"
 )
 
-M = 3
 GOV_SEAT = "gov"
 ELECTION_DEF_COMMANDS = frozenset(
     {
@@ -297,7 +297,7 @@ def create_app(
 
     @app.middleware("http")
     async def no_store_gets(request, call_next):
-        # Browser GET cache of ListPending/ListContests would hide new 3-of-5 rows.
+        # Browser GET cache of ListPending/ListContests would hide new pending rows.
         response = await observe_http(obs, request, call_next, log=logsink)
         if request.method == "GET":
             response.headers["Cache-Control"] = "no-store"
@@ -411,6 +411,14 @@ def create_app(
         ledger.stamp_actor(actor)
         ledger.stamp_why(meta.get("why"))
         seat = ledger.seat_for_key(actor)
+        if seat:
+            cell = disposition(ledger.role_for_key(actor), name)
+            if cell == "refuse":
+                return _err(
+                    "unauthorized_role",
+                    f"role cannot issue {name}",
+                    403,
+                )
         if name in (
             "RegisterVoter",
             "SoftDeleteVoter",
@@ -1066,6 +1074,13 @@ def create_app(
                 "as_of": as_of,
                 "body": {"@type": "ZTE.OfficialVoterList", "voters": voters},
             }
+        if name == "CommandMatrix":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            return {
+                "as_of": as_of,
+                "body": command_matrix_body(ledger.endorsement_policy()),
+            }
         if name == "ListPendingProposals":
             if not ledger.seat_for_key(x_zte_actor_key_id):
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
@@ -1097,7 +1112,8 @@ def create_app(
                         "created_at": r[4],
                         "signatures": r[5],
                         "signed_seat_ids": seats,
-                        "m": M,
+                        "m": ledger.endorsement_policy()["m"],
+                        "n": ledger.endorsement_policy()["n"],
                     }
                 )
             return {
@@ -1530,7 +1546,7 @@ def _gov_clerk(
     actor: str,
     idem: str | None,
 ) -> Any:
-    """Election definition is a government clerk task, not 3-of-5.
+    """Election definition is a government clerk task, not pending m-of-n.
 
     The toxic case is the voter roll. Typesetting Mayor and Measure A is
     boring office work: one gov key, immediately live, still append-only.
@@ -1689,7 +1705,8 @@ def _propose(
         "proposal_id": pid,
         "status": "pending",
         "signatures": 1,
-        "m": M,
+        "m": ledger.endorsement_policy()["m"],
+        "n": ledger.endorsement_policy()["n"],
     }
 
 
@@ -2001,7 +2018,7 @@ def _publish_bulletin(ledger: Ledger, board: Any, result: Any) -> None:
 
 
 def _notify_roll_ack(notify: Any, result: Any) -> None:
-    """Participation/provisional ACK after 3-of-5. Push failure must not unwind."""
+    """Participation/provisional ACK after pending roll commits. Push failure must not unwind."""
     if isinstance(result, JSONResponse):
         return
     if not isinstance(result, dict) or result.get("status") != "accepted":
@@ -2063,7 +2080,8 @@ def _endorse(
             "signatures": n,
         },
     )
-    if n < M:
+    policy = ledger.endorsement_policy()
+    if n < policy["m"]:
         if idem:
             ledger.remember_idempotency(idem, pid)
         return {
@@ -2072,7 +2090,8 @@ def _endorse(
             "proposal_id": pid,
             "status": "pending",
             "signatures": n,
-            "m": M,
+            "m": policy["m"],
+            "n": policy["n"],
         }
     body = json.loads(body_json)
     try:
@@ -2090,7 +2109,8 @@ def _endorse(
         "proposal_id": pid,
         "status": "accepted",
         "signatures": n,
-        "m": M,
+        "m": policy["m"],
+        "n": policy["n"],
     }
     out.update(extra)
     return out
