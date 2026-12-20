@@ -19,11 +19,19 @@ describe("schema catalog", () => {
       "Coalition",
       "PartyRegistration",
       "BallotDesign",
+      "Voter",
+      "HardwareKey",
+      "PendingProposal",
+      "Printer",
+      "Capture",
+      "PublishedBallot",
     ]) {
       assert.ok(names.includes(name), name);
     }
     assert.equal(getSchema("Party").command, "DefineParty");
     assert.equal(getSchema("BallotDesign").command, "PublishBallotDefinition");
     assert.equal(getSchema("Option").request, "ListContests");
+    assert.equal(getSchema("Voter").command, undefined);
+    assert.equal(getSchema("Capture").request, "ListCaptures");
   });
 });

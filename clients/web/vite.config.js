@@ -11,7 +11,13 @@ export default defineConfig({
   server: {
     fs: { allow: [webRoot, path.resolve(webRoot, "../../../grumpy-react")] },
     proxy: {
-      "/queries": "http://127.0.0.1:8000",
+      "/queries": {
+        target: "http://127.0.0.1:8000",
+        router: (req) =>
+          String(req.url || "").includes("ListCaptures")
+            ? "http://127.0.0.1:8001"
+            : "http://127.0.0.1:8000",
+      },
       "/commands": "http://127.0.0.1:8000",
       "/health": "http://127.0.0.1:8000",
       "/docs": "http://127.0.0.1:8000",

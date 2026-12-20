@@ -1035,6 +1035,36 @@ def create_app(
                 "as_of": as_of,
                 "body": body,
             }
+        if name == "ListVoters":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            rows = ledger.con.execute(
+                """
+                SELECT id, given_name, family_name, precinct_id, valid, created_at, vri_json
+                FROM voters ORDER BY created_at, id
+                """
+            ).fetchall()
+            voters = []
+            for row in rows:
+                rec = {
+                    "@type": "ZTE.OfficialVoterRecord",
+                    "id": row[0],
+                    "given_name": row[1],
+                    "family_name": row[2],
+                    "precinct_id": row[3],
+                    "valid": bool(row[4]),
+                    "created_at": row[5],
+                }
+                extra = json.loads(row[6] or "{}")
+                for key, val in extra.items():
+                    if key in ("@type", "voter_id"):
+                        continue
+                    rec.setdefault(key, val)
+                voters.append(rec)
+            return {
+                "as_of": as_of,
+                "body": {"@type": "ZTE.OfficialVoterList", "voters": voters},
+            }
         if name == "ListPendingProposals":
             if not ledger.seat_for_key(x_zte_actor_key_id):
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
@@ -1248,6 +1278,33 @@ def create_app(
             if not row:
                 return _err("not_published", "PublishBallotDefinition first", 404)
             return {"as_of": as_of, "body": row}
+        if name == "ListPublishedBallotDefinitions":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            rows = ledger.con.execute(
+                """
+                SELECT id, precinct_id, ballot_style_id, yaml_sha256, page_count, published_at
+                FROM published_ballot_defs
+                ORDER BY published_at DESC, id DESC
+                """
+            ).fetchall()
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.PublishedBallotDefinitionList",
+                    "definitions": [
+                        {
+                            "id": r[0],
+                            "precinct_id": r[1],
+                            "ballot_style_id": r[2],
+                            "yaml_sha256": r[3],
+                            "page_count": r[4],
+                            "published_at": r[5],
+                        }
+                        for r in rows
+                    ],
+                },
+            }
         if name == "ListPrinters":
             if not ledger.seat_for_key(x_zte_actor_key_id):
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)

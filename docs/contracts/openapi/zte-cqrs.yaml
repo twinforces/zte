@@ -275,6 +275,7 @@ paths:
               - ListHardwareKeys
               - Compensation
               - OfficialVoterRecord
+              - ListVoters
               - RecordHistory
               - AddressUses
               - PrecinctMirror
@@ -301,6 +302,7 @@ paths:
               - BallotIssuePublicKey
               - BallotFacePreview
               - PublishedBallotDefinition
+              - ListPublishedBallotDefinitions
               - ListPrinters
               - ListCaptures
               - ScannerCapabilities

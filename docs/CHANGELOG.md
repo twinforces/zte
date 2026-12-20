@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Catalog search/inspect for roll and devices
+
+**What:** Catalog picker includes voter, hardware key, pending proposal, printer, capture, and published ballot. Those rows are inspect-only. `ListVoters` and `ListPublishedBallotDefinitions` are official GETs. Vite sends `ListCaptures` to capture :8001.
+
+**Why:** Definition objects were browsable. The roll, clerks, hopper, and published faces were still one-off desks.
+
+**How:** Registration handlers; OpenAPI enum; `schemaCatalog.js` GET-only schemas; `SchemaBrowser` hides Edit when there is no Command.
+
+**Hash:** pending
+
 ## 2026-12-19 — Ballot design is a catalog schema
 
 **What:** Catalog lists precinct styles with contest counts. Pencil copies onto BallotFormat. Save is `PublishBallotDefinition`. Empty lists say the ledger has no rows yet.

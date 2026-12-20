@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Catalog search/inspect for roll and devices (active)
+
+**What:** `/official/schema` searches and inspects voters, keys, pending 3-of-5, printers, captures, and published faces.
+
+**Why:** Those lists were desks, not catalog rows.
+
+**How:** `ListVoters`; `ListPublishedBallotDefinitions`; inspect-only schemas; Vite `ListCaptures` → :8001.
+
+**Hash:** pending
+
 ## Ballot design is a catalog schema (active)
 
 **What:** Search/inspect precinct styles; edit BallotFormat; publish the definition.

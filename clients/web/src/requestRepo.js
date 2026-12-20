@@ -42,6 +42,58 @@ export const LOCATION_PATHS = ["Type", NAME_PATH];
 export const HEADER_PATHS = [NAME_PATH];
 export const COALITION_PATHS = [NAME_PATH];
 export const REGISTRATION_PATHS = ["PartyId", "Count", "GpUnitId"];
+export const VOTER_PATHS = [
+  "id",
+  { key: "given_name", title: "given name" },
+  { key: "family_name", title: "family name" },
+  { key: "precinct_id", title: "precinct" },
+  {
+    key: "residence",
+    title: "residence",
+    fallback: (r) => {
+      const a = r.Voter?.ResidenceAddress;
+      if (!a) return "";
+      return `${a.CompleteAddressNumber || ""} ${a.CompleteStreetName || ""}`.trim();
+    },
+  },
+  {
+    key: "status",
+    path: "VoterStatus",
+    title: "status",
+    fallback: (r) => (r.valid === false ? "removed" : r.VoterStatus || "active"),
+  },
+];
+export const KEY_PATHS = [
+  "key_id",
+  "seat_id",
+  "valid",
+  "email",
+  "role",
+  { key: "precinct_scope", title: "scope" },
+];
+export const PENDING_PATHS = [
+  "id",
+  { key: "command_name", title: "command" },
+  "status",
+  "signatures",
+  "m",
+  { key: "created_at", title: "created" },
+];
+export const PRINTER_PATHS = ["id", "name", "uri", "airprint"];
+export const CAPTURE_PATHS = [
+  { key: "png_sha256", title: "png sha256" },
+  { key: "device_id", title: "device" },
+  { key: "scanner_role", title: "role" },
+  "pair_id",
+  { key: "captured_at", title: "captured" },
+];
+export const PUBLISHED_PATHS = [
+  "precinct_id",
+  { key: "ballot_style_id", title: "style" },
+  { key: "page_count", title: "pages" },
+  { key: "yaml_sha256", title: "yaml sha256" },
+  { key: "published_at", title: "published" },
+];
 
 function items(body) {
   return (body?.items || []).filter((row) => row.valid !== false);
@@ -106,4 +158,40 @@ registerRequest({
   idKey: "id",
   keyPaths: REGISTRATION_PATHS,
   extractRows: items,
+});
+registerRequest({
+  name: "ListVoters",
+  idKey: "id",
+  keyPaths: VOTER_PATHS,
+  extractRows: (body) => body?.voters || [],
+});
+registerRequest({
+  name: "ListHardwareKeys",
+  idKey: "key_id",
+  keyPaths: KEY_PATHS,
+  extractRows: (body) => body?.keys || [],
+});
+registerRequest({
+  name: "ListPendingProposals",
+  idKey: "id",
+  keyPaths: PENDING_PATHS,
+  extractRows: (body) => body?.proposals || [],
+});
+registerRequest({
+  name: "ListPrinters",
+  idKey: "id",
+  keyPaths: PRINTER_PATHS,
+  extractRows: (body) => body?.printers || [],
+});
+registerRequest({
+  name: "ListCaptures",
+  idKey: "png_sha256",
+  keyPaths: CAPTURE_PATHS,
+  extractRows: (body) => body?.captures || [],
+});
+registerRequest({
+  name: "ListPublishedBallotDefinitions",
+  idKey: "id",
+  keyPaths: PUBLISHED_PATHS,
+  extractRows: (body) => body?.definitions || [],
 });

@@ -124,6 +124,20 @@ def test_three_of_five_register_bumps_frequencies(client: TestClient) -> None:
     assert off.json()["body"]["family_name"] == "Lovelace"
     leak = client.get("/queries/OfficialVoterRecord", params={"id": vid})
     assert leak.status_code == 401
+    denied = client.get("/queries/ListVoters")
+    assert denied.status_code == 401
+    listed = client.get(
+        "/queries/ListVoters", headers={"X-ZTE-Actor-Key-Id": "gov"}
+    )
+    assert listed.status_code == 200
+    voters = listed.json()["body"]["voters"]
+    assert any(v["id"] == vid and v["family_name"] == "Lovelace" for v in voters)
+    pubs = client.get(
+        "/queries/ListPublishedBallotDefinitions",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert pubs.status_code == 200
+    assert pubs.json()["body"]["definitions"] == []
 
 
 def test_soft_delete_history_and_frequency_drop(client: TestClient) -> None:

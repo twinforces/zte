@@ -1,4 +1,4 @@
-/** Schema objects for the catalog desk. One list GET, one field map, one Command. */
+/** Schema objects for the catalog desk. One list GET, optional Command. */
 import { registerSchema } from "grumpy-react";
 import { MODELS } from "./kvc/clerkModels.js";
 import {
@@ -14,6 +14,12 @@ import {
   REGISTRATION_PATHS,
   STYLE_PATHS,
   UNIT_PATHS,
+  VOTER_PATHS,
+  KEY_PATHS,
+  PENDING_PATHS,
+  PRINTER_PATHS,
+  CAPTURE_PATHS,
+  PUBLISHED_PATHS,
 } from "./requestRepo.js";
 
 function asList(value) {
@@ -221,4 +227,80 @@ registerSchema({
       Application: model.Application || undefined,
     },
   }),
+});
+registerSchema({
+  name: "Voter",
+  title: "Voter",
+  request: "ListVoters",
+  idKey: "id",
+  keyPaths: VOTER_PATHS,
+  inspectPaths: [...VOTER_PATHS, "created_at", "valid"],
+  empty: "No voter records on this ledger.",
+});
+registerSchema({
+  name: "HardwareKey",
+  title: "Hardware key",
+  request: "ListHardwareKeys",
+  idKey: "key_id",
+  keyPaths: KEY_PATHS,
+  inspectPaths: [
+    ...KEY_PATHS,
+    "enrolled_at",
+    "revoked_at",
+    "revoked_by",
+    "reason",
+  ],
+  empty: "No hardware keys enrolled.",
+});
+registerSchema({
+  name: "PendingProposal",
+  title: "Pending proposal",
+  request: "ListPendingProposals",
+  idKey: "id",
+  keyPaths: PENDING_PATHS,
+  inspectPaths: [
+    ...PENDING_PATHS,
+    {
+      key: "signed_seat_ids",
+      title: "signed seats",
+      fallback: (row) => (row.signed_seat_ids || []).join(", ") || "none",
+    },
+    {
+      key: "body",
+      title: "body",
+      fallback: (row) =>
+        row.body == null ? "" : JSON.stringify(row.body),
+    },
+  ],
+  empty: "No pending 3-of-5 proposals.",
+});
+registerSchema({
+  name: "Printer",
+  title: "Printer",
+  request: "ListPrinters",
+  idKey: "id",
+  keyPaths: PRINTER_PATHS,
+  empty: "No printers on this registration print driver.",
+});
+registerSchema({
+  name: "Capture",
+  title: "Capture",
+  request: "ListCaptures",
+  idKey: "png_sha256",
+  keyPaths: CAPTURE_PATHS,
+  inspectPaths: [
+    ...CAPTURE_PATHS,
+    "content_type",
+    "object_store_id",
+    "actor_key_id",
+  ],
+  empty: "No captures on the capture service. Start capture on :8001.",
+});
+registerSchema({
+  name: "PublishedBallot",
+  title: "Published ballot",
+  request: "ListPublishedBallotDefinitions",
+  idKey: "id",
+  keyPaths: PUBLISHED_PATHS,
+  empty: "No published ballot definitions yet.",
 });
