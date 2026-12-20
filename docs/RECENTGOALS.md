@@ -8,7 +8,7 @@
 
 **How:** `BallotDesign` on `/official/schema`; Design desk still paints the face.
 
-**Hash:** pending
+**Hash:** `22936fdb51f03f468977ca37a2ada1194cc5723c`
 
 ## Catalog desk for every schema object (active)
 

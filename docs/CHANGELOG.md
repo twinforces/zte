@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `PublishBallotDefinition` model; `BallotDesign` schema; `ListBallotStyles` columns.
 
-**Hash:** pending
+**Hash:** `22936fdb51f03f468977ca37a2ada1194cc5723c`
 
 ## 2026-12-19 — Catalog desk for every schema object
 
