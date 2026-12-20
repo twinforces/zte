@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `officialApi.js`; Official `fetchOfficialQuery`; Create precinct style starts empty.
 
-**Hash:** pending
+**Hash:** `ac3801e47e28940dc43bb89dae6b740fe5073887`
 
 ## 2026-12-19 — Create desk relation popups
 
