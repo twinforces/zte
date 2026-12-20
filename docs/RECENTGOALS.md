@@ -8,7 +8,7 @@
 
 **How:** Audit bar; `CommandMeta.why`; RecordHistory already reads `why`.
 
-**Hash:** pending
+**Hash:** `35cb887e20858024104605e715e608174cdc3a6b`
 
 ## Catalog search/inspect for roll and devices (active)
 

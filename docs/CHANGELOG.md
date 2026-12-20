@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `OfficialShell` audit bar; `CommandMeta.why`; `ledger.stamp_why`.
 
-**Hash:** pending
+**Hash:** `35cb887e20858024104605e715e608174cdc3a6b`
 
 ## 2026-12-19 — Catalog search/inspect for roll and devices
 
