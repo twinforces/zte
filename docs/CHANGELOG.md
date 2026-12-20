@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `Official.jsx` QueryGate element children; `CreateDesk.jsx`; `officialApi.js` one fetch.
 
-**Hash:** pending
+**Hash:** `2582ca50c85ee1ca8e7dc4bf772c8dea81947e26`
 
 ## 2026-12-19 — Official queries always send the seat header
 

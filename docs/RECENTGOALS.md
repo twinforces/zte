@@ -8,7 +8,7 @@
 
 **How:** QueryGate plus Create `useQueries`; `getQuery` still requires the seat header.
 
-**Hash:** pending
+**Hash:** `2582ca50c85ee1ca8e7dc4bf772c8dea81947e26`
 
 ## Official queries always send the seat header (active)
 
