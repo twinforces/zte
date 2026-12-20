@@ -8,7 +8,7 @@
 
 **How:** `optionSequence.js`; `PendingInbox` `seatAlreadySigned`.
 
-**Hash:** pending
+**Hash:** `9f6fde6ffc77feaa04cc8971bd7b222eabd1448e`
 
 ## Default why ends with for testing (active)
 

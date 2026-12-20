@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `optionSequence.js`; `seatAlreadySigned` on PendingInbox.
 
-**Hash:** pending
+**Hash:** `9f6fde6ffc77feaa04cc8971bd7b222eabd1448e`
 
 ## 2026-12-19 — Default why ends with for testing
 
