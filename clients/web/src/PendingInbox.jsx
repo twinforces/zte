@@ -1,3 +1,5 @@
+import { seatAlreadySigned } from "./pendingInbox.js";
+
 export default function PendingInbox({ pending, actor, onRefresh, onEndorse }) {
   return (
     <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
@@ -18,13 +20,17 @@ export default function PendingInbox({ pending, actor, onRefresh, onEndorse }) {
               {p.command_name} {p.signatures}/{p.m} seats {(p.signed_seat_ids || []).join(", ")}
               <span className="block font-mono text-xs text-slate-500">{p.id}</span>
             </span>
-            <button
-              type="button"
-              className="rounded-md bg-emerald-600 px-3 py-1 text-white"
-              onClick={() => onEndorse(p.id)}
-            >
-              Endorse as {actor}
-            </button>
+            {seatAlreadySigned(p, actor) ? (
+              <span className="text-xs text-slate-500">already signed</span>
+            ) : (
+              <button
+                type="button"
+                className="rounded-md bg-emerald-600 px-3 py-1 text-white"
+                onClick={() => onEndorse(p.id)}
+              >
+                Endorse as {actor}
+              </button>
+            )}
           </li>
         ))}
       </ul>

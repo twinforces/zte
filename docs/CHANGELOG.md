@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Create sequences and pending endorse
+
+**What:** Queue option assigns the next unused two-glyph sequence. Pending inbox hides Endorse after this seat already signed.
+
+**Why:** From-scratch Create reused 🦊💀 on every candidate, so Design layout_rejected. Endorse as party-a stayed on the first row, so 3-of-5 never left Iron Man.
+
+**How:** `optionSequence.js`; `seatAlreadySigned` on PendingInbox.
+
+**Hash:** pending
+
 ## 2026-12-19 — Default why ends with for testing
 
 **What:** Desk why defaults are the action plus “for testing”. Custom why still sticks. Seed Lane stamps the same copy on ballot and roll commands.

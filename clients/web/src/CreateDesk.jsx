@@ -7,6 +7,7 @@ import { useQueries, pickKeyPaths } from "grumpy-react";
 import { DataTable, EditForm, KvcField, RelationPopup } from "grumpy-react/ui";
 import { MODELS } from "./kvc/clerkModels.js";
 import { UNIT_PATHS } from "./requestRepo.js";
+import { nextUnusedSequence, parseSequence, sequenceKey } from "./optionSequence.js";
 
 function emptyContest() {
   return {
@@ -124,10 +125,11 @@ export default function CreateDesk({ actor, setActor, log, note }) {
   async function onDefineOption(ev) {
     ev.preventDefault();
     const contestId = optionModel.contest_id || "";
-    const sequence = String(optionModel.sequence || "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const used = draftOptions.map((o) => sequenceKey(o.body.sequence));
+    let sequence = parseSequence(optionModel.sequence);
+    if (!sequence.length || used.includes(sequenceKey(sequence))) {
+      sequence = nextUnusedSequence(used);
+    }
     const body = {
       contest_id: contestId.startsWith("draft:") ? undefined : contestId,
       name: (optionModel.name || "").trim() || undefined,
@@ -142,6 +144,11 @@ export default function CreateDesk({ actor, setActor, log, note }) {
         body,
       },
     ]);
+    setOptionModel((o) => ({
+      ...o,
+      name: "",
+      sequence: nextUnusedSequence([...used, sequenceKey(sequence)]).join(","),
+    }));
     note("queued option (not on the ledger until Submit)");
   }
 

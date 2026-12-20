@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Create sequences and pending endorse (active)
+
+**What:** Unique occupancy sequences on Queue option; already-signed pending rows say already signed.
+
+**Why:** A clerk UI build of Ward 5 could not publish a face or finish ten 3-of-5 adds.
+
+**How:** `optionSequence.js`; `PendingInbox` `seatAlreadySigned`.
+
+**Hash:** pending
+
 ## Default why ends with for testing (active)
 
 **What:** Official why defaults to “{action} for testing”. Lane seed writes that onto facts.
