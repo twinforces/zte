@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** CreateDesk `EditForm`; pencil still `pickKeyPaths`.
 
-**Hash:** pending
+**Hash:** `94637ec3274a3faa0fa1fe6875b4b416ab219d60`
 
 ## 2026-12-19 — Register lookup is a vertical table
 
