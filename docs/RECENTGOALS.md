@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Clerk web uses grumpy-react (active)
+
+**What:** Depend on sibling grumpy-react for SkyControl form/table/cache; keep clerk models in ZTE.
+
+**Why:** Generic UI kit should not live only in an election repo.
+
+**How:** `file:../../../grumpy-react`; Official `QueryFetcherProvider`; `npm test` clerkModels.
+
+**Hash:** pending
+
 ## TableHelper key paths and QueryGate (active)
 
 **What:** Smart tables from key paths with a pencil column; QueryGate so Create and Design share precinct/contest lists.

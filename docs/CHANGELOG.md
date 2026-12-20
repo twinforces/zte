@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Clerk web uses grumpy-react
+
+**What:** Create and Design import KVC, DataTable, QueryGate, and the TTL cache from the sibling `grumpy-react` package. ZTE keeps generated + clerk models only.
+
+**Why:** The smart-table and shared-list kit is generally useful. Parking it inside the election repo hid it.
+
+**How:** `file:../../../grumpy-react`; `QueryFetcherProvider` around official desks; deleted the copied `src/kvc` helpers.
+
+**Hash:** pending
+
 ## 2026-12-19 — TableHelper key paths and QueryGate
 
 **What:** DataTable builds from a list of key paths plus a pencil column. QueryGate wraps Create and Design so ListContests and ListReportingUnits (precincts) share one TTL cache.

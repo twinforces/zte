@@ -2,9 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { labChrome, labSuffix } from "./labChrome.js";
 import { getQuery, postCommand } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
-import { useQueries } from "./kvc/useQuery.js";
-import DataTable from "./kvc/DataTable.jsx";
-import { pickKeyPaths } from "./kvc/tableHelper.js";
+import { useQueries, pickKeyPaths } from "grumpy-react";
+import { DataTable } from "grumpy-react/ui";
 import { CAPTURE_METHODS, MEASUREMENT_UNITS, ORIENTATIONS } from "./vriForm.js";
 
 export default function BallotDesignDesk({ actor, setActor, log, note }) {

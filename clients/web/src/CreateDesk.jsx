@@ -3,11 +3,9 @@ import { labChrome } from "./labChrome.js";
 import { getQuery, postCommand } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import { groupContests } from "./groupContests.js";
-import { useQueries } from "./kvc/useQuery.js";
-import DataTable from "./kvc/DataTable.jsx";
-import KvcField from "./kvc/KvcField.jsx";
+import { useQueries, pickKeyPaths } from "grumpy-react";
+import { DataTable, KvcField } from "grumpy-react/ui";
 import { MODELS } from "./kvc/clerkModels.js";
-import { pickKeyPaths } from "./kvc/tableHelper.js";
 
 function emptyContest() {
   return {

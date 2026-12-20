@@ -1,9 +1,15 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+const webRoot = path.dirname(fileURLToPath(import.meta.url));
+
 export default defineConfig({
   plugins: [react()],
+  optimizeDeps: { include: ["grumpy-react", "grumpy-react/ui"] },
   server: {
+    fs: { allow: [webRoot, path.resolve(webRoot, "../../../grumpy-react")] },
     proxy: {
       "/queries": "http://127.0.0.1:8000",
       "/commands": "http://127.0.0.1:8000",

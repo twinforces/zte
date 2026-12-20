@@ -5,6 +5,7 @@
  * GENERATED_MODELS holds wire types. This file adds clerk labels, placeholders,
  * subText, and info bubbles the way SkyControl MessageTemplate.coffee did.
  */
+import { mergeModels } from "grumpy-react";
 import { GENERATED_MODELS } from "./generatedModels.js";
 import { VOTE_VARIATIONS } from "../vriForm.js";
 
@@ -232,25 +233,6 @@ export const CLERK_FIELDS = {
   },
 };
 
-export function mergeModels(generated, clerk) {
-  const out = {};
-  const names = new Set([
-    ...Object.keys(generated || {}),
-    ...Object.keys(clerk || {}),
-  ]);
-  for (const name of names) {
-    const model = generated?.[name] || { fields: {} };
-    const extra = clerk?.[name] || {};
-    const fields = {};
-    for (const [fname, field] of Object.entries(model.fields || {})) {
-      fields[fname] = { ...field, ...(extra.fields?.[fname] || {}) };
-    }
-    for (const [fname, field] of Object.entries(extra.fields || {})) {
-      if (!(fname in fields)) fields[fname] = { ...field };
-    }
-    out[name] = { ...model, ...extra, fields };
-  }
-  return out;
-}
+export { mergeModels };
 
 export const MODELS = mergeModels(GENERATED_MODELS, CLERK_FIELDS);

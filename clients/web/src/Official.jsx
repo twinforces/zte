@@ -1,13 +1,14 @@
 import { useCallback, useState } from "react";
 import { labChrome, labSuffix } from "./labChrome.js";
 import { officialDesk } from "./officialPath.js";
-import { postCommand } from "./officialApi.js";
+import { postCommand, getQuery } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import RegisterDesk from "./RegisterDesk.jsx";
 import CreateDesk from "./CreateDesk.jsx";
 import BallotDesignDesk from "./BallotDesignDesk.jsx";
 import ClerksDesk from "./ClerksDesk.jsx";
-import QueryGate from "./kvc/QueryGate.jsx";
+import { QueryFetcherProvider } from "grumpy-react";
+import { QueryGate } from "grumpy-react/ui";
 import {
   PASSKEY_DISCLAIMERS,
   b64urlToBuf,
@@ -28,6 +29,14 @@ const DESIGN_CATALOG = [
 ];
 
 export default function Official() {
+  return (
+    <QueryFetcherProvider fetchQuery={getQuery}>
+      <OfficialDesks />
+    </QueryFetcherProvider>
+  );
+}
+
+function OfficialDesks() {
   const desk = officialDesk() || "hub";
   const [actor, setActor] = useState("gov");
   const [log, setLog] = useState("");

@@ -1,8 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { typeFromField } from "grumpy-react";
 import { CLERK_FIELDS, MODELS, mergeModels } from "./clerkModels.js";
 import { GENERATED_MODELS } from "./generatedModels.js";
-import { typeFromField } from "./uiTypes.js";
 
 describe("generation gap", () => {
   it("keeps clerk help when the generated base is only types", () => {
