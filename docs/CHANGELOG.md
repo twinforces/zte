@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `defaultWhy`; `seed_lane_election.py` `CommandMeta.why`.
 
-**Hash:** pending
+**Hash:** `7840d6e280027b06cfd47522441b4be91ba545ef`
 
 ## 2026-12-19 — Official who / what / why bar
 

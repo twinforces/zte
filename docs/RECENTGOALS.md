@@ -8,7 +8,7 @@
 
 **How:** `auditTrail.js` `defaultWhy`; seed `BALLOT_WHY` / `ROLL_WHY`.
 
-**Hash:** pending
+**Hash:** `7840d6e280027b06cfd47522441b4be91ba545ef`
 
 ## Official who / what / why bar (active)
 
