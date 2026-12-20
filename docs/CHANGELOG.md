@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Catalog desk for every schema object
+
+**What:** `/official/schema` is SchemaBrowser over party, contest, option, unit, office, administration, location, header, coalition, party registration, and ballot style.
+
+**Why:** Create stays the graph Submit. Catalog is search / inspect / leaf Define.
+
+**How:** `schemaCatalog.js`; `SchemaDesk.jsx`; generated models for Office and the rest.
+
+**Hash:** pending
+
 ## 2026-12-19 — Command POST flushes the query cache
 
 **What:** `postCommand` calls `flushOnWrite("POST")` before the fetch.

@@ -97,6 +97,46 @@ export const GENERATED_MODELS = {{
       precinct_id: {{ type: "string", required: true }},
     }},
   }},
+  DefineOffice: {{
+    fields: {{
+      name: {{ type: "string", required: true }},
+      ElectionDistrictId: {{ type: "string" }},
+      IsPartisan: {{ type: "boolean" }},
+      FilingDeadline: {{ type: "string" }},
+    }},
+  }},
+  DefineElectionAdministration: {{
+    fields: {{
+      name: {{ type: "string" }},
+      email: {{ type: "string" }},
+      phone: {{ type: "string" }},
+    }},
+  }},
+  DefinePollingLocation: {{
+    fields: {{
+      name: {{ type: "string", required: true }},
+      Type: {{ type: "enum", values: REPORTING_UNIT_TYPES }},
+    }},
+  }},
+  DefineHeader: {{
+    fields: {{
+      name: {{ type: "string", required: true }},
+    }},
+  }},
+  DefineCoalition: {{
+    fields: {{
+      name: {{ type: "string", required: true }},
+      ContestIds: {{ type: "string" }},
+      PartyIds: {{ type: "string" }},
+    }},
+  }},
+  RecordPartyRegistration: {{
+    fields: {{
+      Count: {{ type: "number", required: true, integer: true, min: 0 }},
+      PartyId: {{ type: "string", required: true }},
+      GpUnitId: {{ type: "string" }},
+    }},
+  }},
 }};
 """
     OUT.write_text(text)

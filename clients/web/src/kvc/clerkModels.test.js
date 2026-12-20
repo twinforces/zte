@@ -60,6 +60,11 @@ describe("smart fields", () => {
       MODELS.DefineOption.fields.contest_id,
       MODELS.DefineOption.fields.party_id,
       MODELS.AssignStyleContest.fields.precinct_id,
+      MODELS.DefineOffice.fields.ElectionDistrictId,
+      MODELS.DefineCoalition.fields.ContestIds,
+      MODELS.DefineCoalition.fields.PartyIds,
+      MODELS.RecordPartyRegistration.fields.PartyId,
+      MODELS.RecordPartyRegistration.fields.GpUnitId,
     ];
     for (const field of pointers) {
       assert.equal(getRequest(field.request).name, field.request);

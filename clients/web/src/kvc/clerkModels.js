@@ -42,6 +42,7 @@ export const CLERK_FIELDS = {
       },
       kind: {
         label: "kind",
+        default: "candidate_office",
         subText: "NIST contest kind for this row.",
         infoTitle: "Contest kind",
         infoContent:
@@ -146,6 +147,7 @@ export const CLERK_FIELDS = {
       },
       keep_together: {
         label: "Keep contest together",
+        default: true,
         subText: "Do not split this contest across pages if it fits.",
         infoTitle: "Keep together",
         infoContent: "Layout hint. The contest is still one catalog row.",
@@ -162,6 +164,7 @@ export const CLERK_FIELDS = {
     fields: {
       Type: {
         label: "unit type",
+        default: "precinct",
         subText: "NIST geography class for this unit.",
         infoTitle: "Reporting unit type",
         infoContent:
@@ -216,6 +219,7 @@ export const CLERK_FIELDS = {
       },
       CandidatePreElectionStatus: {
         label: "pre-election status",
+        default: "qualified",
         subText: "NIST CandidatePreElectionStatus.",
         infoTitle: "Candidate status",
         infoContent:
@@ -233,6 +237,115 @@ export const CLERK_FIELDS = {
         infoTitle: "Precinct style",
         infoContent:
           "Put on this precinct queues AssignStyleContest. The unit must exist in this Submit or already on the ledger.",
+      },
+    },
+  },
+  DefineOffice: {
+    fields: {
+      name: {
+        label: "office name",
+        placeholder: "Mayor",
+        subText: "NIST Office name for this election.",
+        infoTitle: "Office",
+        infoContent: "Catalog office. Existence is the Command, not this string.",
+      },
+      ElectionDistrictId: {
+        request: "ListReportingUnits",
+        label: "election district",
+        subText: "Reporting unit this office is scoped to, if any.",
+        infoTitle: "Office district",
+        infoContent: "Pointer to a reporting unit already on the ledger or in this graph.",
+      },
+      IsPartisan: {
+        label: "Partisan",
+        subText: "This office is contested along party lines.",
+      },
+      FilingDeadline: {
+        label: "filing deadline",
+        placeholder: "2026-03-10",
+        subText: "Last day to file for this office, if any.",
+      },
+    },
+  },
+  DefineElectionAdministration: {
+    fields: {
+      name: {
+        label: "office name",
+        placeholder: "Lane County Elections",
+        subText: "Clerk or elections office contact name.",
+      },
+      email: {
+        label: "email",
+        placeholder: "elections@example.gov",
+        subText: "Public contact mailbox.",
+      },
+      phone: {
+        label: "phone",
+        placeholder: "541-555-0100",
+        subText: "Public contact number.",
+      },
+    },
+  },
+  DefinePollingLocation: {
+    fields: {
+      name: {
+        label: "location name",
+        placeholder: "City Hall",
+        subText: "Polling place or drop site as clerks list it.",
+      },
+      Type: {
+        label: "unit type",
+        default: "polling-place",
+        subText: "Usually polling-place or drop-box.",
+      },
+    },
+  },
+  DefineHeader: {
+    fields: {
+      name: {
+        label: "header",
+        placeholder: "City of Florence",
+        subText: "Ballot header text for a group of contests.",
+      },
+    },
+  },
+  DefineCoalition: {
+    fields: {
+      name: {
+        label: "coalition name",
+        placeholder: "Working Families",
+        subText: "Named slate of contests and parties.",
+      },
+      ContestIds: {
+        request: "ListContests",
+        multiple: true,
+        label: "contests",
+        subText: "Contests this coalition covers.",
+      },
+      PartyIds: {
+        request: "ListParties",
+        multiple: true,
+        label: "parties",
+        subText: "Parties in this coalition.",
+      },
+    },
+  },
+  RecordPartyRegistration: {
+    fields: {
+      Count: {
+        label: "count",
+        placeholder: "0",
+        subText: "How many voters are listed with this party in the unit.",
+      },
+      PartyId: {
+        request: "ListParties",
+        label: "party",
+        subText: "Party abbreviation from this election’s catalog.",
+      },
+      GpUnitId: {
+        request: "ListReportingUnits",
+        label: "geography",
+        subText: "Reporting unit this count is for, if scoped.",
       },
     },
   },

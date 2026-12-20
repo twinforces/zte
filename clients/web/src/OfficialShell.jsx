@@ -8,6 +8,7 @@ const DESKS = [
   { id: "create", href: "/official/create", label: "Create" },
   { id: "ballotdesign", href: "/official/ballotdesign", label: "Design" },
   { id: "clerks", href: "/official/clerks", label: "Clerks" },
+  { id: "schema", href: "/official/schema", label: "Catalog" },
 ];
 
 export default function OfficialShell({ desk, title, actor, setActor, log, children }) {

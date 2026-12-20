@@ -7,6 +7,7 @@ import RegisterDesk from "./RegisterDesk.jsx";
 import CreateDesk from "./CreateDesk.jsx";
 import BallotDesignDesk from "./BallotDesignDesk.jsx";
 import ClerksDesk from "./ClerksDesk.jsx";
+import SchemaDesk from "./SchemaDesk.jsx";
 import { QueryFetcherProvider } from "grumpy-react";
 import "./requestRepo.js";
 import { QueryGate } from "grumpy-react/ui";
@@ -136,6 +137,9 @@ function OfficialDesks() {
   if (desk === "clerks") {
     return <ClerksDesk actor={actor} setActor={setActor} log={log} note={note} />;
   }
+  if (desk === "schema") {
+    return <SchemaDesk actor={actor} setActor={setActor} log={log} note={note} />;
+  }
 
   return (
     <OfficialShell desk="hub" title="Clerk desks" actor={actor} setActor={setActor} log={log}>
@@ -206,6 +210,15 @@ function OfficialDesks() {
           <p className="mt-2 text-sm text-slate-400">
             Map a hardware card to a seat, role, and email. Revoke the card. No
             passwords.
+          </p>
+        </a>
+        <a
+          href={`/official/schema${q}`}
+          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
+        >
+          <h2 className="text-lg font-medium">Catalog</h2>
+          <p className="mt-2 text-sm text-slate-400">
+            Search, inspect, and edit every schema object from the same key list.
           </p>
         </a>
       </section>

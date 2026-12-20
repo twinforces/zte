@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Catalog desk for every schema object (active)
+
+**What:** One clerk desk searches, inspects, and edits every catalog type.
+
+**Why:** The engine is done; the desks should consume it.
+
+**How:** `/official/schema`; `schemaCatalog.js`; leaf `postCommand`.
+
+**Hash:** pending
+
 ## Command POST flushes the query cache (active)
 
 **What:** Every Command POST drops kit TTL and in-flight list GETs.
