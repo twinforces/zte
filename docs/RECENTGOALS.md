@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Create party and unit use EditForm (active)
+
+**What:** Party and unit Create forms are EditForm on the same keys as the tables.
+
+**Why:** The engine is table / inspector / form, not a pile of KvcFields.
+
+**How:** `CreateDesk.jsx` EditForm.
+
+**Hash:** pending
+
 ## Register lookup is a vertical table (active)
 
 **What:** Lookup inspector is TableHelper keys, turned vertical.

@@ -4,7 +4,7 @@ import { getQuery, postCommand } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import { groupContests } from "./groupContests.js";
 import { useQueries, pickKeyPaths } from "grumpy-react";
-import { DataTable, KvcField, RelationPopup } from "grumpy-react/ui";
+import { DataTable, EditForm, KvcField, RelationPopup } from "grumpy-react/ui";
 import { MODELS } from "./kvc/clerkModels.js";
 import { UNIT_PATHS } from "./requestRepo.js";
 
@@ -417,19 +417,12 @@ export default function CreateDesk({ actor, setActor, log, note }) {
                 setPartyModel(pickKeyPaths(row, ["abbreviation", "name"]))
               }
             />
-            <KvcField
+            <EditForm
+              actor={actor}
               model={partyModel}
               setModel={setPartyModel}
-              fieldName="abbreviation"
-              field={MODELS.DefineParty.fields.abbreviation}
-              required
-            />
-            <KvcField
-              model={partyModel}
-              setModel={setPartyModel}
-              fieldName="name"
-              field={MODELS.DefineParty.fields.name}
-              required
+              keyPaths={["abbreviation", "name"]}
+              fields={MODELS.DefineParty.fields}
             />
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
               Queue party
@@ -459,18 +452,18 @@ export default function CreateDesk({ actor, setActor, log, note }) {
                 )
               }
             />
-            <KvcField
+            <EditForm
+              actor={actor}
               model={unitModel}
               setModel={setUnitModel}
-              fieldName="Type"
-              field={MODELS.DefineReportingUnit.fields.Type}
-            />
-            <KvcField
-              model={unitModel}
-              setModel={setUnitModel}
-              fieldName="name"
-              field={MODELS.DefineReportingUnit.fields.name}
-              required
+              keyPaths={[
+                "Type",
+                {
+                  key: "name",
+                  path: "Name.Text.@0.Value",
+                },
+              ]}
+              fields={MODELS.DefineReportingUnit.fields}
             />
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
               Queue unit

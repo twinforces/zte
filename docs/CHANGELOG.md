@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Create party and unit use EditForm
+
+**What:** Party catalog and reporting-unit forms are the inspector layout with KvcFields.
+
+**Why:** List, inspect, and edit share one key list.
+
+**How:** CreateDesk `EditForm`; pencil still `pickKeyPaths`.
+
+**Hash:** pending
+
 ## 2026-12-19 — Register lookup is a vertical table
 
 **What:** Find-and-correct shows the record as `VerticalTable` key paths with explicit titles.
