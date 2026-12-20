@@ -1,8 +1,9 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { typeFromField } from "grumpy-react";
+import { typeFromField, getRequest } from "grumpy-react";
 import { CLERK_FIELDS, MODELS, mergeModels } from "./clerkModels.js";
 import { GENERATED_MODELS } from "./generatedModels.js";
+import "../requestRepo.js";
 
 describe("generation gap", () => {
   it("keeps clerk help when the generated base is only types", () => {
@@ -50,6 +51,19 @@ describe("smart fields", () => {
     assert.equal(t.getRightLabel(), "choices");
     assert.equal(t.validate(0), "below minimum");
     assert.equal(t.errorMessage("below minimum"), "Must be at least 1");
+  });
+
+  it("names a registered list GET on every to-one pointer", () => {
+    const pointers = [
+      MODELS.DefineContest.fields.ElectionDistrictId,
+      MODELS.DefineContest.fields.PrimaryPartyIds,
+      MODELS.DefineOption.fields.contest_id,
+      MODELS.DefineOption.fields.party_id,
+      MODELS.AssignStyleContest.fields.precinct_id,
+    ];
+    for (const field of pointers) {
+      assert.equal(getRequest(field.request).name, field.request);
+    }
   });
 
   it("covers option and style fields with clerk help", () => {

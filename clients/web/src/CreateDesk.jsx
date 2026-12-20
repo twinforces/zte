@@ -6,27 +6,7 @@ import { groupContests } from "./groupContests.js";
 import { useQueries, pickKeyPaths } from "grumpy-react";
 import { DataTable, KvcField, RelationPopup } from "grumpy-react/ui";
 import { MODELS } from "./kvc/clerkModels.js";
-
-const UNIT_PATHS = [
-  "Type",
-  {
-    key: "name",
-    path: "Name.Text.@0.Value",
-    title: "name",
-    fallback: (u) => u.name || u.Number || u.id,
-  },
-];
-const PARTY_PATHS = ["abbreviation", "name"];
-const CONTEST_PATHS = [
-  "kind",
-  {
-    key: "name",
-    path: "name",
-    title: "name",
-    fallback: (c) => c.name || c.kind,
-  },
-  "id",
-];
+import { UNIT_PATHS } from "./requestRepo.js";
 
 function emptyContest() {
   return {
@@ -289,15 +269,10 @@ export default function CreateDesk({ actor, setActor, log, note }) {
             actor={actor}
             label={MODELS.AssignStyleContest.fields.precinct_id.label}
             field={MODELS.AssignStyleContest.fields.precinct_id}
-            requests={[{ name: "ListReportingUnits" }]}
-            extractRows={(data) =>
-              (data.ListReportingUnits?.items || []).filter((u) => u.valid !== false)
-            }
             rows={draftUnits.map((u) => ({
               ...u,
               Name: u.Name || { Text: [{ Value: u.name }] },
             }))}
-            keyPaths={UNIT_PATHS}
             fields={MODELS.DefineReportingUnit.fields}
             value={styleModel.precinct_id}
             onChange={(id) => setStyleModel((m) => ({ ...m, precinct_id: id }))}
@@ -582,15 +557,10 @@ export default function CreateDesk({ actor, setActor, log, note }) {
             <RelationPopup
               actor={actor}
               field={MODELS.DefineContest.fields.ElectionDistrictId}
-              requests={[{ name: "ListReportingUnits" }]}
-              extractRows={(data) =>
-                (data.ListReportingUnits?.items || []).filter((u) => u.valid !== false)
-              }
               rows={draftUnits.map((u) => ({
                 ...u,
                 Name: u.Name || { Text: [{ Value: u.name }] },
               }))}
-              keyPaths={UNIT_PATHS}
               fields={MODELS.DefineReportingUnit.fields}
               value={contestModel.ElectionDistrictId}
               onChange={(id) =>
@@ -602,14 +572,8 @@ export default function CreateDesk({ actor, setActor, log, note }) {
             <RelationPopup
               actor={actor}
               field={MODELS.DefineContest.fields.PrimaryPartyIds}
-              requests={[{ name: "ListParties" }]}
-              extractRows={(data) =>
-                (data.ListParties?.parties || []).filter((p) => p.valid !== false)
-              }
               rows={draftParties.map((p) => ({ ...p, id: p.abbreviation }))}
-              keyPaths={PARTY_PATHS}
               fields={MODELS.DefineParty.fields}
-              idKey="abbreviation"
               value={contestModel.PrimaryPartyIds}
               onChange={(id) =>
                 setContestModel((m) => ({ ...m, PrimaryPartyIds: id }))
@@ -662,14 +626,11 @@ export default function CreateDesk({ actor, setActor, log, note }) {
             <RelationPopup
               actor={actor}
               field={MODELS.DefineOption.fields.contest_id}
-              requests={[{ name: "ListContests" }]}
-              extractRows={(data) => data.ListContests?.contests || []}
               rows={draftContests.map((c) => ({
                 id: `draft:${c.key}`,
                 kind: c.body.kind,
                 name: c.body.name || "(untitled)",
               }))}
-              keyPaths={CONTEST_PATHS}
               value={optionModel.contest_id}
               onChange={(id) =>
                 setOptionModel((m) => ({ ...m, contest_id: id }))
@@ -703,14 +664,8 @@ export default function CreateDesk({ actor, setActor, log, note }) {
             <RelationPopup
               actor={actor}
               field={MODELS.DefineOption.fields.party_id}
-              requests={[{ name: "ListParties" }]}
-              extractRows={(data) =>
-                (data.ListParties?.parties || []).filter((p) => p.valid !== false)
-              }
               rows={draftParties.map((p) => ({ ...p, id: p.abbreviation }))}
-              keyPaths={PARTY_PATHS}
               fields={MODELS.DefineParty.fields}
-              idKey="abbreviation"
               value={optionModel.party_id}
               onChange={(id) =>
                 setOptionModel((m) => ({ ...m, party_id: id }))

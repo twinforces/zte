@@ -97,6 +97,7 @@ export const CLERK_FIELDS = {
           "NIST SequenceOrder. A form integer, not a proof that the contest is on a precinct style.",
       },
       ElectionDistrictId: {
+        request: "ListReportingUnits",
         label: "election district",
         placeholder: "district id",
         subText: "Reporting unit this contest is scoped to, if any. Pick from the catalog.",
@@ -105,6 +106,7 @@ export const CLERK_FIELDS = {
           "Pointer to a reporting unit. Whether that id exists is a server check, including units queued in this same Submit.",
       },
       PrimaryPartyIds: {
+        request: "ListParties",
         label: "closed primary party",
         includeBlank: true,
         emptyLabel: "open primary / no party filter",
@@ -178,6 +180,7 @@ export const CLERK_FIELDS = {
   DefineOption: {
     fields: {
       contest_id: {
+        request: "ListContests",
         label: "contest",
         placeholder: "contest id or draft:…",
         subText: "Pick a contest from the catalog, including drafts in this Submit.",
@@ -194,6 +197,7 @@ export const CLERK_FIELDS = {
           "Comic clone names are a lab courtesy. The option is a ledger fact after Submit, not this string.",
       },
       party_id: {
+        request: "ListParties",
         label: "party",
         includeBlank: true,
         emptyLabel: "no party / measure",
@@ -222,6 +226,7 @@ export const CLERK_FIELDS = {
   AssignStyleContest: {
     fields: {
       precinct_id: {
+        request: "ListReportingUnits",
         label: "Precinct style",
         placeholder: "p1",
         subText: "Reporting unit this contest is assigned to. Pick from the catalog.",

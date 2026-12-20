@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — To-one fields name their list GET
+
+**What:** Register ListReportingUnits, ListParties, ListContests, ListBallotStyles. Clerk FooId fields store `request`. Create popups look the name up.
+
+**Why:** Every to-one relationship gets a request name ahead of time, not a one-off `{ name: "List…" }` in JSX.
+
+**How:** `clients/web/src/requestRepo.js`; `clerkModels.js`; CreateDesk RelationPopup; `npm test` clerk models.
+
+**Hash:** pending
+
 ## 2026-12-19 — Duplicate clerk list needs are zero cost
 
 **What:** A second Create popup (or Design table) that needs the same list does not pay a GET. Clerk widgets stay pluggable.

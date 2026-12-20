@@ -8,6 +8,7 @@ import CreateDesk from "./CreateDesk.jsx";
 import BallotDesignDesk from "./BallotDesignDesk.jsx";
 import ClerksDesk from "./ClerksDesk.jsx";
 import { QueryFetcherProvider } from "grumpy-react";
+import "./requestRepo.js";
 import { QueryGate } from "grumpy-react/ui";
 import {
   PASSKEY_DISCLAIMERS,

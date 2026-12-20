@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## To-one fields name their list GET (active)
+
+**What:** Each NIST pointer field has a registered request name.
+
+**Why:** Catalog GETs are a repo, not copy-paste in Create.
+
+**How:** `requestRepo.js`; clerk `request:` on FooId fields.
+
+**Hash:** pending
+
 ## Duplicate clerk list needs are zero cost (active)
 
 **What:** Same list, two places on a desk, one flight. Popups plug in.
