@@ -3,10 +3,11 @@ import { labChrome } from "./labChrome.js";
 import { getQuery, postCommand } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import { groupContests } from "./groupContests.js";
-import { useQuery } from "./kvc/useQuery.js";
+import { useQueries } from "./kvc/useQuery.js";
 import DataTable from "./kvc/DataTable.jsx";
 import KvcField from "./kvc/KvcField.jsx";
 import { MODELS } from "./kvc/clerkModels.js";
+import { pickKeyPaths } from "./kvc/tableHelper.js";
 
 function emptyContest() {
   return {
@@ -45,9 +46,22 @@ export default function CreateDesk({ actor, setActor, log, note }) {
   const [partyModel, setPartyModel] = useState({ abbreviation: "", name: "" });
   const [unitModel, setUnitModel] = useState({ Type: "precinct", name: "" });
   const [styleModel, setStyleModel] = useState({ precinct_id: "p1" });
-  const contestsQ = useQuery("ListContests", {}, actor);
-  const partiesQ = useQuery("ListParties", {}, actor);
-  const unitsQ = useQuery("ListReportingUnits", {}, actor);
+  const catalog = useQueries(
+    [
+      { name: "ListContests" },
+      { name: "ListParties" },
+      { name: "ListReportingUnits" },
+    ],
+    actor,
+  );
+  const contestsQ = {
+    loading: catalog.loading,
+    error: catalog.error,
+    data: catalog.data.ListContests,
+    refetch: catalog.refetch,
+  };
+  const partiesQ = { loading: catalog.loading, data: catalog.data.ListParties };
+  const unitsQ = { loading: catalog.loading, data: catalog.data.ListReportingUnits };
   const contests = contestsQ.data?.contests || [];
   const parties = (partiesQ.data?.parties || []).filter((p) => p.valid !== false);
   const units = (unitsQ.data?.items || []).filter((u) => u.valid !== false);
@@ -397,10 +411,11 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               loading={partiesQ.loading}
               empty="No parties yet"
               rows={parties}
-              columns={[
-                { key: "abbreviation", title: "id" },
-                { key: "name", title: "name" },
-              ]}
+              keyPaths={["abbreviation", "name"]}
+              fields={MODELS.DefineParty.fields}
+              onEdit={(row) =>
+                setPartyModel(pickKeyPaths(row, ["abbreviation", "name"]))
+              }
             />
             <KvcField
               model={partyModel}
@@ -428,14 +443,29 @@ export default function CreateDesk({ actor, setActor, log, note }) {
             <DataTable
               loading={unitsQ.loading}
               empty="No units yet"
-              rows={units.map((u) => ({
-                ...u,
-                label: u.Name?.Text?.[0]?.Value || u.Name || u.Number || u.id,
-              }))}
-              columns={[
-                { key: "Type", title: "type" },
-                { key: "label", title: "name" },
+              rows={units}
+              keyPaths={[
+                "Type",
+                {
+                  key: "name",
+                  path: "Name.Text.@0.Value",
+                  title: "name",
+                  fallback: (u) => u.name || u.Number || u.id,
+                },
               ]}
+              fields={MODELS.DefineReportingUnit.fields}
+              onEdit={(row) =>
+                setUnitModel(
+                  pickKeyPaths(row, [
+                    "Type",
+                    {
+                      key: "name",
+                      path: "Name.Text.@0.Value",
+                      fallback: (u) => u.name || u.Number || u.id,
+                    },
+                  ]),
+                )
+              }
             />
             <KvcField
               model={unitModel}

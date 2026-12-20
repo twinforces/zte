@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — TableHelper key paths and QueryGate
+
+**What:** DataTable builds from a list of key paths plus a pencil column. QueryGate wraps Create and Design so ListContests and ListReportingUnits (precincts) share one TTL cache.
+
+**Why:** SkyControl’s win was “give me a smart table from these paths” and wrap the widgets that need a list so the UI stays fresh without repeating “give me the precincts.”
+
+**How:** `tableHelper.js` `columnsFromKeyPaths` / `pickKeyPaths`; DataTable `keyPaths` + ✎ working copy (not SQL update / hard-delete); `QueryGate` + `useQueries`; Design precinct table; Create party/unit pencils.
+
+**Hash:** pending
+
 ## 2026-12-19 — Create desk shows query errors
 
 **What:** Create desk prints ListContests fetch errors instead of a blank “No accepted contests”.

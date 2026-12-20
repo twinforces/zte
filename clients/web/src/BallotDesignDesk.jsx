@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { labChrome, labSuffix } from "./labChrome.js";
 import { getQuery, postCommand } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
+import { useQueries } from "./kvc/useQuery.js";
+import DataTable from "./kvc/DataTable.jsx";
+import { pickKeyPaths } from "./kvc/tableHelper.js";
 import { CAPTURE_METHODS, MEASUREMENT_UNITS, ORIENTATIONS } from "./vriForm.js";
 
 export default function BallotDesignDesk({ actor, setActor, log, note }) {
@@ -10,10 +13,8 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
   const [ballotPrecinct, setBallotPrecinct] = useState("p1");
   const [partyId, setPartyId] = useState("");
   const [page, setPage] = useState(1);
-  const [styles, setStyles] = useState([]);
   const [printCode, setPrintCode] = useState("U-PREVIEW");
   const [publishedId, setPublishedId] = useState("");
-  const [contests, setContests] = useState([]);
   const [shortEdge, setShortEdge] = useState(8.5);
   const [longEdge, setLongEdge] = useState(11);
   const [unit, setUnit] = useState("in");
@@ -22,16 +23,17 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
   const [manufacturer, setManufacturer] = useState("");
   const [application, setApplication] = useState("ZTE");
 
-  const refreshContests = useCallback(async () => {
-    try {
-      const body = await getQuery("ListContests", {}, actor);
-      setContests(body.contests || []);
-      const stylesBody = await getQuery("ListBallotStyles", {}, actor);
-      setStyles(stylesBody.styles || []);
-    } catch (e) {
-      note(e.message);
-    }
-  }, [actor, note]);
+  const catalog = useQueries(
+    [
+      { name: "ListContests" },
+      { name: "ListBallotStyles" },
+      { name: "ListReportingUnits" },
+    ],
+    actor,
+  );
+  const contests = catalog.data.ListContests?.contests || [];
+  const styles = catalog.data.ListBallotStyles?.styles || [];
+  const units = catalog.data.ListReportingUnits?.items || [];
 
   const refreshBallot = useCallback(async () => {
     try {
@@ -76,10 +78,6 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
       note(e.message);
     }
   }, [actor, ballotPrecinct, partyId, page, printCode, note]);
-
-  useEffect(() => {
-    refreshContests();
-  }, [refreshContests]);
 
   useEffect(() => {
     refreshBallot();
@@ -155,6 +153,11 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
           {styles.map((s) => (
             <option key={s.precinct_id} value={s.precinct_id} />
           ))}
+          {units
+            .filter((u) => (u.Type || "").toLowerCase() === "precinct")
+            .map((u) => (
+              <option key={u.id} value={u.id} />
+            ))}
         </datalist>
         <select
           className="rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
@@ -250,6 +253,38 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
           Print layers QR and U.
         </p>
       )}
+      <div className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-2">
+        <h2 className="text-lg font-medium">Precincts</h2>
+        <p className="text-sm text-slate-400">
+          Same ListReportingUnits cache as Create. Pencil copies the precinct onto this
+          face — working copy, not a SQL update.
+        </p>
+        <DataTable
+          loading={catalog.loading}
+          empty="No precincts yet"
+          rows={units.filter((u) => (u.Type || "").toLowerCase() === "precinct")}
+          keyPaths={[
+            "id",
+            {
+              key: "name",
+              path: "Name.Text.@0.Value",
+              title: "name",
+              fallback: (u) => u.name || u.Number || u.id,
+            },
+          ]}
+          onEdit={(row) => {
+            const picked = pickKeyPaths(row, [
+              "id",
+              {
+                key: "name",
+                path: "Name.Text.@0.Value",
+                fallback: (u) => u.name || u.Number || u.id,
+              },
+            ]);
+            setBallotPrecinct(picked.id || row.id);
+          }}
+        />
+      </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="space-y-3">
           {preview && (

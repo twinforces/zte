@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## TableHelper key paths and QueryGate (active)
+
+**What:** Smart tables from key paths with a pencil column; QueryGate so Create and Design share precinct/contest lists.
+
+**Why:** Repeat “list of precincts” queries and hand-built tables are the tax SkyControl already paid.
+
+**How:** `tableHelper.js`; DataTable ✎ → form working copy; Official `QueryGate`; `npm test` tableHelper.
+
+**Hash:** pending
+
 ## Create desk shows query errors (active)
 
 **What:** Surface ListContests errors on Create desk.

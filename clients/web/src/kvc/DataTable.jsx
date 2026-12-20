@@ -1,24 +1,41 @@
 import { useMemo, useState } from "react";
 import { valueForKeyPath } from "./keyPath.js";
 import { typeFromField, UIType } from "./uiTypes.js";
+import { columnsFromKeyPaths } from "./tableHelper.js";
 
 const defaultType = new UIType();
 
+function cellValue(row, col) {
+  let v = valueForKeyPath(row, col.key);
+  if (v == null && col.fallback) v = col.fallback(row);
+  return v;
+}
+
 /**
- * Smart table from rows + column defs (uiType, title, key).
- * Sort and search stay in the type, not in the View.
+ * Smart table from key paths (TableHelper) or column defs.
+ * Pencil copies the row onto a form model — working copy, not a hard-delete.
  */
 export default function DataTable({
   rows = [],
-  columns = [],
+  columns,
+  keyPaths,
+  fields,
+  onEdit,
   empty = "None",
   loading = false,
 }) {
-  const [sortKey, setSortKey] = useState(columns[0]?.key || "");
+  const [sortKey, setSortKey] = useState(
+    columns?.[0]?.key ||
+      (typeof keyPaths?.[0] === "string" ? keyPaths[0] : keyPaths?.[0]?.path) ||
+      "",
+  );
   const [desc, setDesc] = useState(false);
   const [q, setQ] = useState("");
 
-  const typed = columns.map((c) => ({
+  const defs = columns?.length
+    ? columns
+    : columnsFromKeyPaths(keyPaths || [], fields || {});
+  const typed = defs.map((c) => ({
     ...c,
     uiType: c.uiType || typeFromField(c.field) || defaultType,
   }));
@@ -29,14 +46,14 @@ export default function DataTable({
     if (needle) {
       list = rows.filter((row) =>
         typed.some((c) =>
-          c.uiType.displayFormat(valueForKeyPath(row, c.key)).toLowerCase().includes(needle),
+          c.uiType.displayFormat(cellValue(row, c)).toLowerCase().includes(needle),
         ),
       );
     }
     const col = typed.find((c) => c.key === sortKey);
     const type = col?.uiType || defaultType;
     const sorted = [...list].sort((a, b) =>
-      type.compare(valueForKeyPath(a, sortKey), valueForKeyPath(b, sortKey)),
+      type.compare(cellValue(a, col || { key: sortKey }), cellValue(b, col || { key: sortKey })),
     );
     return desc ? sorted.reverse() : sorted;
   }, [rows, q, sortKey, desc, typed]);
@@ -79,6 +96,7 @@ export default function DataTable({
                   </button>
                 </th>
               ))}
+              {onEdit ? <th className="w-8 pb-1" /> : null}
             </tr>
           </thead>
           <tbody>
@@ -86,9 +104,21 @@ export default function DataTable({
               <tr key={row.id || i} className="border-t border-slate-800">
                 {typed.map((c) => (
                   <td key={c.key} className="py-1">
-                    {c.uiType.displayFormat(valueForKeyPath(row, c.key))}
+                    {c.uiType.displayFormat(cellValue(row, c))}
                   </td>
                 ))}
+                {onEdit ? (
+                  <td className="py-1 text-right">
+                    <button
+                      type="button"
+                      className="text-sky-300 hover:text-sky-100"
+                      aria-label="Edit"
+                      onClick={() => onEdit(row)}
+                    >
+                      ✎
+                    </button>
+                  </td>
+                ) : null}
               </tr>
             ))}
           </tbody>

@@ -58,3 +58,78 @@ export function useQuery(name, params, actor, { ttlMs = 30_000 } = {}) {
     },
   };
 }
+
+/** Several queries, one TTL cache. First widget to need precincts fetches; Design reuses. */
+export function useQueries(requests, actor, { ttlMs = 30_000 } = {}) {
+  const cache = getCache();
+  const keys = (requests || []).map((r) =>
+    cacheKey(r.name, r.params || {}, actor || ""),
+  );
+  const sig = keys.join(";");
+  const [tick, setTick] = useState(0);
+  const [state, setState] = useState(() => {
+    const data = {};
+    let loading = false;
+    for (let i = 0; i < (requests || []).length; i++) {
+      const hit = cache.get(keys[i]);
+      if (hit !== undefined && !cache.stale(keys[i], ttlMs)) {
+        data[requests[i].name] = hit;
+      } else {
+        loading = true;
+      }
+    }
+    return { loading, error: null, data };
+  });
+
+  useEffect(() => {
+    if (!actor) {
+      setState({ loading: false, error: null, data: {} });
+      return undefined;
+    }
+    let cancelled = false;
+    const data = {};
+    const missing = [];
+    (requests || []).forEach((r, i) => {
+      const hit = cache.get(keys[i]);
+      if (hit !== undefined && !cache.stale(keys[i], ttlMs) && tick === 0) {
+        data[r.name] = hit;
+      } else {
+        missing.push({ r, k: keys[i] });
+      }
+    });
+    if (!missing.length) {
+      setState({ loading: false, error: null, data });
+      return undefined;
+    }
+    setState((s) => ({ ...s, loading: true, data: { ...s.data, ...data } }));
+    Promise.all(
+      missing.map(({ r, k }) =>
+        getQuery(r.name, r.params || {}, actor).then((body) => {
+          cache.put(k, body);
+          return [r.name, body];
+        }),
+      ),
+    ).then(
+      (pairs) => {
+        if (cancelled) return;
+        const next = { ...data };
+        for (const [n, body] of pairs) next[n] = body;
+        setState({ loading: false, error: null, data: next });
+      },
+      (err) => {
+        if (!cancelled) setState({ loading: false, error: err, data });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [sig, actor, ttlMs, tick]);
+
+  return {
+    ...state,
+    refetch() {
+      for (const r of requests || []) cache.invalidate(r.name);
+      setTick((n) => n + 1);
+    },
+  };
+}

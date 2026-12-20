@@ -7,6 +7,7 @@ import RegisterDesk from "./RegisterDesk.jsx";
 import CreateDesk from "./CreateDesk.jsx";
 import BallotDesignDesk from "./BallotDesignDesk.jsx";
 import ClerksDesk from "./ClerksDesk.jsx";
+import QueryGate from "./kvc/QueryGate.jsx";
 import {
   PASSKEY_DISCLAIMERS,
   b64urlToBuf,
@@ -14,6 +15,17 @@ import {
   decodeClientDataJson,
   webauthnAvailable,
 } from "./passkeyPlaceholder.js";
+
+const CREATE_CATALOG = [
+  { name: "ListContests" },
+  { name: "ListParties" },
+  { name: "ListReportingUnits" },
+];
+const DESIGN_CATALOG = [
+  { name: "ListContests" },
+  { name: "ListBallotStyles" },
+  { name: "ListReportingUnits" },
+];
 
 export default function Official() {
   const desk = officialDesk() || "hub";
@@ -98,10 +110,18 @@ export default function Official() {
     return <RegisterDesk actor={actor} setActor={setActor} log={log} note={note} />;
   }
   if (desk === "create") {
-    return <CreateDesk actor={actor} setActor={setActor} log={log} note={note} />;
+    return (
+      <QueryGate requests={CREATE_CATALOG} actor={actor}>
+        <CreateDesk actor={actor} setActor={setActor} log={log} note={note} />
+      </QueryGate>
+    );
   }
   if (desk === "ballotdesign") {
-    return <BallotDesignDesk actor={actor} setActor={setActor} log={log} note={note} />;
+    return (
+      <QueryGate requests={DESIGN_CATALOG} actor={actor}>
+        <BallotDesignDesk actor={actor} setActor={setActor} log={log} note={note} />
+      </QueryGate>
+    );
   }
   if (desk === "clerks") {
     return <ClerksDesk actor={actor} setActor={setActor} log={log} note={note} />;
