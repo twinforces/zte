@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Ballot design is a catalog schema (active)
+
+**What:** Search/inspect precinct styles; edit BallotFormat; publish the definition.
+
+**Why:** Design belongs in the same engine as party and contest.
+
+**How:** `BallotDesign` on `/official/schema`; Design desk still paints the face.
+
+**Hash:** pending
+
 ## Catalog desk for every schema object (active)
 
 **What:** One clerk desk searches, inspects, and edits every catalog type.

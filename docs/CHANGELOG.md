@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Ballot design is a catalog schema
+
+**What:** Catalog lists precinct styles with contest counts. Pencil copies onto BallotFormat. Save is `PublishBallotDefinition`. Empty lists say the ledger has no rows yet.
+
+**Why:** Ballot style showed `party_id` which is not on the list. Office/header empty lists looked like a bug.
+
+**How:** `PublishBallotDefinition` model; `BallotDesign` schema; `ListBallotStyles` columns.
+
+**Hash:** pending
+
 ## 2026-12-19 — Catalog desk for every schema object
 
 **What:** `/official/schema` is SchemaBrowser over party, contest, option, unit, office, administration, location, header, coalition, party registration, and ballot style.

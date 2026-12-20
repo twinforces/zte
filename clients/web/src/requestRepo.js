@@ -23,7 +23,18 @@ export const CONTEST_PATHS = [
   },
   "id",
 ];
-export const STYLE_PATHS = ["precinct_id", "party_id"];
+export const STYLE_PATHS = [
+  "precinct_id",
+  { key: "ballot_style_id", title: "style id" },
+  {
+    key: "contests",
+    title: "contests",
+    fallback: (row) =>
+      row.contest_count != null
+        ? String(row.contest_count)
+        : String((row.assignments || []).length),
+  },
+];
 export const OPTION_PATHS = ["contest_id", "name", "party_id"];
 export const OFFICE_PATHS = [NAME_PATH, "ElectionDistrictId", "IsPartisan"];
 export const ADMIN_PATHS = ["name", "email", "phone"];

@@ -349,6 +349,61 @@ export const CLERK_FIELDS = {
       },
     },
   },
+  PublishBallotDefinition: {
+    fields: {
+      precinct_id: {
+        request: "ListReportingUnits",
+        label: "precinct style",
+        placeholder: "p1",
+        subText: "Reporting unit whose contest list this definition freezes.",
+        infoTitle: "Precinct style",
+        infoContent:
+          "ListBallotStyles is one row per precinct with assignments. Publish snapshots that style, not a voter U.",
+      },
+      party_id: {
+        request: "ListParties",
+        includeBlank: true,
+        emptyLabel: "all assigned / open",
+        label: "closed primary party",
+        subText: "Affiliation filter for Oregon closed primaries. Blank is all assigned contests.",
+      },
+      ShortEdge: {
+        label: "short edge",
+        default: 8.5,
+        subText: "BallotFormat short edge.",
+      },
+      LongEdge: {
+        label: "long edge",
+        default: 11,
+        subText: "BallotFormat long edge.",
+      },
+      MeasurementUnit: {
+        label: "unit",
+        default: "in",
+        subText: "NIST MeasurementUnit for the edges.",
+      },
+      Orientation: {
+        label: "orientation",
+        default: "portrait",
+        subText: "Letter portrait is the usual Oregon face.",
+      },
+      SelectionCaptureMethod: {
+        label: "capture method",
+        default: "omr",
+        subText: "How marks on this format are captured.",
+      },
+      Manufacturer: {
+        label: "manufacturer",
+        placeholder: "optional",
+        subText: "BallotFormat Manufacturer, if any.",
+      },
+      Application: {
+        label: "application",
+        default: "ZTE",
+        subText: "BallotFormat Application.",
+      },
+    },
+  },
 };
 
 export { mergeModels };

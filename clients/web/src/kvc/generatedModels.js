@@ -270,4 +270,29 @@ export const GENERATED_MODELS = {
       GpUnitId: { type: "string" },
     },
   },
+  PublishBallotDefinition: {
+    fields: {
+      precinct_id: { type: "string", required: true },
+      party_id: { type: "string" },
+      ShortEdge: { type: "number", required: true },
+      LongEdge: { type: "number", required: true },
+      MeasurementUnit: {
+        type: "enum",
+        required: true,
+        values: ["in", "mm", "pt", "pc"],
+      },
+      Orientation: {
+        type: "enum",
+        required: true,
+        values: ["portrait", "landscape"],
+      },
+      SelectionCaptureMethod: {
+        type: "enum",
+        required: true,
+        values: ["omr", "mcdf"],
+      },
+      Manufacturer: { type: "string" },
+      Application: { type: "string" },
+    },
+  },
 };

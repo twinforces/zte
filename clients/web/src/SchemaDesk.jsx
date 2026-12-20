@@ -19,7 +19,9 @@ export default function SchemaDesk({ actor, setActor, log, note }) {
     const body = schema.pack ? schema.pack(model) : { ...model };
     try {
       const r = await postCommand(schema.command, actor, body);
-      note(`${schema.command} ${r.status || "ok"} ${r.id || r.contest_id || r.record_id || ""}`);
+      note(
+        `${schema.command} ${r.status || "ok"} ${r.id || r.contest_id || r.record_id || r.definition_id || ""}`,
+      );
       q.refetch();
     } catch (e) {
       note(e.message);
@@ -36,8 +38,9 @@ export default function SchemaDesk({ actor, setActor, log, note }) {
     >
       {labChrome() && (
         <p className="text-sm text-slate-400">
-          Search, inspect, and edit every schema object. Save is a leaf Command, not
-          a hard-delete. Create still queues a graph Submit for a whole definition.
+          Search, inspect, and edit every schema object. Empty lists mean this ledger
+          has no rows of that kind yet — New still defines one. Ballot design publishes
+          a style. Create still queues a graph Submit.
         </p>
       )}
       <label className="text-sm text-slate-400">
@@ -60,7 +63,10 @@ export default function SchemaDesk({ actor, setActor, log, note }) {
           actor={actor}
           schema={current.name}
           onSave={current.command ? onSave : undefined}
-          saveLabel={`Save ${current.title || current.name}`}
+          saveLabel={
+            current.saveLabel || `Save ${current.title || current.name}`
+          }
+          empty={current.empty}
         />
       ) : (
         <p className="text-sm text-slate-500">No schemas registered.</p>

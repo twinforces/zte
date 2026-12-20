@@ -114,6 +114,7 @@ registerSchema({
   fields: MODELS.DefineOffice.fields,
   idKey: "id",
   keyPaths: OFFICE_PATHS,
+  empty: "No offices on this ledger. New defines one.",
 });
 registerSchema({
   name: "ElectionAdministration",
@@ -123,6 +124,7 @@ registerSchema({
   fields: MODELS.DefineElectionAdministration.fields,
   idKey: "id",
   keyPaths: ADMIN_PATHS,
+  empty: "No election administrations on this ledger. New defines one.",
 });
 registerSchema({
   name: "PollingLocation",
@@ -132,6 +134,7 @@ registerSchema({
   fields: MODELS.DefinePollingLocation.fields,
   idKey: "id",
   keyPaths: LOCATION_PATHS,
+  empty: "No polling locations on this ledger. New defines one.",
 });
 registerSchema({
   name: "Header",
@@ -141,6 +144,7 @@ registerSchema({
   fields: MODELS.DefineHeader.fields,
   idKey: "id",
   keyPaths: HEADER_PATHS,
+  empty: "No headers on this ledger. New defines one.",
 });
 registerSchema({
   name: "Coalition",
@@ -150,6 +154,7 @@ registerSchema({
   fields: MODELS.DefineCoalition.fields,
   idKey: "id",
   keyPaths: COALITION_PATHS,
+  empty: "No coalitions on this ledger. New defines one.",
   pack: (model) => ({
     name: model.name,
     ContestIds: asList(model.ContestIds),
@@ -164,13 +169,56 @@ registerSchema({
   fields: MODELS.RecordPartyRegistration.fields,
   idKey: "id",
   keyPaths: REGISTRATION_PATHS,
+  empty: "No party-registration counts on this ledger. New records one.",
 });
 registerSchema({
-  name: "BallotStyle",
-  title: "Ballot style",
+  name: "BallotDesign",
+  title: "Ballot design",
   request: "ListBallotStyles",
-  fields: MODELS.AssignStyleContest.fields,
+  command: "PublishBallotDefinition",
+  fields: MODELS.PublishBallotDefinition.fields,
   idKey: "precinct_id",
   keyPaths: STYLE_PATHS,
-  inspectPaths: STYLE_PATHS,
+  inspectPaths: [
+    "precinct_id",
+    "ballot_style_id",
+    {
+      key: "contests",
+      title: "contest ids",
+      fallback: (row) =>
+        (row.assignments || []).map((a) => a.contest_id).join(", ") || "none",
+    },
+  ],
+  editPaths: [
+    "precinct_id",
+    "party_id",
+    "ShortEdge",
+    "LongEdge",
+    "MeasurementUnit",
+    "Orientation",
+    "SelectionCaptureMethod",
+    "Manufacturer",
+    "Application",
+  ],
+  extractRows: (body) =>
+    (body?.styles || []).map((s) => ({
+      ...s,
+      contest_count: (s.assignments || []).length,
+    })),
+  empty: "No precinct styles yet. Assign contests on Create, then publish here.",
+  saveLabel: "Publish definition",
+  pack: (model) => ({
+    precinct_id: model.precinct_id,
+    party_id: model.party_id || undefined,
+    BallotFormat: {
+      "@type": "BallotDefinition.BallotFormat",
+      ShortEdge: Number(model.ShortEdge),
+      LongEdge: Number(model.LongEdge),
+      MeasurementUnit: model.MeasurementUnit || "in",
+      Orientation: model.Orientation || "portrait",
+      SelectionCaptureMethod: model.SelectionCaptureMethod || "omr",
+      Manufacturer: model.Manufacturer || undefined,
+      Application: model.Application || undefined,
+    },
+  }),
 });
