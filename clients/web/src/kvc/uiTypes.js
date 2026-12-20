@@ -142,11 +142,18 @@ export class TypeNumber extends UIType {
 }
 
 export class TypeEnum extends UIType {
-  constructor(values, { required = false, ...rest } = {}) {
-    super(rest);
-    this.values = values.map((v) =>
+  constructor(
+    values,
+    { required = false, includeBlank = false, emptyLabel = "—", ...rest } = {},
+  ) {
+    super({ includeBlank, emptyLabel, ...rest });
+    const mapped = (values || []).map((v) =>
       typeof v === "string" ? { value: v, label: v } : v,
     );
+    if (includeBlank && !mapped.some((v) => v.value === "")) {
+      mapped.unshift({ value: "", label: emptyLabel });
+    }
+    this.values = mapped;
     this.required = required;
   }
   static fromValues(values, opts) {
@@ -191,6 +198,6 @@ export function typeFromField(field) {
   if (!field) return new TypeString();
   if (field.type === "enum") return TypeEnum.fromValues(field.values || [], field);
   if (field.type === "number") return new TypeNumber(field);
-  if (field.type === "boolean") return new TypeBoolean();
+  if (field.type === "boolean") return new TypeBoolean(field);
   return new TypeString(field);
 }

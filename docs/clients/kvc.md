@@ -4,4 +4,4 @@
 
 **What:** A small React port of those useful bits, not the Coffee tree. Key paths, UIType (string / number / enum pick-one / boolean), KvcField, DataTable, dataFetcher cache + `useQuery`. Models use the generation-gap pattern: `scripts/gen_web_models.py` overwrites `generatedModels.js` (command names, NIST enums, wire types). Clerk labels, placeholders, subText, and info bubbles live in `clerkModels.js` and survive regen. Existence (“does this id exist?”) stays on the transactional Command.
 
-**How:** `clients/web/src/kvc/`. Create desk binds party/unit/kind and tables ListParties / ListReportingUnits. KvcField shows a required star, info toggle, placeholder, subText, and human validation errors after blur. `npm test` covers keyPath, types, gap merge, and cache.
+**How:** `clients/web/src/kvc/`. Create desk binds party, unit, contest, option, and precinct-style models through KvcField. Tables ListParties / ListReportingUnits. KvcField shows a required star, info toggle, placeholder, subText, and human validation errors after blur. `npm test` covers keyPath, types, gap merge, and cache.

@@ -2,38 +2,49 @@ import { useState } from "react";
 import { labChrome } from "./labChrome.js";
 import { getQuery, postCommand } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
-import { VOTE_VARIATIONS } from "./vriForm.js";
 import { groupContests } from "./groupContests.js";
 import { useQuery } from "./kvc/useQuery.js";
 import DataTable from "./kvc/DataTable.jsx";
 import KvcField from "./kvc/KvcField.jsx";
 import { MODELS } from "./kvc/clerkModels.js";
 
+function emptyContest() {
+  return {
+    name: "Mayor",
+    kind: "candidate_office",
+    write_in: false,
+    break_before: false,
+    keep_together: true,
+    group: "",
+    divider_after: false,
+    vote_for: 1,
+    VoteVariation: "n-of-m",
+    NumberElected: 1,
+    NumberRunoff: null,
+    HasRotation: false,
+    ElectionDistrictId: "",
+    SequenceOrder: null,
+    OtherVoteVariation: "",
+    PrimaryPartyIds: "",
+  };
+}
+
+function emptyOption() {
+  return {
+    contest_id: "",
+    name: "",
+    party_id: "",
+    sequence: "🦊,💀",
+    CandidatePreElectionStatus: "qualified",
+  };
+}
+
 export default function CreateDesk({ actor, setActor, log, note }) {
-  const [contestName, setContestName] = useState("Mayor");
-  const [contestKind, setContestKind] = useState("candidate_office");
-  const [contestWriteIn, setContestWriteIn] = useState(false);
-  const [contestBreakBefore, setContestBreakBefore] = useState(false);
-  const [contestKeepTogether, setContestKeepTogether] = useState(true);
-  const [contestGroup, setContestGroup] = useState("");
-  const [contestDividerAfter, setContestDividerAfter] = useState(false);
-  const [voteFor, setVoteFor] = useState(1);
-  const [voteVariation, setVoteVariation] = useState("n-of-m");
-  const [numberElected, setNumberElected] = useState(1);
-  const [numberRunoff, setNumberRunoff] = useState("");
-  const [hasRotation, setHasRotation] = useState(false);
-  const [electionDistrictId, setElectionDistrictId] = useState("");
-  const [sequenceOrder, setSequenceOrder] = useState("");
-  const [otherVoteVariation, setOtherVoteVariation] = useState("");
-  const [optionStatus, setOptionStatus] = useState("qualified");
-  const [optionContestId, setOptionContestId] = useState("");
-  const [optionName, setOptionName] = useState("");
-  const [optionParty, setOptionParty] = useState("");
-  const [optionSeq, setOptionSeq] = useState("🦊,💀");
+  const [contestModel, setContestModel] = useState(emptyContest);
+  const [optionModel, setOptionModel] = useState(emptyOption);
   const [partyModel, setPartyModel] = useState({ abbreviation: "", name: "" });
   const [unitModel, setUnitModel] = useState({ Type: "precinct", name: "" });
-  const [primaryParty, setPrimaryParty] = useState("");
-  const [ballotPrecinct, setBallotPrecinct] = useState("p1");
+  const [styleModel, setStyleModel] = useState({ precinct_id: "p1" });
   const contestsQ = useQuery("ListContests", {}, actor);
   const partiesQ = useQuery("ListParties", {}, actor);
   const unitsQ = useQuery("ListReportingUnits", {}, actor);
@@ -55,55 +66,66 @@ export default function CreateDesk({ actor, setActor, log, note }) {
   async function onDefineContest(ev) {
     ev.preventDefault();
     const key = crypto.randomUUID();
+    const voteFor = Number(contestModel.vote_for) || 1;
     setDraftContests((d) => [
       ...d,
       {
         key,
         stylePrecincts: [],
         body: {
-          name: contestName.trim() || undefined,
-          kind: contestKind,
-          vote_for: Number(voteFor) || 1,
-          VotesAllowed: Number(voteFor) || 1,
-          VoteVariation: voteVariation,
-          NumberElected: Number(numberElected) || 1,
-          NumberRunoff: numberRunoff === "" ? undefined : Number(numberRunoff),
-          HasRotation: hasRotation,
-          ElectionDistrictId: electionDistrictId || undefined,
-          SequenceOrder: sequenceOrder === "" ? undefined : Number(sequenceOrder),
-          OtherVoteVariation: voteVariation === "other" ? otherVoteVariation : undefined,
-          write_in: contestWriteIn,
-          break_before: contestBreakBefore,
-          keep_together: contestKeepTogether,
-          group: contestGroup || undefined,
-          divider_after: contestDividerAfter,
-          PrimaryPartyIds: primaryParty ? [primaryParty] : undefined,
+          name: (contestModel.name || "").trim() || undefined,
+          kind: contestModel.kind,
+          vote_for: voteFor,
+          VotesAllowed: voteFor,
+          VoteVariation: contestModel.VoteVariation,
+          NumberElected: Number(contestModel.NumberElected) || 1,
+          NumberRunoff:
+            contestModel.NumberRunoff == null || contestModel.NumberRunoff === ""
+              ? undefined
+              : Number(contestModel.NumberRunoff),
+          HasRotation: Boolean(contestModel.HasRotation),
+          ElectionDistrictId: contestModel.ElectionDistrictId || undefined,
+          SequenceOrder:
+            contestModel.SequenceOrder == null || contestModel.SequenceOrder === ""
+              ? undefined
+              : Number(contestModel.SequenceOrder),
+          OtherVoteVariation:
+            contestModel.VoteVariation === "other"
+              ? contestModel.OtherVoteVariation
+              : undefined,
+          write_in: Boolean(contestModel.write_in),
+          break_before: Boolean(contestModel.break_before),
+          keep_together: Boolean(contestModel.keep_together),
+          group: contestModel.group || undefined,
+          divider_after: Boolean(contestModel.divider_after),
+          PrimaryPartyIds: contestModel.PrimaryPartyIds
+            ? [contestModel.PrimaryPartyIds]
+            : undefined,
         },
       },
     ]);
-    setOptionContestId(`draft:${key}`);
+    setOptionModel((o) => ({ ...o, contest_id: `draft:${key}` }));
     note("queued contest (not on the ledger until Submit)");
   }
 
   async function onDefineOption(ev) {
     ev.preventDefault();
-    const sequence = optionSeq
+    const contestId = optionModel.contest_id || "";
+    const sequence = String(optionModel.sequence || "")
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
     const body = {
-      contest_id: optionContestId.startsWith("draft:") ? undefined : optionContestId,
-      name: optionName.trim() || undefined,
-      party_id: optionParty || undefined,
+      contest_id: contestId.startsWith("draft:") ? undefined : contestId,
+      name: (optionModel.name || "").trim() || undefined,
+      party_id: optionModel.party_id || undefined,
       sequence,
-      CandidatePreElectionStatus: optionStatus,
+      CandidatePreElectionStatus: optionModel.CandidatePreElectionStatus,
     };
     setDraftOptions((d) => [
       ...d,
       {
-        draftContestKey: optionContestId.startsWith("draft:")
-          ? optionContestId.slice(6)
-          : null,
+        draftContestKey: contestId.startsWith("draft:") ? contestId.slice(6) : null,
         body,
       },
     ]);
@@ -134,6 +156,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
   }
 
   async function onAssignStyle(contestId) {
+    const precinctId = styleModel.precinct_id;
     if (contestId.startsWith("draft:")) {
       const key = contestId.slice(6);
       setDraftContests((d) =>
@@ -142,28 +165,40 @@ export default function CreateDesk({ actor, setActor, log, note }) {
             ? {
                 ...c,
                 stylePrecincts: [
-                  ...new Set([...(c.stylePrecincts || []), ballotPrecinct]),
+                  ...new Set([...(c.stylePrecincts || []), precinctId]),
                 ],
               }
             : c
         )
       );
-      note(`queued ${ballotPrecinct} on draft contest`);
+      note(`queued ${precinctId} on draft contest`);
       return;
     }
     setDraftAssignments((d) => [
       ...d,
       {
-        precinct_id: ballotPrecinct,
+        precinct_id: precinctId,
         contest_id: contestId,
-        break_before: contestBreakBefore,
-        keep_together: contestKeepTogether,
-        group: contestGroup || undefined,
-        divider_after: contestDividerAfter,
+        break_before: Boolean(contestModel.break_before),
+        keep_together: Boolean(contestModel.keep_together),
+        group: contestModel.group || undefined,
+        divider_after: Boolean(contestModel.divider_after),
       },
     ]);
-    note(`queued style ${ballotPrecinct} (not on the ledger until Submit)`);
+    note(`queued style ${precinctId} (not on the ledger until Submit)`);
   }
+
+  const partyChoices = [
+    ...parties.map((p) => ({
+      value: p.abbreviation,
+      label: `${p.abbreviation} · ${p.name}`,
+    })),
+    ...draftParties.map((p) => ({
+      value: p.abbreviation,
+      label: `draft · ${p.abbreviation} · ${p.name}`,
+    })),
+  ];
+  const ballotPrecinct = styleModel.precinct_id;
 
   const draftCount =
     draftParties.length +
@@ -222,14 +257,15 @@ export default function CreateDesk({ actor, setActor, log, note }) {
         >
           Submit definition{draftCount ? ` (${draftCount})` : ""}
         </button>
-        <label className="text-sm text-slate-300">
-          Precinct style
-          <input
-            className="ml-2 w-28 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
-            value={ballotPrecinct}
-            onChange={(e) => setBallotPrecinct(e.target.value)}
+        <div className="min-w-[12rem]">
+          <KvcField
+            model={styleModel}
+            setModel={setStyleModel}
+            fieldName="precinct_id"
+            field={MODELS.AssignStyleContest.fields.precinct_id}
+            className="w-28 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
           />
-        </label>
+        </div>
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-2 text-sm">
@@ -252,7 +288,9 @@ export default function CreateDesk({ actor, setActor, log, note }) {
                     <button
                       type="button"
                       className="ml-2 text-xs text-emerald-400"
-                      onClick={() => setOptionContestId(`draft:${c.key}`)}
+                      onClick={() =>
+                        setOptionModel((o) => ({ ...o, contest_id: `draft:${c.key}` }))
+                      }
                     >
                       add options
                     </button>
@@ -306,7 +344,9 @@ export default function CreateDesk({ actor, setActor, log, note }) {
                           <button
                             type="button"
                             className="text-left"
-                            onClick={() => setOptionContestId(c.id)}
+                            onClick={() =>
+                              setOptionModel((o) => ({ ...o, contest_id: c.id }))
+                            }
                           >
                             <span className={c.valid ? "" : "text-slate-500 line-through"}>
                               {c.kind} · {c.name}
@@ -411,228 +451,188 @@ export default function CreateDesk({ actor, setActor, log, note }) {
           </form>
           <form onSubmit={onDefineContest} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
             <h2 className="text-lg font-medium">Add contest</h2>
-            <div className="flex gap-2">
-              <input
-                className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-                placeholder={
-                  contestKind === "candidate_office"
-                    ? "contest name"
-                    : "measure title, or blank for a poem line"
-                }
-                value={contestName}
-                onChange={(e) => setContestName(e.target.value)}
-              />
-              {contestKind !== "candidate_office" && (
-                <button
-                  type="button"
-                  className="shrink-0 rounded-md bg-slate-800 px-3 py-2 text-xs text-slate-200"
-                  onClick={async () => {
-                    try {
-                      const body = await getQuery("NextMeasureLine", {}, actor);
-                      setContestName(body.name);
-                    } catch (e) {
-                      note(e.message);
-                    }
-                  }}
-                >
-                  Poem line
-                </button>
-              )}
-            </div>
             <KvcField
-              model={{ kind: contestKind }}
-              setModel={(next) => setContestKind(next.kind)}
+              model={contestModel}
+              setModel={setContestModel}
+              fieldName="name"
+              field={{
+                ...MODELS.DefineContest.fields.name,
+                placeholder:
+                  contestModel.kind === "candidate_office"
+                    ? "Mayor"
+                    : "measure title, or blank for a poem line",
+              }}
+              action={
+                contestModel.kind !== "candidate_office" ? (
+                  <button
+                    type="button"
+                    className="shrink-0 rounded-md bg-slate-800 px-3 py-2 text-xs text-slate-200"
+                    onClick={async () => {
+                      try {
+                        const body = await getQuery("NextMeasureLine", {}, actor);
+                        setContestModel((m) => ({ ...m, name: body.name }));
+                      } catch (e) {
+                        note(e.message);
+                      }
+                    }}
+                  >
+                    Poem line
+                  </button>
+                ) : null
+              }
+            />
+            <KvcField
+              model={contestModel}
+              setModel={setContestModel}
               fieldName="kind"
               field={MODELS.DefineContest.fields.kind}
             />
-            <select
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              value={voteVariation}
-              onChange={(e) => setVoteVariation(e.target.value)}
-            >
-              {VOTE_VARIATIONS.map((v) => (
-                <option key={v} value={v}>
-                  {v}
-                </option>
-              ))}
-            </select>
-            {voteVariation === "other" && (
-              <input
-                className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-                placeholder="other vote variation"
-                value={otherVoteVariation}
-                onChange={(e) => setOtherVoteVariation(e.target.value)}
+            <KvcField
+              model={contestModel}
+              setModel={setContestModel}
+              fieldName="VoteVariation"
+              field={MODELS.DefineContest.fields.VoteVariation}
+            />
+            {contestModel.VoteVariation === "other" && (
+              <KvcField
+                model={contestModel}
+                setModel={setContestModel}
+                fieldName="OtherVoteVariation"
+                field={MODELS.DefineContest.fields.OtherVoteVariation}
               />
             )}
             <div className="grid grid-cols-2 gap-2">
-              <input
-                className="rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-                type="number"
-                min="1"
-                placeholder="votes allowed"
-                value={voteFor}
-                onChange={(e) => setVoteFor(e.target.value)}
+              <KvcField
+                model={contestModel}
+                setModel={setContestModel}
+                fieldName="vote_for"
+                field={MODELS.DefineContest.fields.vote_for}
               />
-              <input
-                className="rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-                type="number"
-                min="1"
-                placeholder="number elected"
-                value={numberElected}
-                onChange={(e) => setNumberElected(e.target.value)}
+              <KvcField
+                model={contestModel}
+                setModel={setContestModel}
+                fieldName="NumberElected"
+                field={MODELS.DefineContest.fields.NumberElected}
               />
-              <input
-                className="rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-                type="number"
-                min="0"
-                placeholder="number runoff"
-                value={numberRunoff}
-                onChange={(e) => setNumberRunoff(e.target.value)}
+              <KvcField
+                model={contestModel}
+                setModel={setContestModel}
+                fieldName="NumberRunoff"
+                field={MODELS.DefineContest.fields.NumberRunoff}
               />
-              <input
-                className="rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-                type="number"
-                min="0"
-                placeholder="sequence order"
-                value={sequenceOrder}
-                onChange={(e) => setSequenceOrder(e.target.value)}
+              <KvcField
+                model={contestModel}
+                setModel={setContestModel}
+                fieldName="SequenceOrder"
+                field={MODELS.DefineContest.fields.SequenceOrder}
               />
             </div>
-            <input
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              placeholder="election district id"
-              value={electionDistrictId}
-              onChange={(e) => setElectionDistrictId(e.target.value)}
+            <KvcField
+              model={contestModel}
+              setModel={setContestModel}
+              fieldName="ElectionDistrictId"
+              field={MODELS.DefineContest.fields.ElectionDistrictId}
             />
-            <select
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              value={primaryParty}
-              onChange={(e) => setPrimaryParty(e.target.value)}
-            >
-              <option value="">open primary / no party filter</option>
-              {parties.map((p) => (
-                <option key={p.id} value={p.abbreviation}>
-                  closed primary · {p.abbreviation} · {p.name}
-                </option>
-              ))}
-              {draftParties.map((p, i) => (
-                <option key={`draft-${i}`} value={p.abbreviation}>
-                  draft · {p.abbreviation} · {p.name}
-                </option>
-              ))}
-            </select>
-            <label className="flex items-center gap-2 text-sm text-slate-300">
-              <input
-                type="checkbox"
-                checked={hasRotation}
-                onChange={(e) => setHasRotation(e.target.checked)}
-              />
-              Has rotation
-            </label>
-            <input
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              placeholder="group label (optional)"
-              value={contestGroup}
-              onChange={(e) => setContestGroup(e.target.value)}
+            <KvcField
+              model={contestModel}
+              setModel={setContestModel}
+              fieldName="PrimaryPartyIds"
+              field={{
+                ...MODELS.DefineContest.fields.PrimaryPartyIds,
+                values: partyChoices,
+              }}
             />
-            <label className="flex items-center gap-2 text-sm text-slate-300">
-              <input
-                type="checkbox"
-                checked={contestWriteIn}
-                onChange={(e) => setContestWriteIn(e.target.checked)}
-              />
-              Allow write-in
-            </label>
-            <label className="flex items-center gap-2 text-sm text-slate-300">
-              <input
-                type="checkbox"
-                checked={contestBreakBefore}
-                onChange={(e) => setContestBreakBefore(e.target.checked)}
-              />
-              Start on a new sheet
-            </label>
-            <label className="flex items-center gap-2 text-sm text-slate-300">
-              <input
-                type="checkbox"
-                checked={contestKeepTogether}
-                onChange={(e) => setContestKeepTogether(e.target.checked)}
-              />
-              Keep contest together
-            </label>
-            <label className="flex items-center gap-2 text-sm text-slate-300">
-              <input
-                type="checkbox"
-                checked={contestDividerAfter}
-                onChange={(e) => setContestDividerAfter(e.target.checked)}
-              />
-              Divider after
-            </label>
+            <KvcField
+              model={contestModel}
+              setModel={setContestModel}
+              fieldName="HasRotation"
+              field={MODELS.DefineContest.fields.HasRotation}
+            />
+            <KvcField
+              model={contestModel}
+              setModel={setContestModel}
+              fieldName="group"
+              field={MODELS.DefineContest.fields.group}
+            />
+            <KvcField
+              model={contestModel}
+              setModel={setContestModel}
+              fieldName="write_in"
+              field={MODELS.DefineContest.fields.write_in}
+            />
+            <KvcField
+              model={contestModel}
+              setModel={setContestModel}
+              fieldName="break_before"
+              field={MODELS.DefineContest.fields.break_before}
+            />
+            <KvcField
+              model={contestModel}
+              setModel={setContestModel}
+              fieldName="keep_together"
+              field={MODELS.DefineContest.fields.keep_together}
+            />
+            <KvcField
+              model={contestModel}
+              setModel={setContestModel}
+              fieldName="divider_after"
+              field={MODELS.DefineContest.fields.divider_after}
+            />
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
               Queue contest
             </button>
           </form>
           <form onSubmit={onDefineOption} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
             <h2 className="text-lg font-medium">Add option</h2>
-            <input
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              placeholder="contest id"
-              value={optionContestId}
-              onChange={(e) => setOptionContestId(e.target.value)}
+            <KvcField
+              model={optionModel}
+              setModel={setOptionModel}
+              fieldName="contest_id"
+              field={MODELS.DefineOption.fields.contest_id}
             />
-            <div className="flex gap-2">
-              <input
-                className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-                placeholder="option name, or blank for a clone name"
-                value={optionName}
-                onChange={(e) => setOptionName(e.target.value)}
-              />
-              <button
-                type="button"
-                className="shrink-0 rounded-md bg-slate-800 px-3 py-2 text-xs text-slate-200"
-                onClick={async () => {
-                  try {
-                    const body = await getQuery("NextCloneName", {}, actor);
-                    setOptionName(body.name);
-                  } catch (e) {
-                    note(e.message);
-                  }
-                }}
-              >
-                Clone name
-              </button>
-            </div>
-            <select
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              value={optionParty}
-              onChange={(e) => setOptionParty(e.target.value)}
-            >
-              <option value="">no party / measure</option>
-              {parties.map((p) => (
-                <option key={p.id} value={p.abbreviation}>
-                  {p.abbreviation} · {p.name}
-                </option>
-              ))}
-              {draftParties.map((p, i) => (
-                <option key={`draft-opt-${i}`} value={p.abbreviation}>
-                  draft · {p.abbreviation} · {p.name}
-                </option>
-              ))}
-            </select>
-            <input
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              placeholder="emoji sequence party,candidate"
-              value={optionSeq}
-              onChange={(e) => setOptionSeq(e.target.value)}
+            <KvcField
+              model={optionModel}
+              setModel={setOptionModel}
+              fieldName="name"
+              field={MODELS.DefineOption.fields.name}
+              action={
+                <button
+                  type="button"
+                  className="shrink-0 rounded-md bg-slate-800 px-3 py-2 text-xs text-slate-200"
+                  onClick={async () => {
+                    try {
+                      const body = await getQuery("NextCloneName", {}, actor);
+                      setOptionModel((m) => ({ ...m, name: body.name }));
+                    } catch (e) {
+                      note(e.message);
+                    }
+                  }}
+                >
+                  Clone name
+                </button>
+              }
             />
-            <select
-              className="w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700"
-              value={optionStatus}
-              onChange={(e) => setOptionStatus(e.target.value)}
-            >
-              <option value="filed">filed</option>
-              <option value="qualified">qualified</option>
-              <option value="withdrawn">withdrawn</option>
-            </select>
+            <KvcField
+              model={optionModel}
+              setModel={setOptionModel}
+              fieldName="party_id"
+              field={{
+                ...MODELS.DefineOption.fields.party_id,
+                values: partyChoices,
+              }}
+            />
+            <KvcField
+              model={optionModel}
+              setModel={setOptionModel}
+              fieldName="sequence"
+              field={MODELS.DefineOption.fields.sequence}
+            />
+            <KvcField
+              model={optionModel}
+              setModel={setOptionModel}
+              fieldName="CandidatePreElectionStatus"
+              field={MODELS.DefineOption.fields.CandidatePreElectionStatus}
+            />
             <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
               Queue option
             </button>

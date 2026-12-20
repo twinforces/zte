@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Create desk fields all KvcField
+
+**What:** Contest, option, and precinct-style boxes on Create desk use the same KVC models as party and unit (labels, help, info, errors). Generated types cover DefineContest extras, DefineOption, and AssignStyleContest.
+
+**Why:** Remaining raw inputs skipped Skyport help and the generation gap.
+
+**How:** `clerkModels.js` field copy; Create desk `contestModel` / `optionModel` / `styleModel`; KvcField `action` for poem line and clone name.
+
+**Hash:** pending
+
 ## 2026-12-19 — Generation gap and Skyport form fields
 
 **What:** `generatedModels.js` is only names, enums, and wire types. Clerk labels, placeholders, subText, and info live in `clerkModels.js`. KvcField shows required star, info toggle, help, and human validation errors after blur.

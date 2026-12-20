@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Create desk fields all KvcField (active)
+
+**What:** Every Create desk form field is a KvcField bound to clerkModels.
+
+**Why:** Loose inputs had no help, info, or typed errors.
+
+**How:** contest/option/style models; `npm test` kvc gap tests.
+
+**Hash:** pending
+
 ## Generation gap and Skyport form fields (active)
 
 **What:** Generation-gap client models (generated base, clerk subclass). KvcField matches Skyport: help text, info, human errors.

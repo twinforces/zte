@@ -13,6 +13,7 @@ export default function KvcField({
   type,
   label,
   required,
+  action,
   className = "w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700",
 }) {
   const ui = type || typeFromField(field);
@@ -138,6 +139,7 @@ export default function KvcField({
         {rightLabel ? (
           <span className="shrink-0 text-xs text-slate-400">{rightLabel}</span>
         ) : null}
+        {action}
       </span>
       {help}
     </label>

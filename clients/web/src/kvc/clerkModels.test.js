@@ -51,4 +51,19 @@ describe("smart fields", () => {
     assert.equal(t.validate(0), "below minimum");
     assert.equal(t.errorMessage("below minimum"), "Must be at least 1");
   });
+
+  it("covers option and style fields with clerk help", () => {
+    const seq = typeFromField(MODELS.DefineOption.fields.sequence);
+    assert.match(seq.getSubText(), /Comma-separated/);
+    const precinct = typeFromField(MODELS.AssignStyleContest.fields.precinct_id);
+    assert.equal(precinct.getPlaceholder(), "p1");
+    const variation = typeFromField(MODELS.DefineContest.fields.VoteVariation);
+    assert.ok(variation.values.some((v) => v.value === "n-of-m"));
+    const primary = typeFromField({
+      ...MODELS.DefineContest.fields.PrimaryPartyIds,
+      values: [{ value: "DEM", label: "DEM · Democratic" }],
+    });
+    assert.equal(primary.values[0].value, "");
+    assert.equal(primary.validate(""), null);
+  });
 });

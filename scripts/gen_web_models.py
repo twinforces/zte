@@ -60,12 +60,43 @@ export const GENERATED_MODELS = {{
       name: {{ type: "string" }},
       kind: {{ type: "enum", required: true, values: CONTEST_KINDS }},
       vote_for: {{ type: "number", min: 1, integer: true }},
+      VoteVariation: {{ type: "enum" }},
+      OtherVoteVariation: {{ type: "string" }},
+      NumberElected: {{ type: "number", min: 1, integer: true }},
+      NumberRunoff: {{ type: "number", min: 0, integer: true }},
+      SequenceOrder: {{ type: "number", min: 0, integer: true }},
+      ElectionDistrictId: {{ type: "string" }},
+      PrimaryPartyIds: {{ type: "enum" }},
+      group: {{ type: "string" }},
+      HasRotation: {{ type: "boolean" }},
+      write_in: {{ type: "boolean" }},
+      break_before: {{ type: "boolean" }},
+      keep_together: {{ type: "boolean" }},
+      divider_after: {{ type: "boolean" }},
     }},
   }},
   DefineReportingUnit: {{
     fields: {{
       Type: {{ type: "enum", required: true, values: REPORTING_UNIT_TYPES }},
       name: {{ type: "string", required: true }},
+    }},
+  }},
+  DefineOption: {{
+    fields: {{
+      contest_id: {{ type: "string" }},
+      name: {{ type: "string" }},
+      party_id: {{ type: "enum" }},
+      sequence: {{ type: "string" }},
+      CandidatePreElectionStatus: {{
+        type: "enum",
+        required: true,
+        values: ["filed", "qualified", "withdrawn"],
+      }},
+    }},
+  }},
+  AssignStyleContest: {{
+    fields: {{
+      precinct_id: {{ type: "string", required: true }},
     }},
   }},
 }};
