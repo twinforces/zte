@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — QueryGate maps clerk views onto data needs
+
+**What:** Clerk docs state that wrapping a desk or popup in QueryGate turns layout into a data dependency tree.
+
+**Why:** The wrap is easy to read as a spinner. The point is the tree of list GETs, coalesced by the request manager.
+
+**How:** `docs/clients/kvc.md`; `docs/architecture/11-clients-mvvm.md`.
+
+**Hash:** pending
+
 ## 2026-12-19 — Clerk lists go through QueryGate
 
 **What:** Create popups pass `requests` so QueryGate wraps each picker. Register, clerks, and record history use `useQuery` instead of a desk `getQuery` cache.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## QueryGate maps clerk views onto data needs (active)
+
+**What:** QueryGate wrap = view tree becomes data dependency tree.
+
+**Why:** Create popups and desk lists share needs, not copies of arrays.
+
+**How:** `docs/clients/kvc.md`; architecture clients note.
+
+**Hash:** pending
+
 ## Clerk lists go through QueryGate (active)
 
 **What:** Relation popups wrap with QueryGate. Desk list copies use `useQuery`.
