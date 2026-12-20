@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Register lookup is a vertical table (active)
+
+**What:** Lookup inspector is TableHelper keys, turned vertical.
+
+**Why:** Same label map as Create tables.
+
+**How:** `VerticalTable`; RECORD_PATHS titles.
+
+**Hash:** pending
+
 ## To-one fields name their list GET (active)
 
 **What:** Each NIST pointer field has a registered request name.

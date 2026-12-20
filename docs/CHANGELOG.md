@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Register lookup is a vertical table
+
+**What:** Find-and-correct shows the record as `VerticalTable` key paths with explicit titles.
+
+**Why:** An id plus a key list is an inspector. Labels are written, not guessed from `precinct_id`.
+
+**How:** `RegisterDesk.jsx` RECORD_PATHS; grumpy-react `VerticalTable`.
+
+**Hash:** pending
+
 ## 2026-12-19 — To-one fields name their list GET
 
 **What:** Register ListReportingUnits, ListParties, ListContests, ListBallotStyles. Clerk FooId fields store `request`. Create popups look the name up.

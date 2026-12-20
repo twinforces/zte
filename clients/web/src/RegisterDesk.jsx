@@ -2,6 +2,7 @@ import { useState } from "react";
 import { labChrome } from "./labChrome.js";
 import { getQuery, postCommand } from "./officialApi.js";
 import { useQuery } from "grumpy-react";
+import { VerticalTable } from "grumpy-react/ui";
 import OfficialShell from "./OfficialShell.jsx";
 import PendingInbox from "./PendingInbox.jsx";
 import {
@@ -24,6 +25,27 @@ import {
 } from "./vriForm.js";
 
 const inp = "w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700";
+
+const RECORD_PATHS = [
+  { key: "given_name", title: "given name" },
+  { key: "family_name", title: "family name" },
+  { key: "precinct_id", title: "precinct" },
+  {
+    key: "residence",
+    title: "residence",
+    fallback: (r) => {
+      const a = r.Voter?.ResidenceAddress;
+      if (!a) return "";
+      return `${a.CompleteAddressNumber || ""} ${a.CompleteStreetName || ""}`.trim();
+    },
+  },
+  {
+    key: "status",
+    path: "VoterStatus",
+    title: "status",
+    fallback: (r) => (r.valid === false ? "removed" : r.VoterStatus || "active"),
+  },
+];
 
 function Field({ label, children }) {
   return (
@@ -592,32 +614,7 @@ export default function RegisterDesk({ actor, setActor, log, note }) {
             <pre className="overflow-x-auto text-xs text-slate-300">{JSON.stringify(record, null, 2)}</pre>
           )}
           {record && !labChrome() && (
-            <dl className="text-sm space-y-1">
-              <div>
-                <dt className="text-slate-400">Name</dt>
-                <dd>
-                  {record.given_name} {record.family_name}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-slate-400">Precinct</dt>
-                <dd>{record.precinct_id}</dd>
-              </div>
-              <div>
-                <dt className="text-slate-400">Residence</dt>
-                <dd>
-                  {record.Voter?.ResidenceAddress
-                    ? `${record.Voter.ResidenceAddress.CompleteAddressNumber || ""} ${record.Voter.ResidenceAddress.CompleteStreetName || ""}`.trim()
-                    : "—"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-slate-400">Status</dt>
-                <dd>
-                  {record.valid === false ? "removed" : record.VoterStatus || "active"}
-                </dd>
-              </div>
-            </dl>
+            <VerticalTable object={record} keyPaths={RECORD_PATHS} empty="No record" />
           )}
           <button
             type="button"
