@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Command POST flushes the query cache (active)
+
+**What:** Every Command POST drops kit TTL and in-flight list GETs.
+
+**Why:** A list from before Submit is not the catalog after Submit.
+
+**How:** `postCommand` → `flushOnWrite("POST")`.
+
+**Hash:** pending
+
 ## Create party and unit use EditForm (active)
 
 **What:** Party and unit Create forms are EditForm on the same keys as the tables.

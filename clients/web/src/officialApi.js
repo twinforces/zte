@@ -1,6 +1,9 @@
+import { flushOnWrite } from "grumpy-react";
+
 export const SEATS = ["gov", "party-a", "party-b", "civic", "auditor"];
 
 export function postCommand(name, actor, body) {
+  flushOnWrite("POST");
   return fetch(`/commands/${name}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

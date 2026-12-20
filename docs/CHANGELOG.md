@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Command POST flushes the query cache
+
+**What:** `postCommand` calls `flushOnWrite("POST")` before the fetch.
+
+**Why:** Catalog TTL must not outlive a Command. QueryGate does not subscribe.
+
+**How:** `officialApi.js`; `docs/clients/kvc.md`.
+
+**Hash:** pending
+
 ## 2026-12-19 — Create party and unit use EditForm
 
 **What:** Party catalog and reporting-unit forms are the inspector layout with KvcFields.
