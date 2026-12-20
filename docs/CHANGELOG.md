@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `officialdom` in `command-matrix.json`; outsiders fail closed unless listed; `party` may propose pending roll.
 
-**Hash:** pending
+**Hash:** `d0ff2249b8fc29423e3b6840b0477a8b8ec3ae8d`
 
 ## 2026-12-20 — Role × command matrix
 

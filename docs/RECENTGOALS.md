@@ -8,7 +8,7 @@
 
 **How:** `officialdom` plus fail-closed outsiders in `command-matrix.json`.
 
-**Hash:** pending
+**Hash:** `d0ff2249b8fc29423e3b6840b0477a8b8ec3ae8d`
 
 ## Role × command matrix (active)
 
