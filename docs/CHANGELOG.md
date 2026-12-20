@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Create desk relation popups
+
+**What:** Election district, precinct style, contest, party, and closed-primary party are catalog overlays. Queued reporting units get an id so a draft can be pointed at in the same Submit.
+
+**Why:** NIST to-one is FooId. A text box or an enum of abbreviations is not a picker.
+
+**How:** grumpy-react `RelationPopup`; CreateDesk rows = ledger + drafts; `DefineReportingUnit` body keeps `id`.
+
+**Hash:** pending
+
 ## 2026-12-19 — Drop product-origin names from public docs
 
 **What:** Remove SkyControl and Skyport names from clerk docs, comments, and tests.

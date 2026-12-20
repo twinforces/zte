@@ -4,8 +4,29 @@ import { getQuery, postCommand } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import { groupContests } from "./groupContests.js";
 import { useQueries, pickKeyPaths } from "grumpy-react";
-import { DataTable, KvcField } from "grumpy-react/ui";
+import { DataTable, KvcField, RelationPopup } from "grumpy-react/ui";
 import { MODELS } from "./kvc/clerkModels.js";
+
+const UNIT_PATHS = [
+  "Type",
+  {
+    key: "name",
+    path: "Name.Text.@0.Value",
+    title: "name",
+    fallback: (u) => u.name || u.Number || u.id,
+  },
+];
+const PARTY_PATHS = ["abbreviation", "name"];
+const CONTEST_PATHS = [
+  "kind",
+  {
+    key: "name",
+    path: "name",
+    title: "name",
+    fallback: (c) => c.name || c.kind,
+  },
+  "id",
+];
 
 function emptyContest() {
   return {
@@ -161,7 +182,11 @@ export default function CreateDesk({ actor, setActor, log, note }) {
     ev.preventDefault();
     setDraftUnits((d) => [
       ...d,
-      { Type: unitModel.Type, name: (unitModel.name || "").trim() },
+      {
+        id: crypto.randomUUID(),
+        Type: unitModel.Type,
+        name: (unitModel.name || "").trim(),
+      },
     ]);
     setUnitModel({ Type: unitModel.Type, name: "" });
     note("queued reporting unit (not on the ledger until Submit)");
@@ -200,14 +225,26 @@ export default function CreateDesk({ actor, setActor, log, note }) {
     note(`queued style ${precinctId} (not on the ledger until Submit)`);
   }
 
-  const partyChoices = [
-    ...parties.map((p) => ({
-      value: p.abbreviation,
-      label: `${p.abbreviation} · ${p.name}`,
+  const unitRows = [
+    ...units,
+    ...draftUnits.map((u) => ({
+      ...u,
+      Name: u.Name || { Text: [{ Value: u.name }] },
     })),
+  ];
+  const partyRows = [
+    ...parties,
     ...draftParties.map((p) => ({
-      value: p.abbreviation,
-      label: `draft · ${p.abbreviation} · ${p.name}`,
+      ...p,
+      id: p.abbreviation,
+    })),
+  ];
+  const contestRows = [
+    ...contests,
+    ...draftContests.map((c) => ({
+      id: `draft:${c.key}`,
+      kind: c.body.kind,
+      name: c.body.name || "(untitled)",
     })),
   ];
   const ballotPrecinct = styleModel.precinct_id;
@@ -269,13 +306,17 @@ export default function CreateDesk({ actor, setActor, log, note }) {
         >
           Submit definition{draftCount ? ` (${draftCount})` : ""}
         </button>
-        <div className="min-w-[12rem]">
-          <KvcField
-            model={styleModel}
-            setModel={setStyleModel}
-            fieldName="precinct_id"
+        <div className="min-w-[16rem]">
+          <RelationPopup
+            label={MODELS.AssignStyleContest.fields.precinct_id.label}
             field={MODELS.AssignStyleContest.fields.precinct_id}
-            className="w-28 rounded-md bg-slate-950 px-2 py-1 text-sm ring-1 ring-slate-700"
+            rows={unitRows}
+            keyPaths={UNIT_PATHS}
+            fields={MODELS.DefineReportingUnit.fields}
+            value={styleModel.precinct_id}
+            onChange={(id) => setStyleModel((m) => ({ ...m, precinct_id: id }))}
+            pickLabel="Choose precinct"
+            empty="No reporting units"
           />
         </div>
       </div>
@@ -442,15 +483,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               loading={unitsQ.loading}
               empty="No units yet"
               rows={units}
-              keyPaths={[
-                "Type",
-                {
-                  key: "name",
-                  path: "Name.Text.@0.Value",
-                  title: "name",
-                  fallback: (u) => u.name || u.Number || u.id,
-                },
-              ]}
+              keyPaths={UNIT_PATHS}
               fields={MODELS.DefineReportingUnit.fields}
               onEdit={(row) =>
                 setUnitModel(
@@ -560,20 +593,30 @@ export default function CreateDesk({ actor, setActor, log, note }) {
                 field={MODELS.DefineContest.fields.SequenceOrder}
               />
             </div>
-            <KvcField
-              model={contestModel}
-              setModel={setContestModel}
-              fieldName="ElectionDistrictId"
+            <RelationPopup
               field={MODELS.DefineContest.fields.ElectionDistrictId}
+              rows={unitRows}
+              keyPaths={UNIT_PATHS}
+              fields={MODELS.DefineReportingUnit.fields}
+              value={contestModel.ElectionDistrictId}
+              onChange={(id) =>
+                setContestModel((m) => ({ ...m, ElectionDistrictId: id }))
+              }
+              pickLabel="Choose reporting unit"
+              empty="No reporting units"
             />
-            <KvcField
-              model={contestModel}
-              setModel={setContestModel}
-              fieldName="PrimaryPartyIds"
-              field={{
-                ...MODELS.DefineContest.fields.PrimaryPartyIds,
-                values: partyChoices,
-              }}
+            <RelationPopup
+              field={MODELS.DefineContest.fields.PrimaryPartyIds}
+              rows={partyRows}
+              keyPaths={PARTY_PATHS}
+              fields={MODELS.DefineParty.fields}
+              idKey="abbreviation"
+              value={contestModel.PrimaryPartyIds}
+              onChange={(id) =>
+                setContestModel((m) => ({ ...m, PrimaryPartyIds: id }))
+              }
+              pickLabel="Choose party"
+              empty="No parties"
             />
             <KvcField
               model={contestModel}
@@ -617,11 +660,17 @@ export default function CreateDesk({ actor, setActor, log, note }) {
           </form>
           <form onSubmit={onDefineOption} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
             <h2 className="text-lg font-medium">Add option</h2>
-            <KvcField
-              model={optionModel}
-              setModel={setOptionModel}
-              fieldName="contest_id"
+            <RelationPopup
               field={MODELS.DefineOption.fields.contest_id}
+              rows={contestRows}
+              keyPaths={CONTEST_PATHS}
+              value={optionModel.contest_id}
+              onChange={(id) =>
+                setOptionModel((m) => ({ ...m, contest_id: id }))
+              }
+              pickLabel="Choose contest"
+              empty="No contests"
+              allowClear={false}
             />
             <KvcField
               model={optionModel}
@@ -645,14 +694,18 @@ export default function CreateDesk({ actor, setActor, log, note }) {
                 </button>
               }
             />
-            <KvcField
-              model={optionModel}
-              setModel={setOptionModel}
-              fieldName="party_id"
-              field={{
-                ...MODELS.DefineOption.fields.party_id,
-                values: partyChoices,
-              }}
+            <RelationPopup
+              field={MODELS.DefineOption.fields.party_id}
+              rows={partyRows}
+              keyPaths={PARTY_PATHS}
+              fields={MODELS.DefineParty.fields}
+              idKey="abbreviation"
+              value={optionModel.party_id}
+              onChange={(id) =>
+                setOptionModel((m) => ({ ...m, party_id: id }))
+              }
+              pickLabel="Choose party"
+              empty="No parties"
             />
             <KvcField
               model={optionModel}

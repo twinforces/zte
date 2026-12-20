@@ -97,9 +97,9 @@ export const CLERK_FIELDS = {
           "NIST SequenceOrder. A form integer, not a proof that the contest is on a precinct style.",
       },
       ElectionDistrictId: {
-        label: "election district id",
+        label: "election district",
         placeholder: "district id",
-        subText: "Reporting unit this contest is scoped to, if any.",
+        subText: "Reporting unit this contest is scoped to, if any. Pick from the catalog.",
         infoTitle: "Election district",
         infoContent:
           "Pointer to a reporting unit. Whether that id exists is a server check, including units queued in this same Submit.",
@@ -178,9 +178,9 @@ export const CLERK_FIELDS = {
   DefineOption: {
     fields: {
       contest_id: {
-        label: "contest id",
+        label: "contest",
         placeholder: "contest id or draft:…",
-        subText: "Ledger id, or draft:key for a contest still in this Submit.",
+        subText: "Pick a contest from the catalog, including drafts in this Submit.",
         infoTitle: "Contest id",
         infoContent:
           "Click a contest in the list to bind this option. Existence of that contest is a server check, including contests in this same graph.",
@@ -224,7 +224,7 @@ export const CLERK_FIELDS = {
       precinct_id: {
         label: "Precinct style",
         placeholder: "p1",
-        subText: "Reporting-unit id this contest is assigned to.",
+        subText: "Reporting unit this contest is assigned to. Pick from the catalog.",
         infoTitle: "Precinct style",
         infoContent:
           "Put on this precinct queues AssignStyleContest. The unit must exist in this Submit or already on the ledger.",

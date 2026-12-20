@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Create desk relation popups (active)
+
+**What:** Create to-one (and closed-primary party) fields pick from a catalog overlay.
+
+**Why:** Clerks should search a table and write the id, not type NIST pointers.
+
+**How:** `RelationPopup` on units, parties, contests; draft units carry `id`; `npm test` clerk models.
+
+**Hash:** pending
+
 ## Drop product-origin names from public docs (active)
 
 **What:** Public ZTE copy has no SkyControl or Skyport names.
