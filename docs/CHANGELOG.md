@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `docs/clients/kvc.md`; `docs/architecture/11-clients-mvvm.md`.
 
-**Hash:** pending
+**Hash:** `3f29c993637e188eb10f0018539b2d114f02de50`
 
 ## 2026-12-19 — Clerk lists go through QueryGate
 

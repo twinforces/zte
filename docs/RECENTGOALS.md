@@ -8,7 +8,7 @@
 
 **How:** `docs/clients/kvc.md`; architecture clients note.
 
-**Hash:** pending
+**Hash:** `3f29c993637e188eb10f0018539b2d114f02de50`
 
 ## Clerk lists go through QueryGate (active)
 
