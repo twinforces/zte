@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-19 — Catalog bursts use the request manager
+
+**What:** Create always `useQueries` the three lists. Official injects `getQuery` with no gov fallback and no 401 retry. Seat header still required.
+
+**Why:** Duplicate catalog GETs were a cache/request-manager job, not a desk loop.
+
+**How:** `Official.jsx` QueryGate element children; `CreateDesk.jsx`; `officialApi.js` one fetch.
+
+**Hash:** pending
+
 ## 2026-12-19 — Official queries always send the seat header
 
 **What:** Clerk `getQuery` refuses a missing actor, sets `X-ZTE-Actor-Key-Id` on a Headers object, and retries a 401 once. Official fetch binds `gov` if the seat is blank.

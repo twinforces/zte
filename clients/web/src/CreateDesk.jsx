@@ -59,23 +59,20 @@ function emptyOption() {
   };
 }
 
-export default function CreateDesk({ actor, setActor, log, note, catalog: catalogProp }) {
+export default function CreateDesk({ actor, setActor, log, note }) {
   const [contestModel, setContestModel] = useState(emptyContest);
   const [optionModel, setOptionModel] = useState(emptyOption);
   const [partyModel, setPartyModel] = useState({ abbreviation: "", name: "" });
   const [unitModel, setUnitModel] = useState({ Type: "precinct", name: "" });
   const [styleModel, setStyleModel] = useState({ precinct_id: "" });
-  const catalogLocal = useQueries(
-    catalogProp
-      ? []
-      : [
-          { name: "ListContests" },
-          { name: "ListParties" },
-          { name: "ListReportingUnits" },
-        ],
+  const catalog = useQueries(
+    [
+      { name: "ListContests" },
+      { name: "ListParties" },
+      { name: "ListReportingUnits" },
+    ],
     actor,
   );
-  const catalog = catalogProp || catalogLocal;
   const contestsQ = {
     loading: catalog.loading,
     error: catalog.error,

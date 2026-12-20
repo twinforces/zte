@@ -31,23 +31,10 @@ export async function getQuery(name, params, actor) {
   const url = `/queries/${name}${q.toString() ? `?${q}` : ""}`;
   const headers = new Headers();
   headers.set("X-ZTE-Actor-Key-Id", seat);
-  let last = null;
-  for (let i = 0; i < 2; i++) {
-    const r = await fetch(url, { cache: "no-store", headers });
-    const text = await r.text();
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      last = new Error(text.slice(0, 80) || r.statusText);
-      continue;
-    }
-    if (!r.ok) {
-      last = new Error(data.message || data.code || r.statusText);
-      if (r.status === 401 && i === 0) continue;
-      throw last;
-    }
-    return data.body;
+  const r = await fetch(url, { cache: "no-store", headers });
+  const data = await r.json();
+  if (!r.ok) {
+    throw new Error(data.message || data.code || r.statusText);
   }
-  throw last;
+  return data.body;
 }

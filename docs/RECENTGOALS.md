@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Catalog bursts use the request manager (active)
+
+**What:** Clerk desks share the kit cache flight; Create does not skip or retry list GETs.
+
+**Why:** Parallel DuckDB list GETs were flashing 401/500 on bootstrap video.
+
+**How:** QueryGate plus Create `useQueries`; `getQuery` still requires the seat header.
+
+**Hash:** pending
+
 ## Official queries always send the seat header (active)
 
 **What:** Official list GETs always carry the seat header; Create no longer flashes unknown-actor.

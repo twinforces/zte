@@ -28,13 +28,9 @@ const DESIGN_CATALOG = [
   { name: "ListReportingUnits" },
 ];
 
-function fetchOfficialQuery(name, params, actor) {
-  return getQuery(name, params, actor || "gov");
-}
-
 export default function Official() {
   return (
-    <QueryFetcherProvider fetchQuery={fetchOfficialQuery}>
+    <QueryFetcherProvider fetchQuery={getQuery}>
       <OfficialDesks />
     </QueryFetcherProvider>
   );
@@ -125,15 +121,7 @@ function OfficialDesks() {
   if (desk === "create") {
     return (
       <QueryGate requests={CREATE_CATALOG} actor={actor}>
-        {(q) => (
-          <CreateDesk
-            actor={actor}
-            setActor={setActor}
-            log={log}
-            note={note}
-            catalog={q}
-          />
-        )}
+        <CreateDesk actor={actor} setActor={setActor} log={log} note={note} />
       </QueryGate>
     );
   }
