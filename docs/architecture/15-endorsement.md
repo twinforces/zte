@@ -24,6 +24,10 @@ The published file is [command-matrix.json](../contracts/command-matrix.json). C
 
 **Officialdom shares one allow-list.** `official`, `clerk` (alias), `registrar`, `internal_oracle` (`oracle` alias), `board`, `endorser`, and `auditor` get the command default. Do not refuse one government job so another government job can type. **Edge roles are people outside that office:** `precinct`, `party`, `canary`, `observer`, `external_oracle`. Unknown roles are refuse.
 
+A **party** card cannot `RegisterVoter` or `SoftDeleteVoter`. NVRA registration is the official. Party seats still `EndorsePending` on an office proposal (withholding is public, not a poll-book challenge form). There is no party command that contests an application.
+
+**External oracles are untrusted feeds.** Jurisdictions already match SSA death data for alive/dead and still do not treat the USG as an honest oracle. `external_oracle` has no correctness privilege, cannot write the live roll, and is not “the feds said so.” The office still decides. More than one external is the point.
+
 Cells on the wire stay `pending` / `live` / `gov` / `refuse`. The published legend is ⏳ wait for m of n seats, ✅ one enrolled key now, 🏛️ government seat now, 🚫 this role cannot. Clerk `/official/clerks` paints that table.
 
 ### What is official process, and what did we introduce?
@@ -36,9 +40,9 @@ Cells on the wire stay `pending` / `live` / `gov` / `refuse`. The published lege
 | `board` | Canvass board / board of elections | No |
 | `auditor` | County/state audit staff (post-election) | Naming as a writer role |
 | `precinct` | Poll workers / election judges | No |
-| `party` / `observer` | Poll watchers, party observers, some challengers (state law) | `SubmitObserverReport` as a command |
+| `party` / `observer` | Poll watchers, party observers. Some states allow **poll** challenges of a voter’s eligibility, not a party veto of NVRA registration | `SubmitObserverReport`; party `EndorsePending` only |
 | `internal_oracle` | Office list maintenance under [NVRA](https://www.justice.gov/crt/national-voter-registration-act-1993-nvra) / HAVA §303 | The word “oracle” |
-| `external_oracle` | SSA Death Master File, state vital/felony files, ERIC-class matches. Those feeds **flag**; the official still removes. Test-ballot commit/reveal is the same *outside the office* idea | Role name; `CommitTestBallot` / `RevealTestBallot` |
+| `external_oracle` | SSA DMF and similar **feeds** already used for dead/alive. Not trusted as honest USG truth. Flag only; official still removes. Test-ballot commit/reveal is also outside the office | Role name; `CommitTestBallot` / `RevealTestBallot` |
 | `endorser` | Dual-control exists as two-person rules, not a job title | Seat co-sign as a role |
 | `canary` | None in EAC/HAVA | Walk-up canary envelope |
 

@@ -79,7 +79,8 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
         <p className="text-sm text-slate-400">
           Hardware card to seat, role, and email. No clerk passwords. Revoke is the password change.
           Officialdom shares the office column. Internal oracle is the office list-maintenance
-          desk. External oracle is SSA/ERIC/test-ballot, not the clerk.
+          desk. External oracle is an untrusted feed (SSA death data already used; not USG
+          truth). Party cards endorse pending office proposals; they cannot register a voter.
         </p>
       )}
       {legend && <p className="text-sm text-slate-300">{legend}</p>}

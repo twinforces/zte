@@ -54,7 +54,8 @@ def test_officialdom_shares_the_command_default() -> None:
 
 
 def test_outsiders_are_the_edge() -> None:
-    assert disposition("party", "RegisterVoter") == "pending"
+    assert disposition("party", "RegisterVoter") == "refuse"
+    assert disposition("party", "SoftDeleteVoter") == "refuse"
     assert disposition("party", "EndorsePending") == "live"
     assert disposition("party", "DefineContest") == "refuse"
     assert disposition("precinct", "RecordCheckIn") == "live"
@@ -132,7 +133,7 @@ def test_precinct_role_cannot_register() -> None:
     assert denied.json()["code"] == "unauthorized_role"
 
 
-def test_party_role_may_propose_pending_roll() -> None:
+def test_party_role_cannot_register_but_may_endorse() -> None:
     client = TestClient(create_app(":memory:"))
     enrolled = cmd(
         client,
@@ -141,7 +142,7 @@ def test_party_role_may_propose_pending_roll() -> None:
         {"key_id": "party-watch", "seat_id": "party-a", "role": "party"},
     )
     assert enrolled.status_code == 200, enrolled.text
-    proposed = cmd(
+    denied = cmd(
         client,
         "RegisterVoter",
         "party-watch",
@@ -152,16 +153,28 @@ def test_party_role_may_propose_pending_roll() -> None:
             "precinct_id": "p1",
         },
     )
-    assert proposed.status_code == 200, proposed.text
-    assert proposed.json()["status"] == "pending"
-    denied = cmd(
-        client,
-        "DefineContest",
-        "party-watch",
-        {"kind": "candidate_office", "name": "Mayor"},
-    )
     assert denied.status_code == 403
     assert denied.json()["code"] == "unauthorized_role"
+    proposed = cmd(
+        client,
+        "RegisterVoter",
+        "gov",
+        {
+            "@type": "ZTE.RegisterVoter",
+            "given_name": "Ada",
+            "family_name": "Lovelace",
+            "precinct_id": "p1",
+        },
+    )
+    assert proposed.status_code == 200, proposed.text
+    signed = cmd(
+        client,
+        "EndorsePending",
+        "party-watch",
+        {"proposal_id": proposed.json()["proposal_id"]},
+    )
+    assert signed.status_code == 200, signed.text
+    assert signed.json()["status"] == "pending"
 
 
 def test_pending_response_carries_policy_mn() -> None:

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-20 — Party cannot register a voter
+
+**What:** Role `party` is 🚫 on `RegisterVoter` / `SoftDeleteVoter`. They still `EndorsePending`. External oracle is an untrusted feed, not USG truth.
+
+**Why:** NVRA registration is the official. Parties do not challenge an application by proposing it. Blue states already use SSA for dead/alive without treating the USG as honest.
+
+**How:** Drop party from `pending_roll`; 15-endorsement.
+
+**Hash:** pending
+
 ## 2026-12-20 — Internal vs external oracle, emoji legend
 
 **What:** Split `internal_oracle` and `external_oracle`. CommandMatrix legend is ⏳✅🏛️🚫. Clerks desk paints the grouped table. 15 names EAC/NVRA jobs vs ZTE inventions.

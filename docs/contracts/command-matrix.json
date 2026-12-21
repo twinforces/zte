@@ -57,9 +57,6 @@
       "disposition": "pending",
       "precinct_scope": true,
       "default": "pending",
-      "roles": {
-        "party": "pending"
-      },
       "commands": ["RegisterVoter", "SoftDeleteVoter"]
     },
     "endorse": {

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Party cannot register (active)
+
+**What:** Party role cannot issue RegisterVoter. External oracle is a feed, not a trusted USG.
+
+**Why:** Watchers watch. The official registers. SSA death data is already used and still untrusted.
+
+**How:** `pending_roll` has no party cell; EndorsePending stays.
+
+**Hash:** pending
+
 ## Internal vs external oracle (active)
 
 **What:** Internal oracle is officialdom list maintenance. External oracle is outside the office (test ballots now; SSA/ERIC-class later). Matrix cells show as emojis.
