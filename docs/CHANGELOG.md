@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Drop party from `pending_roll`; 15-endorsement.
 
-**Hash:** pending
+**Hash:** `c0b09ccb7a0e44fe41a6693c1005e838d7ecd65f`
 
 ## 2026-12-20 — Internal vs external oracle, emoji legend
 

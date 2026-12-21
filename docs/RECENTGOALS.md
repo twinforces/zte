@@ -8,7 +8,7 @@
 
 **How:** `pending_roll` has no party cell; EndorsePending stays.
 
-**Hash:** pending
+**Hash:** `c0b09ccb7a0e44fe41a6693c1005e838d7ecd65f`
 
 ## Internal vs external oracle (active)
 
