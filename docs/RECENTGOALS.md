@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Internal vs external oracle (active)
+
+**What:** Internal oracle is officialdom list maintenance. External oracle is outside the office (test ballots now; SSA/ERIC-class later). Matrix cells show as emojis.
+
+**Why:** Office-run oracles self-grade. The grid was unreadable as words.
+
+**How:** `command-matrix.json` legend; `/official/clerks` table; `15-endorsement` origin table.
+
+**Hash:** pending
+
 ## Officialdom vs edge roles (active)
 
 **What:** Officialdom shares the command default. Edge roles are precinct, party, canary, observer.

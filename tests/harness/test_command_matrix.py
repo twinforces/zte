@@ -38,7 +38,16 @@ def test_observer_refuses_roll_and_typesetting() -> None:
 
 
 def test_officialdom_shares_the_command_default() -> None:
-    for role in ("official", "clerk", "registrar", "oracle", "board", "endorser", "auditor"):
+    for role in (
+        "official",
+        "clerk",
+        "registrar",
+        "internal_oracle",
+        "oracle",
+        "board",
+        "endorser",
+        "auditor",
+    ):
         assert disposition(role, "RegisterVoter") == "pending"
         assert disposition(role, "DefineContest") == "gov"
         assert disposition(role, "EndorsePending") == "live"
@@ -53,6 +62,10 @@ def test_outsiders_are_the_edge() -> None:
     assert disposition("canary", "RecordCanaryClaim") == "live"
     assert disposition("canary", "RegisterVoter") == "refuse"
     assert disposition("stranger", "RegisterVoter") == "refuse"
+    assert disposition("external_oracle", "CommitTestBallot") == "live"
+    assert disposition("internal_oracle", "CommitTestBallot") == "refuse"
+    assert disposition("official", "CommitTestBallot") == "refuse"
+    assert disposition("external_oracle", "RegisterVoter") == "refuse"
 
 
 def test_query_returns_policy_and_cells() -> None:
@@ -65,6 +78,10 @@ def test_query_returns_policy_and_cells() -> None:
     assert body["endorsement_policy"]["n"] == 5
     assert body["cells"]["RegisterVoter"]["observer"] == "refuse"
     assert body["cells"]["DefineContest"]["official"] == "gov"
+    assert body["legend"]["pending"]["emoji"] == "⏳"
+    assert body["cells_emoji"]["RegisterVoter"]["official"] == "⏳"
+    assert body["cells_emoji"]["DefineContest"]["official"] == "🏛️"
+    assert body["cells_emoji"]["RegisterVoter"]["observer"] == "🚫"
 
 
 def test_observer_role_cannot_register() -> None:

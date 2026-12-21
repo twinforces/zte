@@ -22,12 +22,19 @@ type matrixGroup struct {
 	Commands       []string          `json:"commands"`
 }
 
+type legendItem struct {
+	Emoji string `json:"emoji"`
+	Label string `json:"label"`
+}
+
 type commandMatrixFile struct {
 	Type         string                 `json:"@type"`
 	Policy       endorsementPolicy      `json:"endorsement_policy"`
+	Legend       map[string]legendItem  `json:"legend"`
 	Roles        []string               `json:"roles"`
 	Officialdom  []string               `json:"officialdom"`
 	RoleAliases  map[string]string      `json:"role_aliases"`
+	RoleOrigin   map[string]string      `json:"role_origin"`
 	Groups       map[string]matrixGroup `json:"groups"`
 }
 
@@ -164,10 +171,25 @@ func matrixQueryBody() map[string]any {
 			cells[name][role] = d
 		}
 	}
+	emoji := map[string]map[string]string{}
+	for name, row := range cells {
+		emoji[name] = map[string]string{}
+		for role, d := range row {
+			mark := d
+			if item, ok := m.Legend[d]; ok && item.Emoji != "" {
+				mark = item.Emoji
+			}
+			emoji[name][role] = mark
+		}
+	}
 	return map[string]any{
 		"@type":              "ZTE.CommandMatrix",
 		"endorsement_policy": pol,
+		"legend":             m.Legend,
 		"roles":              m.Roles,
+		"officialdom":        m.Officialdom,
+		"role_origin":        m.RoleOrigin,
 		"cells":              cells,
+		"cells_emoji":        emoji,
 	}
 }

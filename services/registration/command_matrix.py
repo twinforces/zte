@@ -59,6 +59,15 @@ def disposition(role: str | None, command: str) -> str | None:
     return "refuse"
 
 
+def legend() -> dict:
+    return dict(load_matrix().get("legend") or {})
+
+
+def emoji_for(cell: str) -> str:
+    item = legend().get(cell) or {}
+    return str(item.get("emoji") or cell)
+
+
 def cells() -> dict[str, dict[str, str]]:
     roles = list(load_matrix()["roles"])
     out: dict[str, dict[str, str]] = {}
@@ -68,11 +77,23 @@ def cells() -> dict[str, dict[str, str]]:
     return out
 
 
+def cells_emoji() -> dict[str, dict[str, str]]:
+    return {
+        name: {role: emoji_for(cell) for role, cell in row.items()}
+        for name, row in cells().items()
+    }
+
+
 def query_body(policy: dict | None = None) -> dict:
     pol = endorsement_policy(policy)
+    raw = load_matrix()
     return {
         "@type": "ZTE.CommandMatrix",
         "endorsement_policy": pol,
-        "roles": list(load_matrix()["roles"]),
+        "legend": legend(),
+        "roles": list(raw["roles"]),
+        "officialdom": list(raw.get("officialdom") or []),
+        "role_origin": dict(raw.get("role_origin") or {}),
         "cells": cells(),
+        "cells_emoji": cells_emoji(),
     }

@@ -6,11 +6,18 @@
     "n": 5,
     "pending_sla_seconds": 86400
   },
+  "legend": {
+    "pending": { "emoji": "⏳", "label": "wait for m of n seats" },
+    "live": { "emoji": "✅", "label": "one enrolled key, applies now" },
+    "gov": { "emoji": "🏛️", "label": "government seat, applies now" },
+    "refuse": { "emoji": "🚫", "label": "this role cannot issue it" }
+  },
   "roles": [
     "official",
     "clerk",
     "registrar",
-    "oracle",
+    "internal_oracle",
+    "external_oracle",
     "board",
     "endorser",
     "auditor",
@@ -22,13 +29,28 @@
   "officialdom": [
     "official",
     "registrar",
-    "oracle",
+    "internal_oracle",
     "board",
     "endorser",
     "auditor"
   ],
   "role_aliases": {
-    "clerk": "official"
+    "clerk": "official",
+    "oracle": "internal_oracle"
+  },
+  "role_origin": {
+    "official": "eac_office",
+    "clerk": "eac_office",
+    "registrar": "eac_office",
+    "internal_oracle": "nvra_office",
+    "external_oracle": "nvra_ssa_eric",
+    "board": "eac_canvass",
+    "endorser": "zte",
+    "auditor": "eac_office",
+    "precinct": "eac_poll_worker",
+    "party": "eac_poll_watcher",
+    "canary": "zte",
+    "observer": "eac_poll_watcher"
   },
   "groups": {
     "pending_roll": {
@@ -98,12 +120,15 @@
     "canary_office": {
       "disposition": "live",
       "default": "live",
-      "commands": [
-        "RevealCanary",
-        "NoteImageCommitment",
-        "CommitTestBallot",
-        "RevealTestBallot"
-      ]
+      "commands": ["RevealCanary", "NoteImageCommitment"]
+    },
+    "test_oracle": {
+      "disposition": "live",
+      "default": "refuse",
+      "roles": {
+        "external_oracle": "live"
+      },
+      "commands": ["CommitTestBallot", "RevealTestBallot"]
     },
     "canary_envelope": {
       "disposition": "live",

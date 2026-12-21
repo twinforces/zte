@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-20 — Internal vs external oracle, emoji legend
+
+**What:** Split `internal_oracle` and `external_oracle`. CommandMatrix legend is ⏳✅🏛️🚫. Clerks desk paints the grouped table. 15 names EAC/NVRA jobs vs ZTE inventions.
+
+**Why:** One `oracle` mixed the office list desk with SSA/test-ballot feeds. pending/live/gov/refuse were too subtle on a grid.
+
+**How:** `oracle` aliases internal; test ballots are external-only; `cells_emoji` on the query.
+
+**Hash:** pending
+
 ## 2026-12-20 — Officialdom vs edge roles
 
 **What:** Government roles share one allow-list. Precinct, party, canary, and observer are the outsiders.

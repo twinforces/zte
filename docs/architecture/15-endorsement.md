@@ -22,7 +22,27 @@ Dual Go and Rust implementations **refuse the same matrix**. Cedar or Rego may a
 
 The published file is [command-matrix.json](../contracts/command-matrix.json). Clerks read it as `GET /queries/CommandMatrix` (`m`/`n` plus role × command cells). Do not hardcode “3 of 5” in UI copy.
 
-**Officialdom shares one allow-list.** `official`, `clerk` (alias), `registrar`, `oracle`, `board`, `endorser`, and `auditor` get the command default (`pending`, `live`, or `gov` seat). Do not refuse one government job so another government job can type. **Edge roles are people outside that office:** `precinct` staff (floor: check-in, scan, canary envelope), `party` members (pending roll plus EndorsePending, not typesetting), `canary` (claim a slip), `observer` (file a report). Unknown roles are refuse.
+**Officialdom shares one allow-list.** `official`, `clerk` (alias), `registrar`, `internal_oracle` (`oracle` alias), `board`, `endorser`, and `auditor` get the command default. Do not refuse one government job so another government job can type. **Edge roles are people outside that office:** `precinct`, `party`, `canary`, `observer`, `external_oracle`. Unknown roles are refuse.
+
+Cells on the wire stay `pending` / `live` / `gov` / `refuse`. The published legend is ⏳ wait for m of n seats, ✅ one enrolled key now, 🏛️ government seat now, 🚫 this role cannot. Clerk `/official/clerks` paints that table.
+
+### What is official process, and what did we introduce?
+
+[VVSG](https://www.eac.gov/voting-equipment/voluntary-voting-system-guidelines) is equipment testing. It does **not** define these jobs. [EAC](https://www.eac.gov/sites/default/files/electionofficials/postelection/Guide_to_the_Canvass_EAC.pdf) and [HAVA](https://www.eac.gov/) describe the people:
+
+| Role here | Official process | Invented here |
+|---|---|---|
+| `official` / `clerk` / `registrar` | Local election official and permanent office staff | No |
+| `board` | Canvass board / board of elections | No |
+| `auditor` | County/state audit staff (post-election) | Naming as a writer role |
+| `precinct` | Poll workers / election judges | No |
+| `party` / `observer` | Poll watchers, party observers, some challengers (state law) | `SubmitObserverReport` as a command |
+| `internal_oracle` | Office list maintenance under [NVRA](https://www.justice.gov/crt/national-voter-registration-act-1993-nvra) / HAVA §303 | The word “oracle” |
+| `external_oracle` | SSA Death Master File, state vital/felony files, ERIC-class matches. Those feeds **flag**; the official still removes. Test-ballot commit/reveal is the same *outside the office* idea | Role name; `CommitTestBallot` / `RevealTestBallot` |
+| `endorser` | Dual-control exists as two-person rules, not a job title | Seat co-sign as a role |
+| `canary` | None in EAC/HAVA | Walk-up canary envelope |
+
+Seats (gov / party-a / party-b / civic / auditor) are ZTE dual-control identities, not EAC job codes. Pending m-of-n on the roll is ZTE. Government-seat typesetting is ZTE policy on top of “the office prepares the ballot.”
 
 Capture door logs (`RecordCheckIn` and kin) stay government facts with public `PrecinctClose`. They are not pending m-of-n per check-in.
 

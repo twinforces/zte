@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { labChrome } from "./labChrome.js";
+import { legendLine } from "./endorsementPolicy.js";
+import { groupedRows } from "./matrixTable.js";
 import { postCommand, SEATS } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import { useQuery } from "grumpy-react";
@@ -21,7 +23,8 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
     "official",
     "clerk",
     "registrar",
-    "oracle",
+    "internal_oracle",
+    "external_oracle",
     "board",
     "endorser",
     "auditor",
@@ -30,6 +33,8 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
     "canary",
     "observer",
   ];
+  const matrixRows = groupedRows(matrixQ.data);
+  const legend = legendLine(matrixQ.data?.legend);
 
   function refresh() {
     keysQ.refetch();
@@ -73,7 +78,42 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
       {labChrome() && (
         <p className="text-sm text-slate-400">
           Hardware card to seat, role, and email. No clerk passwords. Revoke is the password change.
+          Officialdom shares the office column. Internal oracle is the office list-maintenance
+          desk. External oracle is SSA/ERIC/test-ballot, not the clerk.
         </p>
+      )}
+      {legend && <p className="text-sm text-slate-300">{legend}</p>}
+      {matrixRows.length > 0 && (
+        <div className="overflow-x-auto rounded-xl border border-slate-800">
+          <table className="min-w-full text-left text-sm">
+            <thead className="bg-slate-900 text-slate-400">
+              <tr>
+                <th className="px-3 py-2 font-medium">commands</th>
+                <th className="px-3 py-2 font-medium">office</th>
+                <th className="px-3 py-2 font-medium">precinct</th>
+                <th className="px-3 py-2 font-medium">party</th>
+                <th className="px-3 py-2 font-medium">canary</th>
+                <th className="px-3 py-2 font-medium">observer</th>
+                <th className="px-3 py-2 font-medium">ext. oracle</th>
+              </tr>
+            </thead>
+            <tbody>
+              {matrixRows.map((row) => (
+                <tr key={row.commands.join(",")} className="border-t border-slate-800">
+                  <td className="px-3 py-2 font-mono text-xs text-slate-200">
+                    {row.commands.join(", ")}
+                  </td>
+                  <td className="px-3 py-2 text-lg">{row.office}</td>
+                  <td className="px-3 py-2 text-lg">{row.precinct}</td>
+                  <td className="px-3 py-2 text-lg">{row.party}</td>
+                  <td className="px-3 py-2 text-lg">{row.canary}</td>
+                  <td className="px-3 py-2 text-lg">{row.observer}</td>
+                  <td className="px-3 py-2 text-lg">{row.external}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <form onSubmit={onEnroll} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
         <h2 className="text-lg font-medium">Enroll card</h2>

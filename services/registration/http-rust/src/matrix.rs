@@ -18,6 +18,8 @@ struct Loaded {
     roles: Vec<String>,
     officialdom: Vec<String>,
     aliases: HashMap<String, String>,
+    legend: Value,
+    role_origin: Value,
     index: HashMap<String, Group>,
 }
 
@@ -110,6 +112,8 @@ fn load() -> Loaded {
         roles,
         officialdom,
         aliases,
+        legend: v.get("legend").cloned().unwrap_or(json!({})),
+        role_origin: v.get("role_origin").cloned().unwrap_or(json!({})),
         index,
     }
 }
@@ -164,13 +168,24 @@ pub fn role_refused(role: &str, command: &str) -> bool {
 pub fn query_body() -> Value {
     let loaded = loaded();
     let mut cells = Map::new();
+    let mut emoji = Map::new();
     for name in loaded.index.keys() {
         let mut row = Map::new();
+        let mut marks = Map::new();
         for role in &loaded.roles {
             let d = disposition(role, name).unwrap_or_else(|| "refuse".into());
+            let mark = loaded
+                .legend
+                .get(&d)
+                .and_then(|x| x.get("emoji"))
+                .and_then(|x| x.as_str())
+                .unwrap_or(&d)
+                .to_string();
             row.insert(role.clone(), json!(d));
+            marks.insert(role.clone(), json!(mark));
         }
         cells.insert(name.clone(), Value::Object(row));
+        emoji.insert(name.clone(), Value::Object(marks));
     }
     json!({
         "@type": "ZTE.CommandMatrix",
@@ -180,7 +195,11 @@ pub fn query_body() -> Value {
             "n": loaded.n,
             "pending_sla_seconds": loaded.sla
         },
+        "legend": loaded.legend,
         "roles": loaded.roles,
-        "cells": cells
+        "officialdom": loaded.officialdom,
+        "role_origin": loaded.role_origin,
+        "cells": cells,
+        "cells_emoji": emoji
     })
 }
