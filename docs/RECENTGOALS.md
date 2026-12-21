@@ -8,7 +8,7 @@
 
 **How:** `command-matrix.json` legend; `/official/clerks` table; `15-endorsement` origin table.
 
-**Hash:** pending
+**Hash:** `4510e67996c813d0f06e553d2e1da2fbabbc1fae`
 
 ## Officialdom vs edge roles (active)
 

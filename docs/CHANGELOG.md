@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `oracle` aliases internal; test ballots are external-only; `cells_emoji` on the query.
 
-**Hash:** pending
+**Hash:** `4510e67996c813d0f06e553d2e1da2fbabbc1fae`
 
 ## 2026-12-20 — Officialdom vs edge roles
 
