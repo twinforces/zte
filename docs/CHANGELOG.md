@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `emoji_designer.py` / `optionSequence.js`; 🐴 Democrat donkey stand-in, 🐘 Republican; smileys still cannot share a list.
 
-**Hash:** pending
+**Hash:** `cc8b1c2d5c18fd7f2d9729accab93b5dbd3bd0f9`
 
 ## 2026-12-22 — CommandMatrix grok.com glyphs
 

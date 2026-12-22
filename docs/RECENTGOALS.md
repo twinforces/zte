@@ -8,7 +8,7 @@
 
 **How:** `SLOPPY_EXAMPLE_ALLOW_LIST`; `LAB_PARTY_GLYPHS` 🐴 Democrat / 🐘 Republican.
 
-**Hash:** pending
+**Hash:** `cc8b1c2d5c18fd7f2d9729accab93b5dbd3bd0f9`
 
 ## CommandMatrix grok.com glyphs (active)
 
