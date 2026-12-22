@@ -3,7 +3,7 @@
 const EDGE = ["precinct", "party", "canary", "observer", "external_oracle"];
 
 export function cellMark(matrix, command, role) {
-  return matrix?.cells_emoji?.[command]?.[role] || matrix?.cells?.[command]?.[role] || "🚫";
+  return matrix?.cells_emoji?.[command]?.[role] || matrix?.cells?.[command]?.[role] || "⬛";
 }
 
 export function groupedRows(matrix) {

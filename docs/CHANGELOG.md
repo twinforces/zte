@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-22 — CommandMatrix grok.com glyphs
+
+**What:** Legend is 🧩 pending, 🔑 live, 🏠 gov, ⬛ refuse. Wire cells stay English.
+
+**Why:** Hourglass/check/building/prohibit were too similar on the clerk grid. grok.com practical disambiguation set is high contrast.
+
+**How:** `command-matrix.json` legend; clerks table and pendingLabel fallbacks; 15-endorsement.
+
+**Hash:** pending
+
 ## 2026-12-20 — Party cannot register a voter
 
 **What:** Role `party` is 🚫 on `RegisterVoter` / `SoftDeleteVoter`. They still `EndorsePending`. External oracle is an untrusted feed, not USG truth.

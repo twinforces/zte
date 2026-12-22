@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## CommandMatrix grok.com glyphs (active)
+
+**What:** Clerk matrix uses 🧩🔑🏠⬛ from grok.com, not hourglass/check/building/prohibit.
+
+**Why:** Those four were too subtle on a grid.
+
+**How:** Published legend in `command-matrix.json`; UI fallbacks match.
+
+**Hash:** pending
+
 ## Party cannot register (active)
 
 **What:** Party role cannot issue RegisterVoter. External oracle is a feed, not a trusted USG.

@@ -79,10 +79,10 @@ def test_query_returns_policy_and_cells() -> None:
     assert body["endorsement_policy"]["n"] == 5
     assert body["cells"]["RegisterVoter"]["observer"] == "refuse"
     assert body["cells"]["DefineContest"]["official"] == "gov"
-    assert body["legend"]["pending"]["emoji"] == "⏳"
-    assert body["cells_emoji"]["RegisterVoter"]["official"] == "⏳"
-    assert body["cells_emoji"]["DefineContest"]["official"] == "🏛️"
-    assert body["cells_emoji"]["RegisterVoter"]["observer"] == "🚫"
+    assert body["legend"]["pending"]["emoji"] == "🧩"
+    assert body["cells_emoji"]["RegisterVoter"]["official"] == "🧩"
+    assert body["cells_emoji"]["DefineContest"]["official"] == "🏠"
+    assert body["cells_emoji"]["RegisterVoter"]["observer"] == "⬛"
 
 
 def test_observer_role_cannot_register() -> None:

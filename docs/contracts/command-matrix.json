@@ -7,10 +7,10 @@
     "pending_sla_seconds": 86400
   },
   "legend": {
-    "pending": { "emoji": "⏳", "label": "wait for m of n seats" },
-    "live": { "emoji": "✅", "label": "one enrolled key, applies now" },
-    "gov": { "emoji": "🏛️", "label": "government seat, applies now" },
-    "refuse": { "emoji": "🚫", "label": "this role cannot issue it" }
+    "pending": { "emoji": "🧩", "label": "wait for m of n seats" },
+    "live": { "emoji": "🔑", "label": "one enrolled key, applies now" },
+    "gov": { "emoji": "🏠", "label": "government seat, applies now" },
+    "refuse": { "emoji": "⬛", "label": "this role cannot issue it" }
   },
   "roles": [
     "official",
