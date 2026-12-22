@@ -8,7 +8,7 @@
 
 **How:** Published legend in `command-matrix.json`; UI fallbacks match.
 
-**Hash:** pending
+**Hash:** `2ca275da4210eebca8c05fe01a4e12602c3e4525`
 
 ## Party cannot register (active)
 

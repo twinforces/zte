@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `command-matrix.json` legend; clerks table and pendingLabel fallbacks; 15-endorsement.
 
-**Hash:** pending
+**Hash:** `2ca275da4210eebca8c05fe01a4e12602c3e4525`
 
 ## 2026-12-20 — Party cannot register a voter
 
