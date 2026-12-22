@@ -1,26 +1,62 @@
 """Designer reject for official emoji sequences.
 
-Sloppy distinctiveness: at most one fully-qualified glyph per Unicode emoji
-group on the allow-list. That is why 😀 and 🙁 cannot share a list. Exact
-members are still a jurisdiction 3-of-5 publication; SLOPPY_EXAMPLE_ALLOW_LIST
-is an example, not the law.
+Lab example is a grok.com practical disambiguation set (high-contrast
+silhouettes). Exact members are still a jurisdiction 3-of-5 publication;
+SLOPPY_EXAMPLE_ALLOW_LIST is an example, not the law. Two Smileys & Emotion
+glyphs still cannot share a list (😀 and 🙁). Other Unicode groups may
+share the list when the shapes are distinct.
 """
 
 from __future__ import annotations
 
 from emoji_groups import SKIP_GROUPS, group_of, has_skin_tone
 
-# Labeled example. Jurisdiction may replace every glyph. One per Unicode group.
+# Labeled example from grok.com practical disambiguation. Not the law.
+# 🐴 is the donkey stand-in for Democrats (the set used horse-face, not 🫏).
+# 🐘 is Republicans. Slot 0 for those parties; not a builtin national table.
+LAB_PARTY_GLYPHS = {
+    "DEM": "🐴",
+    "d": "🐴",
+    "REP": "🐘",
+    "r": "🐘",
+}
+
 SLOPPY_EXAMPLE_ALLOW_LIST = (
-    "💀",  # Smileys & Emotion
-    "👣",  # People & Body
-    "🦊",  # Animals & Nature
-    "🍕",  # Food & Drink
-    "🚂",  # Travel & Places
-    "🎃",  # Activities
-    "🔑",  # Objects
-    "⚠️",  # Symbols
-    "🏁",  # Flags
+    "🐴",
+    "🐘",
+    "🔺",
+    "🔶",
+    "🔷",
+    "⬛",
+    "⬜",
+    "⭐",
+    "🚗",
+    "🚀",
+    "🏠",
+    "🌳",
+    "🍎",
+    "🍕",
+    "⚽",
+    "🔥",
+    "💧",
+    "⚡",
+    "❄️",
+    "🔑",
+    "💡",
+    "🧭",
+    "🧩",
+    "🧿",
+    "🗿",
+    "🐶",
+    "🐱",
+    "🐸",
+    "🐙",
+    "🦋",
+    "🐢",
+    "🦕",
+    "🎭",
+    "🎯",
+    "🛡️",
 )
 
 
@@ -64,18 +100,19 @@ def allow_list_errors(glyphs: list[str] | tuple[str, ...]) -> list[dict]:
                 )
             )
             continue
-        if cat in seen_group:
+        if cat == "Smileys & Emotion" and cat in seen_group:
             errors.append(
                 _err(
                     "one_per_group",
-                    "sloppy rule: at most one glyph per Unicode emoji group",
+                    "do not put two Smileys & Emotion glyphs on one allow-list",
                     glyph=g,
                     group=cat,
                     other=seen_group[cat],
                 )
             )
             continue
-        seen_group[cat] = g
+        if cat not in seen_group:
+            seen_group[cat] = g
     return errors
 
 

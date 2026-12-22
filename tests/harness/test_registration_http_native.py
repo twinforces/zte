@@ -427,7 +427,7 @@ def test_submit_election_definition_all_or_none(reg: str) -> None:
                     "body": {
                         "contest_id": "missing",
                         "name": "Dan",
-                        "sequence": ["🦊", "💀"],
+                        "sequence": ["🐴", "🍎"],
                     },
                 },
             ]
@@ -454,7 +454,7 @@ def test_submit_election_definition_all_or_none(reg: str) -> None:
                         "name": "US Senate",
                         "kind": "candidate_office",
                         "options": [
-                            {"name": "Ada", "sequence": ["🦊", "💀"]},
+                            {"name": "Ada", "sequence": ["🐴", "🍎"]},
                         ],
                     },
                 }

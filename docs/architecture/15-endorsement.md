@@ -28,7 +28,7 @@ A **party** card cannot `RegisterVoter` or `SoftDeleteVoter`. NVRA registration 
 
 **External oracles are untrusted feeds.** Jurisdictions already match SSA death data for alive/dead and still do not treat the USG as an honest oracle. `external_oracle` has no correctness privilege, cannot write the live roll, and is not “the feds said so.” The office still decides. More than one external is the point.
 
-Cells on the wire stay `pending` / `live` / `gov` / `refuse`. The published legend is 🧩 wait for m of n seats, 🔑 one enrolled key now, 🏠 government seat now, ⬛ this role cannot. Clerk `/official/clerks` paints that table. Glyphs are from a grok.com disambiguation set (puzzle, key, house, black square), not hourglass/check/building/prohibit.
+Cells on the wire stay `pending` / `live` / `gov` / `refuse`. The published legend is ⏳ wait for m of n seats, ✅ one enrolled key now, 🏛️ government seat now, 🚫 this role cannot. Clerk `/official/clerks` paints that table.
 
 ### What is official process, and what did we introduce?
 

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-22 — Ballot allow-list from grok.com
+
+**What:** Lab `SLOPPY_EXAMPLE_ALLOW_LIST` is the grok.com practical disambiguation set. CommandMatrix legend stays ⏳✅🏛️🚫.
+
+**Why:** Those glyphs are ballot occupancy marks, not clerk-table codes. Hourglass/check/building/prohibit on the matrix were fine.
+
+**How:** `emoji_designer.py` / `optionSequence.js`; 🐴 Democrat donkey stand-in, 🐘 Republican; smileys still cannot share a list.
+
+**Hash:** pending
+
 ## 2026-12-22 — CommandMatrix grok.com glyphs
 
 **What:** Legend is 🧩 pending, 🔑 live, 🏠 gov, ⬛ refuse. Wire cells stay English.

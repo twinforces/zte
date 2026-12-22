@@ -36,7 +36,7 @@ def _spec(**extra):
         "printed_code": "U-DEMO-1",
         "title": "Sample Municipal 2026",
         "allow_list": SLOPPY_EXAMPLE_ALLOW_LIST,
-        "party_glyph": {"a": "🦊"},
+        "party_glyph": {"a": "🐴"},
         "contests": [
             {
                 "id": "mayor",
@@ -46,13 +46,13 @@ def _spec(**extra):
                         "id": "dan",
                         "name": "Dan Sullivan",
                         "party_id": "a",
-                        "sequence": ["🦊", "💀"],
+                        "sequence": ["🐴", "🍎"],
                     },
                     {
                         "id": "ada",
                         "name": "Ada Lovelace",
                         "party_id": "a",
-                        "sequence": ["🦊", "🎃"],
+                        "sequence": ["🐴", "⚽"],
                     },
                 ],
             }
@@ -107,7 +107,7 @@ def test_paint_matches_layout_pixels() -> None:
 
 def test_colliding_candidates_do_not_layout() -> None:
     spec = _spec()
-    spec["contests"][0]["options"][1]["sequence"] = ["🦊", "💀"]
+    spec["contests"][0]["options"][1]["sequence"] = ["🐴", "🍎"]
     book, errors = layout_ballot(spec)
     assert book is None
     assert any(e["code"] == "collision" for e in errors)
@@ -195,8 +195,8 @@ def test_break_before_starts_a_new_sheet() -> None:
             "name": "Clerk",
             "break_before": True,
             "options": [
-                {"id": "c1", "name": "Yes", "sequence": ["🔑", "🏁"]},
-                {"id": "c2", "name": "No", "sequence": ["🔑", "🚂"]},
+                {"id": "c1", "name": "Yes", "sequence": ["🔑", "🎯"]},
+                {"id": "c2", "name": "No", "sequence": ["🔑", "🚗"]},
             ],
         }
     )
@@ -248,8 +248,8 @@ def test_hairline_between_contests() -> None:
             "id": "parks",
             "name": "Measure A",
             "options": [
-                {"id": "y", "name": "Yes", "sequence": ["🔑", "🏁"]},
-                {"id": "n", "name": "No", "sequence": ["🔑", "🚂"]},
+                {"id": "y", "name": "Yes", "sequence": ["🔑", "🎯"]},
+                {"id": "n", "name": "No", "sequence": ["🔑", "🚗"]},
             ],
         }
     )
@@ -277,8 +277,8 @@ def test_group_header_and_divider() -> None:
             "name": "Measure A",
             "group": "Measures",
             "options": [
-                {"id": "y", "name": "Yes", "sequence": ["🔑", "🏁"]},
-                {"id": "n", "name": "No", "sequence": ["🔑", "🚂"]},
+                {"id": "y", "name": "Yes", "sequence": ["🔑", "🎯"]},
+                {"id": "n", "name": "No", "sequence": ["🔑", "🚗"]},
             ],
         }
     )
@@ -342,7 +342,7 @@ def test_option_emoji_paint_as_glyphs_not_empty_boxes() -> None:
     assert errors == []
     face = book["faces"][0]
     lab = next(l for l in face["labels"] if l.get("option_id") == "dan")
-    assert "🦊" in (lab.get("sequence") or "")
+    assert "🐴" in (lab.get("sequence") or "")
     im = Image.open(BytesIO(paint_png(face)))
     name_w = _font(36).getbbox(lab["text"] + "  ")[2]
     crop = im.crop(

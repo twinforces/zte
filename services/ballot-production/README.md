@@ -2,7 +2,7 @@
 
 **Why:** Ballot Definition designer, printer, JIT test-ballot injector. Emoji sequences are ZTE extensions.
 
-Emoji designer (sloppy): `emoji_designer.py` — at most one fully-qualified glyph per Unicode emoji group. Vendored `third_party/unicode/emoji-test.txt` (Emoji 16.0). `SLOPPY_EXAMPLE_ALLOW_LIST` is an example, not the jurisdiction catalog.
+Emoji designer: `emoji_designer.py` — grok.com practical disambiguation example list; 🐴 Democrat (donkey), 🐘 Republican; still refuse two Smileys & Emotion glyphs. Vendored `third_party/unicode/emoji-test.txt` (Emoji 16.0). `SLOPPY_EXAMPLE_ALLOW_LIST` is an example, not the jurisdiction catalog.
 
 Layout slice: `layout.py` — contest list → `ZTE.BallotBook` (letter faces). Pack races onto each sheet, then paginate. Style page is cached; issued QR is `{U}/p{page}.{sig}` (`sheet_sign.py`, Ed25519 PLACEHOLDER). Minted `U` is random UUIDv4; UUIDv7 is refused (timestamp). Fiducials square UL / circle LR. Candidates are election definition, not VRI. YAML export: `yaml_flow.py` (pretty flow, wrap 100).
 

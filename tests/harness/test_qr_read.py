@@ -29,7 +29,7 @@ def _spec(printed: str = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee") -> dict:
         "printed_code": printed,
         "title": "QR Town 2026",
         "allow_list": SLOPPY_EXAMPLE_ALLOW_LIST,
-        "party_glyph": {"a": "🦊"},
+        "party_glyph": {"a": "🐴"},
         "contests": [
             {
                 "id": "mayor",
@@ -39,13 +39,13 @@ def _spec(printed: str = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee") -> dict:
                         "id": "dan",
                         "name": "Dan Sullivan",
                         "party_id": "a",
-                        "sequence": ["🦊", "💀"],
+                        "sequence": ["🐴", "🍎"],
                     },
                     {
                         "id": "ada",
                         "name": "Ada Lovelace",
                         "party_id": "a",
-                        "sequence": ["🦊", "🎃"],
+                        "sequence": ["🐴", "⚽"],
                     },
                 ],
             }

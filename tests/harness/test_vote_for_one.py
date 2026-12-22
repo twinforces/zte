@@ -41,7 +41,7 @@ def _mayor_spec():
         "printed_code": "U-FIX-1",
         "title": "Fixture Municipal 2026",
         "allow_list": SLOPPY_EXAMPLE_ALLOW_LIST,
-        "party_glyph": {"a": "🦊"},
+        "party_glyph": {"a": "🐴"},
         "contests": [
             {
                 "id": "mayor",
@@ -53,13 +53,13 @@ def _mayor_spec():
                         "id": "dan",
                         "name": "Dan Sullivan",
                         "party_id": "a",
-                        "sequence": ["🦊", "💀"],
+                        "sequence": ["🐴", "🍎"],
                     },
                     {
                         "id": "ada",
                         "name": "Ada Lovelace",
                         "party_id": "a",
-                        "sequence": ["🦊", "🎃"],
+                        "sequence": ["🐴", "⚽"],
                     },
                 ],
             }

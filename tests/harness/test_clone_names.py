@@ -35,7 +35,7 @@ def test_define_option_without_name_gets_a_clone(client: TestClient) -> None:
         {
             "contest_id": cid,
             "party_id": "a",
-            "sequence": ["🦊", "💀"],
+            "sequence": ["🐴", "🍎"],
         },
     )
     b = commit_cmd(
@@ -44,7 +44,7 @@ def test_define_option_without_name_gets_a_clone(client: TestClient) -> None:
         {
             "contest_id": cid,
             "party_id": "a",
-            "sequence": ["🦊", "🎃"],
+            "sequence": ["🐴", "⚽"],
         },
     )
     assert a["name"] in CLONE_NAMES
@@ -75,7 +75,7 @@ def test_wire_fixtures_wear_clone_names() -> None:
             "ballot_style_id": "style-clone",
             "printed_code": "U-CLONE-1",
             "allow_list": SLOPPY_EXAMPLE_ALLOW_LIST,
-            "party_glyph": {"a": "🦊"},
+            "party_glyph": {"a": "🐴"},
             "contests": [
                 {
                     "id": "mayor",
@@ -85,13 +85,13 @@ def test_wire_fixtures_wear_clone_names() -> None:
                             "id": "dan",
                             "name": "Dan Sullivan",
                             "party_id": "a",
-                            "sequence": ["🦊", "💀"],
+                            "sequence": ["🐴", "🍎"],
                         },
                         {
                             "id": "ada",
                             "name": "Ada Lovelace",
                             "party_id": "a",
-                            "sequence": ["🦊", "🎃"],
+                            "sequence": ["🐴", "⚽"],
                         },
                     ],
                 }

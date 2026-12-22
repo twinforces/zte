@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Ballot grok.com allow-list (active)
+
+**What:** Ballot example glyphs are the grok.com disambiguation set. Command matrix legend is still ⏳✅🏛️🚫.
+
+**Why:** The list is for occupancy on ballots, not clerk authorization cells.
+
+**How:** `SLOPPY_EXAMPLE_ALLOW_LIST`; `LAB_PARTY_GLYPHS` 🐴 Democrat / 🐘 Republican.
+
+**Hash:** pending
+
 ## CommandMatrix grok.com glyphs (active)
 
 **What:** Clerk matrix uses 🧩🔑🏠⬛ from grok.com, not hourglass/check/building/prohibit.

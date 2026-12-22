@@ -24,7 +24,7 @@ def _spec():
         "ballot_style_id": "style-scrub",
         "printed_code": "U-SCRUB-1",
         "title": "Scrub 2026",
-        "party_glyph": {"a": "🦊"},
+        "party_glyph": {"a": "🐴"},
         "contests": [
             {
                 "id": "mayor",
@@ -35,13 +35,13 @@ def _spec():
                         "id": "dan",
                         "name": "Dan Sullivan",
                         "party_id": "a",
-                        "sequence": ["🦊", "💀"],
+                        "sequence": ["🐴", "🍎"],
                     },
                     {
                         "id": "ada",
                         "name": "Ada Lovelace",
                         "party_id": "a",
-                        "sequence": ["🦊", "🎃"],
+                        "sequence": ["🐴", "⚽"],
                     },
                 ],
             }

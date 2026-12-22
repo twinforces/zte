@@ -78,7 +78,7 @@ def test_candidate_and_proposition_layout(client: TestClient) -> None:
             "contest_id": mayor,
             "name": "Dan Sullivan",
             "party_id": "a",
-            "sequence": ["🦊", "💀"],
+            "sequence": ["🐴", "🍎"],
         },
     )
     commit_cmd(
@@ -88,7 +88,7 @@ def test_candidate_and_proposition_layout(client: TestClient) -> None:
             "contest_id": mayor,
             "name": "Ada Lovelace",
             "party_id": "a",
-            "sequence": ["🦊", "🎃"],
+            "sequence": ["🐴", "⚽"],
         },
     )
     prop = commit_cmd(
@@ -103,7 +103,7 @@ def test_candidate_and_proposition_layout(client: TestClient) -> None:
             "contest_id": prop,
             "name": "Yes",
             "party_id": "measure",
-            "sequence": ["🔑", "🏁"],
+            "sequence": ["🔑", "🎯"],
         },
     )
     commit_cmd(
@@ -113,7 +113,7 @@ def test_candidate_and_proposition_layout(client: TestClient) -> None:
             "contest_id": prop,
             "name": "No",
             "party_id": "measure",
-            "sequence": ["🔑", "🚂"],
+            "sequence": ["🔑", "🚗"],
         },
     )
     listed = client.get(
@@ -184,7 +184,7 @@ def test_local_measure_and_hints_are_per_precinct(client: TestClient) -> None:
             "contest_id": mayor,
             "name": "Dan Sullivan",
             "party_id": "a",
-            "sequence": ["🦊", "💀"],
+            "sequence": ["🐴", "🍎"],
         },
     )
     commit_cmd(
@@ -194,7 +194,7 @@ def test_local_measure_and_hints_are_per_precinct(client: TestClient) -> None:
             "contest_id": mayor,
             "name": "Ada Lovelace",
             "party_id": "a",
-            "sequence": ["🦊", "🎃"],
+            "sequence": ["🐴", "⚽"],
         },
     )
     parks = commit_cmd(
@@ -209,7 +209,7 @@ def test_local_measure_and_hints_are_per_precinct(client: TestClient) -> None:
             "contest_id": parks,
             "name": "Yes",
             "party_id": "measure",
-            "sequence": ["🔑", "🏁"],
+            "sequence": ["🔑", "🎯"],
         },
     )
     commit_cmd(
@@ -219,7 +219,7 @@ def test_local_measure_and_hints_are_per_precinct(client: TestClient) -> None:
             "contest_id": parks,
             "name": "No",
             "party_id": "measure",
-            "sequence": ["🔑", "🚂"],
+            "sequence": ["🔑", "🚗"],
         },
     )
     denied = cmd(
@@ -314,7 +314,7 @@ def test_option_requires_accepted_contest(client: TestClient) -> None:
         {
             "contest_id": "nope",
             "name": "Yes",
-            "sequence": ["🦊", "💀"],
+            "sequence": ["🐴", "🍎"],
         },
     )
     assert r.status_code == 400
@@ -334,7 +334,7 @@ def test_soft_delete_contest_drops_preview(client: TestClient) -> None:
             "contest_id": cid,
             "name": "Yes",
             "party_id": "measure",
-            "sequence": ["🍕", "💀"],
+            "sequence": ["🍕", "🍎"],
         },
     )
     commit_cmd(
@@ -344,7 +344,7 @@ def test_soft_delete_contest_drops_preview(client: TestClient) -> None:
             "contest_id": cid,
             "name": "No",
             "party_id": "measure",
-            "sequence": ["🍕", "🎃"],
+            "sequence": ["🍕", "⚽"],
         },
     )
     commit_cmd(client, "SoftDeleteContest", {"record_id": cid})
@@ -373,7 +373,7 @@ def test_publish_ballot_definition_then_query(client: TestClient) -> None:
             "contest_id": mayor,
             "name": "Dan Sullivan",
             "party_id": "a",
-            "sequence": ["🦊", "💀"],
+            "sequence": ["🐴", "🍎"],
         },
     )
     denied = cmd(client, "PublishBallotDefinition", "party-a", {"precinct_id": "p1"})

@@ -96,7 +96,7 @@
           kind: option,
           option_id: 01a28802-88c3-79e6-a516-272c1e3b6147,
           text: Dan Sullivan,
-          sequence: 🦊💀,
+          sequence: 🐴🍎,
           x: 252,
           y: 504
         },
@@ -104,7 +104,7 @@
           kind: option,
           option_id: 01a28802-88c5-7538-ae47-29a552327829,
           text: Ada Lovelace,
-          sequence: 🦊🎃,
+          sequence: 🐴⚽,
           x: 252,
           y: 630
         },
@@ -125,7 +125,7 @@
           kind: option,
           option_id: 01a28802-88c8-717a-9527-256022286794,
           text: Yes,
-          sequence: 🔑🏁,
+          sequence: 🔑🎯,
           x: 252,
           y: 1098
         },
@@ -133,7 +133,7 @@
           kind: option,
           option_id: 01a28802-88ca-7d2e-9783-1026f593398b,
           text: No,
-          sequence: 🔑🚂,
+          sequence: 🔑🚗,
           x: 252,
           y: 1224
         }

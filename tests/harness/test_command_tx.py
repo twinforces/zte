@@ -49,7 +49,7 @@ def test_failed_command_does_not_keep_sibling_writes(client: TestClient) -> None
                     "body": {
                         "contest_id": "nope",
                         "name": "Ada",
-                        "sequence": ["🦊", "💀"],
+                        "sequence": ["🐴", "🍎"],
                     },
                 },
             ]

@@ -35,7 +35,7 @@ def test_submit_writes_party_contest_option_and_style(client: TestClient) -> Non
                             {
                                 "name": "Ada",
                                 "party_id": "DEM",
-                                "sequence": ["🦊", "💀"],
+                                "sequence": ["🐴", "🍎"],
                             }
                         ],
                         "style_precincts": ["p1"],
@@ -88,7 +88,7 @@ def test_submit_does_not_leave_a_partial_graph(client: TestClient) -> None:
                     "body": {
                         "contest_id": "missing-contest",
                         "name": "Dan",
-                        "sequence": ["🦊", "💀"],
+                        "sequence": ["🐴", "🍎"],
                     },
                 },
             ]
@@ -172,7 +172,7 @@ def test_leaf_define_still_works(client: TestClient) -> None:
         {
             "contest_id": mayor,
             "name": "Dan Sullivan",
-            "sequence": ["🦊", "💀"],
+            "sequence": ["🐴", "🍎"],
         },
     )
     live = client.get(

@@ -35,7 +35,7 @@ def _book():
         "printed_code": U,
         "title": "Canary Town 2026",
         "allow_list": SLOPPY_EXAMPLE_ALLOW_LIST,
-        "party_glyph": {"a": "🦊"},
+        "party_glyph": {"a": "🐴"},
         "contests": [
             {
                 "id": "mayor",
@@ -46,13 +46,13 @@ def _book():
                         "id": "dan",
                         "name": "Dan Sullivan",
                         "party_id": "a",
-                        "sequence": ["🦊", "💀"],
+                        "sequence": ["🐴", "🍎"],
                     },
                     {
                         "id": "ada",
                         "name": "Ada Lovelace",
                         "party_id": "a",
-                        "sequence": ["🦊", "🎃"],
+                        "sequence": ["🐴", "⚽"],
                     },
                 ],
             }
@@ -141,7 +141,7 @@ def test_mismatch_does_not_note_commitment() -> None:
         "printed_code": U,
         "title": "Canary Town 2026",
         "allow_list": SLOPPY_EXAMPLE_ALLOW_LIST,
-        "party_glyph": {"a": "🦊"},
+        "party_glyph": {"a": "🐴"},
         "contests": [
             {
                 "id": "mayor",
@@ -152,13 +152,13 @@ def test_mismatch_does_not_note_commitment() -> None:
                         "id": "dan",
                         "name": "Dan Sullivan",
                         "party_id": "a",
-                        "sequence": ["🦊", "💀"],
+                        "sequence": ["🐴", "🍎"],
                     },
                     {
                         "id": "ada",
                         "name": "Ada Lovelace",
                         "party_id": "a",
-                        "sequence": ["🦊", "🎃"],
+                        "sequence": ["🐴", "⚽"],
                     },
                 ],
             }

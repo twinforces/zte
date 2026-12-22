@@ -6,7 +6,7 @@ export function pendingLabel(policy) {
   if (m == null || n == null) {
     return "pending seat signatures";
   }
-  return `🧩 ${m} of ${n} seat signatures`;
+  return `⏳ ${m} of ${n} seat signatures`;
 }
 
 export function legendLine(legend) {

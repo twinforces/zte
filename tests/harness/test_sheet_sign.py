@@ -39,7 +39,7 @@ def test_uuidv7_still_refused_as_u() -> None:
     spec = {
         "ballot_style_id": "style-sign",
         "title": "Sign",
-        "party_glyph": {"a": "🦊"},
+        "party_glyph": {"a": "🐴"},
         "contests": [
             {
                 "id": "mayor",
@@ -49,13 +49,13 @@ def test_uuidv7_still_refused_as_u() -> None:
                         "id": "dan",
                         "name": "Dan",
                         "party_id": "a",
-                        "sequence": ["🦊", "💀"],
+                        "sequence": ["🐴", "🍎"],
                     },
                     {
                         "id": "ada",
                         "name": "Ada",
                         "party_id": "a",
-                        "sequence": ["🦊", "🎃"],
+                        "sequence": ["🐴", "⚽"],
                     },
                 ],
             }

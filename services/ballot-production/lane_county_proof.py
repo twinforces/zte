@@ -13,7 +13,7 @@ import re
 from itertools import permutations
 from pathlib import Path
 
-from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST
+from emoji_designer import LAB_PARTY_GLYPHS, SLOPPY_EXAMPLE_ALLOW_LIST
 
 ROOT = Path(__file__).resolve().parents[2]
 PROOF_DIR = ROOT / "third_party" / "lane-county-or"
@@ -472,15 +472,24 @@ def stamp_designer_fields(
 
     def take(pid: str) -> list[str]:
         nonlocal length
+        reserved = set(LAB_PARTY_GLYPHS.values())
         if pid not in glyph_for:
-            remaining: dict[str, int] = {}
-            for s in unused:
-                remaining[s[0]] = remaining.get(s[0], 0) + 1
-            if not remaining:
-                unused.extend(sequence_pool(length))
+            pinned = LAB_PARTY_GLYPHS.get(pid)
+            if pinned:
+                glyph_for[pid] = pinned
+            else:
+                remaining: dict[str, int] = {}
                 for s in unused:
+                    if s[0] in reserved:
+                        continue
                     remaining[s[0]] = remaining.get(s[0], 0) + 1
-            glyph_for[pid] = max(remaining, key=remaining.get)
+                if not remaining:
+                    unused.extend(sequence_pool(length))
+                    for s in unused:
+                        if s[0] in reserved:
+                            continue
+                        remaining[s[0]] = remaining.get(s[0], 0) + 1
+                glyph_for[pid] = max(remaining, key=remaining.get)
         g = glyph_for[pid]
         for i, s in enumerate(unused):
             if s[0] == g:

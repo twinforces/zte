@@ -10,7 +10,7 @@ This is not decoration. It is also not the canary in-band grid binding ([23](23-
 
 Each candidate's official sequence is an ordered list of glyphs. Slots have roles:
 
-1. **Party** — party-assigned. Shared by that party's candidates in this election. Voters can learn "elephant / donkey / whatever this jurisdiction published" once.
+1. **Party** — party-assigned. Shared by that party's candidates in this election. Voters can learn "elephant / donkey / whatever this jurisdiction published" once. The grok.com lab example uses 🐴 for Democrats (donkey; horse-face is the glyph on that set, not 🫏) and 🐘 for Republicans. Other parties pick other allow-list silhouettes. That pairing is the labeled example, not a builtin national Party table.
 2. **Candidate** — self-chosen (or assigned if they decline). Unique among candidates **within** that party, and unique as a full sequence statewide for this election.
 3. **Etc.** — extra uniqueness slots as needed (contest, uniqueness padding). Glyphs must still come from the official list. The designer adds slots until the uniqueness threshold is met. Do not invent a long secret passphrase of emoji.
 
@@ -28,11 +28,11 @@ This is an **allow-list**, not a banned list with the rest of Unicode open. Anyt
 
 The jurisdiction publishes the list (3-of-5). Changing it is a knob. The designer does not invent new faces. Humans are good at facial expressions at conversation distance; a ballot mark is not a face across a table. Distinctive objects beat similar smiles.
 
-**Sloppy construction rule:** at most **one fully-qualified glyph per Unicode emoji group** (Smileys & Emotion, People & Body, Animals & Nature, Food & Drink, Travel & Places, Activities, Objects, Symbols, Flags). Groups come from Unicode `emoji-test.txt` (UTS #51). That is why 😀 and 🙁 cannot share a list: they are the same group. Skin-tone modifiers are rejected. `Component` is not a ballot category.
+**Smileys rule:** at most **one** fully-qualified glyph from Unicode group Smileys & Emotion. That is why 😀 and 🙁 cannot share a list. Skin-tone modifiers are rejected. `Component` is not a ballot category. Other groups may share the list when the silhouettes are distinct (🐴 and 🐘).
 
-This is sloppy on purpose: category membership is a cheap distinctiveness proxy, not a perception study. A jurisdiction may tighten (subgroups, a smaller list, a lookalike metric). It must not loosen into two smiles.
+The lab example is a grok.com practical disambiguation set (animals, objects, simple symbols). Unicode group membership is not the catalog. A jurisdiction may tighten (subgroups, a smaller list, a lookalike metric). It must not loosen into two smiles.
 
-**ZTE does not ship a legal catalog.** `SLOPPY_EXAMPLE_ALLOW_LIST` is a labeled example (one silhouette per group). Unicode/Noto are not a ballot HF list. Do not treat the example as the blessed set.
+**ZTE does not ship a legal catalog.** `SLOPPY_EXAMPLE_ALLOW_LIST` is that labeled example. Unicode/Noto are not a ballot HF list. Do not treat the example as the blessed set.
 
 ## Designer reject (software)
 

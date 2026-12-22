@@ -162,7 +162,7 @@ def main() -> None:
             "contest_id": mayor,
             "name": "Dan Sullivan",
             "party_id": "a",
-            "sequence": ["🦊", "💀"],
+            "sequence": ["🐴", "🍎"],
         },
     )
     define(
@@ -171,7 +171,7 @@ def main() -> None:
             "contest_id": mayor,
             "name": "Ada Lovelace",
             "party_id": "b",
-            "sequence": ["🦊", "🎃"],
+            "sequence": ["🐘", "⚽"],
         },
     )
 
@@ -192,7 +192,7 @@ def main() -> None:
             "contest_id": parks,
             "name": "Yes",
             "party_id": "measure",
-            "sequence": ["🔑", "🏁"],
+            "sequence": ["🔑", "🎯"],
         },
     )
     define(
@@ -201,7 +201,7 @@ def main() -> None:
             "contest_id": parks,
             "name": "No",
             "party_id": "measure",
-            "sequence": ["🔑", "🚂"],
+            "sequence": ["🔑", "🚗"],
         },
     )
 

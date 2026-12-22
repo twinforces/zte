@@ -35,7 +35,7 @@ function emptyOption() {
     contest_id: "",
     name: "",
     party_id: "",
-    sequence: "🦊,💀",
+    sequence: "🐴,🍎",
     CandidatePreElectionStatus: "qualified",
   };
 }
@@ -128,7 +128,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
     const used = draftOptions.map((o) => sequenceKey(o.body.sequence));
     let sequence = parseSequence(optionModel.sequence);
     if (!sequence.length || used.includes(sequenceKey(sequence))) {
-      sequence = nextUnusedSequence(used);
+      sequence = nextUnusedSequence(used, { partyId: optionModel.party_id });
     }
     const body = {
       contest_id: contestId.startsWith("draft:") ? undefined : contestId,
@@ -147,7 +147,9 @@ export default function CreateDesk({ actor, setActor, log, note }) {
     setOptionModel((o) => ({
       ...o,
       name: "",
-      sequence: nextUnusedSequence([...used, sequenceKey(sequence)]).join(","),
+      sequence: nextUnusedSequence([...used, sequenceKey(sequence)], {
+        partyId: optionModel.party_id,
+      }).join(","),
     }));
     note("queued option (not on the ledger until Submit)");
   }
