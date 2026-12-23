@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `RecordUncountableSheet`; `UncountableSheets`; auto-note on `CommitImagePair` 409.
 
-**Hash:** pending
+**Hash:** `3634d2fe58e55e9935bd668315d78c2cff8c39a3`
 
 ## 2026-12-22 — Envelope review and cure desk
 

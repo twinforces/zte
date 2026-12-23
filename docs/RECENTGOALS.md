@@ -8,7 +8,7 @@
 
 **How:** `ZTE.UncountableSheet`; `/official/cure` list; close identity.
 
-**Hash:** pending
+**Hash:** `3634d2fe58e55e9935bd668315d78c2cff8c39a3`
 
 ## Envelope review and cure (active)
 
