@@ -8,7 +8,7 @@
 
 **How:** `gh gist edit` Elections.md; repo snapshot and index.
 
-**Hash:** pending
+**Hash:** `5f9c86626aeeee25950ada11101106f0352d12d8`
 
 ## Emoji only for similar names (active)
 

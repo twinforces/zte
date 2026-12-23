@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** gist `d99236e3da06118ee14506f6979997e5` Elections.md; snapshot [election-infrastructure-gist-raw.md](../sources/election-infrastructure-gist-raw.md).
 
-**Hash:** pending
+**Hash:** `5f9c86626aeeee25950ada11101106f0352d12d8`
 
 ## 2026-12-23 — Emoji only for similar names
 
