@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `BallotReviewQueue`; `RecordBallotInterpretation`; `RecordVoterContact`; counting `UncountableSheets`.
 
-**Hash:** pending
+**Hash:** `a5f67b375e48344ac717a420c9460656c5ec8f75`
 
 ## 2026-12-22 — Uncountable sheets are inventory
 

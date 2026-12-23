@@ -8,7 +8,7 @@
 
 **How:** `ballot_review.py`; `/official/cure`; counting auto-note on `CounterDisagreement`.
 
-**Hash:** pending
+**Hash:** `a5f67b375e48344ac717a420c9460656c5ec8f75`
 
 ## Uncountable sheets (active)
 
