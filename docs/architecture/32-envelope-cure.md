@@ -34,7 +34,9 @@ Commands (capture, envelope still sealed):
 
 Query `MailEnvelopeQueue`. Clerk glass `/official/cure`. Envelope and OCVR images on that desk are **PLACEHOLDER** labels. Do not OCR handwriting.
 
-Ballot review on the same desk: `BallotReviewQueue` shows the sheet **right-way-up** (`oriented_png_sha256` from `canonicalize_png`). Each person posts `RecordBallotInterpretation` (occupancy marks, independent, no silent average). `RecordVoterContact` logs that staff reached the voter. Signature cure still uses `RecordCureNotice`.
+Ballot review on the same desk: `BallotReviewQueue` shows the sheet **right-way-up** (`oriented_png_sha256` from `canonicalize_png`). Oval **fills** ride on the review; a fill-threshold slider re-picks mark/no-mark on the hand-marked light ticks. Each person posts `RecordBallotInterpretation`. `RecordVoterContact` logs that staff reached the voter. Signature cure still uses `RecordCureNotice`.
+
+Write-in cure: occupied oval crop, humans **type** the name (`RecordWriteInCure`). Autocomplete is previously typed names (`WriteInNameHints`). Not OCR.
 
 Python capture prototype enforces the gate. Native Go/Rust mail count does not yet.
 

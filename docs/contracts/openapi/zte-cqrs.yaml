@@ -240,6 +240,7 @@ paths:
               - RecordVirtualShuffle
               - CropOccupiedWriteIns
               - RecordWriteInMarks
+              - RecordWriteInCure
               - DrawRLASample
               - ExpandRLASample
               - RecordRLAComparison
@@ -337,6 +338,8 @@ paths:
               - OccupancyTamper
               - WriteInMarks
               - WriteInDisagreement
+              - WriteInCureQueue
+              - WriteInNameHints
               - RLASampleBias
               - RLADiscrepancy
               - RLAPaperDisagreement

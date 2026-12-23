@@ -33,8 +33,9 @@ ZTE will **not** solve reading people’s handwriting. Most elections write-ins 
 1. Catch occupied write-in ovals.
 2. Present the `WriteInBox` crop from the **camera** PNG (`writein.crop_occupied_writeins`).
 3. Collect at least two people marking against the pre-registered list (and residual `not_on_list`). Agreement records the choice (`GET /queries/WriteInMarks`). Disagreement is `ZTE.WriteInDisagreement` (DETECTED), readable at `GET /queries/WriteInDisagreement`. No silent majority.
+4. **Write-in cure** is humans typing the name (`RecordWriteInCure`). Autocomplete is previously typed names (`WriteInNameHints`). Software does not OCR the crop. Two matching typed names agree; a split is `ZTE.WriteInDisagreement`. Clerk glass `/official/cure`.
 
-`pytest tests/harness/test_writein_humans.py tests/harness/test_writein_http.py`. `POST /commands/CropOccupiedWriteIns` then `RecordWriteInMarks`. Split → 409. Crop GET is permissioned. Do not put optical character recognition in a counter.
+`pytest tests/harness/test_writein_humans.py tests/harness/test_writein_http.py tests/harness/test_writein_cure.py`. `POST /commands/CropOccupiedWriteIns` then `RecordWriteInMarks` or `RecordWriteInCure`. Split → 409. Crop GET is permissioned. Do not put optical character recognition in a counter.
 
 Counters tally **successful votes** (counted commitments). VOID / spoiled / provisional-held sheets are not in that total; they stay on the close logs in [29](29-ballot-reconciliation.md).
 

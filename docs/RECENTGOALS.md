@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Write-in cure and disagreement images (active)
+
+**What:** Dual-scan disagreement fixtures, hand-mark threshold knob, write-in cure with typed-name autocomplete.
+
+**Why:** Reviewers need the hard sheets and a way to type write-ins without reading ink.
+
+**How:** `hand_marks.py`; `RecordWriteInCure`; Cure desk slider + datalist; pytest + web unit tests. Clip `docs/demo/shots/cure-desk.mp4` untracked.
+
+**Hash:** pending
+
 ## Ballot review and counter uncountable (active)
 
 **What:** Cure desk shows an oriented ballot image. Each person chooses marks. Contact voter is a log. Uncountable is a counter that cannot commit.

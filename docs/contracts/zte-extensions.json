@@ -105,7 +105,25 @@
         "camera_png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
         "options": { "type": "array", "items": { "type": "object" } },
         "interpretations": { "type": "array", "items": { "type": "object" } },
-        "contacts": { "type": "array", "items": { "type": "object" } }
+        "contacts": { "type": "array", "items": { "type": "object" } },
+        "fills": { "type": "object", "additionalProperties": { "type": "number" } },
+        "mark_fill_threshold": { "type": "number" }
+      }
+    },
+    "ZTE.WriteInCure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "crop_id", "status"],
+      "properties": {
+        "@type": { "const": "ZTE.WriteInCure" },
+        "crop_id": { "type": "string" },
+        "ballot_id": { "type": "string" },
+        "contest_id": { "type": "string" },
+        "option_id": { "type": "string" },
+        "status": { "type": "string" },
+        "choice": { "type": ["string", "null"] },
+        "interpretations": { "type": "array", "items": { "type": "object" } },
+        "disagreement": { "type": ["object", "null"] }
       }
     },
     "ZTE.CanaryClaim": {

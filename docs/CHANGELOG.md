@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-23 — Write-in cure, disagreement images, fill knob
+
+**What:** Kitchen PNGs that dual-scan disagree. Cure desk fill-threshold slider on hand marks. Write-in cure types names with autocomplete from prior typed names.
+
+**Why:** Cameras persist disagreement faces. Light ticks are a knob, not OCR. Write-in names are humans typing.
+
+**How:** `hand_marks.py`; `RecordWriteInCure`; `WriteInNameHints`; `/official/cure`. Review clip `docs/demo/shots/cure-desk.mp4` (untracked).
+
+**Hash:** pending
+
 ## 2026-12-22 — Ballot review and counter uncountable
 
 **What:** `/official/cure` shows the right-way-up ballot PNG. Each reviewer records independent marks. Staff may contact the voter. Uncountable is `counter_disagreement`, not a camera reject.

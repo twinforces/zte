@@ -204,6 +204,12 @@ registerRequest({
   extractRows: (body) => body?.rows || (body?.image_set_id ? [body] : []),
 });
 registerRequest({
+  name: "WriteInCureQueue",
+  idKey: "crop_id",
+  keyPaths: ["crop_id", "ballot_id", "status", "choice"],
+  extractRows: (body) => body?.crops || [],
+});
+registerRequest({
   name: "UncountableSheets",
   idKey: "printed_code",
   keyPaths: ["printed_code", "pair_id", "reason"],

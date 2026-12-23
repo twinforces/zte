@@ -34,7 +34,13 @@ from notify import NullNotificationDriver, observe_notify
 from observability import from_env as obs_from_env, observe_http
 from occupancy import MemoryOccupancy, observe_occupancy, occupancy_wires_doc
 from virtual_shuffle import virtual_shuffle
-from writein import crop_occupied_writeins, resolve_writein_humans
+from writein import (
+    apply_writein_cure,
+    crop_occupied_writeins,
+    empty_writein_cure,
+    resolve_writein_humans,
+    suggest_typed_names,
+)
 
 SPEC_PATH = (
     Path(__file__).resolve().parents[2] / "docs" / "contracts" / "openapi" / "zte-cqrs.yaml"
@@ -134,6 +140,8 @@ def create_app(
     app.state.mulligans: list[dict] = []
     app.state.shuffles: dict[str, dict] = {}
     app.state.writein_crops: dict[str, dict] = {}
+    app.state.writein_cures: dict[str, dict] = {}
+    app.state.typed_names: list[str] = []
     app.state.writein_marks: dict[str, dict] = {}
     app.state.writein_disagreements: dict[str, dict] = {}
     app.state.tampers: dict[str, dict] = {}
@@ -372,8 +380,57 @@ def create_app(
             for crop in crops:
                 cid = crop["id"]
                 app.state.writein_crops[cid] = crop
+                if cid not in app.state.writein_cures:
+                    app.state.writein_cures[cid] = empty_writein_cure(
+                        crop_id=cid,
+                        ballot_id=str(crop.get("ballot_id") or ""),
+                        contest_id=str(crop.get("contest_id") or ""),
+                        option_id=str(crop.get("option_id") or ""),
+                    )
                 listed.append({k: v for k, v in crop.items() if k != "png"})
             return {"accepted": True, "status": "accepted", "crops": listed}
+        if name == "RecordWriteInCure":
+            crop_id = (body.get("crop_id") or "").strip()
+            if not crop_id:
+                return _err("missing_field", "body.crop_id required", 400)
+            crop = app.state.writein_crops.get(crop_id)
+            if crop is None:
+                return _err("unknown_crop", crop_id, 404)
+            row = app.state.writein_cures.get(crop_id)
+            if row is None:
+                row = empty_writein_cure(
+                    crop_id=crop_id,
+                    ballot_id=str(crop.get("ballot_id") or ""),
+                    contest_id=str(crop.get("contest_id") or ""),
+                    option_id=str(crop.get("option_id") or ""),
+                )
+                app.state.writein_cures[crop_id] = row
+            try:
+                apply_writein_cure(
+                    row,
+                    {
+                        **body,
+                        "actor_key_id": actor or body.get("actor_id"),
+                    },
+                    decided_at=body.get("decided_at") or utc_now(),
+                )
+            except ValueError as e:
+                code, _, msg = str(e).partition("|")
+                return _err(code, msg or str(e), 400)
+            typed = " ".join(str(body.get("typed_name") or "").split())
+            if typed and typed not in app.state.typed_names:
+                app.state.typed_names.append(typed)
+            if row.get("disagreement") is not None:
+                app.state.writein_disagreements[crop_id] = row["disagreement"]
+                board.publish(row["disagreement"])
+                _official_alert(notify, "disagreement")
+                return _err(
+                    "writein_disagreement",
+                    "human write-in names differ; no silent majority",
+                    409,
+                    extra={"body": row["disagreement"], "cure": row},
+                )
+            return {"accepted": True, "status": "accepted", "body": row}
         if name == "RecordWriteInMarks":
             crop_id = (body.get("crop_id") or "").strip()
             registered = body.get("registered") or []
@@ -519,6 +576,30 @@ def create_app(
             if rec is None:
                 return _err("unknown_tamper", set_id, 404)
             return {"body": rec}
+        if name == "WriteInCureQueue":
+            rows = list(app.state.writein_cures.values())
+            key = (id or "").strip()
+            if key:
+                rec = app.state.writein_cures.get(key)
+                if rec is None:
+                    return _err("unknown_writein_cure", key, 404)
+                return {"body": rec}
+            return {
+                "body": {
+                    "@type": "ZTE.WriteInCureQueue",
+                    "crops": rows,
+                    "typed_names": list(app.state.typed_names),
+                }
+            }
+        if name == "WriteInNameHints":
+            prefix = (id or "").strip()
+            return {
+                "body": {
+                    "@type": "ZTE.WriteInNameHints",
+                    "query": prefix,
+                    "names": suggest_typed_names(prefix, list(app.state.typed_names)),
+                }
+            }
         if name == "WriteInMarks":
             crop_id = (id or "").strip()
             if not crop_id:

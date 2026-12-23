@@ -8,7 +8,13 @@ are independent; there is no silent average.
 
 from __future__ import annotations
 
+from io import BytesIO
+
+from PIL import Image
+
+from layout import HEIGHT, cached_style_page
 from orient import canonicalize_png
+from wire_read import region_fill
 
 
 def option_rows(book: dict) -> list[dict]:
@@ -29,6 +35,34 @@ def option_rows(book: dict) -> list[dict]:
     return rows
 
 
+def option_fills(png: bytes, book: dict) -> dict[str, float]:
+    canon = canonicalize_png(png, book)
+    im = Image.open(BytesIO(canon)).convert("L")
+    fills: dict[str, float] = {}
+    for face in book.get("faces") or []:
+        page = int(face.get("page") or 1)
+        y_off = (page - 1) * HEIGHT
+        empty = cached_style_page(face)
+        page_im = (
+            im.crop((0, y_off, im.size[0], y_off + HEIGHT))
+            if im.size[1] > HEIGHT
+            else im
+        )
+        for region in face.get("selection_regions") or []:
+            oid = str(region.get("option_id") or "").strip()
+            if not oid:
+                continue
+            fills[oid] = round(region_fill(page_im, empty, region), 4)
+    return fills
+
+
+def marks_from_fills(fills: dict[str, float], threshold: float) -> dict[str, str]:
+    return {
+        oid: ("mark" if float(frac) >= threshold else "no_mark")
+        for oid, frac in fills.items()
+    }
+
+
 def store_oriented(store, png: bytes, book: dict | None) -> str:
     return store.put(canonicalize_png(png, book))
 
@@ -39,6 +73,8 @@ def empty_review(
     oriented_png_sha256: str,
     camera_png_sha256: str,
     options: list[dict],
+    fills: dict[str, float] | None = None,
+    mark_fill_threshold: float = 0.10,
 ) -> dict:
     return {
         "@type": "ZTE.BallotReview",
@@ -46,6 +82,8 @@ def empty_review(
         "oriented_png_sha256": oriented_png_sha256,
         "camera_png_sha256": camera_png_sha256,
         "options": options,
+        "fills": fills or {},
+        "mark_fill_threshold": mark_fill_threshold,
         "interpretations": [],
         "contacts": [],
     }

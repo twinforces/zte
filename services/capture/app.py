@@ -70,6 +70,7 @@ from wire_read import DEFAULT_FILL, png_to_wire, wires_agree
 from ballot_review import (
     apply_interpretation,
     empty_review,
+    option_fills,
     option_rows,
     record_contact,
     store_oriented,
@@ -112,6 +113,7 @@ def _remember_review(
         oriented_png_sha256=oriented,
         camera_png_sha256=camera_sha,
         options=option_rows(book),
+        fills=option_fills(png, book),
     )
 
 

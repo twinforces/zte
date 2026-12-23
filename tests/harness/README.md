@@ -34,6 +34,6 @@ Virtual Lane election: `test_virtual_election.py` — styles, occupancy-only Go/
 
 Go counting HTTP: `test_counting_http_go.py` — load-bearing CQRS (`zte-counting-go`). Occupancy hash and shuffle match Python. No XML. No hard-delete.
 
-Write-in humans: `test_writein_humans.py` / `test_writein_http.py` — occupied oval crops `WriteInBox`; two people; disagreement DETECTED; no OCR. CQRS `CropOccupiedWriteIns` / `RecordWriteInMarks`.
+Write-in humans: `test_writein_humans.py` / `test_writein_http.py` / `test_writein_cure.py` — occupied oval crops `WriteInBox`; two people; typed-name cure with autocomplete; disagreement DETECTED; no OCR. CQRS `CropOccupiedWriteIns` / `RecordWriteInMarks` / `RecordWriteInCure`. Dual-scan disagreement PNGs: `test_scan_disagreement_images.py`, `hand_marks.py`.
 
 RLA sample: `test_rla_sample.py` — public seed, alpha knob, biased claimed order DETECTED, expand continues the permutation, two humans vs CVR, mismatch DETECTED without auto-expand.

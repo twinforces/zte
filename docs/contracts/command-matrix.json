@@ -189,7 +189,8 @@
         "RecordCureReceived",
         "AcceptMailEnvelope",
         "RecordBallotInterpretation",
-        "RecordVoterContact"
+        "RecordVoterContact",
+        "RecordWriteInCure"
       ]
     },
     "office_capture": {

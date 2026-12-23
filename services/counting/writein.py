@@ -17,6 +17,82 @@ from uuidv7 import uuidv7
 NOT_ON_LIST = "not_on_list"
 
 
+def normalize_typed_name(raw: str) -> str:
+    return " ".join(str(raw or "").split()).casefold()
+
+
+def suggest_typed_names(query: str, catalog: list[str], *, limit: int = 8) -> list[str]:
+    """Prefix match on previously typed names. Humans type; software does not OCR."""
+    q = normalize_typed_name(query)
+    seen: list[str] = []
+    for name in catalog:
+        n = str(name or "").strip()
+        if not n or n in seen:
+            continue
+        if not q or normalize_typed_name(n).startswith(q):
+            seen.append(n)
+        if len(seen) >= limit:
+            break
+    return seen
+
+
+def empty_writein_cure(*, crop_id: str, ballot_id: str, contest_id: str, option_id: str) -> dict:
+    return {
+        "@type": "ZTE.WriteInCure",
+        "crop_id": crop_id,
+        "ballot_id": ballot_id,
+        "contest_id": contest_id,
+        "option_id": option_id,
+        "status": "open",
+        "choice": None,
+        "interpretations": [],
+        "disagreement": None,
+    }
+
+
+def apply_writein_cure(row: dict, rec: dict, *, decided_at: str | None = None) -> dict:
+    actor = str(rec.get("actor_key_id") or rec.get("actor_id") or "").strip()
+    if not actor:
+        raise ValueError("missing_actor|meta.actor_key_id required")
+    typed = " ".join(str(rec.get("typed_name") or "").split())
+    if not typed:
+        raise ValueError("missing_name|body.typed_name is the human reading")
+    party = str(rec.get("party_id") or "").strip()
+    stamp = decided_at or rec.get("recorded_at") or utc_now()
+    entry = {
+        "actor_key_id": actor,
+        "party_id": party,
+        "typed_name": typed,
+        "recorded_at": stamp,
+    }
+    others = [
+        r for r in (row.get("interpretations") or []) if r.get("actor_key_id") != actor
+    ]
+    row["interpretations"] = others + [entry]
+    if len(row["interpretations"]) < 2:
+        row["status"] = "open"
+        row["choice"] = None
+        row["disagreement"] = None
+        return row
+    norms = {normalize_typed_name(r["typed_name"]) for r in row["interpretations"]}
+    if len(norms) == 1:
+        row["status"] = "agreed"
+        row["choice"] = row["interpretations"][0]["typed_name"]
+        row["disagreement"] = None
+        return row
+    row["status"] = "disagreed"
+    row["choice"] = None
+    row["disagreement"] = {
+        "@type": "ZTE.WriteInDisagreement",
+        "crop_id": row.get("crop_id"),
+        "actor_ids": [r["actor_key_id"] for r in row["interpretations"]],
+        "choices": [r["typed_name"] for r in row["interpretations"]],
+        "summary": "human write-in names differ; no silent majority",
+        "detected_at": stamp,
+    }
+    return row
+
+
 def occupied_writein_ids(wire: dict) -> set[str]:
     return {
         m["option_id"]

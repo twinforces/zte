@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { labChrome } from "./labChrome.js";
 import { postCommand, SEATS } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import { useQuery } from "grumpy-react";
+import { marksFromFills } from "./marksFromFills.js";
+import { suggestTypedNames } from "./writeInNames.js";
 
 const inp = "w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700";
 const btn = "rounded-md bg-emerald-700 px-3 py-1.5 text-sm text-white";
@@ -13,11 +15,14 @@ export default function CureDesk({ actor, setActor, log, note }) {
   const reviewQ = useQuery("BallotReviewQueue", {}, actor);
   const uncountableQ = useQuery("UncountableSheets", {}, actor);
   const disagreeQ = useQuery("CounterDisagreement", {}, actor);
+  const writeinQ = useQuery("WriteInCureQueue", {}, actor);
   const policy = q.data?.cure_policy || {};
   const envelopes = q.data?.envelopes || [];
   const sheets = reviewQ.data?.sheets || [];
   const uncountable = uncountableQ.data?.sheets || [];
   const counterUncountable = disagreeQ.data?.uncountable || [];
+  const writeins = writeinQ.data?.crops || [];
+  const typedNames = writeinQ.data?.typed_names || [];
 
   async function run(name, body) {
     try {
@@ -27,6 +32,7 @@ export default function CureDesk({ actor, setActor, log, note }) {
       await reviewQ.refetch();
       await uncountableQ.refetch();
       await disagreeQ.refetch();
+      await writeinQ.refetch();
     } catch (e) {
       note(e.message);
     }
@@ -257,6 +263,25 @@ export default function CureDesk({ actor, setActor, log, note }) {
           <BallotCard key={sheet.printed_code} sheet={sheet} actor={actor} run={run} />
         ))}
       </div>
+      <h2 className="text-lg font-medium">Write-in cure</h2>
+      <p className="text-sm text-slate-400">
+        Occupied write-in oval crops. Humans type the name. Autocomplete is previously
+        typed names, not handwriting OCR. Two people; split is disagreement.
+      </p>
+      {writeins.length === 0 && (
+        <p className="text-sm text-slate-500">No write-in crops yet.</p>
+      )}
+      <div className="grid gap-4">
+        {writeins.map((row) => (
+          <WriteInCureCard
+            key={row.crop_id}
+            row={row}
+            actor={actor}
+            catalog={typedNames}
+            run={run}
+          />
+        ))}
+      </div>
       <h2 className="text-lg font-medium">Uncountable sheets</h2>
       <p className="text-sm text-slate-400">
         Counters that cannot commit occupancy land here as <code>counter_disagreement</code>.
@@ -314,11 +339,23 @@ export default function CureDesk({ actor, setActor, log, note }) {
 
 function BallotCard({ sheet, actor, run }) {
   const options = sheet.options || [];
-  const [picks, setPicks] = useState(() => Object.fromEntries(options.map((o) => [o.option_id, "no_mark"])));
+  const fills = sheet.fills || {};
+  const [threshold, setThreshold] = useState(Number(sheet.mark_fill_threshold || 0.1));
+  const [picks, setPicks] = useState(() =>
+    Object.keys(fills).length
+      ? marksFromFills(fills, Number(sheet.mark_fill_threshold || 0.1))
+      : Object.fromEntries(options.map((o) => [o.option_id, "no_mark"])),
+  );
   const sha = sheet.oriented_png_sha256;
 
   function setPick(oid, state) {
     setPicks((prev) => ({ ...prev, [oid]: state }));
+  }
+
+  function applyThreshold(next) {
+    const kn = Number(next);
+    setThreshold(kn);
+    if (Object.keys(fills).length) setPicks(marksFromFills(fills, kn));
   }
 
   return (
@@ -336,11 +373,24 @@ function BallotCard({ sheet, actor, run }) {
         )}
       </div>
       <div className="space-y-3">
+        <label className="block text-sm text-slate-300">
+          Fill threshold {Math.round(threshold * 100)}%
+          <input
+            type="range"
+            min="0.05"
+            max="0.5"
+            step="0.01"
+            value={threshold}
+            className="mt-1 w-full"
+            onChange={(ev) => applyThreshold(ev.target.value)}
+          />
+        </label>
         {options.map((opt) => (
           <div key={opt.option_id} className="flex flex-wrap items-center gap-2 text-sm">
             <span className="min-w-[6rem] font-mono">
               {opt.option_id}
               {opt.contest_id ? ` · ${opt.contest_id}` : ""}
+              {fills[opt.option_id] != null ? ` · fill ${(fills[opt.option_id] * 100).toFixed(0)}%` : ""}
             </span>
             <button
               type="button"
@@ -397,6 +447,74 @@ function BallotCard({ sheet, actor, run }) {
           ))}
           {(sheet.contacts || []).map((c, i) => (
             <li key={`${c.actor_key_id}-${i}`}>contact · {c.actor_key_id} · {c.note}</li>
+          ))}
+        </ul>
+      </div>
+    </article>
+  );
+}
+
+function WriteInCureCard({ row, actor, catalog, run }) {
+  const [typed, setTyped] = useState("");
+  const hints = useMemo(() => suggestTypedNames(typed, catalog), [typed, catalog]);
+
+  return (
+    <article className="grid gap-3 rounded-xl border border-slate-800 p-4 md:grid-cols-2">
+      <div>
+        <p className="mb-2 font-mono text-sm">
+          {row.ballot_id} · {row.contest_id} · {row.status}
+        </p>
+        <img
+          src={`/writein-crops/${row.crop_id}`}
+          alt={`write-in crop ${row.crop_id}`}
+          className="max-h-40 w-auto rounded-md bg-white"
+        />
+      </div>
+      <div className="space-y-2">
+        <label className="block text-sm">
+          Typed name
+          <input
+            className={`${inp} mt-1`}
+            list={`writein-hints-${row.crop_id}`}
+            value={typed}
+            onChange={(ev) => setTyped(ev.target.value)}
+            placeholder="Pat Lee"
+          />
+        </label>
+        <datalist id={`writein-hints-${row.crop_id}`}>
+          {hints.map((n) => (
+            <option key={n} value={n} />
+          ))}
+        </datalist>
+        {hints.length > 0 && (
+          <ul className="flex flex-wrap gap-1 text-xs">
+            {hints.map((n) => (
+              <li key={n}>
+                <button type="button" className={btnMuted} onClick={() => setTyped(n)}>
+                  {n}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button
+          type="button"
+          className={btn}
+          onClick={() =>
+            run("RecordWriteInCure", {
+              crop_id: row.crop_id,
+              typed_name: typed,
+              party_id: partyFor(actor),
+            })
+          }
+        >
+          Record write-in
+        </button>
+        <ul className="text-xs text-slate-400">
+          {(row.interpretations || []).map((r) => (
+            <li key={r.actor_key_id}>
+              {r.actor_key_id} ({r.party_id}): {r.typed_name}
+            </li>
           ))}
         </ul>
       </div>

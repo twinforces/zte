@@ -7,6 +7,8 @@ from io import BytesIO
 from PIL import Image, ImageDraw
 
 from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST
+from ballot_review import marks_from_fills, option_fills
+from hand_marks import kitchen_book, light_tick_on, x_on
 from layout import layout_ballot, paint_book_png
 from wire_read import png_to_wire
 
@@ -94,3 +96,26 @@ def test_light_blob_at_ten_percent_is_a_mark() -> None:
     states = _states(book, _draw(empty, blob))
     assert states["ada"] == "mark"
     assert states["dan"] == "no_mark"
+
+
+def test_threshold_knob_flips_light_tick_not_heavy_x() -> None:
+    book = kitchen_book()
+    light = light_tick_on(book, "ada")
+    heavy = x_on(book, "dan")
+    light_fills = option_fills(light, book)
+    heavy_fills = option_fills(heavy, book)
+    ada = light_fills["ada"]
+    assert ada >= 0.10
+    low = max(0.05, round(ada - 0.02, 2))
+    high = min(0.9, round(ada + 0.15, 2))
+    assert marks_from_fills(light_fills, low)["ada"] == "mark"
+    assert marks_from_fills(light_fills, high)["ada"] == "no_mark"
+    assert marks_from_fills(heavy_fills, high)["dan"] == "mark"
+    raised = png_to_wire(
+        light, book, printed_code=book["printed_code"], mark_fill_threshold=high
+    )
+    assert {m["option_id"]: m["state"] for m in raised["marks"]}["ada"] == "no_mark"
+    still = png_to_wire(
+        heavy, book, printed_code=book["printed_code"], mark_fill_threshold=high
+    )
+    assert {m["option_id"]: m["state"] for m in still["marks"]}["dan"] == "mark"
