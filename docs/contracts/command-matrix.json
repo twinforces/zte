@@ -6,6 +6,13 @@
     "n": 5,
     "pending_sla_seconds": 86400
   },
+  "cure_policy": {
+    "@type": "ZTE.CurePolicy",
+    "mismatch_reviewers": 2,
+    "distinct_keys": true,
+    "distinct_parties": true,
+    "cure_days_after_election": 21
+  },
   "legend": {
     "pending": { "emoji": "⏳", "label": "wait for m of n seats" },
     "live": { "emoji": "✅", "label": "one enrolled key, applies now" },
@@ -165,6 +172,21 @@
         "RecordMailReceived",
         "RecordMailCounted",
         "RecordUnusedStock"
+      ]
+    },
+    "envelope_review": {
+      "disposition": "live",
+      "default": "live",
+      "roles": {
+        "precinct": "live",
+        "party": "live"
+      },
+      "commands": [
+        "RecordSignatureReview",
+        "ChallengeMailEnvelope",
+        "RecordCureNotice",
+        "RecordCureReceived",
+        "AcceptMailEnvelope"
       ]
     },
     "office_capture": {

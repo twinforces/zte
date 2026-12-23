@@ -7,6 +7,7 @@ import RegisterDesk from "./RegisterDesk.jsx";
 import CreateDesk from "./CreateDesk.jsx";
 import BallotDesignDesk from "./BallotDesignDesk.jsx";
 import ClerksDesk from "./ClerksDesk.jsx";
+import CureDesk from "./CureDesk.jsx";
 import SchemaDesk from "./SchemaDesk.jsx";
 import { QueryFetcherProvider } from "grumpy-react";
 import "./requestRepo.js";
@@ -137,6 +138,9 @@ function OfficialDesks() {
   if (desk === "clerks") {
     return <ClerksDesk actor={actor} setActor={setActor} log={log} note={note} />;
   }
+  if (desk === "cure") {
+    return <CureDesk actor={actor} setActor={setActor} log={log} note={note} />;
+  }
   if (desk === "schema") {
     return <SchemaDesk actor={actor} setActor={setActor} log={log} note={note} />;
   }
@@ -210,6 +214,16 @@ function OfficialDesks() {
           <p className="mt-2 text-sm text-slate-400">
             Map a hardware card to a seat, role, and email. Revoke the card. No
             passwords.
+          </p>
+        </a>
+        <a
+          href={`/official/cure${q}`}
+          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
+        >
+          <h2 className="text-lg font-medium">Cure</h2>
+          <p className="mt-2 text-sm text-slate-400">
+            Envelope signature review. Obvious match is one official. Mismatch is
+            two parties. Then the 21-day cure.
           </p>
         </a>
         <a

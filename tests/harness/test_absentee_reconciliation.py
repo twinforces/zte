@@ -22,8 +22,22 @@ def _capture_create_app():
     return mod.create_app
 
 
-def _cmd(client: TestClient, name: str, body: dict):
-    return client.post(f"/commands/{name}", json={"body": body})
+def _cmd(client: TestClient, name: str, body: dict, actor: str = "gov"):
+    return client.post(
+        f"/commands/{name}",
+        json={"meta": {"actor_key_id": actor}, "body": body},
+    )
+
+
+def _accept_mail(client: TestClient, printed: str):
+    r = _cmd(
+        client,
+        "RecordSignatureReview",
+        {"printed_code": printed, "tier": 1, "outcome": "match", "party_id": "DEM"},
+        actor="party-a",
+    )
+    assert r.status_code == 200, r.text
+    return r
 
 
 def test_mail_only_night_count_is_one_person() -> None:
@@ -89,6 +103,7 @@ def test_http_in_person_overrides_night_mail() -> None:
         ).status_code
         == 200
     )
+    _accept_mail(client, "Um")
     counted = _cmd(client, "RecordMailCounted", {"printed_code": "Um"})
     assert counted.status_code == 200
     night = client.get("/queries/PrecinctClose").json()["body"]
@@ -164,6 +179,7 @@ def test_http_second_door_checkin_still_wins_first() -> None:
         "RecordMailReceived",
         {"person_id": "dee", "printed_code": "Um"},
     )
+    _accept_mail(client, "Um")
     _cmd(client, "RecordMailCounted", {"printed_code": "Um"})
     assert _cmd(client, "RecordCheckIn", {"person_id": "dee"}).status_code == 200
     again = _cmd(client, "RecordCheckIn", {"person_id": "dee"})
@@ -174,6 +190,7 @@ def test_http_second_door_checkin_still_wins_first() -> None:
 def test_http_reconcile_is_idempotent() -> None:
     client = TestClient(_capture_create_app()())
     _cmd(client, "RecordMailReceived", {"person_id": "e", "printed_code": "Um"})
+    _accept_mail(client, "Um")
     _cmd(client, "RecordMailCounted", {"printed_code": "Um"})
     _cmd(client, "RecordCheckIn", {"person_id": "e"})
     _cmd(client, "RecordBallotIssued", {"person_id": "e", "printed_code": "Up"})

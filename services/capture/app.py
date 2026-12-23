@@ -22,6 +22,15 @@ for p in (_HERE, _BALLOT):
         sys.path.insert(0, str(p))
 
 from close import VOID_REASONS, close_json, live_precinct_u, precinct_close, sheet_channel
+from envelope_review import (
+    accept_after_cure,
+    apply_review,
+    cure_policy,
+    empty_envelope,
+    envelope_accepted,
+    record_cure,
+    record_notice,
+)
 from commitment_note import NoteFn, apply_note, from_env
 from publish import published_image_set, substitution_for
 _OBS = Path(__file__).resolve().parents[1] / "observability"
@@ -246,6 +255,7 @@ def create_app(
     app.state.voids: list[dict] = []
     app.state.provisionals: list[str] = []
     app.state.mail_counted: list[str] = []
+    app.state.envelopes: dict[str, dict] = {}
     app.state.reconciliations: list[dict] = []
     app.state.unused_stock: int = 0
     app.state.published_cleaned: set[str] = set()
@@ -676,7 +686,77 @@ def create_app(
                 "issued_at": utc_now(),
             }
             app.state.issued.append(rec)
+            app.state.envelopes[printed] = empty_envelope(pid, printed, rec["issued_at"])
             return {"accepted": True, "status": "accepted", "body": rec}
+        if name == "RecordSignatureReview":
+            printed = (body.get("printed_code") or "").strip()
+            env = app.state.envelopes.get(printed)
+            if not env:
+                return _err("unknown_envelope", "RecordMailReceived first", 404)
+            try:
+                apply_review(
+                    env,
+                    {
+                        "printed_code": printed,
+                        "tier": body.get("tier"),
+                        "outcome": body.get("outcome"),
+                        "party_id": body.get("party_id"),
+                        "actor_key_id": actor,
+                        "at": utc_now(),
+                    },
+                )
+            except ValueError as e:
+                code, _, msg = str(e).partition("|")
+                return _err(code or "review_rejected", msg or str(e), 409)
+            return {"accepted": True, "status": env["status"], "body": env}
+        if name == "ChallengeMailEnvelope":
+            printed = (body.get("printed_code") or "").strip()
+            env = app.state.envelopes.get(printed)
+            if not env:
+                return _err("unknown_envelope", "RecordMailReceived first", 404)
+            if env.get("status") not in {"needs_tier2", "challenged"}:
+                return _err("not_mismatch", "challenge follows a mismatch review", 409)
+            env["status"] = "challenged"
+            env["challenge_reason"] = (body.get("reason") or "signature").strip()
+            return {"accepted": True, "status": env["status"], "body": env}
+        if name == "RecordCureNotice":
+            printed = (body.get("printed_code") or "").strip()
+            env = app.state.envelopes.get(printed)
+            if not env:
+                return _err("unknown_envelope", "RecordMailReceived first", 404)
+            try:
+                record_notice(env, utc_now())
+            except ValueError as e:
+                code, _, msg = str(e).partition("|")
+                return _err(code or "notice_rejected", msg or str(e), 409)
+            return {"accepted": True, "status": env["status"], "body": env}
+        if name == "RecordCureReceived":
+            printed = (body.get("printed_code") or "").strip()
+            env = app.state.envelopes.get(printed)
+            if not env:
+                return _err("unknown_envelope", "RecordMailReceived first", 404)
+            try:
+                record_cure(env, utc_now())
+            except ValueError as e:
+                code, _, msg = str(e).partition("|")
+                return _err(code or "cure_rejected", msg or str(e), 409)
+            return {"accepted": True, "status": env["status"], "body": env}
+        if name == "AcceptMailEnvelope":
+            printed = (body.get("printed_code") or "").strip()
+            env = app.state.envelopes.get(printed)
+            if not env:
+                return _err("unknown_envelope", "RecordMailReceived first", 404)
+            try:
+                accept_after_cure(
+                    env,
+                    str(actor or ""),
+                    str(body.get("party_id") or ""),
+                    utc_now(),
+                )
+            except ValueError as e:
+                code, _, msg = str(e).partition("|")
+                return _err(code or "accept_rejected", msg or str(e), 409)
+            return {"accepted": True, "status": env["status"], "body": env}
         if name == "RecordMailCounted":
             printed = (body.get("printed_code") or "").strip()
             if not printed:
@@ -693,6 +773,13 @@ def create_app(
                 )
             if any(v.get("printed_code") == printed for v in app.state.voids):
                 return _err("already_superseded", "mail U was superseded", 409)
+            env = app.state.envelopes.get(printed)
+            if not envelope_accepted(env):
+                return _err(
+                    "not_accepted",
+                    "envelope signature must be accepted before count",
+                    409,
+                )
             if printed not in app.state.mail_counted:
                 app.state.mail_counted.append(printed)
             return {
@@ -830,6 +917,15 @@ def create_app(
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
         del x_zte_actor_key_id
+        if name == "MailEnvelopeQueue":
+            rows = list(app.state.envelopes.values())
+            return {
+                "body": {
+                    "@type": "ZTE.MailEnvelopeQueue",
+                    "cure_policy": cure_policy(),
+                    "envelopes": rows,
+                }
+            }
         if name == "ListCaptures":
             return {
                 "body": {

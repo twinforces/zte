@@ -224,6 +224,11 @@ paths:
               - RecordProvisionalHeld
               - RecordMailReceived
               - RecordMailCounted
+              - RecordSignatureReview
+              - ChallengeMailEnvelope
+              - RecordCureNotice
+              - RecordCureReceived
+              - AcceptMailEnvelope
               - ReconcileAbsentee
               - RecordUnusedStock
               - RecordImageSubstitution
@@ -318,6 +323,7 @@ paths:
               - ImageSubstitution
               - PrecinctClose
               - AbsenteeReconciliation
+              - MailEnvelopeQueue
               - CounterAgreement
               - CounterDisagreement
               - OccupancyWires

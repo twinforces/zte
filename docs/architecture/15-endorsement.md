@@ -50,6 +50,8 @@ Seats (gov / party-a / party-b / civic / auditor) are ZTE dual-control identitie
 
 Capture door logs (`RecordCheckIn` and kin) stay government facts with public `PrecinctClose`. They are not pending m-of-n per check-in.
 
+**The dual-control that already exists in statute is envelope signature review**, not NVRA add/drop. Oregon: one official on an obvious match; two different officials on a dissimilarity; 21-day cure ([32](32-envelope-cure.md)). `ZTE.CurePolicy` is that rule as data. Party cards issue `RecordSignatureReview` for the bipartisan second look. They still cannot `RegisterVoter`.
+
 ## Default policy (versioned)
 
 `ZTE.EndorsementPolicy`: for commands the matrix marks pending, start `m=3`, `n=5`. Seats are named on the ledger (example: government, party A, party B, civic observer, auditor). Exact seat labels are jurisdiction data. Government is always one of the N seats.

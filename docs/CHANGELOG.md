@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-22 — Envelope review and cure desk
+
+**What:** Mail count waits for envelope accept. T1 match is one official. Mismatch needs two keys from two parties. Then 21-day cure. `/official/cure`.
+
+**Why:** Official dual-control is signature review (Oregon VBM / ORS 254.431), not NVRA 3-of-5.
+
+**How:** `ZTE.CurePolicy`; capture `RecordSignatureReview` and kin; Python gate on `RecordMailCounted`. Native mail count not gated yet.
+
+**Hash:** pending
+
 ## 2026-12-22 — Ballot allow-list from grok.com
 
 **What:** Lab `SLOPPY_EXAMPLE_ALLOW_LIST` is the grok.com practical disambiguation set. CommandMatrix legend stays ⏳✅🏛️🚫.

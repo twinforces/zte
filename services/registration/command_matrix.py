@@ -90,6 +90,7 @@ def query_body(policy: dict | None = None) -> dict:
     return {
         "@type": "ZTE.CommandMatrix",
         "endorsement_policy": pol,
+        "cure_policy": dict(raw.get("cure_policy") or {}),
         "legend": legend(),
         "roles": list(raw["roles"]),
         "officialdom": list(raw.get("officialdom") or []),

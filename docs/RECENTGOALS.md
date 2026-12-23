@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Envelope review and cure (active)
+
+**What:** Clerk `/official/cure` reviews mail envelopes. Count only after accept. Bipartisan T2. 21-day cure.
+
+**Why:** That is the real multi-signoff. Parties watch signatures; they do not register.
+
+**How:** `envelope_review.py`; `MailEnvelopeQueue`; `32-envelope-cure.md`.
+
+**Hash:** pending
+
 ## Ballot grok.com allow-list (active)
 
 **What:** Ballot example glyphs are the grok.com disambiguation set. Command matrix legend is still ⏳✅🏛️🚫.

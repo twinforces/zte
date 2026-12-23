@@ -11,6 +11,7 @@ export const DESK_WHAT = {
   create: "Creating ballot",
   ballotdesign: "Creating ballot",
   clerks: "Enrolling clerk card",
+  cure: "Reviewing mail envelope",
   schema: "Updating catalog",
 };
 

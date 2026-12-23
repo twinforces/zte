@@ -66,7 +66,7 @@ Do keep the parts that are actually inventory:
 | Spoiled / voided / fleeing | Government envelope; software records the event when they say so. Not auto-void. |
 | Provisional held | HAVA provisionals; counted only after eligibility. Separate from ordinary commitments. |
 | Unused returned | Physical count of leftover stock. |
-| Mail / UOCAVA / FWAB | `RecordMailReceived` / `RecordMailCounted`. Join `person_id`. **In-person overrides mail.** Still not scanner contest totals. |
+| Mail / UOCAVA / FWAB | `RecordMailReceived` then envelope review ([32](32-envelope-cure.md)) then `RecordMailCounted`. Join `person_id`. **In-person overrides mail.** Still not scanner contest totals. |
 | Lab poison (clone `U`, bad sig) | `ZTE.PoisonSheet` (`lab: true`). Detection on capture. Not inventory. |
 
 ## People identity (1 person = 1 successful vote)

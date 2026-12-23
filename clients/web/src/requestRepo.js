@@ -192,6 +192,12 @@ registerRequest({
   extractRows: (body) => body?.printers || [],
 });
 registerRequest({
+  name: "MailEnvelopeQueue",
+  idKey: "printed_code",
+  keyPaths: ["printed_code", "person_id", "status"],
+  extractRows: (body) => body?.envelopes || [],
+});
+registerRequest({
   name: "ListCaptures",
   idKey: "png_sha256",
   keyPaths: CAPTURE_PATHS,
