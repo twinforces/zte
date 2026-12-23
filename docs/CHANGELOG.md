@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `hand_marks.py`; `RecordWriteInCure`; `WriteInNameHints`; `/official/cure`. Review clip `docs/demo/shots/cure-desk.mp4` (untracked).
 
-**Hash:** pending
+**Hash:** `07f2ca9928b1e204434996398e7e26374011d1ea`
 
 ## 2026-12-22 — Ballot review and counter uncountable
 

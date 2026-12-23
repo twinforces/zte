@@ -8,7 +8,7 @@
 
 **How:** `hand_marks.py`; `RecordWriteInCure`; Cure desk slider + datalist; pytest + web unit tests. Clip `docs/demo/shots/cure-desk.mp4` untracked.
 
-**Hash:** pending
+**Hash:** `07f2ca9928b1e204434996398e7e26374011d1ea`
 
 ## Ballot review and counter uncountable (active)
 
