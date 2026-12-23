@@ -8,7 +8,7 @@
 
 **How:** `envelope_review.py`; `MailEnvelopeQueue`; `32-envelope-cure.md`.
 
-**Hash:** pending
+**Hash:** `b0aa98cf8d3c9f928787dc860ccbec9caf588018`
 
 ## Ballot grok.com allow-list (active)
 

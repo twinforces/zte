@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ZTE.CurePolicy`; capture `RecordSignatureReview` and kin; Python gate on `RecordMailCounted`. Native mail count not gated yet.
 
-**Hash:** pending
+**Hash:** `b0aa98cf8d3c9f928787dc860ccbec9caf588018`
 
 ## 2026-12-22 — Ballot allow-list from grok.com
 
