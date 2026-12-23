@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Ballot review and counter uncountable (active)
+
+**What:** Cure desk shows an oriented ballot image. Each person chooses marks. Contact voter is a log. Uncountable is a counter that cannot commit.
+
+**Why:** Cameras persist. Occupancy triples fail. Humans interpret; they may call the voter.
+
+**How:** `ballot_review.py`; `/official/cure`; counting auto-note on `CounterDisagreement`.
+
+**Hash:** pending
+
 ## Uncountable sheets (active)
 
 **What:** Scanner rejects land in `sheets.uncountable`, not a silent miss.

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { labChrome } from "./labChrome.js";
 import { postCommand, SEATS } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
@@ -9,17 +10,23 @@ const btnMuted = "rounded-md bg-slate-800 px-3 py-1.5 text-sm text-slate-100 rin
 
 export default function CureDesk({ actor, setActor, log, note }) {
   const q = useQuery("MailEnvelopeQueue", {}, actor);
+  const reviewQ = useQuery("BallotReviewQueue", {}, actor);
   const uncountableQ = useQuery("UncountableSheets", {}, actor);
+  const disagreeQ = useQuery("CounterDisagreement", {}, actor);
   const policy = q.data?.cure_policy || {};
   const envelopes = q.data?.envelopes || [];
+  const sheets = reviewQ.data?.sheets || [];
   const uncountable = uncountableQ.data?.sheets || [];
+  const counterUncountable = disagreeQ.data?.uncountable || [];
 
   async function run(name, body) {
     try {
       const r = await postCommand(name, actor, body);
       note(`${name} → ${r.status || "ok"}`);
       await q.refetch();
+      await reviewQ.refetch();
       await uncountableQ.refetch();
+      await disagreeQ.refetch();
     } catch (e) {
       note(e.message);
     }
@@ -43,7 +50,9 @@ export default function CureDesk({ actor, setActor, log, note }) {
           A mismatch needs {policy.mismatch_reviewers || 2} different keys
           {policy.distinct_parties ? " from different parties" : ""}. Challenged voters
           have {policy.cure_days_after_election || 21} days after the election (ORS 254.431).
-          Images here are PLACEHOLDER labels; this desk does not OCR handwriting.
+          Scanners always persist images. Counters are what cannot commit occupancy.
+          Each reviewer records their own interpretation of the right-way-up sheet.
+          Staff may contact the voter. Do not OCR handwriting.
         </p>
       )}
       <form className="grid gap-3 rounded-xl border border-slate-800 p-4 md:grid-cols-3" onSubmit={receive}>
@@ -216,6 +225,18 @@ export default function CureDesk({ actor, setActor, log, note }) {
                         Count
                       </button>
                     )}
+                    <button
+                      type="button"
+                      className={btnMuted}
+                      onClick={() =>
+                        run("RecordVoterContact", {
+                          printed_code: env.printed_code,
+                          note: "contact voter about envelope",
+                        })
+                      }
+                    >
+                      Contact voter
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -223,11 +244,23 @@ export default function CureDesk({ actor, setActor, log, note }) {
           </tbody>
         </table>
       </div>
+      <h2 className="text-lg font-medium">Ballot interpretation</h2>
+      <p className="text-sm text-slate-400">
+        Oriented camera PNG, square up / circle down. Each person chooses marks.
+        Interpretations stay independent. Contacting the voter is a logged fact, not OCR.
+      </p>
+      {sheets.length === 0 && (
+        <p className="text-sm text-slate-500">No committed sheets yet. Dual-scan still stores a review face.</p>
+      )}
+      <div className="grid gap-4">
+        {sheets.map((sheet) => (
+          <BallotCard key={sheet.printed_code} sheet={sheet} actor={actor} run={run} />
+        ))}
+      </div>
       <h2 className="text-lg font-medium">Uncountable sheets</h2>
       <p className="text-sm text-slate-400">
-        Cameras will not read 100%. Dual-scan mismatch, unreadable QR, torn or damaged
-        stock is an inventory bucket, not a silent miss. Overvotes in an oval still count
-        as occupancy bits; this list is whole sheets the scanners would not commit.
+        Counters that cannot commit occupancy land here as <code>counter_disagreement</code>.
+        Torn or damaged stock is a clerk label. Cameras still succeed.
       </p>
       <form
         className="grid gap-3 rounded-xl border border-slate-800 p-4 md:grid-cols-3"
@@ -250,9 +283,8 @@ export default function CureDesk({ actor, setActor, log, note }) {
           <select name="reason" className={`${inp} mt-1`} defaultValue="torn">
             <option value="torn">torn</option>
             <option value="damaged">damaged</option>
-            <option value="unreadable">unreadable</option>
             <option value="blank_unprocessable">blank unprocessable</option>
-            <option value="dual_scan_mismatch">dual-scan mismatch</option>
+            <option value="counter_disagreement">counter disagreement</option>
           </select>
         </label>
         <div className="flex items-end">
@@ -262,16 +294,113 @@ export default function CureDesk({ actor, setActor, log, note }) {
         </div>
       </form>
       <ul className="space-y-1 text-sm text-slate-300">
-        {uncountable.length === 0 && (
-          <li className="text-slate-500">None yet. A camera mismatch also lands here.</li>
+        {uncountable.length === 0 && counterUncountable.length === 0 && (
+          <li className="text-slate-500">None yet. A counter split also lands here.</li>
         )}
         {uncountable.map((row) => (
-          <li key={`${row.printed_code}-${row.reason}`}>
+          <li key={`cap-${row.printed_code}-${row.reason}`}>
+            <span className="font-mono">{row.printed_code}</span> · {row.reason}
+          </li>
+        ))}
+        {counterUncountable.map((row) => (
+          <li key={`cnt-${row.printed_code}-${row.image_set_id}`}>
             <span className="font-mono">{row.printed_code}</span> · {row.reason}
           </li>
         ))}
       </ul>
     </OfficialShell>
+  );
+}
+
+function BallotCard({ sheet, actor, run }) {
+  const options = sheet.options || [];
+  const [picks, setPicks] = useState(() => Object.fromEntries(options.map((o) => [o.option_id, "no_mark"])));
+  const sha = sheet.oriented_png_sha256;
+
+  function setPick(oid, state) {
+    setPicks((prev) => ({ ...prev, [oid]: state }));
+  }
+
+  return (
+    <article className="grid gap-3 rounded-xl border border-slate-800 p-4 md:grid-cols-2">
+      <div>
+        <p className="mb-2 font-mono text-sm">{sheet.printed_code}</p>
+        {sha ? (
+          <img
+            src={`/objects/${sha}`}
+            alt={`oriented ballot ${sheet.printed_code}`}
+            className="max-h-[28rem] w-auto rounded-md bg-white"
+          />
+        ) : (
+          <p className="text-sm text-slate-500">No oriented PNG yet.</p>
+        )}
+      </div>
+      <div className="space-y-3">
+        {options.map((opt) => (
+          <div key={opt.option_id} className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="min-w-[6rem] font-mono">
+              {opt.option_id}
+              {opt.contest_id ? ` · ${opt.contest_id}` : ""}
+            </span>
+            <button
+              type="button"
+              className={picks[opt.option_id] === "mark" ? btn : btnMuted}
+              onClick={() => setPick(opt.option_id, "mark")}
+            >
+              mark
+            </button>
+            <button
+              type="button"
+              className={picks[opt.option_id] === "no_mark" ? btn : btnMuted}
+              onClick={() => setPick(opt.option_id, "no_mark")}
+            >
+              no mark
+            </button>
+          </div>
+        ))}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className={btn}
+            onClick={() =>
+              run("RecordBallotInterpretation", {
+                printed_code: sheet.printed_code,
+                party_id: partyFor(actor),
+                marks: options.map((o) => ({
+                  option_id: o.option_id,
+                  state: picks[o.option_id] || "no_mark",
+                })),
+              })
+            }
+          >
+            Record my interpretation
+          </button>
+          <button
+            type="button"
+            className={btnMuted}
+            onClick={() =>
+              run("RecordVoterContact", {
+                printed_code: sheet.printed_code,
+                note: "contact voter about this sheet",
+              })
+            }
+          >
+            Contact voter
+          </button>
+        </div>
+        <ul className="text-xs text-slate-400">
+          {(sheet.interpretations || []).map((row) => (
+            <li key={row.actor_key_id}>
+              {row.actor_key_id} ({row.party_id}):{" "}
+              {(row.marks || []).map((m) => `${m.option_id}=${m.state}`).join(", ")}
+            </li>
+          ))}
+          {(sheet.contacts || []).map((c, i) => (
+            <li key={`${c.actor_key_id}-${i}`}>contact · {c.actor_key_id} · {c.note}</li>
+          ))}
+        </ul>
+      </div>
+    </article>
   );
 }
 

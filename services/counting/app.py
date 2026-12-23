@@ -130,6 +130,7 @@ def create_app(
     app.state.reports: dict[str, list[dict]] = {}
     app.state.agreements: dict[str, dict] = {}
     app.state.disagreements: dict[str, dict] = {}
+    app.state.uncountables: list[dict] = []
     app.state.mulligans: list[dict] = []
     app.state.shuffles: dict[str, dict] = {}
     app.state.writein_crops: dict[str, dict] = {}
@@ -238,6 +239,27 @@ def create_app(
             if out["disagreement"] is not None:
                 app.state.disagreements[set_id] = out["disagreement"]
                 occ.put_disagreed(set_id)
+                ballot_ids = {
+                    str(w.get("ballot_id") or "")
+                    for r in bucket
+                    for w in (r.get("wires") or [])
+                    if w.get("ballot_id")
+                }
+                if not ballot_ids:
+                    ballot_ids = {set_id}
+                for bid in sorted(ballot_ids):
+                    rec = {
+                        "@type": "ZTE.UncountableSheet",
+                        "reason": "counter_disagreement",
+                        "printed_code": bid,
+                        "image_set_id": set_id,
+                        "recorded_at": out["disagreement"]["detected_at"],
+                    }
+                    if not any(
+                        u.get("printed_code") == bid and u.get("image_set_id") == set_id
+                        for u in app.state.uncountables
+                    ):
+                        app.state.uncountables.append(rec)
                 board.publish(out["agreement"])
                 board.publish(out["disagreement"])
                 _official_alert(notify, "disagreement")
@@ -245,7 +267,14 @@ def create_app(
                     "counter_disagreement",
                     "counters disagree; no silent average",
                     409,
-                    extra={"body": out["disagreement"]},
+                    extra={
+                        "body": out["disagreement"],
+                        "uncountable": [
+                            u
+                            for u in app.state.uncountables
+                            if u.get("image_set_id") == set_id
+                        ],
+                    },
                 )
             wires_agreed = bucket[0].get("wires")
             if wires_agreed:
@@ -414,11 +443,38 @@ def create_app(
         if name == "CounterDisagreement":
             set_id = (id or "").strip()
             if not set_id:
-                return _err("missing_id", "query id is the image_set_id", 400)
+                return {
+                    "body": {
+                        "@type": "ZTE.CounterDisagreementList",
+                        "rows": list(app.state.disagreements.values()),
+                        "uncountable": list(app.state.uncountables),
+                    }
+                }
             rec = app.state.disagreements.get(set_id)
             if rec is None:
                 return _err("unknown_disagreement", set_id, 404)
             return {"body": rec}
+        if name == "UncountableSheets":
+            rows = list(app.state.uncountables)
+            key = (id or "").strip()
+            if key:
+                rec = next(
+                    (
+                        r
+                        for r in reversed(rows)
+                        if r.get("printed_code") == key or r.get("image_set_id") == key
+                    ),
+                    None,
+                )
+                if rec is None:
+                    return _err("unknown_uncountable", key, 404)
+                return {"body": rec}
+            return {
+                "body": {
+                    "@type": "ZTE.UncountableSheetList",
+                    "sheets": rows,
+                }
+            }
         if name == "OccupancyWires":
             set_id = (id or "").strip()
             if not set_id:

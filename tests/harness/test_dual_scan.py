@@ -159,9 +159,9 @@ def test_commit_image_pair_http() -> None:
     assert len(listed["disagreements"]) == 1
     unc = client.get("/queries/UncountableSheets").json()["body"]
     assert unc["@type"] == "ZTE.UncountableSheetList"
-    assert unc["sheets"][0]["reason"] == "dual_scan_mismatch"
+    assert unc["sheets"] == []
     close = client.get("/queries/PrecinctClose").json()["body"]
-    assert close["sheets"]["uncountable"] >= 1
+    assert close["sheets"]["uncountable"] == 0
     assert listed["commitments"][0]["png_sha256"] != listed["commitments"][0]["png_sha256_b"]
 
 

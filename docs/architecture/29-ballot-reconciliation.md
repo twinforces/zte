@@ -67,7 +67,7 @@ Do keep the parts that are actually inventory:
 | Provisional held | HAVA provisionals; counted only after eligibility. Separate from ordinary commitments. |
 | Unused returned | Physical count of leftover stock. |
 | Mail / UOCAVA / FWAB | `RecordMailReceived` then envelope review ([32](32-envelope-cure.md)) then `RecordMailCounted`. Join `person_id`. **In-person overrides mail.** Still not scanner contest totals. |
-| Uncountable / rejected reviewed | Cameras will not commit every sheet. `ZTE.UncountableSheet` (`dual_scan_mismatch`, unreadable, torn, damaged). Close `sheets.uncountable`. Not a silent drop. |
+| Uncountable / rejected reviewed | Counters will not commit every occupancy triple. `ZTE.UncountableSheet` (`counter_disagreement`, torn, damaged, blank_unprocessable). Close `sheets.uncountable`. Cameras still succeed. Not a silent drop. |
 | Lab poison (clone `U`, bad sig) | `ZTE.PoisonSheet` (`lab: true`). Detection on capture. Not inventory. |
 
 ## People identity (1 person = 1 successful vote)

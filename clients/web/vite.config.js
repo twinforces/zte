@@ -14,21 +14,26 @@ export default defineConfig({
       "/queries": {
         target: "http://127.0.0.1:8000",
         router: (req) =>
-          /ListCaptures|MailEnvelopeQueue|UncountableSheets|AbsenteeReconciliation|PrecinctClose/.test(
+          /ListCaptures|MailEnvelopeQueue|BallotReviewQueue|UncountableSheets|AbsenteeReconciliation|PrecinctClose/.test(
             String(req.url || ""),
           )
             ? "http://127.0.0.1:8001"
-            : "http://127.0.0.1:8000",
+            : /CounterDisagreement|CounterAgreement|OccupancyWires/.test(
+                  String(req.url || ""),
+                )
+              ? "http://127.0.0.1:8002"
+              : "http://127.0.0.1:8000",
       },
       "/commands": {
         target: "http://127.0.0.1:8000",
         router: (req) =>
-          /RecordMail|RecordSignatureReview|ChallengeMailEnvelope|RecordCure|AcceptMailEnvelope|RecordUncountableSheet/.test(
+          /RecordMail|RecordSignatureReview|ChallengeMailEnvelope|RecordCure|AcceptMailEnvelope|RecordUncountableSheet|RecordBallotInterpretation|RecordVoterContact/.test(
             String(req.url || ""),
           )
             ? "http://127.0.0.1:8001"
             : "http://127.0.0.1:8000",
       },
+      "/objects": "http://127.0.0.1:8001",
       "/health": "http://127.0.0.1:8000",
       "/docs": "http://127.0.0.1:8000",
       "/redoc": "http://127.0.0.1:8000",

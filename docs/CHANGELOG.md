@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-22 — Ballot review and counter uncountable
+
+**What:** `/official/cure` shows the right-way-up ballot PNG. Each reviewer records independent marks. Staff may contact the voter. Uncountable is `counter_disagreement`, not a camera reject.
+
+**Why:** Scanners always succeed. Counters are what cannot commit. Cure is a human interpretation desk, not OCR.
+
+**How:** `BallotReviewQueue`; `RecordBallotInterpretation`; `RecordVoterContact`; counting `UncountableSheets`.
+
+**Hash:** pending
+
 ## 2026-12-22 — Uncountable sheets are inventory
 
 **What:** Dual-scan mismatch and clerk-labeled torn/unreadable sheets are `ZTE.UncountableSheet`. Close `sheets.uncountable`. Cure desk lists them.

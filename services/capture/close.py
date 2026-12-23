@@ -40,7 +40,7 @@ class PeopleClose:
 
 VOID_REASONS = frozenset({"spoil", "void", "fleeing", "absentee_superseded"})
 UNCOUNTABLE_REASONS = frozenset(
-    {"dual_scan_mismatch", "unreadable", "torn", "damaged", "blank_unprocessable"}
+    {"counter_disagreement", "torn", "damaged", "blank_unprocessable"}
 )
 
 

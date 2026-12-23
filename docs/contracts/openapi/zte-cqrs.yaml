@@ -230,6 +230,8 @@ paths:
               - RecordCureNotice
               - RecordCureReceived
               - AcceptMailEnvelope
+              - RecordBallotInterpretation
+              - RecordVoterContact
               - ReconcileAbsentee
               - RecordUnusedStock
               - RecordImageSubstitution
@@ -325,6 +327,7 @@ paths:
               - PrecinctClose
               - AbsenteeReconciliation
               - MailEnvelopeQueue
+              - BallotReviewQueue
               - UncountableSheets
               - CounterAgreement
               - CounterDisagreement

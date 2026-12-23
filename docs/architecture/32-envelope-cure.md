@@ -34,11 +34,13 @@ Commands (capture, envelope still sealed):
 
 Query `MailEnvelopeQueue`. Clerk glass `/official/cure`. Envelope and OCVR images on that desk are **PLACEHOLDER** labels. Do not OCR handwriting.
 
+Ballot review on the same desk: `BallotReviewQueue` shows the sheet **right-way-up** (`oriented_png_sha256` from `canonicalize_png`). Each person posts `RecordBallotInterpretation` (occupancy marks, independent, no silent average). `RecordVoterContact` logs that staff reached the voter. Signature cure still uses `RecordCureNotice`.
+
 Python capture prototype enforces the gate. Native Go/Rust mail count does not yet.
 
-## Scanner uncountable (separate from envelope cure)
+## Uncountable is counter-commit failure
 
-Nothing is 100%. A sheet that the cameras cannot commit is **`ZTE.UncountableSheet`**, not a silent miss and not a contest total. Reasons: `dual_scan_mismatch` (auto on `CommitImagePair` 409), `unreadable`, `torn`, `damaged`, `blank_unprocessable`. Clerk command `RecordUncountableSheet`. Query `UncountableSheets`. Precinct close `sheets.uncountable` is in the inventory identity. Overvote *ovals* still occupy bits; this bucket is the whole sheet. VVSG 1.1.9 accepted/rejected reviewed is that report, without trusting a tabulator tape.
+Scanners always persist images. Dual-scan mismatch is `ZTE.ScanDisagreement` (cameras disagree; occupancy still belongs to counters). It is **not** `ZTE.UncountableSheet`. Uncountable is when the occupancy triple cannot commit (`reason=counter_disagreement`, counting `UncountableSheets`) or when a clerk labels torn / damaged / blank stock. Precinct close `sheets.uncountable` is that inventory. Overvote *ovals* still occupy bits. VVSG 1.1.9 accepted/rejected reviewed is that report, without trusting a tabulator tape.
 
 ## What we did not copy
 

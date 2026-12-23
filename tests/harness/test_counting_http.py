@@ -330,6 +330,13 @@ def test_flipped_occupancy_is_detected_no_average() -> None:
     occ = client.get("/queries/OccupancyWires", params={"id": "set-1"})
     assert occ.status_code == 409
     assert occ.json()["code"] == "counter_disagreement"
+    unc = client.get("/queries/UncountableSheets").json()["body"]
+    assert unc["@type"] == "ZTE.UncountableSheetList"
+    assert unc["sheets"][0]["reason"] == "counter_disagreement"
+    assert unc["sheets"][0]["printed_code"] == "U-FIX-1"
+    listed_all = client.get("/queries/CounterDisagreement")
+    assert listed_all.status_code == 200
+    assert listed_all.json()["body"]["uncountable"][0]["reason"] == "counter_disagreement"
 
 
 def test_counter_disagreement_query_meter_omits_set_id() -> None:

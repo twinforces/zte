@@ -67,6 +67,13 @@ from qr_auth import bad_sheet_signature, duplicate_sheet_event
 from qr_read import read_printed_code
 from stray import detect_stray
 from wire_read import DEFAULT_FILL, png_to_wire, wires_agree
+from ballot_review import (
+    apply_interpretation,
+    empty_review,
+    option_rows,
+    record_contact,
+    store_oriented,
+)
 
 SPEC_PATH = (
     Path(__file__).resolve().parents[2] / "docs" / "contracts" / "openapi" / "zte-cqrs.yaml"
@@ -89,10 +96,30 @@ def _official_alert(notify: Any, kind: str) -> None:
         return
 
 
+def _remember_review(
+    reviews: dict | None,
+    store: MemoryObjectStore,
+    png: bytes,
+    book: dict,
+    printed: str,
+    camera_sha: str,
+) -> None:
+    if reviews is None or not printed:
+        return
+    oriented = store_oriented(store, png, book)
+    reviews[printed] = empty_review(
+        printed_code=printed,
+        oriented_png_sha256=oriented,
+        camera_png_sha256=camera_sha,
+        options=option_rows(book),
+    )
+
+
 def try_commit_pair(
     store: MemoryObjectStore,
     commitments: list,
     disagreements: list,
+    reviews: dict | None = None,
     strays: list | None = None,
     duplicates: list | None = None,
     bad_sigs: list | None = None,
@@ -121,6 +148,7 @@ def try_commit_pair(
             "detected_at": utc_now(),
         }
         disagreements.append(rec)
+        _remember_review(reviews, store, png_a, book, pair_id, sha_a)
         return {"ok": False, "code": "dual_scan_mismatch", "body": rec}
     wire_a = png_to_wire(
         png_a, book, printed_code=ua, vote_for=vote_for or {}, mark_fill_threshold=threshold
@@ -139,6 +167,7 @@ def try_commit_pair(
             "detected_at": utc_now(),
         }
         disagreements.append(rec)
+        _remember_review(reviews, store, png_a, book, ua, sha_a)
         return {"ok": False, "code": "dual_scan_mismatch", "body": rec}
     dup = duplicate_sheet_event(commitments, ua, png_sha256=sha_a)
     found_dup = []
@@ -164,6 +193,7 @@ def try_commit_pair(
         "wire": wire_a,
     }
     commitments.append(commit)
+    _remember_review(reviews, store, png_a, book, ua, sha_a)
     found = []
     for sha, png in ((sha_a, png_a), (sha_b, png_b)):
         ev = detect_stray(png, book, ua, png_sha256=sha)
@@ -264,6 +294,7 @@ def create_app(
     app.state.mail_counted: list[str] = []
     app.state.envelopes: dict[str, dict] = {}
     app.state.uncountables: list[dict] = []
+    app.state.reviews: dict[str, dict] = {}
     app.state.reconciliations: list[dict] = []
     app.state.unused_stock: int = 0
     app.state.published_cleaned: set[str] = set()
@@ -539,10 +570,11 @@ def create_app(
                     store,
                     app.state.commitments,
                     app.state.disagreements,
-                    app.state.strays,
-                    app.state.duplicates,
-                    app.state.bad_sigs,
-                    app.state.substitutions,
+                    reviews=app.state.reviews,
+                    strays=app.state.strays,
+                    duplicates=app.state.duplicates,
+                    bad_sigs=app.state.bad_sigs,
+                    substitutions=app.state.substitutions,
                     sha_a=sha_a,
                     sha_b=sha_b,
                     book=book,
@@ -571,23 +603,13 @@ def create_app(
                     }
                 )
                 _official_alert(notify, "disagreement")
-                uncountable = _note_uncountable(
-                    reason="dual_scan_mismatch",
-                    printed=str(rec.get("pair_id") or ""),
-                    pair_id=str(rec.get("pair_id") or ""),
-                    extra={
-                        "png_sha256_a": rec.get("png_sha256_a"),
-                        "png_sha256_b": rec.get("png_sha256_b"),
-                    },
-                )
                 return JSONResponse(
                     status_code=409,
                     content={
                         "@type": "ZTE.Error",
                         "code": out["code"],
-                        "message": "cameras disagree; sheet is uncountable",
+                        "message": "cameras disagree; occupancy still belongs to counters",
                         "body": rec,
-                        "uncountable": uncountable,
                     },
                 )
             apply_note(app.state.note_commitment, out)
@@ -651,10 +673,11 @@ def create_app(
                     store,
                     app.state.commitments,
                     app.state.disagreements,
-                    app.state.strays,
-                    app.state.duplicates,
-                    app.state.bad_sigs,
-                    app.state.substitutions,
+                    reviews=app.state.reviews,
+                    strays=app.state.strays,
+                    duplicates=app.state.duplicates,
+                    bad_sigs=app.state.bad_sigs,
+                    substitutions=app.state.substitutions,
                     sha_a=sha,
                     sha_b=sha_b,
                     book=book,
@@ -665,18 +688,8 @@ def create_app(
                 )
                 if not out["ok"]:
                     _official_alert(notify, "disagreement")
-                    rec = out.get("body") or {}
-                    _note_uncountable(
-                        reason="dual_scan_mismatch",
-                        printed=u,
-                        pair_id=str(rec.get("pair_id") or u),
-                    )
                 apply_note(app.state.note_commitment, out)
                 committed.append(out)
-            for u in unmatched_a:
-                _note_uncountable(reason="unreadable", printed=u, pair_id=u)
-            for u in by_u:
-                _note_uncountable(reason="unreadable", printed=u, pair_id=u)
             return {
                 "accepted": True,
                 "status": "accepted",
@@ -887,7 +900,7 @@ def create_app(
             if reason not in UNCOUNTABLE_REASONS:
                 return _err(
                     "bad_reason",
-                    "reason is dual_scan_mismatch, unreadable, torn, damaged, or blank_unprocessable",
+                    "reason is counter_disagreement, torn, damaged, or blank_unprocessable",
                     400,
                 )
             rec = _note_uncountable(
@@ -896,6 +909,66 @@ def create_app(
                 pair_id=str(body.get("pair_id") or printed),
             )
             return {"accepted": True, "status": "accepted", "body": rec}
+        if name == "RecordBallotInterpretation":
+            printed = (body.get("printed_code") or "").strip()
+            if not printed:
+                return _err("missing_u", "body.printed_code required", 400)
+            review = app.state.reviews.get(printed)
+            if review is None:
+                return _err("unknown_sheet", "CommitImagePair first", 404)
+            try:
+                apply_interpretation(
+                    review,
+                    {
+                        **body,
+                        "actor_key_id": actor,
+                        "recorded_at": utc_now(),
+                    },
+                )
+            except ValueError as e:
+                code, _, msg = str(e).partition("|")
+                return _err(code, msg or str(e), 400)
+            return {"accepted": True, "status": "accepted", "body": review}
+        if name == "RecordVoterContact":
+            printed = (body.get("printed_code") or "").strip()
+            if not printed:
+                return _err("missing_u", "body.printed_code required", 400)
+            review = app.state.reviews.get(printed)
+            env = app.state.envelopes.get(printed)
+            if review is None and env is None:
+                return _err("unknown_sheet", "unknown printed_code", 404)
+            stamp = utc_now()
+            if review is not None:
+                try:
+                    record_contact(
+                        review,
+                        {
+                            "actor_key_id": actor,
+                            "note": body.get("note"),
+                            "recorded_at": stamp,
+                        },
+                    )
+                except ValueError as e:
+                    code, _, msg = str(e).partition("|")
+                    return _err(code, msg or str(e), 400)
+            if env is not None:
+                contacts = list(env.get("contacts") or [])
+                contacts.append(
+                    {
+                        "actor_key_id": actor,
+                        "note": str(body.get("note") or "").strip()
+                        or "contact voter about envelope",
+                        "recorded_at": stamp,
+                    }
+                )
+                env["contacts"] = contacts
+            return {
+                "accepted": True,
+                "status": "accepted",
+                "printed_code": printed,
+                "review": review,
+                "envelope": env,
+            }
         if name == "RecordProvisionalHeld":
             pid = (body.get("person_id") or "").strip()
             if not pid:
@@ -1015,6 +1088,20 @@ def create_app(
                     "@type": "ZTE.MailEnvelopeQueue",
                     "cure_policy": cure_policy(),
                     "envelopes": rows,
+                }
+            }
+        if name == "BallotReviewQueue":
+            rows = list(app.state.reviews.values())
+            key = (id or "").strip()
+            if key:
+                rec = app.state.reviews.get(key)
+                if rec is None:
+                    return _err("unknown_review", key, 404)
+                return {"body": rec}
+            return {
+                "body": {
+                    "@type": "ZTE.BallotReviewQueue",
+                    "sheets": rows,
                 }
             }
         if name == "ListCaptures":

@@ -192,6 +192,18 @@ registerRequest({
   extractRows: (body) => body?.printers || [],
 });
 registerRequest({
+  name: "BallotReviewQueue",
+  idKey: "printed_code",
+  keyPaths: ["printed_code", "oriented_png_sha256"],
+  extractRows: (body) => body?.sheets || [],
+});
+registerRequest({
+  name: "CounterDisagreement",
+  idKey: "image_set_id",
+  keyPaths: ["image_set_id", "summary"],
+  extractRows: (body) => body?.rows || (body?.image_set_id ? [body] : []),
+});
+registerRequest({
   name: "UncountableSheets",
   idKey: "printed_code",
   keyPaths: ["printed_code", "pair_id", "reason"],

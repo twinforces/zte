@@ -78,6 +78,36 @@
         "wire": { "$ref": "#/definitions/ZTE.WireBallot" }
       }
     },
+    "ZTE.UncountableSheet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "reason", "printed_code"],
+      "properties": {
+        "@type": { "const": "ZTE.UncountableSheet" },
+        "reason": {
+          "type": "string",
+          "enum": ["counter_disagreement", "torn", "damaged", "blank_unprocessable"]
+        },
+        "printed_code": { "type": "string" },
+        "pair_id": { "type": "string" },
+        "image_set_id": { "type": "string" },
+        "recorded_at": { "$ref": "#/definitions/ZTE.UtcInstant" }
+      }
+    },
+    "ZTE.BallotReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["@type", "printed_code", "oriented_png_sha256"],
+      "properties": {
+        "@type": { "const": "ZTE.BallotReview" },
+        "printed_code": { "type": "string" },
+        "oriented_png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "camera_png_sha256": { "$ref": "#/definitions/ZTE.Sha256Hex" },
+        "options": { "type": "array", "items": { "type": "object" } },
+        "interpretations": { "type": "array", "items": { "type": "object" } },
+        "contacts": { "type": "array", "items": { "type": "object" } }
+      }
+    },
     "ZTE.CanaryClaim": {
       "type": "object",
       "additionalProperties": false,

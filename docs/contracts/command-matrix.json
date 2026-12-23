@@ -187,7 +187,9 @@
         "ChallengeMailEnvelope",
         "RecordCureNotice",
         "RecordCureReceived",
-        "AcceptMailEnvelope"
+        "AcceptMailEnvelope",
+        "RecordBallotInterpretation",
+        "RecordVoterContact"
       ]
     },
     "office_capture": {

@@ -1,4 +1,4 @@
-"""Cameras will not count 100%. Uncountable is inventory, not a silent miss."""
+"""Counters that cannot commit are inventory, not a silent miss."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ def test_uncountable_is_in_the_sheet_identity() -> None:
         voids=[],
         provisionals=[],
         committed_codes=["U1"],
-        uncountable=[{"printed_code": "U2", "reason": "dual_scan_mismatch"}],
+        uncountable=[{"printed_code": "U2", "reason": "counter_disagreement"}],
     )
     assert sheets.cast_counted == 1
     assert sheets.uncountable == 1
@@ -34,7 +34,7 @@ def test_two_reasons_on_one_u_count_once() -> None:
         committed_codes=[],
         uncountable=[
             {"printed_code": "U1", "reason": "torn"},
-            {"printed_code": "U1", "reason": "unreadable"},
+            {"printed_code": "U1", "reason": "damaged"},
         ],
     )
     assert sheets.uncountable == 1
