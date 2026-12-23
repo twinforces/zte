@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-23 — Emoji only for similar names
+
+**What:** Official emoji sequences are required only when names in a contest are similar. Distinct names may omit them. Print note: unique `U` is variable-data overlay, not a unique typeset.
+
+**Why:** Glyphs on every oval were overkill. Fake Dan Sullivan is the case. QR-coded ballots are already how VBM shops print.
+
+**How:** `names_are_similar` / `need_sequence`; empty `DefineOption.sequence` allowed; [28](architecture/28-emoji-sequences.md); [07](architecture/07-ballot-production.md) VDP paragraph.
+
+**Hash:** pending
+
 ## 2026-12-23 — Write-in cure, disagreement images, fill knob
 
 **What:** Kitchen PNGs that dual-scan disagree. Cure desk fill-threshold slider on hand marks. Write-in cure types names with autocomplete from prior typed names.

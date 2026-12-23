@@ -152,9 +152,15 @@ func (s *server) submitElection(w http.ResponseWriter, body map[string]any, seat
 				fail(http.StatusBadRequest, "no_contest", "contest_id is not an accepted contest")
 				return
 			}
-			seq, _ := it.body["sequence"].([]any)
-			if len(seq) < 2 {
-				fail(http.StatusBadRequest, "bad_sequence", "body.sequence needs party and candidate slots")
+			seq, hasSeq := it.body["sequence"].([]any)
+			writeIn, _ := it.body["write_in"].(bool)
+			if writeIn {
+				if hasSeq && len(seq) > 0 {
+					fail(http.StatusBadRequest, "bad_sequence", "write-in sequence must be empty")
+					return
+				}
+			} else if hasSeq && len(seq) > 0 && len(seq) < 2 {
+				fail(http.StatusBadRequest, "bad_sequence", "body.sequence needs party and candidate slots when present")
 				return
 			}
 			c := s.ledger.contests[cid]

@@ -25,7 +25,7 @@ Stack and format picks (DuckDB, Redis, YAML, languages, Fabric, …) with **why*
 
 - Detection is enough. Software publishes the detection and who is on the hook. A **mulligan is a government decision** (race may not matter, error may be small, they may save the money). Bad actors still pay. The system is not required to prove who before shouting, and not required to auto-void the contest.
 - Assisted marking is already law ([VRA §208](https://www.law.cornell.edu/uscode/text/52/10508): voter-chosen assistant) and gist (both-party observers; ledger log). Software records. Do not invent a booth protocol.
-- Decoy campaign materials are illegal under severe penalty (policy invariant; the software still must not provide decoy features). Official emoji sequences are party + candidate + uniqueness from a **distinctive allow-list**; the ballot creator rejects lookalikes and off-list glyphs. [28-emoji-sequences.md](28-emoji-sequences.md).
+- Decoy campaign materials are illegal under severe penalty (policy invariant; the software still must not provide decoy features). Official emoji sequences are required when names in a contest are similar: party + candidate + uniqueness from a **distinctive allow-list**. Distinct names may omit them. The ballot creator rejects missing sequences on similar-name pairs, and lookalikes or off-list glyphs when sequences exist. [28-emoji-sequences.md](28-emoji-sequences.md).
 
 ## Architecture defaults
 

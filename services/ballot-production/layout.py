@@ -416,6 +416,8 @@ def layout_ballot(spec: dict) -> tuple[dict | None, list[dict]]:
                     "candidate_id": opt["id"],
                     "party_id": opt.get("party_id"),
                     "sequence": opt.get("sequence") or [],
+                    "contest_id": contest.get("id"),
+                    "name": opt.get("name") or opt.get("label") or "",
                 }
             )
     errors = sequence_errors(rows, allow, party_glyph=party_glyph)

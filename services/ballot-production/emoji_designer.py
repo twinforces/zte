@@ -116,19 +116,68 @@ def allow_list_errors(glyphs: list[str] | tuple[str, ...]) -> list[dict]:
     return errors
 
 
+def _name_tokens(raw: str) -> list[str]:
+    s = "".join(ch if ch.isalnum() else " " for ch in str(raw or "").casefold())
+    skip = {"jr", "sr", "ii", "iii", "iv"}
+    return [t for t in s.split() if t and t not in skip]
+
+
+def names_are_similar(a: str, b: str) -> bool:
+    """Same last name, or one name contains the other's tokens (Fake Dan Sullivan)."""
+    ta, tb = _name_tokens(a), _name_tokens(b)
+    if not ta or not tb:
+        return False
+    if ta == tb:
+        return True
+    if ta[-1] == tb[-1] and len(ta[-1]) >= 3:
+        return True
+    if len(ta) <= len(tb):
+        return all(t in tb for t in ta)
+    return all(t in ta for t in tb)
+
+
+def similar_name_ids(sequences: list[dict]) -> set[str]:
+    by_contest: dict[str, list[dict]] = {}
+    for row in sequences:
+        by_contest.setdefault(str(row.get("contest_id") or "_"), []).append(row)
+    need: set[str] = set()
+    for group in by_contest.values():
+        named = [r for r in group if str(r.get("name") or "").strip()]
+        for i, a in enumerate(named):
+            for b in named[i + 1 :]:
+                if names_are_similar(str(a.get("name")), str(b.get("name"))):
+                    need.add(str(a.get("candidate_id") or "?"))
+                    need.add(str(b.get("candidate_id") or "?"))
+    return need
+
+
 def sequence_errors(
     sequences: list[dict],
     allow_list: list[str] | tuple[str, ...],
     party_glyph: dict[str, str] | None = None,
 ) -> list[dict]:
-    """sequences: {candidate_id, party_id, sequence: [glyph, ...]}"""
+    """sequences: {candidate_id, party_id, sequence, optional contest_id, name}.
+
+    Empty sequence is allowed unless names in that contest are similar.
+    """
     errors: list[dict] = []
     errors.extend(allow_list_errors(allow_list))
     allowed = set(allow_list)
     seen: dict[tuple[str, ...], str] = {}
+    need = similar_name_ids(sequences)
     for row in sequences:
         cid = row.get("candidate_id") or "?"
         seq = tuple(row.get("sequence") or [])
+        if not seq:
+            if cid in need:
+                errors.append(
+                    _err(
+                        "need_sequence",
+                        "similar names in this contest need a unique emoji sequence",
+                        candidate_id=cid,
+                    )
+                )
+            continue
         if len(seq) < 2:
             errors.append(
                 _err(

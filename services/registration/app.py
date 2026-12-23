@@ -1617,9 +1617,11 @@ def _validate_election_def(ledger: Ledger, command_name: str, body: dict) -> Any
             if seq not in (None, []):
                 if not isinstance(seq, list):
                     return _err("bad_sequence", "write-in sequence must be empty", 400)
+        elif seq in (None, []):
+            pass
         elif not isinstance(seq, list) or len(seq) < 2:
             return _err(
-                "bad_sequence", "body.sequence needs party and candidate slots", 400
+                "bad_sequence", "body.sequence needs party and candidate slots when present", 400
             )
         exists = ledger.con.execute(
             "SELECT id FROM contests WHERE id = ? AND valid = TRUE",

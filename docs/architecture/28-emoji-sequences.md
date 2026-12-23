@@ -2,9 +2,9 @@
 
 ## Why
 
-Same-name candidates (Fake Dan Sullivan) and lookalike campaign shirts are confusion attacks. A unique **structured** emoji sequence on the ballot and on official materials is the public identifier. The **ballot creator** (designer) must **reject** lookalikes at design time. A T-shirt is still in-real-life statute ([18](18-policy-out-of-band.md)). The designer cannot arrest a shirt. It can refuse to publish colliding official sequences.
+Same-name candidates (Fake Dan Sullivan) and lookalike campaign shirts are confusion attacks. Emoji on the ballot is **disambiguation**, not decoration and not a second identity for every option. Ordinary distinct names (Ada Lovelace vs Dan Sullivan) are enough. A unique **structured** sequence is required when names in **the same contest** are similar (same last name, or one name contains the other's tokens). Then it is the public identifier on the ballot and on official materials. The **ballot creator** (designer) must **reject** missing sequences in that case, and reject collisions or lookalikes whenever sequences exist. A T-shirt is still in-real-life statute ([18](18-policy-out-of-band.md)). The designer cannot arrest a shirt.
 
-This is not decoration. It is also not the canary in-band grid binding ([23](23-canary-oracle.md)). Two different uses of emoji.
+This is also not the canary in-band grid binding ([23](23-canary-oracle.md)). Two different uses of emoji.
 
 ## Structure (slots)
 
@@ -38,13 +38,14 @@ The lab example is a grok.com practical disambiguation set (animals, objects, si
 
 The ballot creator **must not emit** a ballot definition if any of these fail:
 
-- A glyph is **not on the official allow-list**.
+- Similar names in one contest and a candidate in that pair has **no** sequence.
+- A present glyph is **not on the official allow-list**.
 - Two candidates share the same full sequence.
 - Two sequences are **lookalikes** even among allowed glyphs (homoglyphs that slipped onto the list). Start conservative.
-- Party slot disagrees with the candidate's `party_id` in the election definition.
-- Uniqueness threshold not met (too few slots or too common a pair).
+- A present party slot disagrees with the candidate's `party_id` in the election definition.
+- A present sequence is too short (needs party slot and candidate slot).
 
-That reject is a **unit-testable** designer rule. Fake Dan Sullivan without a unique sequence is a designer bug.
+That reject is a **unit-testable** designer rule. Fake Dan Sullivan without a unique sequence is a designer bug. Distinct names with empty sequences are not.
 
 ## IRL remainder
 

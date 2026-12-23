@@ -179,3 +179,20 @@ def test_leaf_define_still_works(client: TestClient) -> None:
         "/queries/ListContests", headers={"X-ZTE-Actor-Key-Id": "gov"}
     )
     assert live.json()["body"]["contests"][0]["name"] == "Mayor"
+
+
+def test_leaf_define_option_may_omit_sequence(client: TestClient) -> None:
+    mayor = commit_cmd(
+        client,
+        "DefineContest",
+        {"name": "Mayor", "kind": "candidate_office", "vote_for": 1},
+    )["contest_id"]
+    commit_cmd(
+        client,
+        "DefineOption",
+        {"contest_id": mayor, "name": "Ada Lovelace"},
+    )
+    live = client.get(
+        "/queries/ListContests", headers={"X-ZTE-Actor-Key-Id": "gov"}
+    )
+    assert live.json()["body"]["contests"][0]["options"][0]["name"] == "Ada Lovelace"

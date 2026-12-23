@@ -105,6 +105,99 @@ def test_collision_is_fake_dan_sullivan() -> None:
     assert any(e["code"] == "collision" for e in err)
 
 
+def test_distinct_names_may_omit_sequence() -> None:
+    err = sequence_errors(
+        [
+            {
+                "candidate_id": "ada",
+                "contest_id": "mayor",
+                "name": "Ada Lovelace",
+                "party_id": "a",
+                "sequence": [],
+            },
+            {
+                "candidate_id": "dan",
+                "contest_id": "mayor",
+                "name": "Dan Sullivan",
+                "party_id": "a",
+                "sequence": [],
+            },
+        ],
+        SLOPPY_EXAMPLE_ALLOW_LIST,
+        party_glyph={"a": "🐴"},
+    )
+    assert err == []
+
+
+def test_similar_names_need_sequence() -> None:
+    err = sequence_errors(
+        [
+            {
+                "candidate_id": "dan",
+                "contest_id": "mayor",
+                "name": "Dan Sullivan",
+                "party_id": "a",
+                "sequence": [],
+            },
+            {
+                "candidate_id": "fake-dan",
+                "contest_id": "mayor",
+                "name": "Fake Dan Sullivan",
+                "party_id": "a",
+                "sequence": [],
+            },
+        ],
+        SLOPPY_EXAMPLE_ALLOW_LIST,
+        party_glyph={"a": "🐴"},
+    )
+    assert any(e["code"] == "need_sequence" for e in err)
+
+
+def test_similar_names_ok_with_unique_sequences() -> None:
+    err = sequence_errors(
+        [
+            {
+                "candidate_id": "dan",
+                "contest_id": "mayor",
+                "name": "Dan Sullivan",
+                "party_id": "a",
+                "sequence": ["🐴", "🍎"],
+            },
+            {
+                "candidate_id": "fake-dan",
+                "contest_id": "mayor",
+                "name": "Fake Dan Sullivan",
+                "party_id": "a",
+                "sequence": ["🐴", "⚽"],
+            },
+        ],
+        SLOPPY_EXAMPLE_ALLOW_LIST,
+        party_glyph={"a": "🐴"},
+    )
+    assert err == []
+
+
+def test_same_last_name_other_contest_does_not_force() -> None:
+    err = sequence_errors(
+        [
+            {
+                "candidate_id": "dan",
+                "contest_id": "mayor",
+                "name": "Dan Sullivan",
+                "sequence": [],
+            },
+            {
+                "candidate_id": "pat",
+                "contest_id": "parks",
+                "name": "Pat Sullivan",
+                "sequence": [],
+            },
+        ],
+        SLOPPY_EXAMPLE_ALLOW_LIST,
+    )
+    assert err == []
+
+
 def test_unique_sequences_ok() -> None:
     allow = SLOPPY_EXAMPLE_ALLOW_LIST
     err = sequence_errors(

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Emoji only for similar names (active)
+
+**What:** Require emoji sequences only on similar names in the same contest. Distinct names print as names. Unique `U` print is cached style plus overlay.
+
+**Why:** Disambiguation, not a glyph on every option. Industrial inkjet already serializes VBM.
+
+**How:** `emoji_designer.names_are_similar`; optional `DefineOption.sequence`; architecture 28 and 07.
+
+**Hash:** pending
+
 ## Write-in cure and disagreement images (active)
 
 **What:** Dual-scan disagreement fixtures, hand-mark threshold knob, write-in cure with typed-name autocomplete.

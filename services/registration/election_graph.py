@@ -216,9 +216,11 @@ def _leaf_option(body: dict) -> None:
         if seq not in (None, []):
             if not isinstance(seq, list):
                 raise GraphError("bad_sequence", "write-in sequence must be empty")
+    elif seq in (None, []):
+        pass
     elif not isinstance(seq, list) or len(seq) < 2:
         raise GraphError(
-            "bad_sequence", "body.sequence needs party and candidate slots"
+            "bad_sequence", "body.sequence needs party and candidate slots when present"
         )
 
 
