@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `names_are_similar` / `need_sequence`; empty `DefineOption.sequence` allowed; [28](architecture/28-emoji-sequences.md); [07](architecture/07-ballot-production.md) VDP paragraph.
 
-**Hash:** pending
+**Hash:** `d515134898d0911a8ec10c3871b9668ef6ab068e`
 
 ## 2026-12-23 — Write-in cure, disagreement images, fill knob
 

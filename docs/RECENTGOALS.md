@@ -8,7 +8,7 @@
 
 **How:** `emoji_designer.names_are_similar`; optional `DefineOption.sequence`; architecture 28 and 07.
 
-**Hash:** pending
+**Hash:** `d515134898d0911a8ec10c3871b9668ef6ab068e`
 
 ## Write-in cure and disagreement images (active)
 
