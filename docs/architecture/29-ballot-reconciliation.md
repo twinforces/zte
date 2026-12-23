@@ -67,6 +67,7 @@ Do keep the parts that are actually inventory:
 | Provisional held | HAVA provisionals; counted only after eligibility. Separate from ordinary commitments. |
 | Unused returned | Physical count of leftover stock. |
 | Mail / UOCAVA / FWAB | `RecordMailReceived` then envelope review ([32](32-envelope-cure.md)) then `RecordMailCounted`. Join `person_id`. **In-person overrides mail.** Still not scanner contest totals. |
+| Uncountable / rejected reviewed | Cameras will not commit every sheet. `ZTE.UncountableSheet` (`dual_scan_mismatch`, unreadable, torn, damaged). Close `sheets.uncountable`. Not a silent drop. |
 | Lab poison (clone `U`, bad sig) | `ZTE.PoisonSheet` (`lab: true`). Detection on capture. Not inventory. |
 
 ## People identity (1 person = 1 successful vote)
@@ -83,7 +84,7 @@ unique_persons_checked_in
 
 **Logged nonvotes** (attributed facts, not a second vote): walk-away after check-in; spoil / void / fleeing with **no counted replacement**; HAVA provisional still held; rejected provisional. A spoil-then-replacement is still **one** successful vote; the voided sheet lives in the inventory identity, not as a second person.
 
-A stuffed extra sheet (`ZTE.DuplicateSheetEvent`) is a sheet remainder, not another person. Software does not auto-void the *race*. Government labels the *sheet*. Queries: `GET /queries/PrecinctClose` (ZTE people/sheets plus ERR `BallotCounts` by CountItemType), `GET /queries/AbsenteeReconciliation`. Government commands `RecordCheckIn`, `RecordBallotIssued`, `RecordWalkaway`, `RecordSheetVoid` (reason spoil / void / fleeing / absentee_superseded), `RecordProvisionalHeld`, `RecordMailReceived`, `RecordMailCounted`, `ReconcileAbsentee`. Software does not auto-void the race. `PeopleClose` / `SheetClose` in `services/capture/close.py`.
+A stuffed extra sheet (`ZTE.DuplicateSheetEvent`) is a sheet remainder, not another person. Software does not auto-void the *race*. Government labels the *sheet*. Queries: `GET /queries/PrecinctClose` (ZTE people/sheets plus ERR `BallotCounts` by CountItemType), `GET /queries/AbsenteeReconciliation`. Government commands `RecordCheckIn`, `RecordBallotIssued`, `RecordWalkaway`, `RecordSheetVoid` (reason spoil / void / fleeing / absentee_superseded), `RecordUncountableSheet`, `RecordProvisionalHeld`, `RecordMailReceived`, `RecordMailCounted`, `ReconcileAbsentee`. Software does not auto-void the race. `PeopleClose` / `SheetClose` in `services/capture/close.py`.
 
 ## Absentee reconciliation (in-person overrides mail)
 

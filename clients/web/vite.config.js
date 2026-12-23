@@ -14,7 +14,7 @@ export default defineConfig({
       "/queries": {
         target: "http://127.0.0.1:8000",
         router: (req) =>
-          /ListCaptures|MailEnvelopeQueue|AbsenteeReconciliation|PrecinctClose/.test(
+          /ListCaptures|MailEnvelopeQueue|UncountableSheets|AbsenteeReconciliation|PrecinctClose/.test(
             String(req.url || ""),
           )
             ? "http://127.0.0.1:8001"
@@ -23,7 +23,7 @@ export default defineConfig({
       "/commands": {
         target: "http://127.0.0.1:8000",
         router: (req) =>
-          /RecordMail|RecordSignatureReview|ChallengeMailEnvelope|RecordCure|AcceptMailEnvelope/.test(
+          /RecordMail|RecordSignatureReview|ChallengeMailEnvelope|RecordCure|AcceptMailEnvelope|RecordUncountableSheet/.test(
             String(req.url || ""),
           )
             ? "http://127.0.0.1:8001"

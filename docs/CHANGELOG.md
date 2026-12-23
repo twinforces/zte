@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-22 — Uncountable sheets are inventory
+
+**What:** Dual-scan mismatch and clerk-labeled torn/unreadable sheets are `ZTE.UncountableSheet`. Close `sheets.uncountable`. Cure desk lists them.
+
+**Why:** Cameras will not read 100%. A silent no-commit looks like a miss.
+
+**How:** `RecordUncountableSheet`; `UncountableSheets`; auto-note on `CommitImagePair` 409.
+
+**Hash:** pending
+
 ## 2026-12-22 — Envelope review and cure desk
 
 **What:** Mail count waits for envelope accept. T1 match is one official. Mismatch needs two keys from two parties. Then 21-day cure. `/official/cure`.

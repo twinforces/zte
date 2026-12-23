@@ -221,6 +221,7 @@ paths:
               - RecordBallotIssued
               - RecordWalkaway
               - RecordSheetVoid
+              - RecordUncountableSheet
               - RecordProvisionalHeld
               - RecordMailReceived
               - RecordMailCounted
@@ -324,6 +325,7 @@ paths:
               - PrecinctClose
               - AbsenteeReconciliation
               - MailEnvelopeQueue
+              - UncountableSheets
               - CounterAgreement
               - CounterDisagreement
               - OccupancyWires

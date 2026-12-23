@@ -192,6 +192,12 @@ registerRequest({
   extractRows: (body) => body?.printers || [],
 });
 registerRequest({
+  name: "UncountableSheets",
+  idKey: "printed_code",
+  keyPaths: ["printed_code", "pair_id", "reason"],
+  extractRows: (body) => body?.sheets || [],
+});
+registerRequest({
   name: "MailEnvelopeQueue",
   idKey: "printed_code",
   keyPaths: ["printed_code", "person_id", "status"],

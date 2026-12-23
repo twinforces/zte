@@ -39,6 +39,9 @@ class PeopleClose:
 
 
 VOID_REASONS = frozenset({"spoil", "void", "fleeing", "absentee_superseded"})
+UNCOUNTABLE_REASONS = frozenset(
+    {"dual_scan_mismatch", "unreadable", "torn", "damaged", "blank_unprocessable"}
+)
 
 
 def sheet_channel(row: dict) -> str:
@@ -71,6 +74,7 @@ class SheetClose:
     unused: int
     stuffing_extra: int = 0
     mail_outstanding: int = 0
+    uncountable: int = 0
 
     def remainder(self) -> int:
         accounted = (
@@ -79,6 +83,7 @@ class SheetClose:
             + self.provisional_held
             + self.unused
             + self.mail_outstanding
+            + self.uncountable
             - self.stuffing_extra
         )
         return self.supplied - accounted
@@ -97,6 +102,7 @@ def precinct_close(
     committed_codes: list[str],
     stuffing_extra: int = 0,
     unused: int = 0,
+    uncountable: list[dict] | None = None,
 ) -> tuple[PeopleClose, SheetClose]:
     """Build people and sheet identities from attributed facts.
 
@@ -160,6 +166,13 @@ def precinct_close(
         unused=unused,
         stuffing_extra=stuffing_extra,
         mail_outstanding=len(list(dict.fromkeys(mail_outstanding_u))),
+        uncountable=len(
+            {
+                str(r.get("printed_code") or r.get("pair_id") or "")
+                for r in (uncountable or [])
+                if str(r.get("printed_code") or r.get("pair_id") or "")
+            }
+        ),
     )
     return people, sheets
 
@@ -220,6 +233,7 @@ def close_json(
             "provisional_held": sheets.provisional_held,
             "unused": sheets.unused,
             "mail_outstanding": sheets.mail_outstanding,
+            "uncountable": sheets.uncountable,
             "stuffing_extra": sheets.stuffing_extra,
             "remainder": sheets.remainder(),
             "balanced": sheets.balanced(),

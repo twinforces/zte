@@ -21,7 +21,14 @@ for p in (_HERE, _BALLOT):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from close import VOID_REASONS, close_json, live_precinct_u, precinct_close, sheet_channel
+from close import (
+    UNCOUNTABLE_REASONS,
+    VOID_REASONS,
+    close_json,
+    live_precinct_u,
+    precinct_close,
+    sheet_channel,
+)
 from envelope_review import (
     accept_after_cure,
     apply_review,
@@ -256,6 +263,7 @@ def create_app(
     app.state.provisionals: list[str] = []
     app.state.mail_counted: list[str] = []
     app.state.envelopes: dict[str, dict] = {}
+    app.state.uncountables: list[dict] = []
     app.state.reconciliations: list[dict] = []
     app.state.unused_stock: int = 0
     app.state.published_cleaned: set[str] = set()
@@ -326,6 +334,31 @@ def create_app(
             (row for row in app.state.issued if row.get("printed_code") == printed),
             None,
         )
+
+    def _note_uncountable(
+        *,
+        reason: str,
+        printed: str = "",
+        pair_id: str = "",
+        extra: dict | None = None,
+    ) -> dict:
+        rec = {
+            "@type": "ZTE.UncountableSheet",
+            "reason": reason,
+            "printed_code": printed or pair_id,
+            "pair_id": pair_id or printed,
+            "recorded_at": utc_now(),
+        }
+        if extra:
+            rec.update(extra)
+        key = rec["printed_code"]
+        if key and any(
+            r.get("printed_code") == key and r.get("reason") == reason
+            for r in app.state.uncountables
+        ):
+            return rec
+        app.state.uncountables.append(rec)
+        return rec
 
     def _committed_codes() -> list[str]:
         codes = []
@@ -538,13 +571,23 @@ def create_app(
                     }
                 )
                 _official_alert(notify, "disagreement")
+                uncountable = _note_uncountable(
+                    reason="dual_scan_mismatch",
+                    printed=str(rec.get("pair_id") or ""),
+                    pair_id=str(rec.get("pair_id") or ""),
+                    extra={
+                        "png_sha256_a": rec.get("png_sha256_a"),
+                        "png_sha256_b": rec.get("png_sha256_b"),
+                    },
+                )
                 return JSONResponse(
                     status_code=409,
                     content={
                         "@type": "ZTE.Error",
                         "code": out["code"],
-                        "message": "cameras disagree",
+                        "message": "cameras disagree; sheet is uncountable",
                         "body": rec,
+                        "uncountable": uncountable,
                     },
                 )
             apply_note(app.state.note_commitment, out)
@@ -622,8 +665,18 @@ def create_app(
                 )
                 if not out["ok"]:
                     _official_alert(notify, "disagreement")
+                    rec = out.get("body") or {}
+                    _note_uncountable(
+                        reason="dual_scan_mismatch",
+                        printed=u,
+                        pair_id=str(rec.get("pair_id") or u),
+                    )
                 apply_note(app.state.note_commitment, out)
                 committed.append(out)
+            for u in unmatched_a:
+                _note_uncountable(reason="unreadable", printed=u, pair_id=u)
+            for u in by_u:
+                _note_uncountable(reason="unreadable", printed=u, pair_id=u)
             return {
                 "accepted": True,
                 "status": "accepted",
@@ -826,6 +879,23 @@ def create_app(
             }
             app.state.voids.append(rec)
             return {"accepted": True, "status": "accepted", "body": rec}
+        if name == "RecordUncountableSheet":
+            printed = (body.get("printed_code") or body.get("pair_id") or "").strip()
+            reason = (body.get("reason") or "").strip()
+            if not printed:
+                return _err("missing_u", "body.printed_code required", 400)
+            if reason not in UNCOUNTABLE_REASONS:
+                return _err(
+                    "bad_reason",
+                    "reason is dual_scan_mismatch, unreadable, torn, damaged, or blank_unprocessable",
+                    400,
+                )
+            rec = _note_uncountable(
+                reason=reason,
+                printed=printed,
+                pair_id=str(body.get("pair_id") or printed),
+            )
+            return {"accepted": True, "status": "accepted", "body": rec}
         if name == "RecordProvisionalHeld":
             pid = (body.get("person_id") or "").strip()
             if not pid:
@@ -917,6 +987,27 @@ def create_app(
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
         del x_zte_actor_key_id
+        if name == "UncountableSheets":
+            rows = list(app.state.uncountables)
+            key = (id or "").strip()
+            if key:
+                rec = next(
+                    (
+                        r
+                        for r in reversed(rows)
+                        if r.get("printed_code") == key or r.get("pair_id") == key
+                    ),
+                    None,
+                )
+                if rec is None:
+                    return _err("unknown_uncountable", key, 404)
+                return {"body": rec}
+            return {
+                "body": {
+                    "@type": "ZTE.UncountableSheetList",
+                    "sheets": rows,
+                }
+            }
         if name == "MailEnvelopeQueue":
             rows = list(app.state.envelopes.values())
             return {
@@ -973,6 +1064,7 @@ def create_app(
                 committed_codes=_committed_codes(),
                 stuffing_extra=len(app.state.duplicates),
                 unused=app.state.unused_stock,
+                uncountable=list(app.state.uncountables),
             )
             return {"body": close_json(people, sheets, gp_unit_id=id or "precinct")}
         if name == "AbsenteeReconciliation":

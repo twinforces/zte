@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Uncountable sheets (active)
+
+**What:** Scanner rejects land in `sheets.uncountable`, not a silent miss.
+
+**Why:** Nothing is 100%. Torn, unreadable, dual-scan mismatch are expected inventory.
+
+**How:** `ZTE.UncountableSheet`; `/official/cure` list; close identity.
+
+**Hash:** pending
+
 ## Envelope review and cure (active)
 
 **What:** Clerk `/official/cure` reviews mail envelopes. Count only after accept. Bipartisan T2. 21-day cure.

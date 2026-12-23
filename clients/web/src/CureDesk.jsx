@@ -9,14 +9,17 @@ const btnMuted = "rounded-md bg-slate-800 px-3 py-1.5 text-sm text-slate-100 rin
 
 export default function CureDesk({ actor, setActor, log, note }) {
   const q = useQuery("MailEnvelopeQueue", {}, actor);
+  const uncountableQ = useQuery("UncountableSheets", {}, actor);
   const policy = q.data?.cure_policy || {};
   const envelopes = q.data?.envelopes || [];
+  const uncountable = uncountableQ.data?.sheets || [];
 
   async function run(name, body) {
     try {
       const r = await postCommand(name, actor, body);
       note(`${name} → ${r.status || "ok"}`);
       await q.refetch();
+      await uncountableQ.refetch();
     } catch (e) {
       note(e.message);
     }
@@ -220,6 +223,54 @@ export default function CureDesk({ actor, setActor, log, note }) {
           </tbody>
         </table>
       </div>
+      <h2 className="text-lg font-medium">Uncountable sheets</h2>
+      <p className="text-sm text-slate-400">
+        Cameras will not read 100%. Dual-scan mismatch, unreadable QR, torn or damaged
+        stock is an inventory bucket, not a silent miss. Overvotes in an oval still count
+        as occupancy bits; this list is whole sheets the scanners would not commit.
+      </p>
+      <form
+        className="grid gap-3 rounded-xl border border-slate-800 p-4 md:grid-cols-3"
+        onSubmit={async (ev) => {
+          ev.preventDefault();
+          const form = ev.target;
+          await run("RecordUncountableSheet", {
+            printed_code: form.printed_code.value.trim(),
+            reason: form.reason.value,
+          });
+          form.reset();
+        }}
+      >
+        <label className="text-sm">
+          Sheet U
+          <input name="printed_code" className={`${inp} mt-1`} />
+        </label>
+        <label className="text-sm">
+          Reason
+          <select name="reason" className={`${inp} mt-1`} defaultValue="torn">
+            <option value="torn">torn</option>
+            <option value="damaged">damaged</option>
+            <option value="unreadable">unreadable</option>
+            <option value="blank_unprocessable">blank unprocessable</option>
+            <option value="dual_scan_mismatch">dual-scan mismatch</option>
+          </select>
+        </label>
+        <div className="flex items-end">
+          <button type="submit" className={btnMuted}>
+            Record uncountable
+          </button>
+        </div>
+      </form>
+      <ul className="space-y-1 text-sm text-slate-300">
+        {uncountable.length === 0 && (
+          <li className="text-slate-500">None yet. A camera mismatch also lands here.</li>
+        )}
+        {uncountable.map((row) => (
+          <li key={`${row.printed_code}-${row.reason}`}>
+            <span className="font-mono">{row.printed_code}</span> · {row.reason}
+          </li>
+        ))}
+      </ul>
     </OfficialShell>
   );
 }
