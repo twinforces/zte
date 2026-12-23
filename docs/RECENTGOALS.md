@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Gist #18 similar-name emoji (active)
+
+**What:** Public baseline **#18**: sequences only when names collide. Small catalog. Fake Dan Sullivan is the guy who made us put on an emoji.
+
+**Why:** The gist is the portable rule. Architecture 28 already said it.
+
+**How:** `gh gist edit` Elections.md; repo snapshot and index.
+
+**Hash:** pending
+
 ## Emoji only for similar names (active)
 
 **What:** Require emoji sequences only on similar names in the same contest. Distinct names print as names. Unique `U` print is cached style plus overlay.

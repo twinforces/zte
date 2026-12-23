@@ -41,7 +41,7 @@ Outcome labels match the gist: **FAILURE** (no independent signal), **DETECTED**
 | Provisional side door (photo-swapped IDs) | **FAILURE → patched** | Crew triggers provisionals on dormant real registrants; ACK never fires |
 | Check-in ACK bypass via provisionals | **FAILURE → patched** | Same as above; provisionals counted after adjudication |
 | Last names ending in Z | Observation / residual | Demographic proxy attack on rolls |
-| Fake Dan Sullivan | Observation / residual | Same-name candidate confusion without unique emoji (designer must require a sequence in that contest) |
+| Fake Dan Sullivan | **DETECTED (designer)** | Same-name pair without unique sequences is a designer bug. Residual is IRL shirt and voter confusion before publish. |
 | Tom Sawyer | Observation / residual | Dead-and-alive or moved voters left on rolls |
 
 ## Academic / literature (voting-machine and Bush v. Gore era)

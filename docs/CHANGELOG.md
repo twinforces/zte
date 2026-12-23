@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-23 — Gist #18 similar-name emoji
+
+**What:** Public gist DESIGN BASELINE **#18**. Emoji only on similar names. Fake Dan Sullivan is designer-reject and double embarrassing. Small allow-list.
+
+**Why:** Portable rules must match the desk. Glyphs on every oval were overkill. Scan still uses ovals.
+
+**How:** gist `d99236e3da06118ee14506f6979997e5` Elections.md; snapshot [election-infrastructure-gist-raw.md](../sources/election-infrastructure-gist-raw.md).
+
+**Hash:** pending
+
 ## 2026-12-23 — Emoji only for similar names
 
 **What:** Official emoji sequences are required only when names in a contest are similar. Distinct names may omit them. Print note: unique `U` is variable-data overlay, not a unique typeset.

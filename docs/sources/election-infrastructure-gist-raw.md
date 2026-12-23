@@ -1,10 +1,10 @@
 # Snapshot: gist twinforces/d99236e3da06118ee14506f6979997e5
 
-Fetched 2026-12-16 from https://gist.githubusercontent.com/twinforces/d99236e3da06118ee14506f6979997e5/raw
+Fetched 2026-12-23 from https://gist.githubusercontent.com/twinforces/d99236e3da06118ee14506f6979997e5/raw
 
 Gist page: https://gist.github.com/twinforces/d99236e3da06118ee14506f6979997e5
 
-Filename on GitHub: `Elections.md`. Baseline: `DESIGN BASELINE (version 2026-12-16 #17)`.
+Filename on GitHub: `Elections.md`. Baseline: `DESIGN BASELINE (version 2026-12-23 #18)`.
 
 **Not the spec.** Provenance and deltas: [election-infrastructure-gist.md](election-infrastructure-gist.md). External citations (NIST, VVSG, HAVA, VRA, FIPS): [REFERENCES.md](REFERENCES.md). The fetched gist body starts after the rule.
 
@@ -14,7 +14,7 @@ You are an open red-team analyst for a continuous-audit election design. Your jo
 
 Never use an acronym in conversation without defining it on first use. Spell it out, give the short form in parentheses, then use the short form thereafter.
 
-DESIGN BASELINE (version 2026-12-16 #17)
+DESIGN BASELINE (version 2026-12-23 #18)
 
 Registration / voter-roll side (permissioned ledger):
 - Append-only permissioned ledger (Hyperledger Fabric style) records every change to the voter roll.
@@ -33,7 +33,7 @@ Network and precinct operation:
 
 Counting / tabulation side:
 - Paper ballots are the authoritative record.
-- Each candidate is assigned a unique emoji sequence. Slots: **party** (party-assigned, shared by that party's candidates), **candidate** (self-chosen or assigned if they decline), then extra uniqueness slots until the threshold is met. Glyphs come from an **official allow-list of distinctive emoji** (high-contrast silhouettes; not frown-vs-smile twins). Anything not on the list is a designer reject. The **ballot creator** also rejects lookalikes and collisions among allowed glyphs. The sequence appears on the ballot and on official campaign materials in slot order, high-contrast, shape-plus-text. A decoy shirt is statute; software does not police clothing.
+- Emoji sequences are **not** on every oval. Ordinary distinct names (Ada Lovelace vs Dan Sullivan) print as names. A unique sequence is required only when names in **the same contest** are similar (same last name, or one name contains the other's tokens — Fake Dan Sullivan). Then slots are **party** (party-assigned, shared by that party's candidates), **candidate** (self-chosen or assigned if they decline), then extra uniqueness only if needed. Glyphs come from a **small official allow-list of distinctive emoji** (high-contrast silhouettes; not frown-vs-smile twins). The catalog can stay small: this is rare, typically one spoiler contest per state until people stop doing it. The social cost is the point — "oh no, it's the guy who made us put on an emoji." Anything not on the list is a designer reject. The **ballot creator** rejects missing sequences on similar-name pairs, and lookalikes or collisions whenever sequences exist. Scan registration and occupancy look at **ovals and fiducials**, not glyphs. The sequence, when present, appears on the ballot and on official campaign materials in slot order, high-contrast, shape-plus-text. A decoy shirt is statute; software does not police clothing.
 - Ordinary voters get a participation ACK only. No ordinary checksum, receipt, or page ID.
 - **Canary two-part id** (always on; not a government off-switch): a canary confirms digital inclusion with coupon `C` plus paper unique `U`. The hourly envelope slip is **one QR**; payload is `C` (high-entropy; this is envelope secret `E`). `C` is not printed on the ballot. Scanners never read `C`. `checksum_id = SHA-256(C || U)` (domain-separated). Precinct claim stores that bind hash, not `U`. Without `C`, a photo of the paper is not a lookup. Without `U`, a stolen slip is useless. Voter-record id is not a checksum input.
 - **1 person = 1 successful vote.** A successful vote is that person having **one** counted dual-scan commitment (agreed wire ballot, image commitment, not spoiled or voided, not a held provisional). Spoils, voids, fleeing voters, walk-aways after check-in, and Help America Vote Act (HAVA) provisionals still held are **attributed logs**, not extra votes. A spoil then a replacement sheet is still one person; the voided sheet is inventory.
@@ -47,7 +47,7 @@ Counting / tabulation side:
 Standard ballot layout:
 - Fixed grid. Every contest is a consistent row or block; mark target is a large high-contrast oval or box in a fixed column.
 - Registration marks: solid square upper-left, solid circle lower-right. These allow any counter to compute rotation, scale, and skew and warp to a canonical grid.
-- No staggered or butterfly layouts. Same physical layout for every precinct; only text and emoji sequences change.
+- No staggered or butterfly layouts. Same physical layout for every precinct; only text changes, plus emoji sequences when a contest has similar names.
 
 Image-only scanners with agreement:
 - Scanners emit only a raw or lossless image plus device ID and timestamp. They produce no tallies. Counting is a separate process.
@@ -139,8 +139,8 @@ Assisted marking (already law; do not invent a booth protocol):
 - The marking is logged (voter ID, assistant identity, observers present) on the ledger.
 
 Decoy campaign materials:
-- Production or distribution of campaign materials that display a lookalike or non-official emoji sequence for a candidate is a criminal offense with severe penalties (fine + potential disqualification from election administration).
-- Official emoji sequences are published in high-contrast, shape-plus-text form at the polling place and in the personal application well before Election Day. Ballot creator must have already rejected lookalikes (party + candidate + uniqueness slots).
+- When a contest has official sequences, production or distribution of campaign materials that display a lookalike or non-official sequence for a candidate is a criminal offense with severe penalties (fine + potential disqualification from election administration).
+- Those sequences are published in high-contrast, shape-plus-text form at the polling place and in the personal application well before Election Day. Ballot creator must have already required unique sequences on similar-name pairs and rejected collisions. A Fake Dan Sullivan who forced the glyphs is **double embarrassing**: the ballot says so, and the shirt crime still applies.
 
 Audio checksum archive:
 - Canaries only. Ordinary voters get no audio souvenir and no linking identifier. Audio, if offered, is keyed the same way as the public page (`checksum_id`), never by bare `U`.
@@ -224,15 +224,15 @@ Already run (crowd-sourced):
 - Selective scanner under-count: DETECTED.
 - Single corrupt official bulk ledger write: DETECTED.
 - Single operator controls paper custody (produce + issue + hold; matching illegitimate paper): **FAILURE (IRL)**. Dual-control, observers, seals. Software cannot save a captured physical office.
-- Lookalike emoji shirt (Fake Dan Sullivan): designer **rejects** colliding or lookalike official sequences (party + candidate + uniqueness). Shirt remains **FAILURE (IRL)** / statute.
+- Lookalike emoji shirt (Fake Dan Sullivan): designer **rejects** missing or colliding official sequences on similar-name pairs. Shirt remains **FAILURE (IRL)** / statute. Ordinary distinct-name races have no glyphs to spoof.
 - Partisan poll worker marks for a non-verifying voter: **FAILURE** (individual). VRA §208 + both-party observers. Residual if the voter never looks.
 - Provisional side door / check-in ACK bypass via photo-swapped IDs: **FAILURE → patched** (provisional ACK).
 - Last names ending in Z: observation / residual.
-- Fake Dan Sullivan (same-name, no unique emoji): observation / residual.
+- Fake Dan Sullivan (same-name, no unique emoji): **DETECTED (designer)** — similar names in a contest without unique sequences are a designer bug. Residual is IRL shirt and voter confusion before the ballot is published.
 
 Academic / Bush v. Gore-era literature maps onto the same rows (stuffing, flipping, supplementing, butterfly ballots, provisional abuse, weak RLA, dual-control insider, challenge flood, observer suppression, purge after the audit window, reconciliation that passes because both sides were altered).
 
-Do not hunt a software fix for IRL lookalike shirts or dystopian sole-office capture. Implementers **should** write unit tests that inject each DETECTED / patched row and assert the signal. Designer reject of colliding official emoji is a valid test. Shirt policing is not.
+Do not hunt a software fix for IRL lookalike shirts or dystopian sole-office capture. Implementers **should** write unit tests that inject each DETECTED / patched row and assert the signal. Designer reject of missing sequences on similar names, and of colliding official emoji, is a valid test. Shirt policing is not.
 
 Repo catalog: github.com/twinforces/zte `docs/RED_TEAM.md`.
 
