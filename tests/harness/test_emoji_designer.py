@@ -68,8 +68,32 @@ def test_lane_stamp_pins_dem_donkey_and_rep_elephant() -> None:
             },
         ]
     )
-    assert out[0]["options"][0]["sequence"][0] == "🐴"
-    assert out[1]["options"][0]["sequence"][0] == "🐘"
+    assert out[0]["options"][0]["party_id"] in {"DEM", "d"}
+    assert out[1]["options"][0]["party_id"] in {"REP", "r"}
+    assert out[0]["options"][0]["sequence"] == []
+    assert out[1]["options"][0]["sequence"] == []
+
+
+def test_stamp_sequences_only_when_names_are_similar() -> None:
+    out = stamp_designer_fields(
+        [
+            {
+                "name": "Mayor",
+                "kind": "candidate_office",
+                "vote_for": 1,
+                "options": [
+                    {"name": "Dan Sullivan", "party": "Democrat"},
+                    {"name": "Fake Dan Sullivan", "party": "Democrat"},
+                    {"name": "Ada Lovelace", "party": "Republican"},
+                ],
+            }
+        ]
+    )
+    seqs = {o["name"]: o["sequence"] for o in out[0]["options"]}
+    assert seqs["Dan Sullivan"][0] == "🐴"
+    assert seqs["Fake Dan Sullivan"][0] == "🐴"
+    assert seqs["Dan Sullivan"] != seqs["Fake Dan Sullivan"]
+    assert seqs["Ada Lovelace"] == []
 
 
 def test_skin_tone_rejected() -> None:

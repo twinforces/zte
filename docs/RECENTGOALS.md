@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Stamp emoji only on similar names (active)
+
+**What:** Lane catalog stamp no longer assigns a sequence to every option. Gallery faces follow the similar-name rule.
+
+**Why:** The sample image still showed glyphs after we said we dropped them.
+
+**How:** `stamp_designer_fields` + similar-name unit test; regenerated `lane-*` and `ballot-sheet` PNGs.
+
+**Hash:** pending
+
 ## Style form code (active)
 
 **What:** Footer form mark: `{style_id} · p. n / m` and a Data Matrix of `style_id/p{n}` in style ink.

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Stamp emoji only on similar names
+
+**What:** `stamp_designer_fields` leaves sequences empty unless two options in the same contest have similar names. Lane and municipal samples regenerated without party glyphs on distinct names.
+
+**Why:** Designer already allowed omit. Catalog stamp still painted 🐴/🍎 on every oval, so the gallery lied.
+
+**How:** `names_are_similar` before `take`; `test_stamp_sequences_only_when_names_are_similar`.
+
+**Hash:** pending
+
 ## 2026-12-24 — Style form code
 
 **What:** Center-bottom style ink: precinct/page text plus a Data Matrix of `style_id/p{page}`. Issued `U` QRs stay overlay at UR and LL. Samples regenerated.

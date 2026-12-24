@@ -13,7 +13,11 @@ import re
 from itertools import permutations
 from pathlib import Path
 
-from emoji_designer import LAB_PARTY_GLYPHS, SLOPPY_EXAMPLE_ALLOW_LIST
+from emoji_designer import (
+    LAB_PARTY_GLYPHS,
+    SLOPPY_EXAMPLE_ALLOW_LIST,
+    names_are_similar,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 PROOF_DIR = ROOT / "third_party" / "lane-county-or"
@@ -511,9 +515,21 @@ def stamp_designer_fields(
         ids = primary_party_ids(c)
         if ids:
             stamped["PrimaryPartyIds"] = ids
-        for opt in c["options"]:
+        named = [
+            (i, str(opt.get("name") or ""))
+            for i, opt in enumerate(c["options"])
+            if not opt.get("write_in")
+        ]
+        need: set[int] = set()
+        for a, (_, na) in enumerate(named):
+            for b, (_, nb) in enumerate(named[a + 1 :], start=a + 1):
+                if names_are_similar(na, nb):
+                    need.add(named[a][0])
+                    need.add(named[b][0])
+        for i, opt in enumerate(c["options"]):
             pid = party_id_for(opt, c)
-            stamped["options"].append({**opt, "party_id": pid, "sequence": take(pid)})
+            seq = take(pid) if i in need else []
+            stamped["options"].append({**opt, "party_id": pid, "sequence": seq})
         out.append(stamped)
     return out
 
