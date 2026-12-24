@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `layout._form_code` / pystrich ECC200; not in `overlay_rects`; stamp keeps the style payload.
 
-**Hash:** pending
+**Hash:** `eeb999b05f0cdacc82cc9fb14d7891e95b5608e2`
 
 ## 2026-12-24 — Dual QR UR and LL
 
