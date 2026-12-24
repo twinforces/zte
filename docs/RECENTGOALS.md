@@ -8,7 +8,7 @@
 
 **How:** `layout._header_h` / `_contest_title_lines`; drop `_fit_font`; `HEADER_FILL`; `test_header_wraps_at_min_font_with_type_roles`.
 
-**Hash:** pending
+**Hash:** `aa804e39ae64b36f41c6854a370e7f72b823630d`
 
 ## Instruction rail, group bars, header gap (active)
 

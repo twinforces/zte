@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `layout.py` `_header_h`, `MIN_FONT_PX`, `HEADER_FILL`; Lane samples regenerated.
 
-**Hash:** pending
+**Hash:** `aa804e39ae64b36f41c6854a370e7f72b823630d`
 
 ## 2026-12-24 — Instruction rail, group bars, header gap
 
