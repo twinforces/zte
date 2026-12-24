@@ -43,13 +43,17 @@ CONTEST_GAP = int(0.16 * DPI)
 BARCODE_H = int(0.7 * DPI)
 FORM_DM = int(0.45 * DPI)
 FORM_GAP = int(0.08 * DPI)
-HEADER_H = int(0.28 * DPI)
+HEADER_PAD_Y = int(0.03 * DPI)
+CONTEST_LINE_H = int(0.14 * DPI)
+VOTE_FOR_LINE_H = int(0.11 * DPI)
+HEADER_H = HEADER_PAD_Y + CONTEST_LINE_H + HEADER_PAD_Y
 GROUP_H = int(0.36 * DPI)
 DIVIDER_H = int(0.1 * DPI)
 BOX_INSET = int(0.06 * DPI)
 BOX_PAD_Y = int(0.05 * DPI)
 HEADER_GAP = int(0.08 * DPI)
 BOX_STROKE = 3
+HEADER_FILL = (214, 214, 214)
 WRITE_LINE_H = int(0.22 * DPI)
 CONTENT_TOP = MARGIN + BARCODE_H + int(0.2 * DPI)
 CONTENT_BOTTOM = HEIGHT - MARGIN - BARCODE_H - int(0.2 * DPI)
@@ -65,9 +69,13 @@ VOTER_INSTRUCTIONS = (
     "To write in, fill the oval and print the name.",
     "If you make a mistake, ask for a replacement ballot.",
 )
+MIN_FONT_PX = 32
 TITLE_FONT_PX = 48
+CONTEST_FONT_PX = 36
+GROUP_FONT_PX = 36
+VOTE_FOR_FONT_PX = 32
 BODY_FONT_PX = 36
-U_FONT_PX = 28
+U_FONT_PX = 32
 EMOJI_FONT_PX = 40
 U_NOTE_W = 900
 U_NOTE_H = 40
@@ -80,15 +88,30 @@ def mm_to_px(mm: float) -> int:
 _APPLE_EMOJI_STRIKES = (20, 32, 40, 48, 64, 96, 160)
 
 
-def _font(size: int) -> ImageFont.ImageFont:
-    for path in (
+def _font(size: int, *, bold: bool = False) -> ImageFont.ImageFont:
+    px = max(int(size), MIN_FONT_PX)
+    regular = (
         "/System/Library/Fonts/Supplemental/Arial.ttf",
         "/Library/Fonts/Arial.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    ):
+    )
+    heavy = (
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        "/Library/Fonts/Arial Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    )
+    for path in (heavy if bold else regular):
         if Path(path).is_file():
-            return ImageFont.truetype(path, size=size)
+            return ImageFont.truetype(path, size=px)
+    if bold:
+        for path in regular:
+            if Path(path).is_file():
+                return ImageFont.truetype(path, size=px)
     return ImageFont.load_default()
+
+
+def _font_bold(size: int) -> ImageFont.ImageFont:
+    return _font(size, bold=True)
 
 
 def _emoji_font(size: int) -> ImageFont.ImageFont | None:
@@ -125,14 +148,25 @@ def _wrap_line(text: str, font: ImageFont.ImageFont, max_w: int) -> list[str]:
     return lines
 
 
-def _fit_font(text: str, max_w: int, start_px: int) -> ImageFont.ImageFont:
-    """Shrink body type until it fits a contest header bar."""
-    for px in range(int(start_px), 15, -2):
-        font = _font(px)
-        box = font.getbbox(text or "Ag")
-        if int(box[2] - box[0]) <= max_w:
-            return font
-    return _font(16)
+def _text_width() -> int:
+    return COL_W - 2 * BOX_INSET
+
+
+def _contest_title_lines(name: str) -> list[str]:
+    """Wrap at contest Bold. Do not shrink below MIN_FONT_PX."""
+    return _wrap_line(name or "", _font_bold(CONTEST_FONT_PX), _text_width())
+
+
+def _header_h(name: str) -> int:
+    n = max(1, len(_contest_title_lines(name)))
+    return HEADER_PAD_Y + n * CONTEST_LINE_H + VOTE_FOR_LINE_H + HEADER_PAD_Y
+
+
+def _contest_display_name(contest: dict, continued: bool) -> str:
+    name = contest.get("name") or contest["id"]
+    if continued:
+        return f"{name} (cont.)"
+    return name
 
 
 def _text_bottom(font: ImageFont.ImageFont, text: str) -> int:
@@ -297,7 +331,8 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
             flush_column()
         keep = contest.get("keep_together", True)
         group_header = _needs_group_header(last_in_col(), contest)
-        full_rows_h = HEADER_H + HEADER_GAP + (GROUP_H if group_header else 0)
+        hh = _header_h(_contest_display_name(contest, False))
+        full_rows_h = hh + HEADER_GAP + (GROUP_H if group_header else 0)
         full_rows_h += sum(_option_h(o) for o in remaining)
         full_rows_h += BOX_PAD_Y
         if keep and remaining and col_has_content() and full_rows_h > space_left():
@@ -307,8 +342,9 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
         while True:
             sl = space_left()
             extra = GROUP_H if (group_header and not continued) else 0
+            hh = _header_h(_contest_display_name(contest, continued))
             if not remaining:
-                need = HEADER_H + HEADER_GAP + extra + BOX_PAD_Y
+                need = hh + HEADER_GAP + extra + BOX_PAD_Y
                 if sl >= need:
                     gap = CONTEST_GAP if col_has_content() else 0
                     current.append(
@@ -327,7 +363,7 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
                     group_header = _needs_group_header(last_in_col(), contest)
                     continue
                 break
-            overhead = HEADER_H + extra
+            overhead = hh + extra
             room = sl - overhead - HEADER_GAP - BOX_PAD_Y
             take = 0
             acc = 0
@@ -424,7 +460,7 @@ def _paint_chunks(
     header_x = MARGIN + FIDUCIAL + int(0.15 * DPI)
     title_text = f"{title} · p. {page} / {page_count}"
     title_y = MARGIN + 10
-    u_y = title_y + _text_bottom(_font(TITLE_FONT_PX), title_text) + 8
+    u_y = title_y + _text_bottom(_font_bold(TITLE_FONT_PX), title_text) + 8
     labels = [
         {
             "kind": "title",
@@ -464,25 +500,35 @@ def _paint_chunks(
                     "text": contest["group"],
                     "x": x0 + BOX_INSET,
                     "y": y
-                    + max(0, (GROUP_H - _text_bottom(_font(BODY_FONT_PX), "Ag")) // 2),
+                    + max(0, (GROUP_H - _text_bottom(_font_bold(GROUP_FONT_PX), "Ag")) // 2),
                 }
             )
             y += GROUP_H
-        name = contest.get("name") or contest["id"]
-        if chunk["continued"]:
-            name = f"{name} (cont.)"
+        name = _contest_display_name(contest, chunk["continued"])
         vote_for = int(contest.get("vote_for") or 1)
         box_top = y
         ox = x0 + BOX_INSET
+        title_y = y + HEADER_PAD_Y
+        for line in _contest_title_lines(name):
+            labels.append(
+                {
+                    "kind": "contest",
+                    "text": line,
+                    "x": ox,
+                    "y": title_y,
+                }
+            )
+            title_y += CONTEST_LINE_H
         labels.append(
             {
-                "kind": "contest",
-                "text": f"{name}  ·  Vote for {vote_for}",
+                "kind": "vote_for",
+                "text": f"Vote for {vote_for}",
                 "x": ox,
-                "y": y + max(0, (HEADER_H - _text_bottom(_font(BODY_FONT_PX), "Ag")) // 2),
+                "y": title_y,
             }
         )
-        y += HEADER_H + HEADER_GAP
+        hh = _header_h(name)
+        y += hh + HEADER_GAP
         for opt in chunk["options"]:
             regions.append(
                 {
@@ -543,7 +589,7 @@ def _paint_chunks(
                 "y": box_top,
                 "width": COL_W,
                 "height": y - box_top,
-                "header_h": HEADER_H,
+                "header_h": hh,
             }
         )
     return {
@@ -774,7 +820,7 @@ def render_style_page(face: dict) -> Image.Image:
     # RGB so Apple Color Emoji SBIX can paint; convert to L for the cache.
     im = Image.new("RGB", (face["width"], face["height"]), (255, 255, 255))
     d = ImageDraw.Draw(im)
-    title_font = _font(TITLE_FONT_PX)
+    title_font = _font_bold(TITLE_FONT_PX)
     body_font = _font(BODY_FONT_PX)
     emoji_font = _emoji_font(EMOJI_FONT_PX)
     ink = (0, 0, 0)
@@ -791,18 +837,16 @@ def render_style_page(face: dict) -> Image.Image:
         rx, ry = int(rail["x"]), int(rail["y"])
         rw, rh = int(rail["width"]), int(rail["height"])
         d.rectangle([rx, ry, rx + rw, ry + rh], outline=ink, width=BOX_STROKE)
-        d.rectangle([rx, ry, rx + rw, ry + HEADER_H], fill=ink)
-        d.text(
-            (rx + BOX_INSET, ry + max(0, (HEADER_H - _text_bottom(_font(BODY_FONT_PX), "Ag")) // 2)),
-            rail.get("title") or "Instructions to voters",
-            fill=(255, 255, 255),
-            font=_fit_font(
-                rail.get("title") or "Instructions to voters",
-                rw - 2 * BOX_INSET,
-                BODY_FONT_PX,
-            ),
-        )
-        ty = ry + HEADER_H + HEADER_GAP
+        rail_title = rail.get("title") or "Instructions to voters"
+        rail_font = _font_bold(MIN_FONT_PX)
+        rail_lines = _wrap_line(rail_title, rail_font, rw - 2 * BOX_INSET)
+        rail_hh = HEADER_PAD_Y + max(1, len(rail_lines)) * CONTEST_LINE_H + HEADER_PAD_Y
+        d.rectangle([rx, ry, rx + rw, ry + rail_hh], fill=HEADER_FILL)
+        rty = ry + HEADER_PAD_Y
+        for line in rail_lines:
+            d.text((rx + BOX_INSET, rty), line, fill=ink, font=rail_font)
+            rty += CONTEST_LINE_H
+        ty = ry + rail_hh + HEADER_GAP
         line_font = _font(U_FONT_PX)
         max_w = rw - 2 * BOX_INSET
         for line in rail.get("lines") or []:
@@ -825,13 +869,13 @@ def render_style_page(face: dict) -> Image.Image:
     for box in face.get("group_boxes") or []:
         x, y0 = int(box["x"]), int(box["y"])
         w, h = int(box["width"]), int(box["height"])
-        d.rectangle([x, y0, x + w, y0 + h], fill=ink)
+        d.rectangle([x, y0, x + w, y0 + h], fill=HEADER_FILL)
 
     for box in face.get("contest_boxes") or []:
         x, y0 = int(box["x"]), int(box["y"])
         w, h = int(box["width"]), int(box["height"])
         hh = int(box.get("header_h") or HEADER_H)
-        d.rectangle([x, y0, x + w, y0 + hh], fill=ink)
+        d.rectangle([x, y0, x + w, y0 + hh], fill=HEADER_FILL)
         d.rectangle(
             [x, y0, x + w, y0 + h],
             outline=ink,
@@ -842,16 +886,16 @@ def render_style_page(face: dict) -> Image.Image:
         if lab["kind"] == "u_note":
             continue
         if lab["kind"] == "contest":
-            font = _fit_font(lab["text"], COL_W - 2 * BOX_INSET, BODY_FONT_PX)
+            font = _font_bold(CONTEST_FONT_PX)
         elif lab["kind"] == "group":
-            font = _fit_font(lab["text"], COL_W - 2 * BOX_INSET, BODY_FONT_PX)
+            font = _font_bold(GROUP_FONT_PX)
+        elif lab["kind"] == "vote_for":
+            font = _font(VOTE_FOR_FONT_PX)
         elif lab["kind"] == "title":
             font = title_font
         else:
             font = body_font
-        fill = (
-            (255, 255, 255) if lab["kind"] in ("contest", "group") else ink
-        )
+        fill = ink
         d.text((lab["x"], lab["y"]), lab["text"], fill=fill, font=font)
         seq = lab.get("sequence") or ""
         if not seq:

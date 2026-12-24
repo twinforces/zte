@@ -149,7 +149,8 @@ def test_dunes_city_style_vote_for_three_and_local_measure(client: TestClient) -
     ]
     assert len(council_ovals) == 4
     labels = [lab["text"] for f in dunes["faces"] for lab in f.get("labels") or []]
-    assert any("Vote for 3" in t and "Dunes City Councilor" in t for t in labels)
+    assert any("Dunes City Councilor" in t for t in labels)
+    assert any("Vote for 3" in t for t in labels)
     sen = contest_by_name(parse_lane_county_proof(), "US Senator")["name"]
     sen_ovals = [
         r

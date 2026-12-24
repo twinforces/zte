@@ -16,16 +16,20 @@ from uuidv7 import uuidv4, uuidv7
 from layout import (
     BARCODE_H,
     BOX_INSET,
+    COL_W,
+    CONTEST_FONT_PX,
     FORM_DM,
     HEADER_GAP,
     HEIGHT,
     MARGIN,
+    MIN_FONT_PX,
     RAIL_W,
     TITLE_FONT_PX,
     WIDTH,
     col_x,
     _STYLE_PAGE_CACHE,
     _font,
+    _font_bold,
     cached_style_page,
     clear_style_page_cache,
     layout_ballot,
@@ -453,8 +457,10 @@ def test_contest_box_and_header_block() -> None:
     assert im.size == (WIDTH, HEIGHT)
     box = boxes[0]
     hx = box["x"] + box["width"] // 2
-    hy = box["y"] + 8
-    assert im.getpixel((hx, hy)) < 40
+    fill_px = im.getpixel((box["x"] + 8, box["y"] + 8))
+    assert 180 < fill_px < 245
+    title = next(lab for lab in face["labels"] if lab["kind"] == "contest")
+    assert im.getpixel((title["x"] + 6, title["y"] + 10)) < 80
     interior_y = box["y"] + box["header_h"] + max(8, HEADER_GAP // 2)
     assert im.getpixel((hx, interior_y)) > 200
     edge = im.getpixel((box["x"] + 1, box["y"] + box["header_h"] + 12))
@@ -462,6 +468,35 @@ def test_contest_box_and_header_block() -> None:
     solo, solo_err = layout_ballot(_spec())
     assert solo_err == []
     assert len(solo["faces"][0].get("contest_boxes") or []) == 1
+
+
+def test_header_wraps_at_min_font_with_type_roles() -> None:
+    long_name = (
+        "Measure 20-386: Prohibit new short-term rentals, "
+        "change regulation of existing short-term rentals"
+    )
+    spec = _spec()
+    spec["contests"][0]["name"] = long_name
+    book, errors = layout_ballot(spec)
+    assert errors == []
+    face = book["faces"][0]
+    contest_lines = [lab["text"] for lab in face["labels"] if lab["kind"] == "contest"]
+    assert len(contest_lines) >= 2
+    assert CONTEST_FONT_PX >= MIN_FONT_PX
+    max_w = COL_W - 2 * BOX_INSET
+    bold = _font_bold(CONTEST_FONT_PX)
+    for line in contest_lines:
+        box = bold.getbbox(line)
+        assert int(box[2] - box[0]) <= max_w
+    vote = next(lab for lab in face["labels"] if lab["kind"] == "vote_for")
+    assert vote["text"] == "Vote for 1"
+    header_h = face["contest_boxes"][0]["header_h"]
+    mayor_h = layout_ballot(_spec())[0]["faces"][0]["contest_boxes"][0]["header_h"]
+    assert header_h > mayor_h
+    png = paint_png(face)
+    im = Image.open(BytesIO(png))
+    lab = next(lab for lab in face["labels"] if lab["kind"] == "contest")
+    assert im.getpixel((lab["x"] + 8, lab["y"] + 10)) < 80
 
 
 def test_group_header_and_divider() -> None:
@@ -488,7 +523,9 @@ def test_group_header_and_divider() -> None:
     png = paint_png(face)
     im = Image.open(BytesIO(png))
     box = face["contest_boxes"][0]
-    assert im.getpixel((box["x"] + box["width"] // 2, box["y"] + 8)) < 40
+    assert 180 < im.getpixel((box["x"] + 8, box["y"] + 8)) < 245
+    group = next(lab for lab in face["labels"] if lab["kind"] == "group")
+    assert im.getpixel((group["x"] + 6, group["y"] + 10)) < 80
 
 
 def _in_rects(x: int, y: int, rects: list[tuple[int, int, int, int]]) -> bool:
@@ -529,7 +566,7 @@ def test_u_note_sits_below_title() -> None:
     face = book["faces"][0]
     title = next(lab for lab in face["labels"] if lab["kind"] == "title")
     u_note = next(lab for lab in face["labels"] if lab["kind"] == "u_note")
-    title_bottom = title["y"] + _font(TITLE_FONT_PX).getbbox(title["text"])[3]
+    title_bottom = title["y"] + _font_bold(TITLE_FONT_PX).getbbox(title["text"])[3]
     assert u_note["y"] >= title_bottom + 4
     assert u_note["x"] == title["x"]
 

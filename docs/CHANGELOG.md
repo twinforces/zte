@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Minimum type, Bold roles, gray headers
+
+**What:** Wrap contest titles at 32 px (~8 pt). Do not shrink. Bold contest and group titles, smaller Vote-for, body options. Gray filled bars with black type instead of white on solid black.
+
+**Why:** The last Dunes race was micro type. Reverse type on a black bar is harder to read than ClearVote's size/weight mix, even when they use that mix poorly.
+
+**How:** `layout.py` `_header_h`, `MIN_FONT_PX`, `HEADER_FILL`; Lane samples regenerated.
+
+**Hash:** pending
+
 ## 2026-12-24 — Instruction rail, group bars, header gap
 
 **What:** Left "Instructions to voters" rail, filled contest-type group bars, and a gap so the first oval is not on the header. Two contest columns. Lane still one face.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Minimum type, Bold roles, gray headers (active)
+
+**What:** Contest titles wrap at a 32 px floor instead of shrinking. Bold contest / group vs smaller Vote-for vs body options. Gray header bars with black type.
+
+**Why:** Measure 20-386 on the Dunes demo became unreadable. White on solid black was worse than ClearVote's uneven hierarchy.
+
+**How:** `layout._header_h` / `_contest_title_lines`; drop `_fit_font`; `HEADER_FILL`; `test_header_wraps_at_min_font_with_type_roles`.
+
+**Hash:** pending
+
 ## Instruction rail, group bars, header gap (active)
 
 **What:** How-to rail + section bars + oval gap under contest headers. Dunes still lists every race on one sheet.
