@@ -23,7 +23,8 @@ GE_SHOTS = {
         ("../shots/lane-dunes-p2-web.png", "../shots/lane-dunes-p2.png", "Dunes City p. 2"),
     ],
     "lane-oakridge": [
-        ("../shots/lane-oakridge-p1-web.png", "../shots/lane-oakridge-p1.png", "Oakridge"),
+        ("../shots/lane-oakridge-p1-web.png", "../shots/lane-oakridge-p1.png", "Oakridge p. 1"),
+        ("../shots/lane-oakridge-p2-web.png", "../shots/lane-oakridge-p2.png", "Oakridge p. 2"),
     ],
     "lane-westfir": [
         ("../shots/lane-westfir-p1-web.png", "../shots/lane-westfir-p1.png", "Westfir write-in mayor"),

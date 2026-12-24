@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Dual QR UR and LL (active)
+
+**What:** Overlay QRs on the anti-fiducial diagonal. Regenerated disagreement, Lane, marked, and municipal sample PNGs.
+
+**Why:** One torn corner should not lose `U`. Footer pinch showed up immediately: Oakridge is two pages. Two-column packer is next if paper matters; not this slice.
+
+**How:** `layout.py` barcodes list; `test_ll_qr_names_the_sheet_when_ur_is_gone`; gallery Oakridge p. 2.
+
+**Hash:** pending
+
 ## UR QR survives 5 mm (active)
 
 **What:** Overlay walk of 5 mm in all four directions still names `U` and still reads ovals.

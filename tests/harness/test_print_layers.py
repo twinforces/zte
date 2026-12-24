@@ -134,7 +134,7 @@ def test_small_overlay_walk_still_names_u_and_marks(mm: int, axis: str) -> None:
 
 @pytest.mark.parametrize("dx,dy", [(-1, 0), (1, 0), (0, -1), (0, 1)])
 def test_five_mm_overlay_walk_still_names_u(dx: int, dy: int) -> None:
-    """UR QR: 5 mm any way still names U. Ovals stay left."""
+    """UR or LL QR: 5 mm any way still names U. Ovals stay left of UR."""
     book = _book()
     _face, style, overlay = _layers(book, {"dan"})
     png = compose_print_layers_png(

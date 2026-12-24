@@ -44,7 +44,7 @@ GROUP_H = int(0.36 * DPI)
 DIVIDER_H = int(0.1 * DPI)
 WRITE_LINE_H = int(0.22 * DPI)
 CONTENT_TOP = MARGIN + BARCODE_H + int(0.2 * DPI)
-CONTENT_BOTTOM = HEIGHT - MARGIN - FIDUCIAL
+CONTENT_BOTTOM = HEIGHT - MARGIN - BARCODE_H - int(0.2 * DPI)
 USABLE = CONTENT_BOTTOM - CONTENT_TOP
 TITLE_FONT_PX = 48
 BODY_FONT_PX = 36
@@ -262,6 +262,33 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
     return pages
 
 
+def _qr_box(corner: str, payload: str) -> dict:
+    """UR and LL sit on the anti-fiducial diagonal. Square is UL; circle is LR."""
+    if corner == "ur":
+        x, y = WIDTH - MARGIN - BARCODE_H, MARGIN
+    elif corner == "ll":
+        x, y = MARGIN, HEIGHT - MARGIN - BARCODE_H
+    else:
+        raise ValueError(f"qr corner {corner}")
+    return {
+        "symbology": "qr",
+        "corner": corner,
+        "payload": payload,
+        "x": x,
+        "y": y,
+        "width": BARCODE_H,
+        "height": BARCODE_H,
+    }
+
+
+def face_barcodes(face: dict) -> list[dict]:
+    many = face.get("barcodes") or []
+    if many:
+        return list(many)
+    one = face.get("barcode") or {}
+    return [one] if one else []
+
+
 def _paint_chunks(
     chunks: list[dict],
     style_id: str,
@@ -270,14 +297,9 @@ def _paint_chunks(
     page_count: int,
     title: str,
 ) -> dict:
-    barcode = {
-        "symbology": "qr",
-        "payload": f"{printed}/p{page}",
-        "x": WIDTH - MARGIN - BARCODE_H,
-        "y": MARGIN,
-        "width": BARCODE_H,
-        "height": BARCODE_H,
-    }
+    payload = f"{printed}/p{page}"
+    barcodes = [_qr_box("ur", payload), _qr_box("ll", payload)]
+    barcode = barcodes[0]
     y = CONTENT_TOP
     regions = []
     write_in_boxes = []
@@ -400,6 +422,7 @@ def _paint_chunks(
         "printed_code": printed,
         "fiducials": _fiducials(),
         "barcode": barcode,
+        "barcodes": barcodes,
         "selection_regions": regions,
         "write_in_boxes": write_in_boxes,
         "rules": rules,
@@ -526,6 +549,12 @@ def stamp_book(
             payload = f"{printed}/p{page}"
         if face.get("barcode"):
             face["barcode"] = {**face["barcode"], "payload": payload}
+        if face.get("barcodes"):
+            face["barcodes"] = [{**b, "payload": payload} for b in face["barcodes"]]
+            face["barcode"] = next(
+                (b for b in face["barcodes"] if b.get("corner") == "ur"),
+                face["barcodes"][0],
+            )
         for lab in face.get("labels") or []:
             if lab.get("kind") == "u_note":
                 lab["text"] = f"U {printed}"
@@ -543,6 +572,10 @@ def style_page_hash(face: dict) -> str:
         "width": face.get("width"),
         "height": face.get("height"),
         "fiducials": face.get("fiducials"),
+        "barcode_boxes": [
+            {k: b.get(k) for k in ("corner", "x", "y", "width", "height", "symbology")}
+            for b in face_barcodes(face)
+        ],
         "barcode_box": {
             k: barcode.get(k) for k in ("x", "y", "width", "height", "symbology")
         },
@@ -560,8 +593,7 @@ def style_page_hash(face: dict) -> str:
 def overlay_rects(face: dict) -> list[tuple[int, int, int, int]]:
     """Pixel boxes that differ once U is layered (QR + U note)."""
     rects: list[tuple[int, int, int, int]] = []
-    b = face.get("barcode") or {}
-    if b:
+    for b in face_barcodes(face):
         rects.append(
             (b["x"], b["y"], b["x"] + b["width"], b["y"] + b["height"])
         )
@@ -652,18 +684,22 @@ def overlay_sheet_ids(im: Image.Image, face: dict) -> Image.Image:
     """QR of U/p{page} plus the U note on a copy of the cached style page."""
     out = im.copy()
     d = ImageDraw.Draw(out)
-    barcode = face.get("barcode") or {}
-    payload = barcode.get("payload")
+    boxes = face_barcodes(face)
+    payload = (boxes[0].get("payload") if boxes else None) or (
+        (face.get("barcode") or {}).get("payload")
+    )
     if payload:
         qr = segno.make(payload, error="m")
         qr_buf = BytesIO()
         qr.save(qr_buf, kind="png", scale=6, border=2)
         qr_buf.seek(0)
-        qr_im = Image.open(qr_buf).convert("L").resize(
-            (barcode["width"], barcode["height"]),
-            Image.Resampling.NEAREST,
-        )
-        out.paste(qr_im, (barcode["x"], barcode["y"]))
+        qr_src = Image.open(qr_buf).convert("L")
+        for barcode in boxes:
+            qr_im = qr_src.resize(
+                (barcode["width"], barcode["height"]),
+                Image.Resampling.NEAREST,
+            )
+            out.paste(qr_im, (barcode["x"], barcode["y"]))
     small_font = _font(U_FONT_PX)
     for lab in face.get("labels") or []:
         if lab.get("kind") == "u_note":
@@ -801,13 +837,8 @@ def paint_book_png(
                 "width": WIDTH,
                 "height": HEIGHT,
                 "fiducials": _fiducials(),
-                "barcode": {
-                    "payload": "empty",
-                    "x": WIDTH - MARGIN - BARCODE_H,
-                    "y": MARGIN,
-                    "width": BARCODE_H,
-                    "height": BARCODE_H,
-                },
+                "barcode": _qr_box("ur", "empty"),
+                "barcodes": [_qr_box("ur", "empty"), _qr_box("ll", "empty")],
                 "labels": [],
                 "selection_regions": [],
             }

@@ -34,26 +34,54 @@ def payload_printed_code(payload: str) -> str | None:
     return None
 
 
-def _decode_array(arr: np.ndarray) -> str:
-    det = cv2.QRCodeDetector()
-    data, _pts, _ = det.detectAndDecode(arr)
-    if (data or "").strip():
-        return data.strip()
-    # Platen JPEGs are sometimes just under the detector's native size.
-    if arr.size and min(arr.shape[:2]) >= 32:
-        for fx in (2, 3):
-            big = cv2.resize(arr, None, fx=fx, fy=fx, interpolation=cv2.INTER_CUBIC)
-            data, _pts, _ = det.detectAndDecode(big)
-            if (data or "").strip():
-                return data.strip()
+def _first_payload(values) -> str:
+    for data in values or []:
+        text = (data if isinstance(data, str) else str(data or "")).strip()
+        if text:
+            return text
     return ""
 
 
-def _crop_barcode(page: Image.Image, face: dict) -> Image.Image | None:
-    bc = face.get("barcode") or {}
+def _decode_multi(det: cv2.QRCodeDetector, arr: np.ndarray) -> str:
+    """Two overlay QRs: OpenCV's single-code path often returns empty."""
+    try:
+        result = det.detectAndDecodeMulti(arr)
+    except cv2.error:
+        return ""
+    if not result:
+        return ""
+    if isinstance(result[0], (bool, np.bool_)):
+        ok, decoded = bool(result[0]), result[1]
+        if not ok:
+            return ""
+        return _first_payload(decoded)
+    return _first_payload(result[0])
+
+
+def _decode_array(arr: np.ndarray) -> str:
+    det = cv2.QRCodeDetector()
+    scales = [arr]
+    if arr.size and min(arr.shape[:2]) >= 32:
+        for fx in (2, 3):
+            scales.append(
+                cv2.resize(arr, None, fx=fx, fy=fx, interpolation=cv2.INTER_CUBIC)
+            )
+    for src in scales:
+        data, _pts, _ = det.detectAndDecode(src)
+        hit = (data or "").strip()
+        if hit:
+            return hit
+        hit = _decode_multi(det, src)
+        if hit:
+            return hit
+    return ""
+
+
+def _crop_barcode(page: Image.Image, bc: dict) -> Image.Image | None:
     if not bc:
         return None
-    pad = 24
+    # 5 mm overlay walk is ~59 px; pad must still contain the moved square.
+    pad = 80
     x = int(bc["x"]) - pad
     y = int(bc["y"]) - pad
     w = int(bc["width"]) + 2 * pad
@@ -61,17 +89,27 @@ def _crop_barcode(page: Image.Image, face: dict) -> Image.Image | None:
     return page.crop((max(0, x), max(0, y), x + w, y + h))
 
 
+def _face_barcode_boxes(face: dict) -> list[dict]:
+    from layout import face_barcodes
+
+    return face_barcodes(face or {})
+
+
 def read_qr_payloads(png: bytes, book: dict | None = None) -> list[str]:
-    """One payload per letter face, reading order."""
+    """One payload per letter face, reading order. UR or LL is enough."""
     png = canonicalize_png(png, book)
     pages = _pages(png)
     faces = (book or {}).get("faces") or [{}] * len(pages)
     out: list[str] = []
     for page, face in zip(pages, faces):
         payload = ""
-        crop = _crop_barcode(page, face) if face else None
-        if crop is not None:
+        for bc in _face_barcode_boxes(face) if face else []:
+            crop = _crop_barcode(page, bc)
+            if crop is None:
+                continue
             payload = _decode_array(np.array(crop))
+            if payload:
+                break
         if not payload:
             payload = _decode_array(np.array(page))
         if not payload:

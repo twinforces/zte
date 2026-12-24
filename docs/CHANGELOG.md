@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Dual QR UR and LL
+
+**What:** Same overlay payload in the upper-right and lower-left. White-out of UR still names `U` from LL. Painted samples regenerated. Oakridge spilled to a second page.
+
+**Why:** Damage redundancy on the anti-fiducial diagonal. Dual QR is not a skew fix (both walk together). The footer is the paper cost; two contest columns are the later packer. Lane E-019 is a catalog listing; Oregon how-to sheets already draw two columns.
+
+**How:** `layout._qr_box` / `face_barcodes`; footer `CONTENT_BOTTOM`; `qr_read` tries each crop then `detectAndDecodeMulti`. Kitchen platen `book.json` unchanged.
+
+**Hash:** pending
+
 ## 2026-12-24 — UR QR survives 5 mm
 
 **What:** 5 mm overlay walk from the upper-right QR still decodes `U` in ±x and ±y.

@@ -81,8 +81,17 @@ def test_layout_emits_fiducials_barcode_and_ovals() -> None:
     assert face["barcode"]["payload"] == "U-DEMO-1/p1"
     assert face["barcode"]["x"] == WIDTH - MARGIN - BARCODE_H
     assert face["barcode"]["x"] > WIDTH // 2
+    assert face["barcode"]["corner"] == "ur"
+    corners = {b["corner"]: b for b in face["barcodes"]}
+    assert set(corners) == {"ur", "ll"}
+    assert corners["ll"]["x"] == MARGIN
+    assert corners["ll"]["y"] == HEIGHT - MARGIN - BARCODE_H
+    assert corners["ur"]["payload"] == corners["ll"]["payload"]
     title = next(lab for lab in face["labels"] if lab["kind"] == "title")
     assert title["x"] + 400 < face["barcode"]["x"]
+    last = face["selection_regions"][-1]
+    ll = corners["ll"]
+    assert last["y"] + last["height"] <= ll["y"]
     opts = {r["option_id"]: r for r in face["selection_regions"]}
     assert set(opts) == {"dan", "ada"}
     assert opts["dan"]["contest_id"] == "mayor"

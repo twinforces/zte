@@ -53,6 +53,25 @@ def _spec(printed: str = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee") -> dict:
     }
 
 
+def test_ll_qr_names_the_sheet_when_ur_is_gone() -> None:
+    from PIL import Image, ImageDraw
+    from io import BytesIO
+
+    book, errors = layout_ballot(_spec())
+    assert errors == []
+    png = paint_book_png(book)
+    im = Image.open(BytesIO(png)).convert("L")
+    ur = next(b for b in book["faces"][0]["barcodes"] if b["corner"] == "ur")
+    draw = ImageDraw.Draw(im)
+    draw.rectangle(
+        [ur["x"] - 8, ur["y"] - 8, ur["x"] + ur["width"] + 8, ur["y"] + ur["height"] + 8],
+        fill=255,
+    )
+    buf = BytesIO()
+    im.save(buf, format="PNG")
+    assert read_printed_code(buf.getvalue(), book) == book["printed_code"]
+
+
 def test_unsigned_qr_names_the_sheet() -> None:
     book, errors = layout_ballot(_spec())
     assert errors == []
