@@ -15,18 +15,21 @@ from uuidv7 import uuidv4, uuidv7
 
 from layout import (
     BARCODE_H,
+    FORM_DM,
     HEIGHT,
     MARGIN,
     TITLE_FONT_PX,
     WIDTH,
     _STYLE_PAGE_CACHE,
     _font,
+    cached_style_page,
     clear_style_page_cache,
     layout_ballot,
     layout_style,
     overlay_rects,
     paint_book_png,
     paint_png,
+    render_overlay_page,
     stamp_book,
     style_page_hash,
 )
@@ -97,6 +100,55 @@ def test_layout_emits_fiducials_barcode_and_ovals() -> None:
     assert opts["dan"]["contest_id"] == "mayor"
     assert opts["dan"]["unit"] == "px"
     assert opts["dan"]["y"] < opts["ada"]["y"]
+    form = face["form_code"]
+    assert form["symbology"] == "data_matrix"
+    assert form["payload"] == "style-demo/p1"
+    assert form["text"] == "style-demo · p. 1 / 1"
+    assert form["width"] == FORM_DM
+    mid = (form["text_x"] + form["x"] + form["width"]) // 2
+    assert abs(mid - WIDTH // 2) < 8
+    assert form["x"] > ll["x"] + ll["width"] + BARCODE_H // 2
+    circle = next(f for f in face["fiducials"] if f["corner"] == "lr")
+    assert form["x"] + form["width"] < circle["x"]
+
+
+def test_form_code_is_style_ink_not_overlay() -> None:
+    book, errors = layout_ballot(_spec())
+    assert errors == []
+    face = book["faces"][0]
+    form = face["form_code"]
+    style = cached_style_page(face)
+    overlay = render_overlay_page(face)
+
+    def dark(im: Image.Image) -> int:
+        n = 0
+        for y in range(form["y"], form["y"] + form["height"], 3):
+            for x in range(form["x"], form["x"] + form["width"], 3):
+                if im.getpixel((x, y)) < 40:
+                    n += 1
+        return n
+
+    assert dark(style) > 20
+    assert dark(overlay) == 0
+    text_dark = 0
+    overlay_text = 0
+    for y in range(form["text_y"], form["text_y"] + 28, 2):
+        for x in range(form["text_x"], form["x"] - 4, 3):
+            if style.getpixel((x, y)) < 40:
+                text_dark += 1
+            if overlay.getpixel((x, y)) < 40:
+                overlay_text += 1
+    assert text_dark > 10
+    assert overlay_text == 0
+    rects = overlay_rects(face)
+    cx = form["x"] + form["width"] // 2
+    cy = form["y"] + form["height"] // 2
+    assert not any(
+        x0 <= cx < x1 and y0 <= cy < y1 for x0, y0, x1, y1 in rects
+    )
+    stamped = stamp_book(book, "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee")
+    assert stamped["faces"][0]["form_code"]["payload"] == "style-demo/p1"
+    assert stamped["faces"][0]["barcode"]["payload"].startswith("aaaaaaaa-")
 
 
 def test_paint_matches_layout_pixels() -> None:

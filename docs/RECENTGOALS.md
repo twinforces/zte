@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Style form code (active)
+
+**What:** Footer form mark: `{style_id} · p. n / m` and a Data Matrix of `style_id/p{n}` in style ink.
+
+**Why:** A page-2 shell must not take a p1 overlay. Humans and the camera read the same center-bottom box.
+
+**How:** `test_form_code_is_style_ink_not_overlay`; `requirements.txt` pystrich.
+
+**Hash:** pending
+
 ## Dual QR UR and LL (active)
 
 **What:** Overlay QRs on the anti-fiducial diagonal. Regenerated disagreement, Lane, marked, and municipal sample PNGs.

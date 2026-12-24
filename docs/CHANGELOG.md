@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Style form code
+
+**What:** Center-bottom style ink: precinct/page text plus a Data Matrix of `style_id/p{page}`. Issued `U` QRs stay overlay at UR and LL. Samples regenerated.
+
+**Why:** Inkjet and collator need a plate identity that does not walk with the second pass. `U` names the sheet; the form code names the shell.
+
+**How:** `layout._form_code` / pystrich ECC200; not in `overlay_rects`; stamp keeps the style payload.
+
+**Hash:** pending
+
 ## 2026-12-24 — Dual QR UR and LL
 
 **What:** Same overlay payload in the upper-right and lower-left. White-out of UR still names `U` from LL. Painted samples regenerated. Oakridge spilled to a second page.

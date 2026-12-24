@@ -39,6 +39,8 @@ OVAL_H = int(0.18 * DPI)
 ROW_H = int(0.42 * DPI)
 CONTEST_GAP = int(0.22 * DPI)
 BARCODE_H = int(0.7 * DPI)
+FORM_DM = int(0.45 * DPI)
+FORM_GAP = int(0.08 * DPI)
 HEADER_H = int(0.28 * DPI)
 GROUP_H = int(0.36 * DPI)
 DIVIDER_H = int(0.1 * DPI)
@@ -91,6 +93,42 @@ def _emoji_font(size: int) -> ImageFont.ImageFont | None:
 def _text_bottom(font: ImageFont.ImageFont, text: str) -> int:
     box = font.getbbox(text or "Ag")
     return int(box[3])
+
+
+def _data_matrix_image(payload: str, size: int) -> Image.Image:
+    """ECC200 Data Matrix. Style ink; not the issued U QR."""
+    from pystrich.datamatrix import DataMatrixEncoder
+
+    enc = DataMatrixEncoder(payload)
+    if hasattr(enc, "get_pilimage"):
+        src = enc.get_pilimage(cellsize=8).convert("L")
+    else:
+        src = Image.open(BytesIO(enc.get_imagedata(cellsize=8))).convert("L")
+    return src.resize((size, size), Image.Resampling.NEAREST)
+
+
+def _form_code(style_id: str, page: int, page_count: int) -> dict:
+    """Center-bottom precinct/page text plus Data Matrix of style_id/p{page}."""
+    payload = f"{style_id}/p{page}"
+    text = f"{style_id} · p. {page} / {page_count}"
+    font = _font(U_FONT_PX)
+    box = font.getbbox(text)
+    tw = int(box[2] - box[0])
+    th = _text_bottom(font, text)
+    group_w = tw + FORM_GAP + FORM_DM
+    x0 = (WIDTH - group_w) // 2
+    dm_y = HEIGHT - MARGIN - FORM_DM
+    return {
+        "symbology": "data_matrix",
+        "payload": payload,
+        "text": text,
+        "text_x": x0,
+        "text_y": dm_y + max(0, (FORM_DM - th) // 2),
+        "x": x0 + tw + FORM_GAP,
+        "y": dm_y,
+        "width": FORM_DM,
+        "height": FORM_DM,
+    }
 
 
 def _fiducials() -> list[dict]:
@@ -423,6 +461,7 @@ def _paint_chunks(
         "fiducials": _fiducials(),
         "barcode": barcode,
         "barcodes": barcodes,
+        "form_code": _form_code(style_id, page, page_count),
         "selection_regions": regions,
         "write_in_boxes": write_in_boxes,
         "rules": rules,
@@ -579,6 +618,20 @@ def style_page_hash(face: dict) -> str:
         "barcode_box": {
             k: barcode.get(k) for k in ("x", "y", "width", "height", "symbology")
         },
+        "form_code": {
+            k: (face.get("form_code") or {}).get(k)
+            for k in (
+                "symbology",
+                "payload",
+                "text",
+                "text_x",
+                "text_y",
+                "x",
+                "y",
+                "width",
+                "height",
+            )
+        },
         "selection_regions": face.get("selection_regions"),
         "write_in_boxes": face.get("write_in_boxes") or [],
         "rules": face.get("rules") or [],
@@ -610,7 +663,7 @@ def clear_style_page_cache() -> None:
 
 
 def render_style_page(face: dict) -> Image.Image:
-    """Fiducials, contests, empty ovals. No QR, no U label."""
+    """Fiducials, contests, empty ovals, form code. No issued QR, no U label."""
     # RGB so Apple Color Emoji SBIX can paint; convert to L for the cache.
     im = Image.new("RGB", (face["width"], face["height"]), (255, 255, 255))
     d = ImageDraw.Draw(im)
@@ -625,6 +678,17 @@ def render_style_page(face: dict) -> Image.Image:
             d.rectangle(box, fill=ink)
         else:
             d.ellipse(box, fill=ink)
+
+    form = face.get("form_code") or {}
+    if form.get("payload"):
+        d.text(
+            (form["text_x"], form["text_y"]),
+            form["text"],
+            fill=ink,
+            font=_font(U_FONT_PX),
+        )
+        dm = _data_matrix_image(form["payload"], int(form["width"]))
+        im.paste(dm, (int(form["x"]), int(form["y"])))
 
     for lab in face["labels"]:
         if lab["kind"] == "u_note":
@@ -814,7 +878,7 @@ def paint_book_pdf(
 
 
 def paint_style_pdf(book: dict) -> bytes:
-    """Shell PDF: fiducials, names, empty ovals. No QR. One file per style."""
+    """Shell PDF: fiducials, names, empty ovals, form code. No issued QR."""
     faces = book.get("faces") or []
     return _pdf_from_rasters([cached_style_page(f) for f in faces])
 
