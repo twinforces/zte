@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Official ballot identity strip
+
+**What:** Face header: Official ballot, jurisdiction, election date, page n/m. Lane demo fills Lane County / November 3, 2026 General Election.
+
+**Why:** The vendor bulky header is an instrument label. Refusing it as bulk was a guess.
+
+**How:** `_paint_chunks` identity labels; `test_identity_strip_is_style_ink_above_contests`; Lane samples regenerated.
+
+**Hash:** pending
+
 ## 2026-12-24 — Type ladder, section bands, party labels
 
 **What:** Sheet title 48, section 40 Bold, office 36 Bold, candidates 36, Vote-for and party 32. Gap under the office title before Vote-for. Group bars from catalog section, not "Lane". Fusion party strings on the face. Dunes is two letter faces.

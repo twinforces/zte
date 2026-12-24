@@ -23,6 +23,7 @@ from layout import (
     FORM_DM,
     GROUP_FONT_PX,
     HEADER_GAP,
+    CONTENT_TOP,
     HEIGHT,
     MARGIN,
     MIN_FONT_PX,
@@ -53,6 +54,9 @@ def _spec(**extra):
     body = {
         "ballot_style_id": "style-demo",
         "printed_code": "U-DEMO-1",
+        "instrument": "Official ballot",
+        "jurisdiction": "Sample County",
+        "election": "Municipal Election · November 3, 2026",
         "title": "Sample Municipal 2026",
         "allow_list": SLOPPY_EXAMPLE_ALLOW_LIST,
         "party_glyph": {"a": "🐴"},
@@ -105,7 +109,16 @@ def test_layout_emits_fiducials_barcode_and_ovals() -> None:
     assert corners["ll"]["y"] == HEIGHT - MARGIN - BARCODE_H
     assert corners["ur"]["payload"] == corners["ll"]["payload"]
     title = next(lab for lab in face["labels"] if lab["kind"] == "title")
+    assert title["text"] == "Official ballot"
     assert title["x"] + 400 < face["barcode"]["x"]
+    assert any(
+        lab["kind"] == "jurisdiction" and lab["text"] == "Sample County"
+        for lab in face["labels"]
+    )
+    assert any(
+        lab["kind"] == "election" and "November 3, 2026" in lab["text"]
+        for lab in face["labels"]
+    )
     last = face["selection_regions"][-1]
     ll = corners["ll"]
     assert last["y"] + last["height"] <= ll["y"]
@@ -606,6 +619,37 @@ def test_u_note_sits_below_title() -> None:
     title_bottom = title["y"] + _font_bold(TITLE_FONT_PX).getbbox(title["text"])[3]
     assert u_note["y"] >= title_bottom + 4
     assert u_note["x"] == title["x"]
+
+
+def test_identity_strip_is_style_ink_above_contests() -> None:
+    book, errors = layout_ballot(_spec())
+    assert errors == []
+    face = book["faces"][0]
+    kinds = {lab["kind"]: lab for lab in face["labels"]}
+    assert kinds["title"]["text"] == "Official ballot"
+    assert kinds["jurisdiction"]["text"] == "Sample County"
+    assert "November 3, 2026" in kinds["election"]["text"]
+    assert kinds["page"]["text"] == "p. 1 / 1"
+    for kind in ("title", "jurisdiction", "election", "page", "u_note"):
+        lab = kinds[kind]
+        bottom = lab["y"] + _font_bold(TITLE_FONT_PX).getbbox("Ag")[3]
+        assert lab["y"] >= MARGIN
+        assert bottom <= CONTENT_TOP
+    first_box = face["contest_boxes"][0]
+    assert first_box["y"] >= CONTENT_TOP
+    assert kinds["u_note"]["y"] < first_box["y"]
+    style = cached_style_page(face)
+    overlay = render_overlay_page(face)
+
+    def ink(im: Image.Image, lab: dict, w: int, h: int) -> int:
+        crop = im.crop((lab["x"], lab["y"], lab["x"] + w, lab["y"] + h))
+        return min(crop.getextrema())
+
+    assert ink(style, kinds["title"], 200, 40) < 80
+    assert ink(overlay, kinds["title"], 200, 40) > 200
+    assert ink(style, kinds["jurisdiction"], 160, 32) < 80
+    assert ink(overlay, kinds["jurisdiction"], 160, 32) > 200
+    assert ink(overlay, kinds["u_note"], 80, 24) < 80
 
 
 def test_option_emoji_paint_as_glyphs_not_empty_boxes() -> None:

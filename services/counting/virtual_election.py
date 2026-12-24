@@ -84,6 +84,9 @@ def precinct_spec(precinct: str, by_name: dict[str, dict]) -> dict:
     ]
     return {
         "ballot_style_id": precinct,
+        "instrument": "Official ballot",
+        "jurisdiction": "Lane County",
+        "election": "November 3, 2026 General Election",
         "title": f"Lane County · {precinct}",
         "contests": contests,
     }

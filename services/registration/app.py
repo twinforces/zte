@@ -2865,7 +2865,7 @@ def _ballot_spec(
                 source.append(laid)
         contests = source
         style_id = precinct_id
-        title = f"Official preview · {precinct_id}"
+        title = "Official ballot"
     else:
         for c in catalog:
             if not contest_visible_to_party(c, party_id):
@@ -2874,16 +2874,29 @@ def _ballot_spec(
             if laid:
                 contests.append(laid)
         style_id = precinct_id or "official-preview"
-        title = "Official preview" if not precinct_id else f"Official preview · {precinct_id}"
+        title = "Official ballot"
     for laid in contests:
         for o in laid["options"]:
             seq = o["sequence"]
             if o["party_id"] and seq:
                 party_glyph.setdefault(o["party_id"], seq[0])
+    identity = {
+        "instrument": "Official ballot",
+        "jurisdiction": "",
+        "election": "",
+        "title": title,
+    }
+    pid = str(precinct_id or "")
+    if pid.startswith("lane-"):
+        identity["jurisdiction"] = "Lane County"
+        identity["election"] = "November 3, 2026 General Election"
     return {
         "ballot_style_id": style_id,
         "printed_code": printed_code,
         "title": title,
+        "instrument": identity["instrument"],
+        "jurisdiction": identity["jurisdiction"],
+        "election": identity["election"],
         "party_glyph": party_glyph,
         "contests": contests,
     }

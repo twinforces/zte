@@ -492,7 +492,7 @@ def _paint_chunks(
     printed: str,
     page: int,
     page_count: int,
-    title: str,
+    identity: dict,
 ) -> dict:
     payload = f"{printed}/p{page}"
     barcodes = [_qr_box("ur", payload), _qr_box("ll", payload)]
@@ -505,23 +505,58 @@ def _paint_chunks(
     group_boxes = []
     rules = []
     header_x = MARGIN + FIDUCIAL + int(0.15 * DPI)
-    title_text = f"{title} · p. {page} / {page_count}"
+    instrument = (identity.get("instrument") or "Official ballot").strip()
+    jurisdiction = (identity.get("jurisdiction") or "").strip()
+    election = (
+        identity.get("election") or identity.get("election_name") or ""
+    ).strip()
     title_y = MARGIN + 10
-    u_y = title_y + _text_bottom(_font_bold(TITLE_FONT_PX), title_text) + 8
     labels = [
         {
             "kind": "title",
-            "text": title_text,
+            "text": instrument,
             "x": header_x,
             "y": title_y,
-        },
+        }
+    ]
+    y_id = title_y + _text_bottom(_font_bold(TITLE_FONT_PX), instrument) + 10
+    if jurisdiction:
+        labels.append(
+            {
+                "kind": "jurisdiction",
+                "text": jurisdiction,
+                "x": header_x,
+                "y": y_id,
+            }
+        )
+        y_id += _text_bottom(_font_bold(CONTEST_FONT_PX), jurisdiction) + 8
+    if election:
+        labels.append(
+            {
+                "kind": "election",
+                "text": election,
+                "x": header_x,
+                "y": y_id,
+            }
+        )
+        y_id += _text_bottom(_font(BODY_FONT_PX), election) + 8
+    labels.append(
+        {
+            "kind": "page",
+            "text": f"p. {page} / {page_count}",
+            "x": header_x,
+            "y": y_id,
+        }
+    )
+    u_y = y_id + _text_bottom(_font(U_FONT_PX), "p.") + 8
+    labels.append(
         {
             "kind": "u_note",
             "text": f"U {printed}",
             "x": header_x,
             "y": u_y,
-        },
-    ]
+        }
+    )
     for chunk in chunks:
         col = int(chunk.get("column") or 0)
         x0 = col_x(col)
@@ -723,9 +758,16 @@ def layout_ballot(spec: dict) -> tuple[dict | None, list[dict]]:
 
     packed = _pack_pages(contests)
     page_count = len(packed)
-    title = spec.get("title") or "Ballot"
+    identity = {
+        "instrument": spec.get("instrument") or "Official ballot",
+        "jurisdiction": spec.get("jurisdiction") or "",
+        "election": spec.get("election")
+        or spec.get("election_name")
+        or spec.get("title")
+        or "",
+    }
     faces = [
-        _paint_chunks(chunks, style_id, printed, i + 1, page_count, title)
+        _paint_chunks(chunks, style_id, printed, i + 1, page_count, identity)
         for i, chunks in enumerate(packed)
     ]
     book = {
@@ -969,6 +1011,12 @@ def render_style_page(face: dict) -> Image.Image:
             font = _font(PARTY_FONT_PX)
         elif lab["kind"] == "title":
             font = title_font
+        elif lab["kind"] == "jurisdiction":
+            font = _font_bold(CONTEST_FONT_PX)
+        elif lab["kind"] == "election":
+            font = _font(BODY_FONT_PX)
+        elif lab["kind"] == "page":
+            font = _font(U_FONT_PX)
         else:
             font = body_font
         fill = ink

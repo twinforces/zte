@@ -6,7 +6,7 @@ If the architecture assumes a benign clerk, a compromised clerk is invisible. ZT
 
 ## Actors and what we assume
 
-- **Voter:** may be coerced or confused; is not asked to trust the office. Ordinary personal-view is **you voted, we got it**. Canary holders may see the rate-limited public page-id view. Never ordinary contest choices.
+- **Voter:** may be coerced or confused; is not asked to trust the office. Ordinary personal-view is **you voted, we got it**. Canary holders may see the rate-limited public page-id view. Never ordinary contest choices. **Vote selling** is possible: a photo of marks plus printed `U` is a receipt of *that paper*. It is not a receipt that the sheet was counted as row *k* (that needs `C||U`). Mail/VBM is the easy channel. A toxic office is a *wholesale* seller (extra `U`s, roll edits), which door≈paper and 3-of-5 are aimed at — not kitchen-table sale of one mailed sheet.
 - **Election office / EMS operator:** toxic by default. Can attempt extra ballots, roll edits, scanner firmware tricks, or suppressed canaries. Cannot be the sole source of "the count is correct."
 - **Official with hardware key:** can sign commands that the ledger will record. Signing is attribution, not correctness. Multi-party endorsement is required for roll mutations.
 - **Scanner:** untrusted computer. May only emit PNG + device id + timestamp. Dual agreement is Mark/No-Mark wire ballots, not pixels.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Official ballot identity strip (active)
+
+**What:** Sheet header is Official ballot, county, election date, then page. Not "preview · precinct-id".
+
+**Why:** We treated ClearVote's fat header as waste. Its job is to tell a human this is a ballot, for this county, on this date.
+
+**How:** `layout` identity labels; `_ballot_spec` Lane demo county/date; CHOICES no longer refuses the identity strip.
+
+**Hash:** pending
+
 ## Type ladder, section bands, party labels (active)
 
 **What:** Font sizes are a hierarchy. Section bars say Federal / Partisan state / County / City offices. Extra air before Vote-for. Catalog party strings print next to names.
