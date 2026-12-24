@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `_paint_chunks` identity labels; `test_identity_strip_is_style_ink_above_contests`; Lane samples regenerated.
 
-**Hash:** pending
+**Hash:** `23249902b6d71d72b6cf88ebe9ee01a5c57ae6f1`
 
 ## 2026-12-24 — Type ladder, section bands, party labels
 

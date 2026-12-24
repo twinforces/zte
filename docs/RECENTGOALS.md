@@ -8,7 +8,7 @@
 
 **How:** `layout` identity labels; `_ballot_spec` Lane demo county/date; CHOICES no longer refuses the identity strip.
 
-**Hash:** pending
+**Hash:** `23249902b6d71d72b6cf88ebe9ee01a5c57ae6f1`
 
 ## Type ladder, section bands, party labels (active)
 
