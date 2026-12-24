@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Boxed contests and header blocks (active)
+
+**What:** Boxed races with black header bars. Two columns, thin sheet header, square UL / circle LR.
+
+**Why:** Steal the readable ClearVote grouping, not the bulky Multnomah face.
+
+**How:** `contest_boxes` in `layout.py`; `test_contest_box_and_header_block`.
+
+**Hash:** pending
+
 ## Two-column ballots and column_break (active)
 
 **What:** Two contest columns. `column_break` is a catalog/style hint. Lane first-city races use it. Samples and gallery are one page per November style.

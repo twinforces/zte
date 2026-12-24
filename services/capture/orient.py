@@ -249,7 +249,7 @@ def _register_fiducials(im: Image.Image) -> Image.Image:
 
 
 def style_correlation_mask(face: dict) -> Image.Image:
-    """255 = oval strokes, rules, write-in outlines. Not the whole letter.
+    """255 = oval strokes, contest-box outlines, write-in outlines. Not the whole letter.
 
     Interiors stay off so a filled bubble does not pull the warp. Corners
     and the U overlay are already a different pass.
@@ -266,6 +266,17 @@ def style_correlation_mask(face: dict) -> Image.Image:
         d.line(
             [(rule["x"], rule["y"]), (rule["x2"], rule["y"])],
             fill=255,
+            width=5,
+        )
+    for box in face.get("contest_boxes") or []:
+        d.rectangle(
+            [
+                int(box["x"]),
+                int(box["y"]),
+                int(box["x"]) + int(box["width"]),
+                int(box["y"]) + int(box["height"]),
+            ],
+            outline=255,
             width=5,
         )
     for box in face.get("write_in_boxes") or []:

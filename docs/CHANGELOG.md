@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Boxed contests and header blocks
+
+**What:** Each race is a boxed contest with a filled header bar (white type). Two columns and two fiducials stay. Not Multnomah's three columns, fat instruction rail, duplex default, or extra registration marks.
+
+**Why:** The ClearVote race box and header block are the part that reads. The rest of that specimen is paper and mark noise.
+
+**How:** `layout.contest_boxes`; `render_style_page` fills the header then strokes the box; warp mask includes the outlines; Lane samples regenerated.
+
+**Hash:** pending
+
 ## 2026-12-24 — Two-column ballots and column_break
 
 **What:** Packer fills left contest column, then right, then the next sheet. Designer `column_break` starts the right column. Lane demo stamps it on the first city race. All four November styles fit on one letter face.

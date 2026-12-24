@@ -15,6 +15,7 @@ from uuidv7 import uuidv4, uuidv7
 
 from layout import (
     BARCODE_H,
+    BOX_INSET,
     FORM_DM,
     HEIGHT,
     MARGIN,
@@ -315,7 +316,7 @@ def test_keep_together_will_not_split_leftover_space() -> None:
         for r in book["faces"][0]["selection_regions"]
         if r["contest_id"] == "mayor"
     ]
-    assert all(r["x"] < WIDTH // 2 for r in mayor)
+    assert all(r["x"] == col_x(0) + BOX_INSET for r in mayor)
 
 
 def test_column_break_starts_a_new_column() -> None:
@@ -338,8 +339,8 @@ def test_column_break_starts_a_new_column() -> None:
     mayor = [r for r in face["selection_regions"] if r["contest_id"] == "mayor"]
     clerk = [r for r in face["selection_regions"] if r["contest_id"] == "clerk"]
     assert mayor and clerk
-    assert all(r["x"] == col_x(0) for r in mayor)
-    assert all(r["x"] == col_x(1) for r in clerk)
+    assert all(r["x"] == col_x(0) + BOX_INSET for r in mayor)
+    assert all(r["x"] == col_x(1) + BOX_INSET for r in clerk)
 
 
 def test_column_break_does_not_start_a_sheet_when_already_right() -> None:
@@ -379,8 +380,8 @@ def test_column_break_does_not_start_a_sheet_when_already_right() -> None:
     sheriff = [r for r in face["selection_regions"] if r["contest_id"] == "sheriff"]
     clerk = [r for r in face["selection_regions"] if r["contest_id"] == "clerk"]
     assert sheriff and clerk
-    assert all(r["x"] == col_x(1) for r in sheriff)
-    assert all(r["x"] == col_x(1) for r in clerk)
+    assert all(r["x"] == col_x(1) + BOX_INSET for r in sheriff)
+    assert all(r["x"] == col_x(1) + BOX_INSET for r in clerk)
 
 
 def test_keep_together_after_both_columns_starts_a_sheet() -> None:
@@ -422,7 +423,7 @@ def test_keep_together_after_both_columns_starts_a_sheet() -> None:
     assert p1 == {"left", "right"}
 
 
-def test_hairline_between_contests() -> None:
+def test_contest_box_and_header_block() -> None:
     spec = _spec()
     spec["contests"].append(
         {
@@ -437,15 +438,22 @@ def test_hairline_between_contests() -> None:
     book, errors = layout_ballot(spec)
     assert errors == []
     face = book["faces"][0]
-    assert len(face["rules"]) == 1
+    boxes = face.get("contest_boxes") or []
+    assert len(boxes) == 2
     png = paint_png(face)
     im = Image.open(BytesIO(png))
     assert im.size == (WIDTH, HEIGHT)
-    rule = face["rules"][0]
-    assert im.getpixel((rule["x"] + 40, rule["y"])) < 80
+    box = boxes[0]
+    hx = box["x"] + box["width"] // 2
+    hy = box["y"] + 8
+    assert im.getpixel((hx, hy)) < 40
+    interior_y = box["y"] + box["header_h"] + 8
+    assert im.getpixel((hx, interior_y)) > 200
+    edge = im.getpixel((box["x"] + 1, box["y"] + box["header_h"] + 12))
+    assert edge < 80
     solo, solo_err = layout_ballot(_spec())
     assert solo_err == []
-    assert (solo["faces"][0].get("rules") or []) == []
+    assert len(solo["faces"][0].get("contest_boxes") or []) == 1
 
 
 def test_group_header_and_divider() -> None:
@@ -468,11 +476,11 @@ def test_group_header_and_divider() -> None:
     face = book["faces"][0]
     groups = [lab["text"] for lab in face["labels"] if lab["kind"] == "group"]
     assert groups == ["City offices", "Measures"]
-    assert face["rules"]
+    assert len(face.get("contest_boxes") or []) == 2
     png = paint_png(face)
     im = Image.open(BytesIO(png))
-    rule = face["rules"][0]
-    assert im.getpixel((rule["x"] + 40, rule["y"])) < 80
+    box = face["contest_boxes"][0]
+    assert im.getpixel((box["x"] + box["width"] // 2, box["y"] + 8)) < 40
 
 
 def _in_rects(x: int, y: int, rects: list[tuple[int, int, int, int]]) -> bool:

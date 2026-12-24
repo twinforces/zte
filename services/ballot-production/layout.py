@@ -39,13 +39,16 @@ FIDUCIAL = int(0.3 * DPI)
 OVAL_W = int(0.28 * DPI)
 OVAL_H = int(0.18 * DPI)
 ROW_H = int(0.42 * DPI)
-CONTEST_GAP = int(0.22 * DPI)
+CONTEST_GAP = int(0.16 * DPI)
 BARCODE_H = int(0.7 * DPI)
 FORM_DM = int(0.45 * DPI)
 FORM_GAP = int(0.08 * DPI)
 HEADER_H = int(0.28 * DPI)
 GROUP_H = int(0.36 * DPI)
 DIVIDER_H = int(0.1 * DPI)
+BOX_INSET = int(0.06 * DPI)
+BOX_PAD_Y = int(0.05 * DPI)
+BOX_STROKE = 3
 WRITE_LINE_H = int(0.22 * DPI)
 CONTENT_TOP = MARGIN + BARCODE_H + int(0.2 * DPI)
 CONTENT_BOTTOM = HEIGHT - MARGIN - BARCODE_H - int(0.2 * DPI)
@@ -93,6 +96,16 @@ def _emoji_font(size: int) -> ImageFont.ImageFont | None:
             except OSError:
                 continue
     return None
+
+
+def _fit_font(text: str, max_w: int, start_px: int) -> ImageFont.ImageFont:
+    """Shrink body type until it fits a contest header bar."""
+    for px in range(int(start_px), 15, -2):
+        font = _font(px)
+        box = font.getbbox(text or "Ag")
+        if int(box[2] - box[0]) <= max_w:
+            return font
+    return _font(16)
 
 
 def _text_bottom(font: ImageFont.ImageFont, text: str) -> int:
@@ -236,12 +249,9 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
                 return [chunk]
         return []
 
-    n_contests = len(contests)
-    for ci, contest in enumerate(contests):
+    for contest in contests:
         remaining = list(contest.get("options") or [])
         continued = False
-        last_contest = ci == n_contests - 1
-        wants_hair = (not last_contest) or bool(contest.get("divider_after"))
         if contest.get("break_before") and current:
             flush_page()
         if contest.get("column_break") and col == 0 and col_has_content():
@@ -250,8 +260,7 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
         group_header = _needs_group_header(last_in_col(), contest)
         full_rows_h = HEADER_H + (GROUP_H if group_header else 0)
         full_rows_h += sum(_option_h(o) for o in remaining)
-        if wants_hair:
-            full_rows_h += DIVIDER_H
+        full_rows_h += BOX_PAD_Y
         if keep and remaining and col_has_content() and full_rows_h > space_left():
             flush_column()
             continued = False
@@ -260,9 +269,7 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
             sl = space_left()
             extra = GROUP_H if (group_header and not continued) else 0
             if not remaining:
-                need = HEADER_H + extra
-                if wants_hair:
-                    need += DIVIDER_H
+                need = HEADER_H + extra + BOX_PAD_Y
                 if sl >= need:
                     gap = CONTEST_GAP if col_has_content() else 0
                     current.append(
@@ -271,7 +278,6 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
                             "options": [],
                             "continued": continued,
                             "group_header": group_header and not continued,
-                            "divider": wants_hair,
                             "column": col,
                         }
                     )
@@ -283,7 +289,7 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
                     continue
                 break
             overhead = HEADER_H + extra
-            room = sl - overhead
+            room = sl - overhead - BOX_PAD_Y
             take = 0
             acc = 0
             for opt in remaining:
@@ -306,19 +312,14 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
                 take = 1
             chunk_opts = remaining[:take]
             remaining = remaining[take:]
-            last = not remaining
             gap = CONTEST_GAP if col_has_content() else 0
-            h = overhead + sum(_option_h(o) for o in chunk_opts)
-            hair = last and wants_hair
-            if hair:
-                h += DIVIDER_H
+            h = overhead + sum(_option_h(o) for o in chunk_opts) + BOX_PAD_Y
             current.append(
                 {
                     "contest": contest,
                     "options": chunk_opts,
                     "continued": continued,
                     "group_header": group_header and not continued,
-                    "divider": hair,
                     "column": col,
                 }
             )
@@ -378,6 +379,7 @@ def _paint_chunks(
     prev_col = None
     regions = []
     write_in_boxes = []
+    contest_boxes = []
     rules = []
     header_x = MARGIN + FIDUCIAL + int(0.15 * DPI)
     title_text = f"{title} · p. {page} / {page_count}"
@@ -411,7 +413,7 @@ def _paint_chunks(
                 {
                     "kind": "group",
                     "text": contest["group"],
-                    "x": x0,
+                    "x": x0 + BOX_INSET,
                     "y": y,
                 }
             )
@@ -420,12 +422,14 @@ def _paint_chunks(
         if chunk["continued"]:
             name = f"{name} (cont.)"
         vote_for = int(contest.get("vote_for") or 1)
+        box_top = y
+        ox = x0 + BOX_INSET
         labels.append(
             {
                 "kind": "contest",
                 "text": f"{name}  ·  Vote for {vote_for}",
-                "x": x0,
-                "y": y,
+                "x": ox,
+                "y": y + max(0, (HEADER_H - _text_bottom(_font(BODY_FONT_PX), "Ag")) // 2),
             }
         )
         y += HEADER_H
@@ -437,7 +441,7 @@ def _paint_chunks(
                     "contest_id": contest["id"],
                     "option_id": opt["id"],
                     "page": page,
-                    "x": x0,
+                    "x": ox,
                     "y": y,
                     "width": OVAL_W,
                     "height": OVAL_H,
@@ -450,7 +454,7 @@ def _paint_chunks(
                         "kind": "option",
                         "option_id": opt["id"],
                         "text": "Write-in",
-                        "x": x0 + OVAL_W + 18,
+                        "x": ox + OVAL_W + 18,
                         "y": y,
                     }
                 )
@@ -460,9 +464,9 @@ def _paint_chunks(
                         "contest_id": contest["id"],
                         "option_id": opt["id"],
                         "page": page,
-                        "x": x0 + OVAL_W + 18,
+                        "x": ox + OVAL_W + 18,
                         "y": y + OVAL_H + 6,
-                        "width": COL_W - OVAL_W - 18,
+                        "width": COL_W - 2 * BOX_INSET - OVAL_W - 18,
                         "height": WRITE_LINE_H - 8,
                         "unit": "px",
                     }
@@ -476,20 +480,22 @@ def _paint_chunks(
                         "option_id": opt["id"],
                         "text": opt.get("name") or opt["id"],
                         "sequence": seq,
-                        "x": x0 + OVAL_W + 18,
+                        "x": ox + OVAL_W + 18,
                         "y": y,
                     }
                 )
                 y += ROW_H
-        if chunk.get("divider"):
-            rules.append(
-                {
-                    "x": x0,
-                    "y": y + DIVIDER_H // 2,
-                    "x2": x0 + COL_W,
-                }
-            )
-            y += DIVIDER_H
+        y += BOX_PAD_Y
+        contest_boxes.append(
+            {
+                "contest_id": contest["id"],
+                "x": x0,
+                "y": box_top,
+                "width": COL_W,
+                "height": y - box_top,
+                "header_h": HEADER_H,
+            }
+        )
     return {
         "@type": "ZTE.BallotFace",
         "ballot_style_id": style_id,
@@ -506,6 +512,7 @@ def _paint_chunks(
         "form_code": _form_code(style_id, page, page_count),
         "selection_regions": regions,
         "write_in_boxes": write_in_boxes,
+        "contest_boxes": contest_boxes,
         "rules": rules,
         "labels": labels,
     }
@@ -676,6 +683,7 @@ def style_page_hash(face: dict) -> str:
         },
         "selection_regions": face.get("selection_regions"),
         "write_in_boxes": face.get("write_in_boxes") or [],
+        "contest_boxes": face.get("contest_boxes") or [],
         "rules": face.get("rules") or [],
         "labels": [
             lab for lab in (face.get("labels") or []) if lab.get("kind") != "u_note"
@@ -732,11 +740,28 @@ def render_style_page(face: dict) -> Image.Image:
         dm = _data_matrix_image(form["payload"], int(form["width"]))
         im.paste(dm, (int(form["x"]), int(form["y"])))
 
+    for box in face.get("contest_boxes") or []:
+        x, y0 = int(box["x"]), int(box["y"])
+        w, h = int(box["width"]), int(box["height"])
+        hh = int(box.get("header_h") or HEADER_H)
+        d.rectangle([x, y0, x + w, y0 + hh], fill=ink)
+        d.rectangle(
+            [x, y0, x + w, y0 + h],
+            outline=ink,
+            width=BOX_STROKE,
+        )
+
     for lab in face["labels"]:
         if lab["kind"] == "u_note":
             continue
-        font = title_font if lab["kind"] in ("title", "group") else body_font
-        d.text((lab["x"], lab["y"]), lab["text"], fill=ink, font=font)
+        if lab["kind"] == "contest":
+            font = _fit_font(lab["text"], COL_W - 2 * BOX_INSET, BODY_FONT_PX)
+        elif lab["kind"] in ("title", "group"):
+            font = title_font
+        else:
+            font = body_font
+        fill = (255, 255, 255) if lab["kind"] == "contest" else ink
+        d.text((lab["x"], lab["y"]), lab["text"], fill=fill, font=font)
         seq = lab.get("sequence") or ""
         if not seq:
             continue
