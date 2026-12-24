@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## QR upper-right (active)
+
+**What:** Issued QR sits in the upper-right reserved strip, away from left ovals. Regenerated painted sample PNGs.
+
+**Why:** UL was typesetting habit next to the square fiducial. Overlay walk from UR goes into margin, not Ada.
+
+**How:** `layout._paint_chunks` barcode `x`; title stays left of the square. Gallery and disagreement fixtures rewritten. Kitchen platen scans still the old camera set.
+
+**Hash:** pending
+
 ## Style PDF and overlay PDF (active)
 
 **What:** Export a shell PDF and a QR/`U` overlay PDF. Walk the overlay in pytest before paper.

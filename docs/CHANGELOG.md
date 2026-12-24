@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-23 — QR upper-right
+
+**What:** Sheet QR moved from beside the UL square to the upper-right. Painted demo and disagreement PNGs regenerated.
+
+**Why:** Ovals live on the left. A few millimetres of second-pass walk from UR should not land on a bubble.
+
+**How:** `barcode.x = WIDTH - MARGIN - BARCODE_H`; title `header_x` after the square. Kitchen camera `book.json` unchanged.
+
+**Hash:** pending
+
 ## 2026-12-23 — Style PDF and overlay PDF
 
 **What:** Shop files are a cached-style PDF and a variable-data overlay PDF. Kitchen IPP still prints the composite. Harness walks overlay millimetres, rotation, and scale.

@@ -133,10 +133,10 @@ def test_small_overlay_walk_still_names_u_and_marks(mm: int, axis: str) -> None:
 
 
 def test_five_mm_overlay_walk_still_marks() -> None:
-    """QR crop pad is 24 px; 5 mm is ~59 px. U may shout. Ovals must not."""
+    """Hostile walk is toward the ovals (left). U may shout. Ovals must not."""
     book = _book()
     _face, style, overlay = _layers(book, {"dan"})
-    png = compose_print_layers_png(style, overlay, dx=mm_to_px(5))
+    png = compose_print_layers_png(style, overlay, dx=-mm_to_px(5))
     try:
         read_printed_code(png, book)
     except ValueError as exc:

@@ -273,7 +273,7 @@ def _paint_chunks(
     barcode = {
         "symbology": "qr",
         "payload": f"{printed}/p{page}",
-        "x": MARGIN + FIDUCIAL + int(0.15 * DPI),
+        "x": WIDTH - MARGIN - BARCODE_H,
         "y": MARGIN,
         "width": BARCODE_H,
         "height": BARCODE_H,
@@ -282,7 +282,7 @@ def _paint_chunks(
     regions = []
     write_in_boxes = []
     rules = []
-    header_x = barcode["x"] + BARCODE_H + 20
+    header_x = MARGIN + FIDUCIAL + int(0.15 * DPI)
     title_text = f"{title} · p. {page} / {page_count}"
     title_y = MARGIN + 10
     u_y = title_y + _text_bottom(_font(TITLE_FONT_PX), title_text) + 8
@@ -803,7 +803,7 @@ def paint_book_png(
                 "fiducials": _fiducials(),
                 "barcode": {
                     "payload": "empty",
-                    "x": MARGIN,
+                    "x": WIDTH - MARGIN - BARCODE_H,
                     "y": MARGIN,
                     "width": BARCODE_H,
                     "height": BARCODE_H,

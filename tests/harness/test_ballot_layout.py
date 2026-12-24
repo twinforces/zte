@@ -14,7 +14,9 @@ from itertools import permutations
 from uuidv7 import uuidv4, uuidv7
 
 from layout import (
+    BARCODE_H,
     HEIGHT,
+    MARGIN,
     TITLE_FONT_PX,
     WIDTH,
     _STYLE_PAGE_CACHE,
@@ -77,6 +79,10 @@ def test_layout_emits_fiducials_barcode_and_ovals() -> None:
     assert shapes["lr"] == "circle"
     assert face["barcode"]["symbology"] == "qr"
     assert face["barcode"]["payload"] == "U-DEMO-1/p1"
+    assert face["barcode"]["x"] == WIDTH - MARGIN - BARCODE_H
+    assert face["barcode"]["x"] > WIDTH // 2
+    title = next(lab for lab in face["labels"] if lab["kind"] == "title")
+    assert title["x"] + 400 < face["barcode"]["x"]
     opts = {r["option_id"]: r for r in face["selection_regions"]}
     assert set(opts) == {"dan", "ada"}
     assert opts["dan"]["contest_id"] == "mayor"
