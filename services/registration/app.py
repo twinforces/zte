@@ -1695,6 +1695,13 @@ def _validate_election_def(ledger: Ledger, command_name: str, body: dict) -> Any
         "SoftDeleteParty",
     ) and not body.get("record_id"):
         return _err("missing_field", "body.record_id required", 400)
+    if command_name == "IssueBallotSheet":
+        if (body.get("person_id") or body.get("voter_id") or "").strip():
+            return _err(
+                "join_on_ledger",
+                "IssuedSheet must not name a voter; a ledger cannot throttle that join",
+                400,
+            )
     return None
 
 
@@ -2522,6 +2529,8 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         ]
         iid = uuidv7()
         now = utc_now()
+        if (body.get("person_id") or body.get("voter_id") or "").strip():
+            raise RuntimeError("IssuedSheet must not name a voter")
         ledger.con.execute(
             """
             INSERT INTO issued_sheets (

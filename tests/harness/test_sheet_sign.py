@@ -70,6 +70,20 @@ def test_uuidv7_still_refused_as_u() -> None:
         assert "UUIDv7" in str(e)
 
 
+def test_issue_ballot_sheet_must_not_name_a_voter(client: TestClient) -> None:
+    bound = cmd(
+        client,
+        "IssueBallotSheet",
+        "gov",
+        {"precinct_id": "p1", "person_id": "ann"},
+    )
+    assert bound.status_code == 400
+    assert bound.json()["code"] == "join_on_ledger"
+    out = commit_cmd(client, "IssueBallotSheet", {"precinct_id": "p1"})
+    assert "person_id" not in out
+    assert "voter_id" not in out
+
+
 def test_issue_ballot_sheet_signs_qr(client: TestClient) -> None:
     denied = cmd(client, "IssueBallotSheet", "party-a", {"precinct_id": "p1"})
     assert denied.status_code == 403

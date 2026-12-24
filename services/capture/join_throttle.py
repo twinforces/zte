@@ -1,10 +1,9 @@
-"""Rate-limit the voter ↔ sheet-U join.
+"""HTTP rate-limit on the voter ↔ sheet-U join. Not a ledger property.
 
-Mail is a receipt the seller already holds. In-person U is random at the
-door, so a toxic office outs someone only after the fact: voter→U
-(RecordBallotIssued) plus U→scan (ImageSet). Close uses that join for
-counts, not marks. The named join query is the shopping list; a throttle
-makes a precinct dump DETECTED.
+A blockchain replicates facts to every peer. It cannot enforce a read
+quota: whoever has the blocks has the join. Do not write voter→U onto
+IssuedSheet. This gate is capture's working-set console, same class as
+the canary envelope versus chaincode coupons.
 """
 
 from __future__ import annotations

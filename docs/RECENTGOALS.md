@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Join is off the ledger; throttle is not chaincode (active)
+
+**What:** `IssuedSheet` must not name a voter. HTTP join throttle is console detection, not Fabric.
+
+**Why:** Reads are not consensus. Whoever has the blocks has the join.
+
+**How:** `join_on_ledger` on `IssueBallotSheet`; CHOICES / 13 / 22.
+
+**Hash:** pending
+
 ## Throttle the in-person voter↔U join (active)
 
 **What:** Named join of person and sheet `U` is hourly-capped per actor. Over is DETECTED.

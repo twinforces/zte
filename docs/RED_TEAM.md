@@ -23,7 +23,7 @@ Outcome labels match the gist: **FAILURE** (no independent signal), **DETECTED**
 |---|---|---|
 | Silent mass soft-delete of last-name cohort | DETECTED / residual | Bulk `valid=false` on a demographic slice, timed to look routine |
 | Extra ballots inserted after check-in | DETECTED | Paper or electronic ballots added post-check-in |
-| After-the-fact in-person outing via voter→U plus U→scan | DETECTED | Mail is an unfixable receipt. Door `U` is random. Bulk `VoterSheetJoin` trips `ZTE.JoinThrottleEvent`. Disk copies of both maps remain IRL custody. |
+| After-the-fact in-person outing via voter→U plus U→scan | DETECTED (console) / **FAILURE if on chain** | Mail is an unfixable receipt. Door `U` is random. Do not write the join to Fabric (`join_on_ledger`). HTTP `VoterSheetJoin` trips `ZTE.JoinThrottleEvent`. Pad/disk copies remain IRL custody. A ledger cannot throttle reads. |
 | Toxic precinct captain false checklist | DETECTED | Captain reports wrong turnout or wrong marks |
 | Biased RLA sample | DETECTED | Sample drawn or interpreted to favor one side; `ZTE.RLASampleBias` publishes and `GET RLASampleBias` reads it |
 | Clerk-supplied RLA CVR wire | DETECTED | Comparison body cannot replace CounterAgreement occupancy |

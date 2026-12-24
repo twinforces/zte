@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Join is off the ledger; throttle is not chaincode
+
+**What:** `IssueBallotSheet` refuses `person_id` / `voter_id` (`join_on_ledger`). `IssuedSheet` stays `U` + precinct. HTTP `VoterSheetJoin` remains console detection only.
+
+**Why:** A blockchain replicates facts. It cannot enforce a read quota. Putting voter→`U` on Fabric would be the dump.
+
+**How:** `_validate_election_def`; `test_issue_ballot_sheet_must_not_name_a_voter`.
+
+**Hash:** pending
+
 ## 2026-12-24 — Throttle the in-person voter↔U join
 
 **What:** `GET /queries/VoterSheetJoin` returns person_id and printed_code for one key. Over `join_throttle_per_hour` (start 8) is 429 plus public `ZTE.JoinThrottleEvent`. ImageSet still has no person_id.

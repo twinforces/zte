@@ -30,7 +30,7 @@ Publish the knob values with the ballot definition so counters and the public va
 
 ## Join throttle (start at 8 per hour)
 
-`join_throttle_per_hour` caps `GET /queries/VoterSheetJoin` per enrolled actor. Start at **8**. That is a handful of cure/contact lookups, not a precinct dump. Over is 429 and `ZTE.JoinThrottleEvent`. Changing the number is a published knob, not a silent header. Mail envelopes remain a receipt; this knob is the after-the-fact in-person join. See [22-identity.md](22-identity.md).
+`join_throttle_per_hour` caps **HTTP** `GET /queries/VoterSheetJoin` per enrolled actor on the capture working set. Start at **8**. Over is 429 and `ZTE.JoinThrottleEvent`. This is console detection, **not** a Fabric/chaincode quota (a ledger cannot enforce a read throttle). The real bound is that `IssuedSheet` does not name a voter. Mail envelopes remain a receipt. See [22-identity.md](22-identity.md).
 
 ## Canary two-part id
 
