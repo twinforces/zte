@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `join_throttle.py`; `test_join_throttle.py`.
 
-**Hash:** pending
+**Hash:** `e643e3cd87333abc8a60853b9a6ef24e5ccbc591`
 
 ## 2026-12-24 — Official ballot identity strip
 

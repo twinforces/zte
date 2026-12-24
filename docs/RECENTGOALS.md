@@ -8,7 +8,7 @@
 
 **How:** `VoterSheetJoin` / `JoinThrottleEvent`; `join_throttle.JoinThrottle`.
 
-**Hash:** pending
+**Hash:** `e643e3cd87333abc8a60853b9a6ef24e5ccbc591`
 
 ## Official ballot identity strip (active)
 
