@@ -8,7 +8,7 @@
 
 **How:** `layout.py` barcodes list; `test_ll_qr_names_the_sheet_when_ur_is_gone`; gallery Oakridge p. 2.
 
-**Hash:** pending
+**Hash:** `761944db1d78987857ebd23ab4fd9053f7117b6f`
 
 ## UR QR survives 5 mm (active)
 

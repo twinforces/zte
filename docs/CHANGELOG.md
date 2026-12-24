@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `layout._qr_box` / `face_barcodes`; footer `CONTENT_BOTTOM`; `qr_read` tries each crop then `detectAndDecodeMulti`. Kitchen platen `book.json` unchanged.
 
-**Hash:** pending
+**Hash:** `761944db1d78987857ebd23ab4fd9053f7117b6f`
 
 ## 2026-12-24 — UR QR survives 5 mm
 
