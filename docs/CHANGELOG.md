@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `_validate_election_def`; `test_issue_ballot_sheet_must_not_name_a_voter`.
 
-**Hash:** pending
+**Hash:** `d89fba4b51263b931f0f00fd7f9d5b9967d5f459`
 
 ## 2026-12-24 — Throttle the in-person voter↔U join
 

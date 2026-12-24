@@ -8,7 +8,7 @@
 
 **How:** `join_on_ledger` on `IssueBallotSheet`; CHOICES / 13 / 22.
 
-**Hash:** pending
+**Hash:** `d89fba4b51263b931f0f00fd7f9d5b9967d5f459`
 
 ## Throttle the in-person voter↔U join (active)
 
