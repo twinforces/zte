@@ -60,7 +60,7 @@ def slug(text: str) -> str:
 def _with_ids(contest: dict) -> dict:
     row = deepcopy(contest)
     row["id"] = slug(row["name"])
-    if row.get("jurisdiction"):
+    if not row.get("group") and row.get("jurisdiction"):
         row["group"] = row["jurisdiction"]
     for opt in row["options"]:
         opt["id"] = slug(f"{row['id']}:{opt['name']}")

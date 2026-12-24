@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Type ladder, section bands, party labels (active)
+
+**What:** Font sizes are a hierarchy. Section bars say Federal / Partisan state / County / City offices. Extra air before Vote-for. Catalog party strings print next to names.
+
+**Why:** Multnomah ClearVote already ladders section → office → Vote-for and prints parties. Our faces used "Lane" as a group and skipped affiliation text.
+
+**How:** `primary_style.ballot_group`; `layout` `VOTE_FOR_GAP` / `kind=party`; `DefineOption.party`.
+
+**Hash:** pending
+
 ## Minimum type, Bold roles, gray headers (active)
 
 **What:** Contest titles wrap at a 32 px floor instead of shrinking. Bold contest / group vs smaller Vote-for vs body options. Gray header bars with black type.

@@ -16,15 +16,21 @@ from uuidv7 import uuidv4, uuidv7
 from layout import (
     BARCODE_H,
     BOX_INSET,
+    BODY_FONT_PX,
     COL_W,
     CONTEST_FONT_PX,
+    CONTEST_LINE_H,
     FORM_DM,
+    GROUP_FONT_PX,
     HEADER_GAP,
     HEIGHT,
     MARGIN,
     MIN_FONT_PX,
+    PARTY_FONT_PX,
     RAIL_W,
     TITLE_FONT_PX,
+    VOTE_FOR_FONT_PX,
+    VOTE_FOR_GAP,
     WIDTH,
     col_x,
     _STYLE_PAGE_CACHE,
@@ -490,6 +496,8 @@ def test_header_wraps_at_min_font_with_type_roles() -> None:
         assert int(box[2] - box[0]) <= max_w
     vote = next(lab for lab in face["labels"] if lab["kind"] == "vote_for")
     assert vote["text"] == "Vote for 1"
+    last_title = [lab for lab in face["labels"] if lab["kind"] == "contest"][-1]
+    assert vote["y"] >= last_title["y"] + CONTEST_LINE_H + VOTE_FOR_GAP - 1
     header_h = face["contest_boxes"][0]["header_h"]
     mayor_h = layout_ballot(_spec())[0]["faces"][0]["contest_boxes"][0]["header_h"]
     assert header_h > mayor_h
@@ -497,6 +505,32 @@ def test_header_wraps_at_min_font_with_type_roles() -> None:
     im = Image.open(BytesIO(png))
     lab = next(lab for lab in face["labels"] if lab["kind"] == "contest")
     assert im.getpixel((lab["x"] + 8, lab["y"] + 10)) < 80
+
+
+def test_type_hierarchy_and_party_labels() -> None:
+    assert TITLE_FONT_PX > GROUP_FONT_PX > CONTEST_FONT_PX
+    assert CONTEST_FONT_PX == BODY_FONT_PX
+    assert BODY_FONT_PX > VOTE_FOR_FONT_PX >= MIN_FONT_PX
+    assert VOTE_FOR_FONT_PX == PARTY_FONT_PX
+    spec = _spec()
+    spec["contests"][0]["group"] = "Federal offices"
+    spec["contests"][0]["options"][0]["party"] = "Republican"
+    spec["contests"][0]["options"][1]["party"] = "Democrat, Working Families"
+    book, errors = layout_ballot(spec)
+    assert errors == []
+    face = book["faces"][0]
+    groups = [lab["text"] for lab in face["labels"] if lab["kind"] == "group"]
+    assert groups == ["Federal offices"]
+    parties = {
+        lab["option_id"]: lab["text"]
+        for lab in face["labels"]
+        if lab["kind"] == "party"
+    }
+    assert parties["dan"] == "Republican"
+    assert parties["ada"] == "Democrat, Working Families"
+    vote = next(lab for lab in face["labels"] if lab["kind"] == "vote_for")
+    title = next(lab for lab in face["labels"] if lab["kind"] == "contest")
+    assert vote["y"] >= title["y"] + CONTEST_LINE_H + VOTE_FOR_GAP - 1
 
 
 def test_group_header_and_divider() -> None:
@@ -525,7 +559,10 @@ def test_group_header_and_divider() -> None:
     box = face["contest_boxes"][0]
     assert 180 < im.getpixel((box["x"] + 8, box["y"] + 8)) < 245
     group = next(lab for lab in face["labels"] if lab["kind"] == "group")
-    assert im.getpixel((group["x"] + 6, group["y"] + 10)) < 80
+    crop = im.crop(
+        (group["x"], group["y"], group["x"] + 80, group["y"] + 40)
+    )
+    assert min(crop.getextrema()) < 80
 
 
 def _in_rects(x: int, y: int, rects: list[tuple[int, int, int, int]]) -> bool:

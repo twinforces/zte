@@ -134,7 +134,7 @@ def _project(ledger: Any, path: str) -> int:
     con.execute(
         """
         INSERT INTO contest_options
-          (id, contest_id, name, party_id, sequence_json, valid, created_at)
+          (id, contest_id, name, party_id, sequence_json, valid, created_at, party)
         SELECT
           json_extract_string(e.body_json, '$.option_id'),
           json_extract_string(e.body_json, '$.contest_id'),
@@ -142,7 +142,8 @@ def _project(ledger: Any, path: str) -> int:
           json_extract_string(e.body_json, '$.party_id'),
           coalesce(to_json(json_extract(e.body_json, '$.sequence')), '[]'),
           TRUE,
-          ?
+          ?,
+          json_extract_string(e.body_json, '$.party')
         FROM fabric_export e
         WHERE e.fact_type = 'ZTE.DefineOption'
           AND json_extract_string(e.body_json, '$.option_id') IS NOT NULL

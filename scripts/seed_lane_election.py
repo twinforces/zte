@@ -81,8 +81,12 @@ def _commit_contests(client, contests: list[dict]) -> dict[str, str]:
             "NumberElected": c["vote_for"],
             "HasRotation": False,
         }
+        if c.get("group") or c.get("jurisdiction"):
+            body["group"] = c.get("group") or c["jurisdiction"]
+        if c.get("section"):
+            body["section"] = c["section"]
         if c.get("jurisdiction"):
-            body["group"] = c["jurisdiction"]
+            body["jurisdiction"] = c["jurisdiction"]
         if c.get("column_break"):
             body["column_break"] = True
         cid = commit_cmd(client, "DefineContest", body, why=BALLOT_WHY)["contest_id"]
@@ -96,6 +100,7 @@ def _commit_contests(client, contests: list[dict]) -> dict[str, str]:
                     "name": opt["name"],
                     "party_id": opt["party_id"],
                     "sequence": opt["sequence"],
+                    "party": opt.get("party"),
                 },
                 why=BALLOT_WHY,
             )

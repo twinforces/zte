@@ -97,8 +97,12 @@ def _commit_contests(reg: TestClient) -> dict[str, str]:
             "NumberElected": c["vote_for"],
             "HasRotation": False,
         }
+        if c.get("group") or c.get("jurisdiction"):
+            body["group"] = c.get("group") or c["jurisdiction"]
+        if c.get("section"):
+            body["section"] = c["section"]
         if c.get("jurisdiction"):
-            body["group"] = c["jurisdiction"]
+            body["jurisdiction"] = c["jurisdiction"]
         if c.get("column_break"):
             body["column_break"] = True
         cid = commit_cmd(reg, "DefineContest", body)["contest_id"]
@@ -112,6 +116,7 @@ def _commit_contests(reg: TestClient) -> dict[str, str]:
                     "name": opt["name"],
                     "party_id": opt["party_id"],
                     "sequence": opt["sequence"],
+                    "party": opt.get("party"),
                 },
             )
     for precinct, names in PRECINCT_STYLES.items():

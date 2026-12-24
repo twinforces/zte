@@ -104,8 +104,12 @@ def _commit_slice(client: TestClient, names: list[str]) -> dict[str, str]:
             "NumberElected": c["vote_for"],
             "HasRotation": False,
         }
+        if c.get("group") or c.get("jurisdiction"):
+            body["group"] = c.get("group") or c["jurisdiction"]
+        if c.get("section"):
+            body["section"] = c["section"]
         if c.get("jurisdiction"):
-            body["group"] = c["jurisdiction"]
+            body["jurisdiction"] = c["jurisdiction"]
         if c.get("PrimaryPartyIds"):
             body["PrimaryPartyIds"] = c["PrimaryPartyIds"]
         if c.get("column_break"):
@@ -121,6 +125,7 @@ def _commit_slice(client: TestClient, names: list[str]) -> dict[str, str]:
                     "name": opt["name"],
                     "party_id": opt["party_id"],
                     "sequence": opt["sequence"],
+                    "party": opt.get("party"),
                 },
             )
     return ids

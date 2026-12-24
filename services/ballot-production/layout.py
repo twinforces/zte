@@ -23,6 +23,7 @@ from io import BytesIO
 from pathlib import Path
 
 from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST, sequence_errors
+from primary_style import ballot_group
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 import segno
 
@@ -46,8 +47,10 @@ FORM_GAP = int(0.08 * DPI)
 HEADER_PAD_Y = int(0.03 * DPI)
 CONTEST_LINE_H = int(0.14 * DPI)
 VOTE_FOR_LINE_H = int(0.11 * DPI)
+VOTE_FOR_GAP = int(0.08 * DPI)
+PARTY_LINE_H = int(0.12 * DPI)
 HEADER_H = HEADER_PAD_Y + CONTEST_LINE_H + HEADER_PAD_Y
-GROUP_H = int(0.36 * DPI)
+GROUP_H = int(0.40 * DPI)
 DIVIDER_H = int(0.1 * DPI)
 BOX_INSET = int(0.06 * DPI)
 BOX_PAD_Y = int(0.05 * DPI)
@@ -71,12 +74,24 @@ VOTER_INSTRUCTIONS = (
 )
 MIN_FONT_PX = 32
 TITLE_FONT_PX = 48
+GROUP_FONT_PX = 40
 CONTEST_FONT_PX = 36
-GROUP_FONT_PX = 36
-VOTE_FOR_FONT_PX = 32
 BODY_FONT_PX = 36
+VOTE_FOR_FONT_PX = 32
+PARTY_FONT_PX = 32
 U_FONT_PX = 32
 EMOJI_FONT_PX = 40
+PARTY_ID_LABEL = {
+    "d": "Democrat",
+    "dem": "Democrat",
+    "r": "Republican",
+    "rep": "Republican",
+    "g": "Pacific Green",
+    "l": "Libertarian",
+    "p": "Progressive",
+    "i": "Independent",
+    "wf": "Working Families",
+}
 U_NOTE_W = 900
 U_NOTE_H = 40
 MM_PX = DPI / 25.4
@@ -159,7 +174,28 @@ def _contest_title_lines(name: str) -> list[str]:
 
 def _header_h(name: str) -> int:
     n = max(1, len(_contest_title_lines(name)))
-    return HEADER_PAD_Y + n * CONTEST_LINE_H + VOTE_FOR_LINE_H + HEADER_PAD_Y
+    return (
+        HEADER_PAD_Y
+        + n * CONTEST_LINE_H
+        + VOTE_FOR_GAP
+        + VOTE_FOR_LINE_H
+        + HEADER_PAD_Y
+    )
+
+
+def _party_label(opt: dict) -> str:
+    if opt.get("write_in"):
+        return ""
+    raw = (opt.get("party") or "").strip()
+    name = (opt.get("name") or "").strip().lower()
+    if name in {"yes", "no", "write-in"}:
+        return ""
+    if raw and raw.lower() not in {"yes", "no"}:
+        return raw
+    pid = str(opt.get("party_id") or "").strip()
+    if not pid or pid.startswith("np:") or pid.lower() in {"measure", "yes", "no"}:
+        return ""
+    return PARTY_ID_LABEL.get(pid.lower(), "")
 
 
 def _contest_display_name(contest: dict, continued: bool) -> str:
@@ -233,6 +269,9 @@ def _fiducials() -> list[dict]:
 
 def _with_write_ins(contest: dict) -> dict:
     cc = dict(contest)
+    grouped = ballot_group(cc)
+    if grouped:
+        cc["group"] = grouped
     opts = list(contest.get("options") or [])
     if contest.get("write_in") and not any(o.get("write_in") for o in opts):
         opts.append(
@@ -248,9 +287,17 @@ def _with_write_ins(contest: dict) -> dict:
 
 
 def _option_h(opt: dict) -> int:
+    h = ROW_H
+    party = _party_label(opt)
+    if party:
+        name = opt.get("name") or ""
+        name_w = int(_font(BODY_FONT_PX).getbbox(name or "Ag")[2])
+        party_w = int(_font(PARTY_FONT_PX).getbbox(party)[2])
+        if OVAL_W + 18 + name_w + 16 + party_w > _text_width():
+            h += PARTY_LINE_H
     if opt.get("write_in"):
-        return ROW_H + WRITE_LINE_H
-    return ROW_H
+        h += WRITE_LINE_H
+    return h
 
 
 def col_x(col: int) -> int:
@@ -519,6 +566,7 @@ def _paint_chunks(
                 }
             )
             title_y += CONTEST_LINE_H
+        title_y += VOTE_FOR_GAP
         labels.append(
             {
                 "kind": "vote_for",
@@ -544,13 +592,14 @@ def _paint_chunks(
                     "unit": "px",
                 }
             )
+            name_x = ox + OVAL_W + 18
             if opt.get("write_in"):
                 labels.append(
                     {
                         "kind": "option",
                         "option_id": opt["id"],
                         "text": "Write-in",
-                        "x": ox + OVAL_W + 18,
+                        "x": name_x,
                         "y": y,
                     }
                 )
@@ -567,20 +616,45 @@ def _paint_chunks(
                         "unit": "px",
                     }
                 )
-                y += ROW_H + WRITE_LINE_H
+                y += _option_h(opt)
             else:
                 seq = "".join(opt.get("sequence") or [])
+                name = opt.get("name") or opt["id"]
                 labels.append(
                     {
                         "kind": "option",
                         "option_id": opt["id"],
-                        "text": opt.get("name") or opt["id"],
+                        "text": name,
                         "sequence": seq,
-                        "x": ox + OVAL_W + 18,
+                        "x": name_x,
                         "y": y,
                     }
                 )
-                y += ROW_H
+                party = _party_label(opt)
+                if party:
+                    name_w = int(_font(BODY_FONT_PX).getbbox(name)[2])
+                    party_w = int(_font(PARTY_FONT_PX).getbbox(party)[2])
+                    if name_x - ox + name_w + 16 + party_w <= _text_width():
+                        labels.append(
+                            {
+                                "kind": "party",
+                                "option_id": opt["id"],
+                                "text": party,
+                                "x": name_x + name_w + 16,
+                                "y": y,
+                            }
+                        )
+                    else:
+                        labels.append(
+                            {
+                                "kind": "party",
+                                "option_id": opt["id"],
+                                "text": party,
+                                "x": name_x,
+                                "y": y + PARTY_LINE_H,
+                            }
+                        )
+                y += _option_h(opt)
         y += BOX_PAD_Y
         contest_boxes.append(
             {
@@ -891,6 +965,8 @@ def render_style_page(face: dict) -> Image.Image:
             font = _font_bold(GROUP_FONT_PX)
         elif lab["kind"] == "vote_for":
             font = _font(VOTE_FOR_FONT_PX)
+        elif lab["kind"] == "party":
+            font = _font(PARTY_FONT_PX)
         elif lab["kind"] == "title":
             font = title_font
         else:

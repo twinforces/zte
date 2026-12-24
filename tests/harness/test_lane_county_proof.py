@@ -14,6 +14,7 @@ from lane_county_proof import (
     named_candidates,
     parse_lane_county_proof,
 )
+from primary_style import ballot_group
 
 
 def test_vendored_proof_pdf_hash() -> None:
@@ -91,3 +92,10 @@ def test_federal_and_n_of_m_city_races() -> None:
     assert westfir["options"] == []
     linn = contest_by_name(contests, "Linn Soil & Water Conservation Director, Zone 1")
     assert linn["options"][0]["name"] == "Hubert Christensen"
+    assert ballot_group(sen) == "Federal offices"
+    sheriff = contest_by_name(contests, "Sheriff")
+    assert ballot_group(sheriff) == "County offices"
+    dunes_mayor = contest_by_name(contests, "City of Dunes City Mayor")
+    assert ballot_group(dunes_mayor) == "City offices"
+    measure = contest_by_name(contests, "Measure 20-386")
+    assert ballot_group(measure) == "City offices"

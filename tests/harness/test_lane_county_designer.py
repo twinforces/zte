@@ -34,8 +34,12 @@ def _commit_contests(
             "NumberElected": c["vote_for"],
             "HasRotation": False,
         }
+        if c.get("group") or c.get("jurisdiction"):
+            body["group"] = c.get("group") or c["jurisdiction"]
+        if c.get("section"):
+            body["section"] = c["section"]
         if c.get("jurisdiction"):
-            body["group"] = c["jurisdiction"]
+            body["jurisdiction"] = c["jurisdiction"]
         if c.get("PrimaryPartyIds"):
             body["PrimaryPartyIds"] = c["PrimaryPartyIds"]
         if c.get("column_break"):
@@ -51,6 +55,7 @@ def _commit_contests(
                     "name": opt["name"],
                     "party_id": opt["party_id"],
                     "sequence": opt["sequence"],
+                    "party": opt.get("party"),
                 },
             )
     return ids
@@ -151,6 +156,18 @@ def test_dunes_city_style_vote_for_three_and_local_measure(client: TestClient) -
     labels = [lab["text"] for f in dunes["faces"] for lab in f.get("labels") or []]
     assert any("Dunes City Councilor" in t for t in labels)
     assert any("Vote for 3" in t for t in labels)
+    groups = [
+        lab["text"]
+        for f in dunes["faces"]
+        for lab in f.get("labels") or []
+        if lab.get("kind") == "group"
+    ]
+    assert "Federal offices" in groups
+    assert "County offices" in groups
+    assert "City offices" in groups
+    assert "Lane" not in groups
+    assert any("Democrat, Working Families" in t for t in labels)
+    assert any(t == "Republican" or t.startswith("Republican") for t in labels)
     sen = contest_by_name(parse_lane_county_proof(), "US Senator")["name"]
     sen_ovals = [
         r

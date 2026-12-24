@@ -147,7 +147,8 @@ class Ledger:
               party_id VARCHAR,
               sequence_json VARCHAR NOT NULL,
               valid BOOLEAN NOT NULL,
-              created_at VARCHAR NOT NULL
+              created_at VARCHAR NOT NULL,
+              party VARCHAR
             );
             CREATE TABLE IF NOT EXISTS style_contests (
               id VARCHAR PRIMARY KEY,
@@ -264,6 +265,9 @@ class Ledger:
         )
         self.con.execute(
             "ALTER TABLE style_contests ADD COLUMN IF NOT EXISTS column_break BOOLEAN"
+        )
+        self.con.execute(
+            "ALTER TABLE contest_options ADD COLUMN IF NOT EXISTS party VARCHAR"
         )
 
     def attach_fabric(self, driver: object) -> None:

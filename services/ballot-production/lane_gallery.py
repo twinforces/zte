@@ -20,6 +20,7 @@ GALLERY = ROOT / "docs" / "demo" / "lane"
 GE_SHOTS = {
     "lane-dunes": [
         ("../shots/lane-dunes-p1-web.png", "../shots/lane-dunes-p1.png", "Dunes City p. 1"),
+        ("../shots/lane-dunes-p2-web.png", "../shots/lane-dunes-p2.png", "Dunes City p. 2"),
     ],
     "lane-oakridge": [
         ("../shots/lane-oakridge-p1-web.png", "../shots/lane-oakridge-p1.png", "Oakridge p. 1"),

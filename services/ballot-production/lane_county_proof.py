@@ -563,6 +563,10 @@ def designer_commands(contests: list[dict] | None = None) -> list[tuple[str, dic
         }
         if c.get("group") or c.get("jurisdiction"):
             body["group"] = c.get("group") or c["jurisdiction"]
+        if c.get("section"):
+            body["section"] = c["section"]
+        if c.get("jurisdiction"):
+            body["jurisdiction"] = c["jurisdiction"]
         if c.get("PrimaryPartyIds"):
             body["PrimaryPartyIds"] = c["PrimaryPartyIds"]
         if c.get("column_break"):
@@ -576,6 +580,7 @@ def designer_commands(contests: list[dict] | None = None) -> list[tuple[str, dic
                         "name": opt["name"],
                         "party_id": opt["party_id"],
                         "sequence": opt["sequence"],
+                        "party": opt.get("party"),
                     },
                 )
             )

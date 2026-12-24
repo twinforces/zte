@@ -33,6 +33,18 @@ def contest_visible_to_party(contest: dict, party_id: str | None) -> bool:
 
 
 PARTY_LABEL = {"all": "All voters", "DEM": "Democrat", "REP": "Republican", "NAV": "Non-affiliated"}
+SECTION_GROUP = {
+    "federal offices": "Federal offices",
+    "federal": "Federal offices",
+    "partisan state offices": "Partisan state offices",
+    "statewide partisan": "Partisan state offices",
+    "nonpartisan state offices": "Nonpartisan state offices",
+    "statewide nonpartisan": "Nonpartisan state offices",
+    "county offices": "County offices",
+    "city offices": "City offices",
+    "district offices": "District offices",
+}
+COUNTY_NAMES = frozenset({"lane", "lane county"})
 
 
 def contest_location(contest: dict) -> str:
@@ -57,6 +69,40 @@ def contest_location(contest: dict) -> str:
             return "City offices"
         return section
     return "County-wide"
+
+
+def ballot_group(contest: dict) -> str | None:
+    """Section band on the face (Federal offices, …). Not the county name Lane."""
+    name = contest.get("name") or ""
+    if name.lower().startswith("precinct committee person"):
+        return "Precinct committee person"
+    loc = (contest.get("jurisdiction") or contest.get("group") or "").strip()
+    if loc.lower().startswith("city of") or loc.lower().startswith("city "):
+        return "City offices"
+    section = (contest.get("section") or "").strip()
+    if section:
+        low = section.lower()
+        if low in SECTION_GROUP:
+            return SECTION_GROUP[low]
+        if "jud" in low and "nonpartisan" in low:
+            return "Nonpartisan state judiciary"
+        if "nonpartisan" in low:
+            return "Nonpartisan state offices"
+        if "partisan" in low:
+            return "Partisan state offices"
+        return section
+    if loc.lower() in SECTION_GROUP:
+        return SECTION_GROUP[loc.lower()]
+    if loc.lower() in COUNTY_NAMES:
+        return "County offices"
+    if loc and not loc.isdigit():
+        return loc
+    existing = (contest.get("group") or "").strip()
+    if existing.lower() in COUNTY_NAMES:
+        return "County offices"
+    if existing and not existing.isdigit():
+        return existing
+    return None
 
 
 def contest_party_key(contest: dict) -> str:

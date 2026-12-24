@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Type ladder, section bands, party labels
+
+**What:** Sheet title 48, section 40 Bold, office 36 Bold, candidates 36, Vote-for and party 32. Gap under the office title before Vote-for. Group bars from catalog section, not "Lane". Fusion party strings on the face. Dunes is two letter faces.
+
+**Why:** Feature parity with the readable parts of Multnomah ClearVote, plus the whitespace they skipped between office and Vote-for.
+
+**How:** `ballot_group`; `VOTE_FOR_GAP`; option `party`; Lane samples regenerated.
+
+**Hash:** pending
+
 ## 2026-12-24 — Minimum type, Bold roles, gray headers
 
 **What:** Wrap contest titles at 32 px (~8 pt). Do not shrink. Bold contest and group titles, smaller Vote-for, body options. Gray filled bars with black type instead of white on solid black.

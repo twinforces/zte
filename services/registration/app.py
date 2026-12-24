@@ -2235,6 +2235,8 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 "OtherVoteVariation",
                 "OfficeIds",
                 "PrimaryPartyIds",
+                "section",
+                "jurisdiction",
             )
             if k in body and body[k] is not None
         }
@@ -2282,8 +2284,8 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         ledger.con.execute(
             """
             INSERT INTO contest_options
-              (id, contest_id, name, party_id, sequence_json, valid, created_at)
-            VALUES (?, ?, ?, ?, ?, TRUE, ?)
+              (id, contest_id, name, party_id, sequence_json, valid, created_at, party)
+            VALUES (?, ?, ?, ?, ?, TRUE, ?, ?)
             """,
             [
                 oid,
@@ -2292,6 +2294,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 body.get("party_id"),
                 json.dumps(body.get("sequence") or []),
                 now,
+                (body.get("party") or "").strip() or None,
             ],
         )
         tx = ledger.append_fact(
@@ -2641,7 +2644,7 @@ def _list_contests(ledger: Ledger) -> list[dict]:
     for r in rows:
         opts = ledger.con.execute(
             """
-            SELECT id, name, party_id, sequence_json, valid
+            SELECT id, name, party_id, sequence_json, valid, party
             FROM contest_options WHERE contest_id = ? ORDER BY created_at
             """,
             [r[0]],
@@ -2669,6 +2672,7 @@ def _list_contests(ledger: Ledger) -> list[dict]:
                         "party_id": o[2],
                         "sequence": json.loads(o[3]),
                         "valid": o[4],
+                        "party": o[5],
                     }
                     for o in opts
                 ],
@@ -2724,6 +2728,7 @@ def _layout_contest(c: dict, over: dict | None = None) -> dict | None:
                 "name": o["name"],
                 "party_id": o["party_id"],
                 "sequence": o["sequence"],
+                "party": o.get("party"),
             }
         )
     if not options and not c.get("write_in"):
@@ -2743,6 +2748,8 @@ def _layout_contest(c: dict, over: dict | None = None) -> dict | None:
             over.get("column_break"), c.get("column_break")
         ),
         "group": _merged_hint(over.get("group"), c.get("group")),
+        "section": c.get("section"),
+        "jurisdiction": c.get("jurisdiction"),
         "divider_after": _merged_hint(over.get("divider_after"), c.get("divider_after")),
         "options": options,
     }
