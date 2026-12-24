@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Throttle the in-person voter↔U join
+
+**What:** `GET /queries/VoterSheetJoin` returns person_id and printed_code for one key. Over `join_throttle_per_hour` (start 8) is 429 plus public `ZTE.JoinThrottleEvent`. ImageSet still has no person_id.
+
+**Why:** Mail is already a receipt. In-person `U` is random at the door, so a toxic office outs someone only by joining voter→U and U→scan after the fact. Close needs that join for counts, not a dump.
+
+**How:** `join_throttle.py`; `test_join_throttle.py`.
+
+**Hash:** pending
+
 ## 2026-12-24 — Official ballot identity strip
 
 **What:** Face header: Official ballot, jurisdiction, election date, page n/m. Lane demo fills Lane County / November 3, 2026 General Election.

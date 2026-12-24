@@ -28,6 +28,10 @@ Dual-scan still compares the resulting `ZTE.WireBallot`, not the raw percentages
 
 Publish the knob values with the ballot definition so counters and the public validation suite use the same numbers.
 
+## Join throttle (start at 8 per hour)
+
+`join_throttle_per_hour` caps `GET /queries/VoterSheetJoin` per enrolled actor. Start at **8**. That is a handful of cure/contact lookups, not a precinct dump. Over is 429 and `ZTE.JoinThrottleEvent`. Changing the number is a published knob, not a silent header. Mail envelopes remain a receipt; this knob is the after-the-fact in-person join. See [22-identity.md](22-identity.md).
+
 ## Canary two-part id
 
 Canary pages are keyed by `checksum_id = SHA-256(C || U)`. That is not a knob. Envelope size still is. See [22-identity.md](22-identity.md), [23-canary-oracle.md](23-canary-oracle.md), [27-government-decisions.md](27-government-decisions.md).

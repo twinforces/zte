@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import sys
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +30,7 @@ from close import (
     precinct_close,
     sheet_channel,
 )
+from join_throttle import JoinThrottle, find_issued
 from envelope_review import (
     accept_after_cure,
     apply_review,
@@ -301,6 +303,8 @@ def create_app(
     app.state.unused_stock: int = 0
     app.state.published_cleaned: set[str] = set()
     app.state.published_sets: dict[str, dict] = {}
+    app.state.join_throttle = JoinThrottle()
+    app.state.join_events: list[dict] = []
 
     def _openapi() -> dict:
         return yaml.safe_load(SPEC_PATH.read_text())
@@ -1061,7 +1065,66 @@ def create_app(
         id: str | None = Query(default=None),
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
-        del x_zte_actor_key_id
+        actor = (x_zte_actor_key_id or "").strip()
+        if name == "VoterSheetJoin":
+            if not actor:
+                return _err("missing_actor", "X-ZTE-Actor-Key-Id required", 401)
+            key = (id or "").strip()
+            if not key:
+                return _err("missing_id", "id is person_id or printed_code", 400)
+            row = find_issued(list(app.state.issued), key)
+            if row is None:
+                return _err("unknown_join", key, 404)
+            ok, hits = app.state.join_throttle.allow(actor)
+            if not ok:
+                event = {
+                    "@type": "ZTE.JoinThrottleEvent",
+                    "id": str(uuid.uuid4()),
+                    "actor_key_id": actor,
+                    "window_hits": hits,
+                    "limit": app.state.join_throttle.limit,
+                    "at": utc_now(),
+                }
+                app.state.join_events.append(event)
+                board.publish(event)
+                _official_alert(notify, "join_throttle")
+                return _err(
+                    "join_throttled",
+                    "voter↔U join over hourly limit",
+                    429,
+                )
+            return {
+                "body": {
+                    "@type": "ZTE.VoterSheetJoin",
+                    "person_id": row.get("person_id"),
+                    "printed_code": row.get("printed_code"),
+                    "channel": sheet_channel(row),
+                    "issued_at": row.get("issued_at"),
+                }
+            }
+        if name == "JoinThrottleEvent":
+            rows = list(app.state.join_events)
+            key = (id or "").strip()
+            if key:
+                rec = next((r for r in reversed(rows) if r.get("id") == key), None)
+                if rec is None:
+                    rec = next(
+                        (
+                            r
+                            for r in reversed(rows)
+                            if r.get("actor_key_id") == key
+                        ),
+                        None,
+                    )
+                if rec is None:
+                    return _err("unknown_join_throttle", key, 404)
+                return {"body": rec}
+            return {
+                "body": {
+                    "@type": "ZTE.JoinThrottleEventList",
+                    "events": rows,
+                }
+            }
         if name == "UncountableSheets":
             rows = list(app.state.uncountables)
             key = (id or "").strip()

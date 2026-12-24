@@ -113,6 +113,7 @@ PUBLIC_TYPES = frozenset(
         "ZTE.RLASampleBias",
         "ZTE.OccupancyTamper",
         "ZTE.ScanDisagreement",
+        "ZTE.JoinThrottleEvent",
     }
 )
 
@@ -134,6 +135,7 @@ DOC_IDS = {
     "ZTE.RLASampleBias": "rla-sample-bias",
     "ZTE.OccupancyTamper": "occupancy-tamper",
     "ZTE.ScanDisagreement": "scan-disagreement",
+    "ZTE.JoinThrottleEvent": "join-throttle",
 }
 
 

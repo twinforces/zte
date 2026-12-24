@@ -35,6 +35,8 @@ Without `U`, a stolen or leftover slip `C` is an unusable half. Staff void unuse
 
 **Ordinary public images** must not make `U` a self-serve index into a marks table. Canonical ordinary publication is filled bubbles plus substitution metadata, not "search by printed code, here is that voter's contest." Canary pages after reveal are keyed by `checksum_id`.
 
+**In-person join is throttled.** `IssueBallotSheet` / `RecordBallotIssued` mint a random `U` at the door — not a voter-picked souvenir. Mail already binds person and paper on the envelope; that receipt is not a software fix. After the polls, outing an in-person voter needs voter→`U` *and* `U`→scan. Precinct close may use the join for **counts**. Query `VoterSheetJoin` (`id` = person or `U`) is the shopping list: enrolled actor, hourly limit (`join_throttle_per_hour`, start 8). Over limit is 429 plus public `ZTE.JoinThrottleEvent` (actor and count, not the names). `ImageSet` does not carry `person_id`. A clerk who already holds both databases on disk is still IRL custody; the throttle is the API dump.
+
 Internal sheet identity **is** `U` (random). Do not mint a second UUIDv7 “behind” the printed code. Do not put UUIDv7 in the QR: signing a v7 still prints the timestamp. The QR on an **issued** sheet is `{U}/p{page}.{sig}` (Ed25519 over `U`, page, style, geometry). The ledger row `ZTE.IssuedSheet` has a UUIDv7 fact id. `envelope_secret` is `E` and is permissioned until reveal. The checksum is a derived id, class `ZTE.ChecksumId`.
 
 ## Sources

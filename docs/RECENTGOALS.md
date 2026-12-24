@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Throttle the in-person voter↔U join (active)
+
+**What:** Named join of person and sheet `U` is hourly-capped per actor. Over is DETECTED.
+
+**Why:** Mail cannot be made receipt-free. In-person assignment is random, so the remaining office attack is an after-the-fact join of the two maps.
+
+**How:** `VoterSheetJoin` / `JoinThrottleEvent`; `join_throttle.JoinThrottle`.
+
+**Hash:** pending
+
 ## Official ballot identity strip (active)
 
 **What:** Sheet header is Official ballot, county, election date, then page. Not "preview · precinct-id".

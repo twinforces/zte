@@ -8,7 +8,7 @@ Stack and format picks (DuckDB, Redis, YAML, languages, Fabric, …) with **why*
 
 - Zero-trust: the election office is a potentially toxic actor by default. No office role receives a "correctness" privilege.
 - Paper is ground truth. Digital artifacts (images, commitments, CVRs, aggregates, ledger facts) are evidence about paper, not replacements for it.
-- Ordinary voter ballots remain secret. Only rate-limited public canaries and identified test ballots are linkable to an identity or an oracle id.
+- Ordinary voter ballots remain secret. Only rate-limited public canaries and identified test ballots are linkable to an identity or an oracle id. Mail vote selling is not a software fix. In-person outing after the fact needs voter→`U` and `U`→scan; that join is throttled.
 - Soft-delete only: `valid=false` plus attribution (who, when, why). Hard erasure is forbidden on every port, including the ledger. A true byte-purge is not a feature; it would require a presidential / act-of-Congress class ceremony. Shipping an ordinary hard-delete is a bug.
 - We never destroy evidence. Original marked ballot images stay in object storage. Public ordinary images are canonical substitutions: the **cached style page**, overlay `U`, occupancy fills from the agreed wire ballot — not a crop of the camera PNG. The substitution is a recorded fact. Auditors see original plus cleaned and judge whether cleaning was appropriate.
 - Marks are allowed only inside ballot-definition selection regions. Anything outside those regions is a stray mark; **none are allowed** (detection, not silent crop).
