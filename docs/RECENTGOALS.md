@@ -8,7 +8,7 @@
 
 **How:** `paint_style_pdf` / `paint_overlay_pdf` / `compose_print_layers`; GET `/preview/ballot-style.pdf` and `/preview/ballot-overlay.pdf`; `test_print_layers.py`. Kitchen IPP stays the composite.
 
-**Hash:** pending
+**Hash:** `acc65af5df3dd1ee6afc59c386e2e18d3f3e3cb8`
 
 ## Gist #18 similar-name emoji (active)
 

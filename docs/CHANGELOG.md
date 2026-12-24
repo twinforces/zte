@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `layout.paint_style_pdf` / `paint_overlay_pdf` / `compose_print_layers`; preview GETs; [07](architecture/07-ballot-production.md).
 
-**Hash:** pending
+**Hash:** `acc65af5df3dd1ee6afc59c386e2e18d3f3e3cb8`
 
 ## 2026-12-23 — Gist #18 similar-name emoji
 
