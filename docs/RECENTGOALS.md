@@ -8,7 +8,7 @@
 
 **How:** `layout._paint_chunks` barcode `x`; title stays left of the square. Gallery and disagreement fixtures rewritten. Kitchen platen scans still the old camera set.
 
-**Hash:** pending
+**Hash:** `6fae120aa5552cb47271bc8dc8fade26a63bbd64`
 
 ## Style PDF and overlay PDF (active)
 

@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `barcode.x = WIDTH - MARGIN - BARCODE_H`; title `header_x` after the square. Kitchen camera `book.json` unchanged.
 
-**Hash:** pending
+**Hash:** `6fae120aa5552cb47271bc8dc8fade26a63bbd64`
 
 ## 2026-12-23 — Style PDF and overlay PDF
 
