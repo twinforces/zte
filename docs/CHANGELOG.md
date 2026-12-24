@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ballot_group`; `VOTE_FOR_GAP`; option `party`; Lane samples regenerated.
 
-**Hash:** pending
+**Hash:** `75ee4e075b5ecc59a17aad990ef0602c77937ef1`
 
 ## 2026-12-24 — Minimum type, Bold roles, gray headers
 

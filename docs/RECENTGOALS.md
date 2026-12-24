@@ -8,7 +8,7 @@
 
 **How:** `primary_style.ballot_group`; `layout` `VOTE_FOR_GAP` / `kind=party`; `DefineOption.party`.
 
-**Hash:** pending
+**Hash:** `75ee4e075b5ecc59a17aad990ef0602c77937ef1`
 
 ## Minimum type, Bold roles, gray headers (active)
 
