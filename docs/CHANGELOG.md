@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `layout._pack_pages` / `col_x`; contest and style_contest `column_break`; Create desk checkbox; `COLUMN_BREAK_NEEDLES` in the Lane stamp.
 
-**Hash:** pending
+**Hash:** `ac0a6acd311c0db6e72d4d6779be396484b1be74`
 
 ## 2026-12-24 — Stamp emoji only on similar names
 

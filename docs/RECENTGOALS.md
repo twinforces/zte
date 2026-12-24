@@ -8,7 +8,7 @@
 
 **How:** `layout.py` packer; `DefineContest` / `AssignStyleContest`; Create desk; Lane stamp needles.
 
-**Hash:** pending
+**Hash:** `ac0a6acd311c0db6e72d4d6779be396484b1be74`
 
 ## Stamp emoji only on similar names (active)
 
