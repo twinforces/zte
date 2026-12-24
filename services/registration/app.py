@@ -68,7 +68,9 @@ from layout import (
     layout_style,
     paint_book_pdf,
     paint_book_png,
+    paint_overlay_pdf,
     paint_png,
+    paint_style_pdf,
     stamp_book,
     style_page_hash,
     style_page_png,
@@ -377,6 +379,52 @@ def create_app(
             )
         book = _maybe_sign_book(ledger, book, printed_code or "U-PREVIEW")
         return Response(content=paint_book_pdf(book), media_type="application/pdf")
+
+    @app.get("/preview/ballot-style.pdf")
+    def preview_ballot_style_pdf(
+        printed_code: str | None = Query(default="U-PREVIEW"),
+        precinct_id: str | None = Query(default=None),
+        party_id: str | None = Query(default=None),
+        x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
+    ) -> Any:
+        """Shell PDF: no QR. Shop first pass. Not a CQRS command."""
+        if not ledger.seat_for_key(x_zte_actor_key_id):
+            return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+        spec = _ballot_spec(
+            ledger, printed_code or "U-PREVIEW", precinct_id, party_id=party_id
+        )
+        book, errors = layout_ballot(spec)
+        if errors:
+            return _err(
+                "layout_rejected",
+                "; ".join(e.get("code", "error") for e in errors),
+                400,
+            )
+        book = _maybe_sign_book(ledger, book, printed_code or "U-PREVIEW")
+        return Response(content=paint_style_pdf(book), media_type="application/pdf")
+
+    @app.get("/preview/ballot-overlay.pdf")
+    def preview_ballot_overlay_pdf(
+        printed_code: str | None = Query(default="U-PREVIEW"),
+        precinct_id: str | None = Query(default=None),
+        party_id: str | None = Query(default=None),
+        x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
+    ) -> Any:
+        """Variable-data PDF: QR and U note only. Shop second pass."""
+        if not ledger.seat_for_key(x_zte_actor_key_id):
+            return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+        spec = _ballot_spec(
+            ledger, printed_code or "U-PREVIEW", precinct_id, party_id=party_id
+        )
+        book, errors = layout_ballot(spec)
+        if errors:
+            return _err(
+                "layout_rejected",
+                "; ".join(e.get("code", "error") for e in errors),
+                400,
+            )
+        book = _maybe_sign_book(ledger, book, printed_code or "U-PREVIEW")
+        return Response(content=paint_overlay_pdf(book), media_type="application/pdf")
 
     @app.get("/export/ballot-definition.yaml")
     def export_ballot_definition_yaml(

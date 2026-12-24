@@ -21,7 +21,7 @@ from io import BytesIO
 from pathlib import Path
 
 from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST, sequence_errors
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 import segno
 
 # Style rasters (fiducials, contests, empty ovals) are independent of U.
@@ -52,6 +52,12 @@ U_FONT_PX = 28
 EMOJI_FONT_PX = 40
 U_NOTE_W = 900
 U_NOTE_H = 40
+MM_PX = DPI / 25.4
+
+
+def mm_to_px(mm: float) -> int:
+    """300 dpi millimetres, rounded to pixels. Overlay walk tests use this."""
+    return int(round(mm * MM_PX))
 _APPLE_EMOJI_STRIKES = (20, 32, 40, 48, 64, 96, 160)
 
 
@@ -636,6 +642,12 @@ def cached_style_page(face: dict) -> Image.Image:
     return hit
 
 
+def render_overlay_page(face: dict) -> Image.Image:
+    """QR and U note only. White elsewhere. Second print pass / overlay PDF."""
+    im = Image.new("L", (face["width"], face["height"]), 255)
+    return overlay_sheet_ids(im, face)
+
+
 def overlay_sheet_ids(im: Image.Image, face: dict) -> Image.Image:
     """QR of U/p{page} plus the U note on a copy of the cached style page."""
     out = im.copy()
@@ -685,6 +697,69 @@ def style_page_png(face: dict) -> bytes:
     return buf.getvalue()
 
 
+def overlay_page_png(face: dict) -> bytes:
+    buf = BytesIO()
+    render_overlay_page(face).save(buf, format="PNG", dpi=(DPI, DPI))
+    return buf.getvalue()
+
+
+def compose_print_layers(
+    style: Image.Image,
+    overlay: Image.Image,
+    *,
+    dx: int = 0,
+    dy: int = 0,
+    rotation_deg: float = 0.0,
+    scale: float = 1.0,
+) -> Image.Image:
+    """Darker of style and a walked overlay. Lab two-pass misalignment."""
+    base = style.convert("L")
+    ov = overlay.convert("L")
+    if abs(scale - 1.0) > 1e-9:
+        nw = max(1, int(round(ov.width * scale)))
+        nh = max(1, int(round(ov.height * scale)))
+        ov = ov.resize((nw, nh), Image.Resampling.NEAREST)
+    if rotation_deg:
+        ov = ov.rotate(
+            rotation_deg,
+            resample=Image.Resampling.BICUBIC,
+            fillcolor=255,
+            expand=False,
+        )
+    layer = Image.new("L", base.size, 255)
+    layer.paste(ov, (dx, dy))
+    return ImageChops.darker(base, layer)
+
+
+def _png_bytes(im: Image.Image) -> bytes:
+    buf = BytesIO()
+    im.convert("L").save(buf, format="PNG", dpi=(DPI, DPI))
+    return buf.getvalue()
+
+
+def compose_print_layers_png(
+    style: Image.Image,
+    overlay: Image.Image,
+    **walk,
+) -> bytes:
+    return _png_bytes(compose_print_layers(style, overlay, **walk))
+
+
+def _pdf_from_rasters(rasters: list[Image.Image]) -> bytes:
+    rgb = [im.convert("RGB") for im in rasters]
+    if not rgb:
+        rgb = [Image.new("RGB", (WIDTH, HEIGHT), (255, 255, 255))]
+    buf = BytesIO()
+    rgb[0].save(
+        buf,
+        format="PDF",
+        resolution=float(DPI),
+        save_all=True,
+        append_images=rgb[1:],
+    )
+    return buf.getvalue()
+
+
 def paint_png(face: dict, marked_option_ids: set[str] | None = None) -> bytes:
     """Rasterize one BallotFace. Geometry comes from layout_ballot, not CSS."""
     buf = BytesIO()
@@ -695,23 +770,23 @@ def paint_png(face: dict, marked_option_ids: set[str] | None = None) -> bytes:
 def paint_book_pdf(
     book: dict, marked_option_ids: set[str] | None = None
 ) -> bytes:
-    """One PDF page per letter face for IPP/AirPrint. Not the stacked PNG."""
+    """Kitchen composite: style + overlay + marks. One PDF page per face."""
     faces = book.get("faces") or []
-    rasters = [
-        _render_face(f, marked_option_ids).convert("RGB") for f in faces
-    ]
-    if not rasters:
-        blank = Image.new("RGB", (WIDTH, HEIGHT), (255, 255, 255))
-        rasters = [blank]
-    buf = BytesIO()
-    rasters[0].save(
-        buf,
-        format="PDF",
-        resolution=float(DPI),
-        save_all=True,
-        append_images=rasters[1:],
+    return _pdf_from_rasters(
+        [_render_face(f, marked_option_ids) for f in faces]
     )
-    return buf.getvalue()
+
+
+def paint_style_pdf(book: dict) -> bytes:
+    """Shell PDF: fiducials, names, empty ovals. No QR. One file per style."""
+    faces = book.get("faces") or []
+    return _pdf_from_rasters([cached_style_page(f) for f in faces])
+
+
+def paint_overlay_pdf(book: dict) -> bytes:
+    """Variable-data PDF: QR and U note only. White means no second-pass ink."""
+    faces = book.get("faces") or []
+    return _pdf_from_rasters([render_overlay_page(f) for f in faces])
 
 
 def paint_book_png(

@@ -129,6 +129,8 @@ def test_fastapi_docs_serve_the_yaml() -> None:
     assert "ListPendingProposals" in spec["paths"]["/queries/{name}"]["get"]["parameters"][0]["schema"]["enum"]
     assert spec["paths"]["/preview/ballot.png"]["get"]["operationId"] == "previewBallotPng"
     assert spec["paths"]["/preview/ballot.pdf"]["get"]["operationId"] == "previewBallotPdf"
+    assert spec["paths"]["/preview/ballot-style.pdf"]["get"]["operationId"] == "previewBallotStylePdf"
+    assert spec["paths"]["/preview/ballot-overlay.pdf"]["get"]["operationId"] == "previewBallotOverlayPdf"
     assert spec["paths"]["/export/ballot-definition.yaml"]["get"]["operationId"] == "exportBallotDefinitionYaml"
     docs = client.get("/docs")
     assert docs.status_code == 200
@@ -142,6 +144,8 @@ def test_demo_swagger_page_is_the_full_contract() -> None:
     assert '"full"' in text
     spec = _spec()
     assert "/preview/ballot.pdf" in spec["paths"]
+    assert "/preview/ballot-style.pdf" in spec["paths"]
+    assert "/preview/ballot-overlay.pdf" in spec["paths"]
     assert "/preview/ballot.png" in spec["paths"]
     assert "/export/ballot-definition.yaml" in spec["paths"]
 

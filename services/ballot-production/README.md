@@ -12,4 +12,4 @@ Poison pack: `poison.py` — lab stock with a cloned issued `U` and a QR signed 
 
 Counter fixtures: `wire_fixtures.py` — one shard per contest, filled-bubble PNG + `ZTE.WireBallot` + SHA-256 via `scrub_from_wire` (cached style + overlay `U` + occupancy). Each fixture also wears an Elasticsearch-era comic-book `clone_name`. Write-in occupancy, no handwriting. That same scrub is how a marked camera PNG is replaced for public publication.
 
-Print: `paint_book_pdf` (one page per face) plus `print_ipp.py` (`MemoryPrintDriver` in tests, CUPS `lp` when `ZTE_PRINT=cups`). JIT test-ballot injector still later.
+Print: `paint_book_pdf` is the kitchen composite (one page per face). `paint_style_pdf` / `paint_overlay_pdf` are the two shop files. `compose_print_layers` walks overlay vs style for the misalignment harness. `print_ipp.py` (`MemoryPrintDriver` in tests, CUPS `lp` when `ZTE_PRINT=cups`) still submits the composite. JIT test-ballot injector still later.

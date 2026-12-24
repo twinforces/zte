@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-23 — Style PDF and overlay PDF
+
+**What:** Shop files are a cached-style PDF and a variable-data overlay PDF. Kitchen IPP still prints the composite. Harness walks overlay millimetres, rotation, and scale.
+
+**Why:** Offset-plus-inkjet (or two RIP stamps) will walk. Capture already masks `overlay_rects`. 5 mm in x loses QR; ovals still read. QR on an oval is DETECTED fill.
+
+**How:** `layout.paint_style_pdf` / `paint_overlay_pdf` / `compose_print_layers`; preview GETs; [07](architecture/07-ballot-production.md).
+
+**Hash:** pending
+
 ## 2026-12-23 — Gist #18 similar-name emoji
 
 **What:** Public gist DESIGN BASELINE **#18**. Emoji only on similar names. Fake Dan Sullivan is designer-reject and double embarrassing. Small allow-list.

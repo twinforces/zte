@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Style PDF and overlay PDF (active)
+
+**What:** Export a shell PDF and a QR/`U` overlay PDF. Walk the overlay in pytest before paper.
+
+**Why:** Two-pass print will misalign. Warp uses ovals. QR off the reserved strip must shout, not silently mark.
+
+**How:** `paint_style_pdf` / `paint_overlay_pdf` / `compose_print_layers`; GET `/preview/ballot-style.pdf` and `/preview/ballot-overlay.pdf`; `test_print_layers.py`. Kitchen IPP stays the composite.
+
+**Hash:** pending
+
 ## Gist #18 similar-name emoji (active)
 
 **What:** Public baseline **#18**: sequences only when names collide. Small catalog. Fake Dan Sullivan is the guy who made us put on an emoji.

@@ -11,7 +11,9 @@ info:
     PLACEHOLDERS: not PIV, signatures not verified, not voter login.
     Generated docs: docs/api/index.html (from this file, in CI).
     GET /preview/ballot.png is a clerk raster of the current definition, not a
-    CQRS command. GET /preview/ballot.pdf is the AirPrint-ready letter book.
+    CQRS command. GET /preview/ballot.pdf is the AirPrint-ready composite book.
+    GET /preview/ballot-style.pdf is the shell. GET /preview/ballot-overlay.pdf
+    is QR plus U only. Kitchen IPP still submits the composite.
     Geometry still comes from BallotFacePreview / layout_ballot.
     Style pages are cached; printed_code (U) and QR are layered on top.
     Preview stacks every paginated letter face. Layout packs races to save paper.
@@ -120,6 +122,84 @@ paths:
       responses:
         "200":
           description: Letter PDF at 300 dpi
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+  /preview/ballot-style.pdf:
+    get:
+      tags: [preview]
+      summary: Shell letter PDF (no QR)
+      description: >
+        Cached style page only. Fiducials, names, empty ovals. One page per
+        face. Shop first pass. Actor header required.
+      operationId: previewBallotStylePdf
+      parameters:
+        - in: query
+          name: printed_code
+          schema:
+            type: string
+            default: U-PREVIEW
+        - in: query
+          name: precinct_id
+          schema:
+            type: string
+        - in: query
+          name: party_id
+          schema:
+            type: string
+        - in: header
+          name: X-ZTE-Actor-Key-Id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Style PDF at 300 dpi
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+  /preview/ballot-overlay.pdf:
+    get:
+      tags: [preview]
+      summary: Variable-data letter PDF (QR and U note only)
+      description: >
+        White elsewhere. Shop second pass. Same overlay_rects capture masks.
+        Actor header required.
+      operationId: previewBallotOverlayPdf
+      parameters:
+        - in: query
+          name: printed_code
+          schema:
+            type: string
+            default: U-PREVIEW
+        - in: query
+          name: precinct_id
+          schema:
+            type: string
+        - in: query
+          name: party_id
+          schema:
+            type: string
+        - in: header
+          name: X-ZTE-Actor-Key-Id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Overlay PDF at 300 dpi
           content:
             application/pdf:
               schema:

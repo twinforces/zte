@@ -139,6 +139,21 @@ def test_print_issued_sheet_http() -> None:
     assert pdf.status_code == 200
     assert pdf.content.startswith(b"%PDF")
     assert pdf_page_count(pdf.content) >= 1
+    style_pdf = client.get(
+        "/preview/ballot-style.pdf",
+        params={"printed_code": issued["printed_code"], "precinct_id": "p1"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    overlay_pdf = client.get(
+        "/preview/ballot-overlay.pdf",
+        params={"printed_code": issued["printed_code"], "precinct_id": "p1"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert style_pdf.status_code == 200
+    assert overlay_pdf.status_code == 200
+    assert style_pdf.content.startswith(b"%PDF")
+    assert overlay_pdf.content.startswith(b"%PDF")
+    assert style_pdf.content != overlay_pdf.content
     assert client.get("/health").json()["print"] == "MemoryPrintDriver"
 
 
