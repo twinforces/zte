@@ -27,7 +27,7 @@ def test_primary_groups_place_then_party(tmp_path) -> None:
     index = (dest / "index.html").read_text()
     assert "pe26-catalog.html" in index
     ge = (dest / "ge26-dunes.html").read_text()
-    assert ge.count("<img") == 2
+    assert ge.count("<img") == 1
 
 
 def test_federal_location_name() -> None:

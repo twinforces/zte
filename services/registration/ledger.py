@@ -118,6 +118,7 @@ class Ledger:
               write_in BOOLEAN NOT NULL DEFAULT FALSE,
               break_before BOOLEAN NOT NULL DEFAULT FALSE,
               keep_together BOOLEAN NOT NULL DEFAULT TRUE,
+              column_break BOOLEAN NOT NULL DEFAULT FALSE,
               group_label VARCHAR,
               divider_after BOOLEAN NOT NULL DEFAULT FALSE,
               valid BOOLEAN NOT NULL,
@@ -154,6 +155,7 @@ class Ledger:
               contest_id VARCHAR NOT NULL,
               break_before BOOLEAN,
               keep_together BOOLEAN,
+              column_break BOOLEAN,
               group_label VARCHAR,
               divider_after BOOLEAN,
               valid BOOLEAN NOT NULL,
@@ -256,6 +258,12 @@ class Ledger:
               body_json VARCHAR NOT NULL
             )
             """
+        )
+        self.con.execute(
+            "ALTER TABLE contests ADD COLUMN IF NOT EXISTS column_break BOOLEAN DEFAULT FALSE"
+        )
+        self.con.execute(
+            "ALTER TABLE style_contests ADD COLUMN IF NOT EXISTS column_break BOOLEAN"
         )
 
     def attach_fabric(self, driver: object) -> None:

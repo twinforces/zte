@@ -5,9 +5,11 @@ definition list (contests, options, party glyphs) and emits geometry plus PNGs.
 Chromium is not in this path.
 
 Pagination is the layout, not an overflow exception: pack as many races as
-will fit on a letter sheet (paper is expensive), then continue. A contest
-that will not fit the remaining space starts a new page. A contest taller
-than one content area continues on the next sheet.
+will fit on a letter sheet (paper is expensive), then continue. Fill the
+left contest column, then the right, then the next face. A contest that
+will not fit the remaining column starts the next column. A contest taller
+than one content area continues in the next column. Clerk `column_break`
+starts a column; `break_before` still starts a sheet.
 """
 
 from __future__ import annotations
@@ -48,6 +50,9 @@ WRITE_LINE_H = int(0.22 * DPI)
 CONTENT_TOP = MARGIN + BARCODE_H + int(0.2 * DPI)
 CONTENT_BOTTOM = HEIGHT - MARGIN - BARCODE_H - int(0.2 * DPI)
 USABLE = CONTENT_BOTTOM - CONTENT_TOP
+COL_COUNT = 2
+COL_GUTTER = int(0.2 * DPI)
+COL_W = (WIDTH - 2 * MARGIN - COL_GUTTER * (COL_COUNT - 1)) // COL_COUNT
 TITLE_FONT_PX = 48
 BODY_FONT_PX = 36
 U_FONT_PX = 28
@@ -174,6 +179,11 @@ def _option_h(opt: dict) -> int:
     return ROW_H
 
 
+def col_x(col: int) -> int:
+    """Left edge of contest column 0 (left) or 1 (right)."""
+    return MARGIN + int(col) * (COL_W + COL_GUTTER)
+
+
 def _needs_group_header(current: list[dict], contest: dict) -> bool:
     if not contest.get("group"):
         return False
@@ -183,26 +193,48 @@ def _needs_group_header(current: list[dict], contest: dict) -> bool:
 
 
 def _pack_pages(contests: list[dict]) -> list[list[dict]]:
-    """Greedy pack: as many whole races as fit, then the next sheet.
+    """Greedy pack: fill left column, then right, then the next sheet.
 
-    Chunk: contest, options (maybe a slice), continued, group_header.
-    break_before starts a sheet. keep_together (default) will not split a race
-    across leftover space; Voluntary Voting System Guidelines 2.0 7.3-B.
+    Chunk: contest, options (maybe a slice), continued, group_header, column.
+    break_before starts a sheet. column_break moves a race from the left
+    column into the right; it is a no-op when packing is already in the
+    right column (use break_before for a new sheet). keep_together
+    (default) will not split a race across leftover column space;
+    Voluntary Voting System Guidelines 2.0 7.3-B.
     """
     pages: list[list[dict]] = []
     current: list[dict] = []
+    col = 0
     used = 0
 
-    def flush() -> None:
-        nonlocal current, used
+    def flush_page() -> None:
+        nonlocal current, col, used
         if current:
             pages.append(current)
         current = []
+        col = 0
         used = 0
 
+    def col_has_content() -> bool:
+        return any(c.get("column", 0) == col for c in current)
+
+    def flush_column() -> None:
+        nonlocal col, used
+        if col + 1 < COL_COUNT:
+            col += 1
+            used = 0
+        else:
+            flush_page()
+
     def space_left() -> int:
-        gap = CONTEST_GAP if current else 0
+        gap = CONTEST_GAP if col_has_content() else 0
         return USABLE - used - gap
+
+    def last_in_col() -> list[dict]:
+        for chunk in reversed(current):
+            if chunk.get("column", 0) == col:
+                return [chunk]
+        return []
 
     n_contests = len(contests)
     for ci, contest in enumerate(contests):
@@ -211,17 +243,19 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
         last_contest = ci == n_contests - 1
         wants_hair = (not last_contest) or bool(contest.get("divider_after"))
         if contest.get("break_before") and current:
-            flush()
+            flush_page()
+        if contest.get("column_break") and col == 0 and col_has_content():
+            flush_column()
         keep = contest.get("keep_together", True)
-        group_header = _needs_group_header(current, contest)
+        group_header = _needs_group_header(last_in_col(), contest)
         full_rows_h = HEADER_H + (GROUP_H if group_header else 0)
         full_rows_h += sum(_option_h(o) for o in remaining)
         if wants_hair:
             full_rows_h += DIVIDER_H
-        if keep and remaining and current and full_rows_h > space_left():
-            flush()
+        if keep and remaining and col_has_content() and full_rows_h > space_left():
+            flush_column()
             continued = False
-            group_header = _needs_group_header(current, contest)
+            group_header = _needs_group_header(last_in_col(), contest)
         while True:
             sl = space_left()
             extra = GROUP_H if (group_header and not continued) else 0
@@ -230,7 +264,7 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
                 if wants_hair:
                     need += DIVIDER_H
                 if sl >= need:
-                    gap = CONTEST_GAP if current else 0
+                    gap = CONTEST_GAP if col_has_content() else 0
                     current.append(
                         {
                             "contest": contest,
@@ -238,13 +272,14 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
                             "continued": continued,
                             "group_header": group_header and not continued,
                             "divider": wants_hair,
+                            "column": col,
                         }
                     )
                     used += gap + need
                     break
-                if current:
-                    flush()
-                    group_header = _needs_group_header(current, contest)
+                if col_has_content():
+                    flush_column()
+                    group_header = _needs_group_header(last_in_col(), contest)
                     continue
                 break
             overhead = HEADER_H + extra
@@ -256,7 +291,7 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
                 if acc + oh > room and take:
                     break
                 if acc + oh > room and not take:
-                    if current:
+                    if col_has_content():
                         break
                     take = 1
                     acc = oh
@@ -264,15 +299,15 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
                 take += 1
                 acc += oh
             if take < 1:
-                if current:
-                    flush()
-                    group_header = _needs_group_header(current, contest)
+                if col_has_content():
+                    flush_column()
+                    group_header = _needs_group_header(last_in_col(), contest)
                     continue
                 take = 1
             chunk_opts = remaining[:take]
             remaining = remaining[take:]
             last = not remaining
-            gap = CONTEST_GAP if current else 0
+            gap = CONTEST_GAP if col_has_content() else 0
             h = overhead + sum(_option_h(o) for o in chunk_opts)
             hair = last and wants_hair
             if hair:
@@ -284,13 +319,14 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
                     "continued": continued,
                     "group_header": group_header and not continued,
                     "divider": hair,
+                    "column": col,
                 }
             )
             used += gap + h
             continued = True
             group_header = False
             if remaining:
-                flush()
+                flush_column()
                 continue
             break
     if current:
@@ -339,6 +375,7 @@ def _paint_chunks(
     barcodes = [_qr_box("ur", payload), _qr_box("ll", payload)]
     barcode = barcodes[0]
     y = CONTENT_TOP
+    prev_col = None
     regions = []
     write_in_boxes = []
     rules = []
@@ -360,8 +397,13 @@ def _paint_chunks(
             "y": u_y,
         },
     ]
-    for i, chunk in enumerate(chunks):
-        if i:
+    for chunk in chunks:
+        col = int(chunk.get("column") or 0)
+        x0 = col_x(col)
+        if prev_col != col:
+            y = CONTENT_TOP
+            prev_col = col
+        else:
             y += CONTEST_GAP
         contest = chunk["contest"]
         if chunk.get("group_header") and contest.get("group"):
@@ -369,7 +411,7 @@ def _paint_chunks(
                 {
                     "kind": "group",
                     "text": contest["group"],
-                    "x": MARGIN,
+                    "x": x0,
                     "y": y,
                 }
             )
@@ -382,7 +424,7 @@ def _paint_chunks(
             {
                 "kind": "contest",
                 "text": f"{name}  ·  Vote for {vote_for}",
-                "x": MARGIN,
+                "x": x0,
                 "y": y,
             }
         )
@@ -395,7 +437,7 @@ def _paint_chunks(
                     "contest_id": contest["id"],
                     "option_id": opt["id"],
                     "page": page,
-                    "x": MARGIN,
+                    "x": x0,
                     "y": y,
                     "width": OVAL_W,
                     "height": OVAL_H,
@@ -408,7 +450,7 @@ def _paint_chunks(
                         "kind": "option",
                         "option_id": opt["id"],
                         "text": "Write-in",
-                        "x": MARGIN + OVAL_W + 18,
+                        "x": x0 + OVAL_W + 18,
                         "y": y,
                     }
                 )
@@ -418,9 +460,9 @@ def _paint_chunks(
                         "contest_id": contest["id"],
                         "option_id": opt["id"],
                         "page": page,
-                        "x": MARGIN + OVAL_W + 18,
+                        "x": x0 + OVAL_W + 18,
                         "y": y + OVAL_H + 6,
-                        "width": WIDTH - 2 * MARGIN - OVAL_W - 18,
+                        "width": COL_W - OVAL_W - 18,
                         "height": WRITE_LINE_H - 8,
                         "unit": "px",
                     }
@@ -434,7 +476,7 @@ def _paint_chunks(
                         "option_id": opt["id"],
                         "text": opt.get("name") or opt["id"],
                         "sequence": seq,
-                        "x": MARGIN + OVAL_W + 18,
+                        "x": x0 + OVAL_W + 18,
                         "y": y,
                     }
                 )
@@ -442,9 +484,9 @@ def _paint_chunks(
         if chunk.get("divider"):
             rules.append(
                 {
-                    "x": MARGIN,
+                    "x": x0,
                     "y": y + DIVIDER_H // 2,
-                    "x2": WIDTH - MARGIN,
+                    "x2": x0 + COL_W,
                 }
             )
             y += DIVIDER_H

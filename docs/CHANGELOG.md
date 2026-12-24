@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Two-column ballots and column_break
+
+**What:** Packer fills left contest column, then right, then the next sheet. Designer `column_break` starts the right column. Lane demo stamps it on the first city race. All four November styles fit on one letter face.
+
+**Why:** Oregon how-to sheets and Multnomah ClearVote samples already use two contest columns. The dual-QR footer pinched Oakridge onto page 2; columns get that paper back. Designers must place column breaks — greedy fill is not a page-design app.
+
+**How:** `layout._pack_pages` / `col_x`; contest and style_contest `column_break`; Create desk checkbox; `COLUMN_BREAK_NEEDLES` in the Lane stamp.
+
+**Hash:** pending
+
 ## 2026-12-24 — Stamp emoji only on similar names
 
 **What:** `stamp_designer_fields` leaves sequences empty unless two options in the same contest have similar names. Lane and municipal samples regenerated without party glyphs on distinct names.

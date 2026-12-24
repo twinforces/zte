@@ -20,6 +20,7 @@ from layout import (
     MARGIN,
     TITLE_FONT_PX,
     WIDTH,
+    col_x,
     _STYLE_PAGE_CACHE,
     _font,
     cached_style_page,
@@ -301,11 +302,124 @@ def test_keep_together_will_not_split_leftover_space() -> None:
     ]
     book, errors = layout_ballot(_spec(contests=contests, party_glyph={}))
     assert errors == []
+    assert book["page_count"] == 1
+    clerk = [
+        r
+        for r in book["faces"][0]["selection_regions"]
+        if r["contest_id"] == "clerk"
+    ]
+    assert clerk
+    assert all(r["x"] > WIDTH // 2 for r in clerk)
+    mayor = [
+        r
+        for r in book["faces"][0]["selection_regions"]
+        if r["contest_id"] == "mayor"
+    ]
+    assert all(r["x"] < WIDTH // 2 for r in mayor)
+
+
+def test_column_break_starts_a_new_column() -> None:
+    spec = _spec()
+    spec["contests"].append(
+        {
+            "id": "clerk",
+            "name": "Clerk",
+            "column_break": True,
+            "options": [
+                {"id": "c1", "name": "Yes", "sequence": ["🔑", "🎯"]},
+                {"id": "c2", "name": "No", "sequence": ["🔑", "🚗"]},
+            ],
+        }
+    )
+    book, errors = layout_ballot(spec)
+    assert errors == []
+    assert book["page_count"] == 1
+    face = book["faces"][0]
+    mayor = [r for r in face["selection_regions"] if r["contest_id"] == "mayor"]
+    clerk = [r for r in face["selection_regions"] if r["contest_id"] == "clerk"]
+    assert mayor and clerk
+    assert all(r["x"] == col_x(0) for r in mayor)
+    assert all(r["x"] == col_x(1) for r in clerk)
+
+
+def test_column_break_does_not_start_a_sheet_when_already_right() -> None:
+    pairs = list(permutations(SLOPPY_EXAMPLE_ALLOW_LIST, 2))
+    fat = [
+        {
+            "id": f"m{i}",
+            "name": f"Cand {i}",
+            "sequence": list(pairs[i]),
+        }
+        for i in range(18)
+    ]
+    contests = [
+        {"id": "mayor", "name": "Mayor", "options": fat},
+        {
+            "id": "sheriff",
+            "name": "Sheriff",
+            "options": [
+                {"id": "s1", "name": "Yes", "sequence": list(pairs[18])},
+                {"id": "s2", "name": "No", "sequence": list(pairs[19])},
+            ],
+        },
+        {
+            "id": "clerk",
+            "name": "Clerk",
+            "column_break": True,
+            "options": [
+                {"id": "c1", "name": "Yes", "sequence": list(pairs[20])},
+                {"id": "c2", "name": "No", "sequence": list(pairs[21])},
+            ],
+        },
+    ]
+    book, errors = layout_ballot(_spec(contests=contests, party_glyph={}))
+    assert errors == []
+    assert book["page_count"] == 1
+    face = book["faces"][0]
+    sheriff = [r for r in face["selection_regions"] if r["contest_id"] == "sheriff"]
+    clerk = [r for r in face["selection_regions"] if r["contest_id"] == "clerk"]
+    assert sheriff and clerk
+    assert all(r["x"] == col_x(1) for r in sheriff)
+    assert all(r["x"] == col_x(1) for r in clerk)
+
+
+def test_keep_together_after_both_columns_starts_a_sheet() -> None:
+    pairs = list(permutations(SLOPPY_EXAMPLE_ALLOW_LIST, 2))
+
+    def fat(cid: str, start: int) -> dict:
+        return {
+            "id": cid,
+            "name": cid,
+            "options": [
+                {
+                    "id": f"{cid}{i}",
+                    "name": f"Cand {cid} {i}",
+                    "sequence": list(pairs[start + i]),
+                }
+                for i in range(18)
+            ],
+        }
+
+    contests = [
+        fat("left", 0),
+        fat("right", 18),
+        {
+            "id": "clerk",
+            "name": "Clerk",
+            "keep_together": True,
+            "options": [
+                {"id": "c1", "name": "Yes", "sequence": list(pairs[36])},
+                {"id": "c2", "name": "No", "sequence": list(pairs[37])},
+            ],
+        },
+    ]
+    book, errors = layout_ballot(_spec(contests=contests, party_glyph={}))
+    assert errors == []
     assert book["page_count"] == 2
     p2 = {r["contest_id"] for r in book["faces"][1]["selection_regions"]}
     assert p2 == {"clerk"}
-    p1 = {r["option_id"] for r in book["faces"][0]["selection_regions"]}
-    assert "c1" not in p1
+    p1 = {r["contest_id"] for r in book["faces"][0]["selection_regions"]}
+    assert p1 == {"left", "right"}
 
 
 def test_hairline_between_contests() -> None:

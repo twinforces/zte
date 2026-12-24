@@ -99,6 +99,8 @@ def _commit_contests(reg: TestClient) -> dict[str, str]:
         }
         if c.get("jurisdiction"):
             body["group"] = c["jurisdiction"]
+        if c.get("column_break"):
+            body["column_break"] = True
         cid = commit_cmd(reg, "DefineContest", body)["contest_id"]
         ids[c["name"]] = cid
         for opt in c["options"]:

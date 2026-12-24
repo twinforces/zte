@@ -33,6 +33,14 @@ FILED_CANDIDATES = 112
 PRIMARY_CONTEST_COUNT = 196
 PRIMARY_FILED_CANDIDATES = 404
 
+# First city race on each demo style. Designer column_break, not a sheet break.
+COLUMN_BREAK_NEEDLES = (
+    "City of Dunes City Mayor",
+    "City of Oakridge Mayor",
+    "City of Westfir Mayor",
+    "City of Eugene Councilor Ward 5",
+)
+
 PRECINCT_STYLES = {
     "lane-dunes": [
         "US Senator",
@@ -512,6 +520,8 @@ def stamp_designer_fields(
 
     for c in contests:
         stamped = {**c, "options": []}
+        if any(n in (c.get("name") or "") for n in COLUMN_BREAK_NEEDLES):
+            stamped["column_break"] = True
         ids = primary_party_ids(c)
         if ids:
             stamped["PrimaryPartyIds"] = ids
@@ -555,6 +565,8 @@ def designer_commands(contests: list[dict] | None = None) -> list[tuple[str, dic
             body["group"] = c.get("group") or c["jurisdiction"]
         if c.get("PrimaryPartyIds"):
             body["PrimaryPartyIds"] = c["PrimaryPartyIds"]
+        if c.get("column_break"):
+            body["column_break"] = True
         cmds.append(("DefineContest", body))
         for opt in c["options"]:
             cmds.append(

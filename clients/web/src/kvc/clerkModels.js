@@ -160,9 +160,16 @@ export const CLERK_FIELDS = {
       keep_together: {
         label: "Keep contest together",
         default: true,
-        subText: "Do not split this contest across pages if it fits.",
+        subText: "Do not split this contest across leftover column space if it fits.",
         infoTitle: "Keep together",
         infoContent: "Layout hint. The contest is still one catalog row.",
+      },
+      column_break: {
+        label: "Start in a new column",
+        subText: "Start this contest in the right column. No-op if packing is already there.",
+        infoTitle: "Column break",
+        infoContent:
+          "Designer hint for two-column packing. Moves left to right. Does not start a sheet; use break before for that.",
       },
       divider_after: {
         label: "Divider after",

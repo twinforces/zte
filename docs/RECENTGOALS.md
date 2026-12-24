@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Two-column ballots and column_break (active)
+
+**What:** Two contest columns. `column_break` is a catalog/style hint. Lane first-city races use it. Samples and gallery are one page per November style.
+
+**Why:** Match Oregon mailed faces and stop burning a second sheet on Oakridge after the footer grew.
+
+**How:** `layout.py` packer; `DefineContest` / `AssignStyleContest`; Create desk; Lane stamp needles.
+
+**Hash:** pending
+
 ## Stamp emoji only on similar names (active)
 
 **What:** Lane catalog stamp no longer assigns a sequence to every option. Gallery faces follow the similar-name rule.

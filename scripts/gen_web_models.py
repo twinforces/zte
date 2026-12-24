@@ -70,6 +70,7 @@ export const GENERATED_MODELS = {{
       write_in: {{ type: "boolean" }},
       break_before: {{ type: "boolean" }},
       keep_together: {{ type: "boolean" }},
+      column_break: {{ type: "boolean" }},
       divider_after: {{ type: "boolean" }},
     }},
   }},

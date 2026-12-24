@@ -83,6 +83,8 @@ def _commit_contests(client, contests: list[dict]) -> dict[str, str]:
         }
         if c.get("jurisdiction"):
             body["group"] = c["jurisdiction"]
+        if c.get("column_break"):
+            body["column_break"] = True
         cid = commit_cmd(client, "DefineContest", body, why=BALLOT_WHY)["contest_id"]
         ids[c["name"]] = cid
         for opt in c["options"]:

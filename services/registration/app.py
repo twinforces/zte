@@ -2215,6 +2215,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         keep = body.get("keep_together")
         if keep is None:
             keep = True
+        col_break = bool(body.get("column_break"))
         name = (body.get("name") or "").strip()
         if not name and body.get("kind") in MEASURE_KINDS:
             name = next_measure_line(_used_measure_lines(ledger))
@@ -2241,9 +2242,9 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             """
             INSERT INTO contests (
               id, name, kind, vote_for, write_in, break_before, keep_together,
-              group_label, divider_after, valid, created_at, err_json
+              column_break, group_label, divider_after, valid, created_at, err_json
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?, ?)
             """,
             [
                 cid,
@@ -2253,6 +2254,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 bool(body.get("write_in")),
                 bool(body.get("break_before")),
                 bool(keep),
+                col_break,
                 body.get("group") or None,
                 bool(body.get("divider_after")),
                 now,
@@ -2375,6 +2377,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         hints = (
             _optional_bool(body, "break_before"),
             _optional_bool(body, "keep_together"),
+            _optional_bool(body, "column_break"),
             body.get("group") if "group" in body else None,
             _optional_bool(body, "divider_after"),
         )
@@ -2391,8 +2394,8 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             ledger.con.execute(
                 """
                 UPDATE style_contests
-                SET break_before = ?, keep_together = ?, group_label = ?,
-                    divider_after = ?
+                SET break_before = ?, keep_together = ?, column_break = ?,
+                    group_label = ?, divider_after = ?
                 WHERE id = ?
                 """,
                 [*hints, sid],
@@ -2403,9 +2406,9 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 """
                 INSERT INTO style_contests (
                   id, precinct_id, contest_id, break_before, keep_together,
-                  group_label, divider_after, valid, created_at
+                  column_break, group_label, divider_after, valid, created_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, TRUE, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?)
                 """,
                 [sid, precinct_id, contest_id, *hints, now],
             )
@@ -2631,7 +2634,7 @@ def _list_contests(ledger: Ledger) -> list[dict]:
     rows = ledger.con.execute(
         """
         SELECT id, name, kind, vote_for, write_in, break_before, keep_together,
-               group_label, divider_after, valid, created_at, err_json
+               group_label, divider_after, valid, created_at, err_json, column_break
         FROM contests ORDER BY created_at
         """
     ).fetchall()
@@ -2657,6 +2660,7 @@ def _list_contests(ledger: Ledger) -> list[dict]:
                 "divider_after": bool(r[8]),
                 "valid": r[9],
                 "created_at": r[10],
+                "column_break": bool(r[12]),
                 **extra,
                 "options": [
                     {
@@ -2735,6 +2739,9 @@ def _layout_contest(c: dict, over: dict | None = None) -> dict | None:
         "keep_together": _merged_hint(
             over.get("keep_together"), c.get("keep_together")
         ),
+        "column_break": _merged_hint(
+            over.get("column_break"), c.get("column_break")
+        ),
         "group": _merged_hint(over.get("group"), c.get("group")),
         "divider_after": _merged_hint(over.get("divider_after"), c.get("divider_after")),
         "options": options,
@@ -2745,7 +2752,7 @@ def _style_assignments(ledger: Ledger, precinct_id: str) -> list[dict]:
     rows = ledger.con.execute(
         """
         SELECT id, contest_id, break_before, keep_together, group_label,
-               divider_after
+               divider_after, column_break
         FROM style_contests
         WHERE precinct_id = ? AND valid = TRUE
         ORDER BY created_at
@@ -2760,6 +2767,7 @@ def _style_assignments(ledger: Ledger, precinct_id: str) -> list[dict]:
             "keep_together": r[3],
             "group": r[4],
             "divider_after": r[5],
+            "column_break": r[6],
         }
         for r in rows
     ]

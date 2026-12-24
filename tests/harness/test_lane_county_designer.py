@@ -38,6 +38,8 @@ def _commit_contests(
             body["group"] = c["jurisdiction"]
         if c.get("PrimaryPartyIds"):
             body["PrimaryPartyIds"] = c["PrimaryPartyIds"]
+        if c.get("column_break"):
+            body["column_break"] = True
         cid = commit_cmd(client, "DefineContest", body)["contest_id"]
         ids[c["name"]] = cid
         for opt in c["options"]:
@@ -86,6 +88,15 @@ def _listed(client: TestClient) -> list[dict]:
 
 DUNES = PRECINCT_STYLES["lane-dunes"]
 OAKRIDGE = PRECINCT_STYLES["lane-oakridge"]
+
+
+def test_stamp_column_break_on_first_city_contest() -> None:
+    stamped = stamp_designer_fields(_pick(["US Senator", "City of Dunes City Mayor"]))
+    by_name = {c["name"]: c for c in stamped}
+    mayor = contest_by_name(parse_lane_county_proof(), "City of Dunes City Mayor")
+    sen = contest_by_name(parse_lane_county_proof(), "US Senator")
+    assert by_name[mayor["name"]].get("column_break") is True
+    assert not by_name[sen["name"]].get("column_break")
 
 
 def test_catalog_defines_every_e019_contest(client: TestClient) -> None:

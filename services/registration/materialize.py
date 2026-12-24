@@ -105,7 +105,7 @@ def _project(ledger: Any, path: str) -> int:
         """
         INSERT INTO contests (
           id, name, kind, vote_for, write_in, break_before, keep_together,
-          group_label, divider_after, valid, created_at, err_json
+          column_break, group_label, divider_after, valid, created_at, err_json
         )
         SELECT
           json_extract_string(e.body_json, '$.contest_id'),
@@ -115,6 +115,7 @@ def _project(ledger: Any, path: str) -> int:
           coalesce(json_extract(e.body_json, '$.write_in')::BOOLEAN, FALSE),
           coalesce(json_extract(e.body_json, '$.break_before')::BOOLEAN, FALSE),
           coalesce(json_extract(e.body_json, '$.keep_together')::BOOLEAN, TRUE),
+          coalesce(json_extract(e.body_json, '$.column_break')::BOOLEAN, FALSE),
           json_extract_string(e.body_json, '$.group'),
           coalesce(json_extract(e.body_json, '$.divider_after')::BOOLEAN, FALSE),
           TRUE,
@@ -224,7 +225,7 @@ def _project(ledger: Any, path: str) -> int:
         """
         INSERT INTO style_contests (
           id, precinct_id, contest_id, break_before, keep_together,
-          group_label, divider_after, valid, created_at
+          column_break, group_label, divider_after, valid, created_at
         )
         SELECT
           json_extract_string(e.body_json, '$.assignment_id'),
@@ -232,6 +233,7 @@ def _project(ledger: Any, path: str) -> int:
           coalesce(json_extract_string(e.body_json, '$.contest_id'), ''),
           json_extract(e.body_json, '$.break_before')::BOOLEAN,
           json_extract(e.body_json, '$.keep_together')::BOOLEAN,
+          json_extract(e.body_json, '$.column_break')::BOOLEAN,
           json_extract_string(e.body_json, '$.group'),
           json_extract(e.body_json, '$.divider_after')::BOOLEAN,
           TRUE,

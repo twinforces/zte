@@ -16,6 +16,7 @@ function emptyContest() {
     write_in: false,
     break_before: false,
     keep_together: true,
+    column_break: false,
     group: "",
     divider_after: false,
     vote_for: 1,
@@ -110,6 +111,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
           write_in: Boolean(contestModel.write_in),
           break_before: Boolean(contestModel.break_before),
           keep_together: Boolean(contestModel.keep_together),
+          column_break: Boolean(contestModel.column_break),
           group: contestModel.group || undefined,
           divider_after: Boolean(contestModel.divider_after),
           PrimaryPartyIds: contestModel.PrimaryPartyIds
@@ -207,6 +209,7 @@ export default function CreateDesk({ actor, setActor, log, note }) {
         contest_id: contestId,
         break_before: Boolean(contestModel.break_before),
         keep_together: Boolean(contestModel.keep_together),
+        column_break: Boolean(contestModel.column_break),
         group: contestModel.group || undefined,
         divider_after: Boolean(contestModel.divider_after),
       },
@@ -612,6 +615,12 @@ export default function CreateDesk({ actor, setActor, log, note }) {
               setModel={setContestModel}
               fieldName="keep_together"
               field={MODELS.DefineContest.fields.keep_together}
+            />
+            <KvcField
+              model={contestModel}
+              setModel={setContestModel}
+              fieldName="column_break"
+              field={MODELS.DefineContest.fields.column_break}
             />
             <KvcField
               model={contestModel}

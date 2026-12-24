@@ -108,6 +108,8 @@ def _commit_slice(client: TestClient, names: list[str]) -> dict[str, str]:
             body["group"] = c["jurisdiction"]
         if c.get("PrimaryPartyIds"):
             body["PrimaryPartyIds"] = c["PrimaryPartyIds"]
+        if c.get("column_break"):
+            body["column_break"] = True
         cid = commit_cmd(client, "DefineContest", body)["contest_id"]
         ids[c["name"]] = cid
         for opt in c["options"]:
