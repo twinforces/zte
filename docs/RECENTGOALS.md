@@ -8,7 +8,7 @@
 
 **How:** `stamp_designer_fields` + similar-name unit test; regenerated `lane-*` and `ballot-sheet` PNGs.
 
-**Hash:** pending
+**Hash:** `f4002e8f0f5e5854d9ab962b4d36d0d5c3d75110`
 
 ## Style form code (active)
 

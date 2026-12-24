@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `names_are_similar` before `take`; `test_stamp_sequences_only_when_names_are_similar`.
 
-**Hash:** pending
+**Hash:** `f4002e8f0f5e5854d9ab962b4d36d0d5c3d75110`
 
 ## 2026-12-24 — Style form code
 
