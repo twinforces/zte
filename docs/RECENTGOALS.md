@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## UR QR survives 5 mm (active)
+
+**What:** Overlay walk of 5 mm in all four directions still names `U` and still reads ovals.
+
+**Why:** UL 5 mm died in other ink. UR has white around the barcode. That is the shop tolerance we actually wanted.
+
+**How:** `test_five_mm_overlay_walk_still_names_u` plus 5 mm on the small-walk matrix.
+
+**Hash:** pending
+
 ## QR upper-right (active)
 
 **What:** Issued QR sits in the upper-right reserved strip, away from left ovals. Regenerated painted sample PNGs.

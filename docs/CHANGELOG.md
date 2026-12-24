@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — UR QR survives 5 mm
+
+**What:** 5 mm overlay walk from the upper-right QR still decodes `U` in ±x and ±y.
+
+**Why:** The old 5 mm fail was the UL seat walking into title ink, not millimetres.
+
+**How:** `test_print_layers.py` asserts read + marks; no longer treats 5 mm as maybe-unreadable.
+
+**Hash:** pending
+
 ## 2026-12-23 — QR upper-right
 
 **What:** Sheet QR moved from beside the UL square to the upper-right. Painted demo and disagreement PNGs regenerated.

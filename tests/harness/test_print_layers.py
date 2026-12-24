@@ -116,7 +116,7 @@ def test_aligned_compose_matches_stamp() -> None:
     assert list(got.getdata()) == list(want.getdata())
 
 
-@pytest.mark.parametrize("mm", [1, 2])
+@pytest.mark.parametrize("mm", [1, 2, 5])
 @pytest.mark.parametrize("axis", ["x", "y"])
 def test_small_overlay_walk_still_names_u_and_marks(mm: int, axis: str) -> None:
     book = _book()
@@ -132,16 +132,16 @@ def test_small_overlay_walk_still_names_u_and_marks(mm: int, axis: str) -> None:
     assert states["ada"] == "no_mark"
 
 
-def test_five_mm_overlay_walk_still_marks() -> None:
-    """Hostile walk is toward the ovals (left). U may shout. Ovals must not."""
+@pytest.mark.parametrize("dx,dy", [(-1, 0), (1, 0), (0, -1), (0, 1)])
+def test_five_mm_overlay_walk_still_names_u(dx: int, dy: int) -> None:
+    """UR QR: 5 mm any way still names U. Ovals stay left."""
     book = _book()
     _face, style, overlay = _layers(book, {"dan"})
-    png = compose_print_layers_png(style, overlay, dx=-mm_to_px(5))
-    try:
-        read_printed_code(png, book)
-    except ValueError as exc:
-        assert str(exc) == "qr_unreadable"
-    wire = png_to_wire(png, book, printed_code=book["printed_code"])
+    png = compose_print_layers_png(
+        style, overlay, dx=dx * mm_to_px(5), dy=dy * mm_to_px(5)
+    )
+    assert read_printed_code(png, book) == book["printed_code"]
+    wire = png_to_wire(png, book)
     states = {m["option_id"]: m["state"] for m in wire["marks"]}
     assert states["dan"] == "mark"
     assert states["ada"] == "no_mark"
