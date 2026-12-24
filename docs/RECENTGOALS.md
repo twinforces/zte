@@ -8,7 +8,7 @@
 
 **How:** `test_five_mm_overlay_walk_still_names_u` plus 5 mm on the small-walk matrix.
 
-**Hash:** pending
+**Hash:** `8645edb784defea4143efafa804158a80bc16960`
 
 ## QR upper-right (active)
 

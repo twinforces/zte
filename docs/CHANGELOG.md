@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `test_print_layers.py` asserts read + marks; no longer treats 5 mm as maybe-unreadable.
 
-**Hash:** pending
+**Hash:** `8645edb784defea4143efafa804158a80bc16960`
 
 ## 2026-12-23 — QR upper-right
 
