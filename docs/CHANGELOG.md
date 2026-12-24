@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `RAIL_W` / `_instruction_rail`; `group_boxes`; `HEADER_GAP`; samples regenerated.
 
-**Hash:** pending
+**Hash:** `6c6fe09f2dc5ab762b2fe02b273c8ade97f0b639`
 
 ## 2026-12-24 — Boxed contests and header blocks
 

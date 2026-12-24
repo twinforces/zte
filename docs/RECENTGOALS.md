@@ -8,7 +8,7 @@
 
 **How:** `layout._instruction_rail`, `HEADER_GAP`, `group_boxes`.
 
-**Hash:** pending
+**Hash:** `6c6fe09f2dc5ab762b2fe02b273c8ade97f0b639`
 
 ## Boxed contests and header blocks (active)
 
