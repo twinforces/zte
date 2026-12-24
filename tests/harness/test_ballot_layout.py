@@ -28,6 +28,7 @@ from layout import (
     MARGIN,
     MIN_FONT_PX,
     PARTY_FONT_PX,
+    PARTY_LINE_H,
     RAIL_W,
     TITLE_FONT_PX,
     VOTE_FOR_FONT_PX,
@@ -541,6 +542,18 @@ def test_type_hierarchy_and_party_labels() -> None:
     }
     assert parties["dan"] == "Republican"
     assert parties["ada"] == "Democrat, Working Families"
+    name = next(
+        lab
+        for lab in face["labels"]
+        if lab["kind"] == "option" and lab.get("option_id") == "dan"
+    )
+    party = next(
+        lab
+        for lab in face["labels"]
+        if lab["kind"] == "party" and lab.get("option_id") == "dan"
+    )
+    assert party["x"] == name["x"]
+    assert party["y"] == name["y"] + PARTY_LINE_H
     vote = next(lab for lab in face["labels"] if lab["kind"] == "vote_for")
     title = next(lab for lab in face["labels"] if lab["kind"] == "contest")
     assert vote["y"] >= title["y"] + CONTEST_LINE_H + VOTE_FOR_GAP - 1

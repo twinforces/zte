@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Party labels on a second line (active)
+
+**What:** Party affiliation sits under the candidate name, not beside it.
+
+**Why:** ClearVote already did that. Same-line party was a squeeze we invented.
+
+**How:** `layout._option_h` / `kind=party` at `y + PARTY_LINE_H`.
+
+**Hash:** pending
+
 ## Join is off the ledger; throttle is not chaincode (active)
 
 **What:** `IssuedSheet` must not name a voter. HTTP join throttle is console detection, not Fabric.
@@ -32,7 +42,7 @@
 
 ## Type ladder, section bands, party labels (active)
 
-**What:** Font sizes are a hierarchy. Section bars say Federal / Partisan state / County / City offices. Extra air before Vote-for. Catalog party strings print next to names.
+**What:** Font sizes are a hierarchy. Section bars say Federal / Partisan state / County / City offices. Extra air before Vote-for. Catalog party strings print under names.
 
 **Why:** Multnomah ClearVote already ladders section → office → Vote-for and prints parties. Our faces used "Lane" as a group and skipped affiliation text.
 

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Party labels on a second line
+
+**What:** Candidate affiliation prints under the name, always, like ClearVote. Same-line squeeze is gone.
+
+**Why:** They put party on its own line so the name stays the scan target and fusion strings do not collide with the oval.
+
+**How:** `_option_h` always adds `PARTY_LINE_H`; `test_type_hierarchy_and_party_labels`; Lane samples regenerated.
+
+**Hash:** pending
+
 ## 2026-12-24 — Join is off the ledger; throttle is not chaincode
 
 **What:** `IssueBallotSheet` refuses `person_id` / `voter_id` (`join_on_ledger`). `IssuedSheet` stays `U` + precinct. HTTP `VoterSheetJoin` remains console detection only.

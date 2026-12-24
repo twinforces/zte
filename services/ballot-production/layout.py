@@ -288,13 +288,8 @@ def _with_write_ins(contest: dict) -> dict:
 
 def _option_h(opt: dict) -> int:
     h = ROW_H
-    party = _party_label(opt)
-    if party:
-        name = opt.get("name") or ""
-        name_w = int(_font(BODY_FONT_PX).getbbox(name or "Ag")[2])
-        party_w = int(_font(PARTY_FONT_PX).getbbox(party)[2])
-        if OVAL_W + 18 + name_w + 16 + party_w > _text_width():
-            h += PARTY_LINE_H
+    if _party_label(opt):
+        h += PARTY_LINE_H
     if opt.get("write_in"):
         h += WRITE_LINE_H
     return h
@@ -667,28 +662,15 @@ def _paint_chunks(
                 )
                 party = _party_label(opt)
                 if party:
-                    name_w = int(_font(BODY_FONT_PX).getbbox(name)[2])
-                    party_w = int(_font(PARTY_FONT_PX).getbbox(party)[2])
-                    if name_x - ox + name_w + 16 + party_w <= _text_width():
-                        labels.append(
-                            {
-                                "kind": "party",
-                                "option_id": opt["id"],
-                                "text": party,
-                                "x": name_x + name_w + 16,
-                                "y": y,
-                            }
-                        )
-                    else:
-                        labels.append(
-                            {
-                                "kind": "party",
-                                "option_id": opt["id"],
-                                "text": party,
-                                "x": name_x,
-                                "y": y + PARTY_LINE_H,
-                            }
-                        )
+                    labels.append(
+                        {
+                            "kind": "party",
+                            "option_id": opt["id"],
+                            "text": party,
+                            "x": name_x,
+                            "y": y + PARTY_LINE_H,
+                        }
+                    )
                 y += _option_h(opt)
         y += BOX_PAD_Y
         contest_boxes.append(
