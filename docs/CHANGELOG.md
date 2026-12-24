@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Instruction rail, group bars, header gap
+
+**What:** Left "Instructions to voters" rail, filled contest-type group bars, and a gap so the first oval is not on the header. Two contest columns. Lane still one face.
+
+**Why:** ClearVote's how-to column and section groupings are the readable parts of a three-column face. First-candidate-kisses-header was a packing miss.
+
+**How:** `RAIL_W` / `_instruction_rail`; `group_boxes`; `HEADER_GAP`; samples regenerated.
+
+**Hash:** pending
+
 ## 2026-12-24 — Boxed contests and header blocks
 
 **What:** Each race is a boxed contest with a filled header bar (white type). Two columns and two fiducials stay. Not Multnomah's three columns, fat instruction rail, duplex default, or extra registration marks.

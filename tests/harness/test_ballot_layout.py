@@ -17,8 +17,10 @@ from layout import (
     BARCODE_H,
     BOX_INSET,
     FORM_DM,
+    HEADER_GAP,
     HEIGHT,
     MARGIN,
+    RAIL_W,
     TITLE_FONT_PX,
     WIDTH,
     col_x,
@@ -102,6 +104,12 @@ def test_layout_emits_fiducials_barcode_and_ovals() -> None:
     assert opts["dan"]["contest_id"] == "mayor"
     assert opts["dan"]["unit"] == "px"
     assert opts["dan"]["y"] < opts["ada"]["y"]
+    box = (face.get("contest_boxes") or [])[0]
+    assert opts["dan"]["y"] >= box["y"] + box["header_h"] + HEADER_GAP
+    rail = face.get("instruction_rail") or {}
+    assert rail.get("title") == "Instructions to voters"
+    assert rail["x"] + rail["width"] <= col_x(0)
+    assert rail["width"] == RAIL_W
     form = face["form_code"]
     assert form["symbology"] == "data_matrix"
     assert form["payload"] == "style-demo/p1"
@@ -447,7 +455,7 @@ def test_contest_box_and_header_block() -> None:
     hx = box["x"] + box["width"] // 2
     hy = box["y"] + 8
     assert im.getpixel((hx, hy)) < 40
-    interior_y = box["y"] + box["header_h"] + 8
+    interior_y = box["y"] + box["header_h"] + max(8, HEADER_GAP // 2)
     assert im.getpixel((hx, interior_y)) > 200
     edge = im.getpixel((box["x"] + 1, box["y"] + box["header_h"] + 12))
     assert edge < 80

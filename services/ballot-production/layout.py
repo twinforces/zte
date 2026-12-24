@@ -48,14 +48,23 @@ GROUP_H = int(0.36 * DPI)
 DIVIDER_H = int(0.1 * DPI)
 BOX_INSET = int(0.06 * DPI)
 BOX_PAD_Y = int(0.05 * DPI)
+HEADER_GAP = int(0.08 * DPI)
 BOX_STROKE = 3
 WRITE_LINE_H = int(0.22 * DPI)
 CONTENT_TOP = MARGIN + BARCODE_H + int(0.2 * DPI)
 CONTENT_BOTTOM = HEIGHT - MARGIN - BARCODE_H - int(0.2 * DPI)
 USABLE = CONTENT_BOTTOM - CONTENT_TOP
 COL_COUNT = 2
-COL_GUTTER = int(0.2 * DPI)
-COL_W = (WIDTH - 2 * MARGIN - COL_GUTTER * (COL_COUNT - 1)) // COL_COUNT
+COL_GUTTER = int(0.16 * DPI)
+RAIL_W = int(1.45 * DPI)
+COL_W = (WIDTH - 2 * MARGIN - RAIL_W - COL_GUTTER * COL_COUNT) // COL_COUNT
+VOTER_INSTRUCTIONS = (
+    "Fill the oval next to your choice.",
+    "Vote for no more than the number shown.",
+    "Use a black or blue pen.",
+    "To write in, fill the oval and print the name.",
+    "If you make a mistake, ask for a replacement ballot.",
+)
 TITLE_FONT_PX = 48
 BODY_FONT_PX = 36
 U_FONT_PX = 28
@@ -96,6 +105,24 @@ def _emoji_font(size: int) -> ImageFont.ImageFont | None:
             except OSError:
                 continue
     return None
+
+
+def _wrap_line(text: str, font: ImageFont.ImageFont, max_w: int) -> list[str]:
+    words = (text or "").split()
+    if not words:
+        return [""]
+    lines: list[str] = []
+    cur = words[0]
+    for word in words[1:]:
+        trial = f"{cur} {word}"
+        box = font.getbbox(trial)
+        if int(box[2] - box[0]) <= max_w:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur = word
+    lines.append(cur)
+    return lines
 
 
 def _fit_font(text: str, max_w: int, start_px: int) -> ImageFont.ImageFont:
@@ -193,8 +220,20 @@ def _option_h(opt: dict) -> int:
 
 
 def col_x(col: int) -> int:
-    """Left edge of contest column 0 (left) or 1 (right)."""
-    return MARGIN + int(col) * (COL_W + COL_GUTTER)
+    """Left edge of contest column 0 (left) or 1 (right). Rail sits to the left."""
+    return MARGIN + RAIL_W + COL_GUTTER + int(col) * (COL_W + COL_GUTTER)
+
+
+def _instruction_rail() -> dict:
+    """ClearVote-style how-to column. Not a contest. Same on every face of a style."""
+    return {
+        "x": MARGIN,
+        "y": CONTENT_TOP,
+        "width": RAIL_W,
+        "height": USABLE,
+        "title": "Instructions to voters",
+        "lines": list(VOTER_INSTRUCTIONS),
+    }
 
 
 def _needs_group_header(current: list[dict], contest: dict) -> bool:
@@ -258,7 +297,7 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
             flush_column()
         keep = contest.get("keep_together", True)
         group_header = _needs_group_header(last_in_col(), contest)
-        full_rows_h = HEADER_H + (GROUP_H if group_header else 0)
+        full_rows_h = HEADER_H + HEADER_GAP + (GROUP_H if group_header else 0)
         full_rows_h += sum(_option_h(o) for o in remaining)
         full_rows_h += BOX_PAD_Y
         if keep and remaining and col_has_content() and full_rows_h > space_left():
@@ -269,7 +308,7 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
             sl = space_left()
             extra = GROUP_H if (group_header and not continued) else 0
             if not remaining:
-                need = HEADER_H + extra + BOX_PAD_Y
+                need = HEADER_H + HEADER_GAP + extra + BOX_PAD_Y
                 if sl >= need:
                     gap = CONTEST_GAP if col_has_content() else 0
                     current.append(
@@ -289,7 +328,7 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
                     continue
                 break
             overhead = HEADER_H + extra
-            room = sl - overhead - BOX_PAD_Y
+            room = sl - overhead - HEADER_GAP - BOX_PAD_Y
             take = 0
             acc = 0
             for opt in remaining:
@@ -313,7 +352,7 @@ def _pack_pages(contests: list[dict]) -> list[list[dict]]:
             chunk_opts = remaining[:take]
             remaining = remaining[take:]
             gap = CONTEST_GAP if col_has_content() else 0
-            h = overhead + sum(_option_h(o) for o in chunk_opts) + BOX_PAD_Y
+            h = overhead + sum(_option_h(o) for o in chunk_opts) + HEADER_GAP + BOX_PAD_Y
             current.append(
                 {
                     "contest": contest,
@@ -380,6 +419,7 @@ def _paint_chunks(
     regions = []
     write_in_boxes = []
     contest_boxes = []
+    group_boxes = []
     rules = []
     header_x = MARGIN + FIDUCIAL + int(0.15 * DPI)
     title_text = f"{title} · p. {page} / {page_count}"
@@ -409,12 +449,22 @@ def _paint_chunks(
             y += CONTEST_GAP
         contest = chunk["contest"]
         if chunk.get("group_header") and contest.get("group"):
+            group_boxes.append(
+                {
+                    "text": contest["group"],
+                    "x": x0,
+                    "y": y,
+                    "width": COL_W,
+                    "height": GROUP_H,
+                }
+            )
             labels.append(
                 {
                     "kind": "group",
                     "text": contest["group"],
                     "x": x0 + BOX_INSET,
-                    "y": y,
+                    "y": y
+                    + max(0, (GROUP_H - _text_bottom(_font(BODY_FONT_PX), "Ag")) // 2),
                 }
             )
             y += GROUP_H
@@ -432,7 +482,7 @@ def _paint_chunks(
                 "y": y + max(0, (HEADER_H - _text_bottom(_font(BODY_FONT_PX), "Ag")) // 2),
             }
         )
-        y += HEADER_H
+        y += HEADER_H + HEADER_GAP
         for opt in chunk["options"]:
             regions.append(
                 {
@@ -513,6 +563,8 @@ def _paint_chunks(
         "selection_regions": regions,
         "write_in_boxes": write_in_boxes,
         "contest_boxes": contest_boxes,
+        "group_boxes": group_boxes,
+        "instruction_rail": _instruction_rail(),
         "rules": rules,
         "labels": labels,
     }
@@ -684,6 +736,11 @@ def style_page_hash(face: dict) -> str:
         "selection_regions": face.get("selection_regions"),
         "write_in_boxes": face.get("write_in_boxes") or [],
         "contest_boxes": face.get("contest_boxes") or [],
+        "group_boxes": face.get("group_boxes") or [],
+        "instruction_rail": {
+            k: (face.get("instruction_rail") or {}).get(k)
+            for k in ("x", "y", "width", "height", "title", "lines")
+        },
         "rules": face.get("rules") or [],
         "labels": [
             lab for lab in (face.get("labels") or []) if lab.get("kind") != "u_note"
@@ -729,6 +786,31 @@ def render_style_page(face: dict) -> Image.Image:
         else:
             d.ellipse(box, fill=ink)
 
+    rail = face.get("instruction_rail") or {}
+    if rail.get("width"):
+        rx, ry = int(rail["x"]), int(rail["y"])
+        rw, rh = int(rail["width"]), int(rail["height"])
+        d.rectangle([rx, ry, rx + rw, ry + rh], outline=ink, width=BOX_STROKE)
+        d.rectangle([rx, ry, rx + rw, ry + HEADER_H], fill=ink)
+        d.text(
+            (rx + BOX_INSET, ry + max(0, (HEADER_H - _text_bottom(_font(BODY_FONT_PX), "Ag")) // 2)),
+            rail.get("title") or "Instructions to voters",
+            fill=(255, 255, 255),
+            font=_fit_font(
+                rail.get("title") or "Instructions to voters",
+                rw - 2 * BOX_INSET,
+                BODY_FONT_PX,
+            ),
+        )
+        ty = ry + HEADER_H + HEADER_GAP
+        line_font = _font(U_FONT_PX)
+        max_w = rw - 2 * BOX_INSET
+        for line in rail.get("lines") or []:
+            for wrapped in _wrap_line(line, line_font, max_w):
+                d.text((rx + BOX_INSET, ty), wrapped, fill=ink, font=line_font)
+                ty += int(0.26 * DPI)
+            ty += int(0.08 * DPI)
+
     form = face.get("form_code") or {}
     if form.get("payload"):
         d.text(
@@ -739,6 +821,11 @@ def render_style_page(face: dict) -> Image.Image:
         )
         dm = _data_matrix_image(form["payload"], int(form["width"]))
         im.paste(dm, (int(form["x"]), int(form["y"])))
+
+    for box in face.get("group_boxes") or []:
+        x, y0 = int(box["x"]), int(box["y"])
+        w, h = int(box["width"]), int(box["height"])
+        d.rectangle([x, y0, x + w, y0 + h], fill=ink)
 
     for box in face.get("contest_boxes") or []:
         x, y0 = int(box["x"]), int(box["y"])
@@ -756,11 +843,15 @@ def render_style_page(face: dict) -> Image.Image:
             continue
         if lab["kind"] == "contest":
             font = _fit_font(lab["text"], COL_W - 2 * BOX_INSET, BODY_FONT_PX)
-        elif lab["kind"] in ("title", "group"):
+        elif lab["kind"] == "group":
+            font = _fit_font(lab["text"], COL_W - 2 * BOX_INSET, BODY_FONT_PX)
+        elif lab["kind"] == "title":
             font = title_font
         else:
             font = body_font
-        fill = (255, 255, 255) if lab["kind"] == "contest" else ink
+        fill = (
+            (255, 255, 255) if lab["kind"] in ("contest", "group") else ink
+        )
         d.text((lab["x"], lab["y"]), lab["text"], fill=fill, font=font)
         seq = lab.get("sequence") or ""
         if not seq:

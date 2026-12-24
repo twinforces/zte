@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Instruction rail, group bars, header gap (active)
+
+**What:** How-to rail + section bars + oval gap under contest headers. Dunes still lists every race on one sheet.
+
+**Why:** Copy ClearVote paper language, not their EMS. The first oval was touching the bar.
+
+**How:** `layout._instruction_rail`, `HEADER_GAP`, `group_boxes`.
+
+**Hash:** pending
+
 ## Boxed contests and header blocks (active)
 
 **What:** Boxed races with black header bars. Two columns, thin sheet header, square UL / circle LR.
