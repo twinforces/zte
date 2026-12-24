@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `layout.contest_boxes`; `render_style_page` fills the header then strokes the box; warp mask includes the outlines; Lane samples regenerated.
 
-**Hash:** pending
+**Hash:** `9ef2d49441708f7f3d5176b2dbdadd79489d59f6`
 
 ## 2026-12-24 — Two-column ballots and column_break
 

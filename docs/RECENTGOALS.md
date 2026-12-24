@@ -8,7 +8,7 @@
 
 **How:** `contest_boxes` in `layout.py`; `test_contest_box_and_header_block`.
 
-**Hash:** pending
+**Hash:** `9ef2d49441708f7f3d5176b2dbdadd79489d59f6`
 
 ## Two-column ballots and column_break (active)
 
