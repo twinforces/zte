@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `_option_h` always adds `PARTY_LINE_H`; `test_type_hierarchy_and_party_labels`; Lane samples regenerated.
 
-**Hash:** pending
+**Hash:** `9a8428a8cb5be43635444846746abf7004013733`
 
 ## 2026-12-24 — Join is off the ledger; throttle is not chaincode
 

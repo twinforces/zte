@@ -8,7 +8,7 @@
 
 **How:** `layout._option_h` / `kind=party` at `y + PARTY_LINE_H`.
 
-**Hash:** pending
+**Hash:** `9a8428a8cb5be43635444846746abf7004013733`
 
 ## Join is off the ledger; throttle is not chaincode (active)
 
