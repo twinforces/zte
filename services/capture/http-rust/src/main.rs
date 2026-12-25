@@ -28,6 +28,7 @@ struct Store {
     unused: i64,
     published: HashSet<String>,
     published_sets: HashMap<String, Value>,
+    reviews: HashMap<String, Value>,
 }
 
 fn wire_fp(w: &Value) -> String {
@@ -174,6 +175,293 @@ fn s(v: Option<&Value>) -> String {
     v.and_then(|x| x.as_str()).unwrap_or("").to_string()
 }
 
+fn as_s(v: Option<&Value>, fallback: &str) -> String {
+    match v {
+        None => fallback.into(),
+        Some(Value::Null) => fallback.into(),
+        Some(Value::String(t)) => {
+            let t = t.trim();
+            if t.is_empty() {
+                fallback.into()
+            } else {
+                t.into()
+            }
+        }
+        Some(Value::Number(n)) => n.to_string(),
+        Some(other) => {
+            let t = other.to_string();
+            if t == "null" {
+                fallback.into()
+            } else {
+                t.trim_matches('"').into()
+            }
+        }
+    }
+}
+
+fn marks_list(v: Option<&Value>) -> Vec<Value> {
+    let mut out = Vec::new();
+    let Some(arr) = v.and_then(|x| x.as_array()) else {
+        return out;
+    };
+    for item in arr {
+        let oid = as_s(item.get("option_id"), "");
+        let st = as_s(item.get("state"), "");
+        if oid.is_empty() || (st != "mark" && st != "no_mark") {
+            continue;
+        }
+        out.push(json!({"option_id": oid, "state": st}));
+    }
+    out
+}
+
+fn marks_fp(marks: &[Value]) -> String {
+    let mut parts: Vec<String> = marks
+        .iter()
+        .map(|m| format!("{}={}", as_s(m.get("option_id"), ""), as_s(m.get("state"), "")))
+        .collect();
+    parts.sort();
+    parts.join(",")
+}
+
+fn changed_bits(original: &[Value], current: &[Value]) -> Vec<Value> {
+    let mut orig = HashMap::new();
+    for m in original {
+        orig.insert(as_s(m.get("option_id"), ""), as_s(m.get("state"), ""));
+    }
+    let mut out = Vec::new();
+    for m in current {
+        let oid = as_s(m.get("option_id"), "");
+        let st = as_s(m.get("state"), "");
+        if let Some(prev) = orig.get(&oid) {
+            if !oid.is_empty() && prev != &st {
+                out.push(json!({"option_id": oid, "from": prev, "to": st}));
+            }
+        }
+    }
+    out
+}
+
+fn stamp_inventory(comm: &mut Value, b: &Value) {
+    if let Some(obj) = comm.as_object_mut() {
+        obj.insert(
+            "container_id".into(),
+            json!(as_s(b.get("container_id"), "unboxed")),
+        );
+        obj.insert(
+            "device_id".into(),
+            json!(as_s(b.get("device_id"), "lab-hopper")),
+        );
+        obj.insert("scan_pass".into(), json!(as_s(b.get("scan_pass"), "1")));
+    }
+}
+
+fn printed_code_of(c: &Value) -> String {
+    let u = as_s(c.get("wire").and_then(|w| w.get("ballot_id")), "");
+    if !u.is_empty() {
+        return u;
+    }
+    as_s(c.get("pair_id"), "")
+}
+
+fn card_inventory(commits: &[Value], container: &str) -> Value {
+    #[derive(Eq, PartialEq, Ord, PartialOrd, Hash, Clone)]
+    struct Key(String, String, String);
+    let mut grouped: HashMap<Key, Value> = HashMap::new();
+    for c in commits {
+        let tote = as_s(c.get("container_id"), "unboxed");
+        if !container.is_empty() && tote != container {
+            continue;
+        }
+        let k = Key(
+            tote.clone(),
+            as_s(c.get("device_id"), "lab-hopper"),
+            as_s(c.get("scan_pass"), "1"),
+        );
+        let boxv = grouped.entry(k.clone()).or_insert_with(|| {
+            json!({
+                "@type":"ZTE.CardBox","container_id":k.0,"device_id":k.1,"scan_pass":k.2,
+                "sheet_count":0,"printed_codes":[],"pair_ids":[]
+            })
+        });
+        let n = boxv.get("sheet_count").and_then(|x| x.as_i64()).unwrap_or(0) + 1;
+        if let Some(obj) = boxv.as_object_mut() {
+            obj.insert("sheet_count".into(), json!(n));
+            let u = printed_code_of(c);
+            let pair = as_s(c.get("pair_id"), &u);
+            if !u.is_empty() {
+                let mut codes = obj
+                    .get("printed_codes")
+                    .and_then(|x| x.as_array())
+                    .cloned()
+                    .unwrap_or_default();
+                if !codes.iter().any(|x| as_s(Some(x), "") == u) {
+                    codes.push(json!(u));
+                }
+                obj.insert("printed_codes".into(), json!(codes));
+            }
+            if !pair.is_empty() {
+                let mut pairs = obj
+                    .get("pair_ids")
+                    .and_then(|x| x.as_array())
+                    .cloned()
+                    .unwrap_or_default();
+                if !pairs.iter().any(|x| as_s(Some(x), "") == pair) {
+                    pairs.push(json!(pair));
+                }
+                obj.insert("pair_ids".into(), json!(pairs));
+            }
+        }
+    }
+    let mut keys: Vec<Key> = grouped.keys().cloned().collect();
+    keys.sort();
+    let boxes: Vec<Value> = keys.into_iter().map(|k| grouped.remove(&k).unwrap()).collect();
+    let sheet_count: i64 = boxes
+        .iter()
+        .map(|b| b.get("sheet_count").and_then(|x| x.as_i64()).unwrap_or(0))
+        .sum();
+    json!({
+        "@type":"ZTE.CardInventory","boxes":boxes,"sheet_count":sheet_count,"box_count":boxes.len()
+    })
+}
+
+fn ensure_review(reviews: &mut HashMap<String, Value>, printed: &str, wire: &Value) {
+    if printed.is_empty() || reviews.contains_key(printed) {
+        return;
+    }
+    reviews.insert(
+        printed.into(),
+        json!({
+            "@type":"ZTE.BallotReview","printed_code":printed,
+            "original_marks": marks_list(wire.get("marks")),
+            "interpretations":[],"contacts":[],
+            "status":"open","changed_bits":[],"disagreement":null
+        }),
+    );
+}
+
+fn apply_interpretation(review: &mut Value, actor: &str, party: &str, marks: Vec<Value>, at: &str) -> Result<(), (u16, &'static str, &'static str)> {
+    if actor.is_empty() {
+        return Err((400, "missing_actor", "meta.actor_key_id required"));
+    }
+    if party.is_empty() {
+        return Err((400, "missing_party", "body.party_id required (reviewer affiliation)"));
+    }
+    if marks.is_empty() {
+        return Err((400, "missing_marks", "body.marks is the reviewer's occupancy"));
+    }
+    let orig = review
+        .get("original_marks")
+        .and_then(|x| x.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let bits = changed_bits(&orig, &marks);
+    let row = json!({
+        "actor_key_id":actor,"party_id":party,"marks":marks,"recorded_at":at,"changed_bits":bits
+    });
+    let mut proposed: Vec<Value> = review
+        .get("interpretations")
+        .and_then(|x| x.as_array())
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|r| as_s(r.get("actor_key_id"), "") != actor)
+        .collect();
+    proposed.push(row);
+    let mut parties = HashSet::new();
+    for r in &proposed {
+        parties.insert(as_s(r.get("party_id"), ""));
+    }
+    if proposed.len() >= 2 && parties.len() < 2 {
+        return Err((409, "same_party", "two-party boards need different party_id"));
+    }
+    if let Some(obj) = review.as_object_mut() {
+        obj.insert("interpretations".into(), json!(proposed.clone()));
+        if proposed.len() < 2 {
+            obj.insert("status".into(), json!("open"));
+            obj.insert("changed_bits".into(), json!(bits));
+            obj.insert("disagreement".into(), Value::Null);
+            return Ok(());
+        }
+        let mut fps = HashSet::new();
+        for r in &proposed {
+            let mm = r.get("marks").and_then(|x| x.as_array()).cloned().unwrap_or_default();
+            fps.insert(marks_fp(&mm));
+        }
+        if fps.len() == 1 {
+            let first = proposed[0]
+                .get("marks")
+                .and_then(|x| x.as_array())
+                .cloned()
+                .unwrap_or_default();
+            obj.insert("status".into(), json!("agreed"));
+            obj.insert("changed_bits".into(), json!(changed_bits(&orig, &first)));
+            obj.insert("disagreement".into(), Value::Null);
+            return Ok(());
+        }
+        let ids: Vec<String> = proposed.iter().map(|r| as_s(r.get("actor_key_id"), "")).collect();
+        let ps: Vec<String> = proposed.iter().map(|r| as_s(r.get("party_id"), "")).collect();
+        obj.insert("status".into(), json!("disagreed"));
+        obj.insert("changed_bits".into(), json!([]));
+        obj.insert(
+            "disagreement".into(),
+            json!({
+                "@type":"ZTE.AdjudicationDisagreement",
+                "printed_code": obj.get("printed_code").cloned().unwrap_or(json!("")),
+                "actor_ids":ids,"party_ids":ps,
+                "summary":"two-party occupancy split; no silent majority; paper stays",
+                "detected_at":at
+            }),
+        );
+    }
+    Ok(())
+}
+
+fn adjudication_log(reviews: &HashMap<String, Value>, printed: &str) -> Value {
+    let mut keys: Vec<String> = reviews.keys().cloned().collect();
+    keys.sort();
+    let mut entries = Vec::new();
+    for k in keys {
+        if !printed.is_empty() && k != printed {
+            continue;
+        }
+        let rec = &reviews[&k];
+        let inter = rec.get("interpretations").and_then(|x| x.as_array()).cloned().unwrap_or_default();
+        let orig = rec.get("original_marks").and_then(|x| x.as_array()).cloned().unwrap_or_default();
+        if inter.is_empty() {
+            continue;
+        }
+        let readers: Vec<Value> = inter
+            .iter()
+            .map(|r| {
+                let mm = r.get("marks").and_then(|x| x.as_array()).cloned().unwrap_or_default();
+                let bits = r
+                    .get("changed_bits")
+                    .and_then(|x| x.as_array())
+                    .cloned()
+                    .unwrap_or_else(|| changed_bits(&orig, &mm));
+                json!({
+                    "actor_key_id": r.get("actor_key_id"),
+                    "party_id": r.get("party_id"),
+                    "marks": mm,
+                    "changed_bits": bits,
+                    "recorded_at": r.get("recorded_at")
+                })
+            })
+            .collect();
+        entries.push(json!({
+            "@type":"ZTE.AdjudicationLogEntry",
+            "printed_code": rec.get("printed_code"),
+            "original_marks": orig,
+            "interpretations": readers,
+            "changed_bits": rec.get("changed_bits").cloned().unwrap_or(json!([])),
+            "status": as_s(rec.get("status"), "open"),
+            "disagreement": rec.get("disagreement")
+        }));
+    }
+    json!({"@type":"ZTE.AdjudicationLog","entries":entries,"sheet_count":entries.len()})
+}
+
 fn read_req(stream: &mut TcpStream) -> Option<(String, String, HashMap<String, String>, Vec<u8>)> {
     let mut buf = Vec::new();
     let mut tmp = [0u8; 8192];
@@ -314,6 +602,7 @@ fn command(stream: &mut TcpStream, st: &Mutex<Store>, name: &str, body: &[u8]) {
     }
     let env: Value = serde_json::from_slice(body).unwrap_or(json!({}));
     let b = env.get("body").cloned().unwrap_or(json!({}));
+    let actor = as_s(env.get("meta").and_then(|m| m.get("actor_key_id")), "");
     let mut g = st.lock().unwrap();
     match name {
         "LoadLabHopper" => {
@@ -645,16 +934,47 @@ fn command(stream: &mut TcpStream, st: &Mutex<Store>, name: &str, body: &[u8]) {
                 );
                 return;
             }
-            let comm = json!({
+            let mut comm = json!({
                 "@type":"ZTE.ImageCommitment","pair_id":pair_id,"png_sha256":sha_a,
                 "png_sha256_a":sha_a,"png_sha256_b":sha_b,"committed_at":utc_now(),"wire":wa
             });
+            stamp_inventory(&mut comm, &b);
             g.commitments.push(comm.clone());
+            let mut u = printed_code_of(&comm);
+            if u.is_empty() {
+                u = pair_id.clone();
+            }
+            ensure_review(&mut g.reviews, &u, wa);
             g.substitutions.push(json!({
                 "@type":"ZTE.ImageSubstitution","original_png_sha256":sha_a,"cleaned_png_sha256":sha_a,
                 "substituted_at":utc_now(),"note":"Original is never deleted; public sees cleaned only."
             }));
             write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":comm}), &[]);
+        }
+        "RecordBallotInterpretation" => {
+            let printed = as_s(b.get("printed_code"), "");
+            if printed.is_empty() {
+                err(stream, 400, "missing_u", "body.printed_code required");
+                return;
+            }
+            if !g.reviews.contains_key(&printed) {
+                err(stream, 404, "unknown_sheet", "CommitImagePair first");
+                return;
+            }
+            let mut actor = actor;
+            if actor.is_empty() {
+                actor = as_s(b.get("actor_key_id"), "");
+            }
+            let marks = marks_list(b.get("marks"));
+            let at = utc_now();
+            let rec = g.reviews.get_mut(&printed).unwrap();
+            match apply_interpretation(rec, &actor, &as_s(b.get("party_id"), ""), marks, &at) {
+                Ok(()) => {
+                    let body = rec.clone();
+                    write_json(stream, 200, &json!({"accepted":true,"status":"accepted","body":body}), &[]);
+                }
+                Err((status, code, msg)) => err(stream, status, code, msg),
+            }
         }
         "PublishImages" => {
             let mut set_id = s(b.get("image_set_id"));
@@ -763,6 +1083,24 @@ fn query(stream: &mut TcpStream, st: &Mutex<Store>, name: &str, qs: &str) {
                 err(stream, 404, "unknown_reconciliation", &id);
             }
         }
+        "CardInventory" => {
+            let id = q.get("id").cloned().unwrap_or_default();
+            write_json(
+                stream,
+                200,
+                &json!({"body": card_inventory(&g.commitments, id.trim())}),
+                &[("Cache-Control", "no-store".into())],
+            );
+        }
+        "AdjudicationLog" => {
+            let id = q.get("id").cloned().unwrap_or_default();
+            write_json(
+                stream,
+                200,
+                &json!({"body": adjudication_log(&g.reviews, id.trim())}),
+                &[("Cache-Control", "no-store".into())],
+            );
+        }
         "PrecinctClose" => {
             write_json(
                 stream,
@@ -823,6 +1161,7 @@ fn main() {
         unused: 0,
         published: HashSet::new(),
         published_sets: HashMap::new(),
+        reviews: HashMap::new(),
     }));
     for stream in listener.incoming() {
         if let Ok(mut s) = stream {

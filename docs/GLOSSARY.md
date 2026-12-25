@@ -21,6 +21,10 @@ A **yes/no door**, not a count.
 
 **ACK.** Public “you voted, we got it.” No race contents for ordinary voters.
 
+**Adjudication log.** Public record of original occupancy bits vs two-party on-screen readings. Paper stays. A split is DETECTED, not a silent majority. Remake would be new paper.
+
+**Card inventory.** Sheets in a tote or hopper, by ScanStation and pass, with unique `U`s. Persons ≈ paper ≈ processed. Not scanner contest totals.
+
 **Ballot box.** Anything that saw the marked paper or the full scan: hopper, commodity eSCL scanner, capture RAM, permissioned original PNG. ACL on the file is not the same as the machine never seeing `U` next to ovals.
 
 **Bulletin board.** Public copy of commitments, events, aggregates. Not the permissioned ledger.

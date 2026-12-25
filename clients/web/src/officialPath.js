@@ -7,6 +7,7 @@ export function officialDesk(pathname = typeof window !== "undefined" ? window.l
   if (p.endsWith("/official/ballotdesign")) return "ballotdesign";
   if (p.endsWith("/official/clerks")) return "clerks";
   if (p.endsWith("/official/cure")) return "cure";
+  if (p.endsWith("/official/inventory")) return "inventory";
   if (p.endsWith("/official/schema")) return "schema";
   if (p.endsWith("/official")) return "hub";
   return null;

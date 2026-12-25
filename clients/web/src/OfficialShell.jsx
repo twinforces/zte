@@ -25,6 +25,7 @@ const DESKS = [
   { id: "ballotdesign", href: "/official/ballotdesign", label: "Design" },
   { id: "clerks", href: "/official/clerks", label: "Clerks" },
   { id: "cure", href: "/official/cure", label: "Cure" },
+  { id: "inventory", href: "/official/inventory", label: "Inventory" },
   { id: "schema", href: "/official/schema", label: "Catalog" },
 ];
 

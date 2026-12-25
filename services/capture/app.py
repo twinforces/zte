@@ -61,6 +61,7 @@ if str(_BB) not in sys.path:
 from board import MemoryBulletinBoard, observe_board
 from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, observe_imaging, utc_now
+from inventory import card_inventory, stamp_inventory
 from twain import TwainDirectImagingDriver
 from ipp_scan import IppScanImagingDriver
 from object_store import MemoryObjectStore, observe_store, sha256_hex
@@ -70,10 +71,12 @@ from qr_read import read_printed_code
 from stray import detect_stray
 from wire_read import DEFAULT_FILL, png_to_wire, wires_agree
 from ballot_review import (
+    adjudication_log,
     apply_interpretation,
     empty_review,
     option_fills,
     option_rows,
+    original_marks_from_wire,
     record_contact,
     store_oriented,
 )
@@ -106,17 +109,26 @@ def _remember_review(
     book: dict,
     printed: str,
     camera_sha: str,
+    original_marks: list | None = None,
 ) -> None:
     if reviews is None or not printed:
         return
+    prior = reviews.get(printed) or {}
     oriented = store_oriented(store, png, book)
-    reviews[printed] = empty_review(
+    rec = empty_review(
         printed_code=printed,
         oriented_png_sha256=oriented,
         camera_png_sha256=camera_sha,
         options=option_rows(book),
         fills=option_fills(png, book),
+        original_marks=list(prior.get("original_marks") or original_marks or []),
     )
+    rec["interpretations"] = list(prior.get("interpretations") or [])
+    rec["contacts"] = list(prior.get("contacts") or [])
+    rec["status"] = prior.get("status") or rec["status"]
+    rec["changed_bits"] = list(prior.get("changed_bits") or [])
+    rec["disagreement"] = prior.get("disagreement")
+    reviews[printed] = rec
 
 
 def try_commit_pair(
@@ -136,6 +148,9 @@ def try_commit_pair(
     threshold: float = DEFAULT_FILL,
     pair_id: str | None = None,
     issue_public_key_hex: str | None = None,
+    container_id: str | None = None,
+    device_id: str | None = None,
+    scan_pass: str | None = None,
 ) -> dict:
     """Match two PNGs by QR U, then by vote boxes. Order of the stack does not matter."""
     png_a = store.get(sha_a)
@@ -196,8 +211,22 @@ def try_commit_pair(
         "committed_at": utc_now(),
         "wire": wire_a,
     }
+    stamp_inventory(
+        commit,
+        container_id=container_id,
+        device_id=device_id,
+        scan_pass=scan_pass,
+    )
     commitments.append(commit)
-    _remember_review(reviews, store, png_a, book, ua, sha_a)
+    _remember_review(
+        reviews,
+        store,
+        png_a,
+        book,
+        ua,
+        sha_a,
+        original_marks=original_marks_from_wire(wire_a),
+    )
     found = []
     for sha, png in ((sha_a, png_a), (sha_b, png_b)):
         ev = detect_stray(png, book, ua, png_sha256=sha)
@@ -599,6 +628,9 @@ def create_app(
                     threshold=threshold,
                     pair_id=body.get("pair_id"),
                     issue_public_key_hex=pub,
+                    container_id=body.get("container_id"),
+                    device_id=body.get("device_id"),
+                    scan_pass=body.get("scan_pass"),
                 )
             except KeyError as e:
                 return _err("missing_object", str(e), 404)
@@ -944,7 +976,10 @@ def create_app(
                 )
             except ValueError as e:
                 code, _, msg = str(e).partition("|")
-                return _err(code, msg or str(e), 400)
+                status = 409 if code == "same_party" else 400
+                return _err(code, msg or str(e), status)
+            if review.get("disagreement"):
+                _official_alert(notify, "disagreement")
             return {"accepted": True, "status": "accepted", "body": review}
         if name == "RecordVoterContact":
             printed = (body.get("printed_code") or "").strip()
@@ -1187,6 +1222,20 @@ def create_app(
                     "@type": "ZTE.CaptureList",
                     "captures": list(app.state.captures),
                 }
+            }
+        if name == "CardInventory":
+            return {
+                "body": card_inventory(
+                    list(app.state.commitments),
+                    container_id=(id or "").strip() or None,
+                )
+            }
+        if name == "AdjudicationLog":
+            return {
+                "body": adjudication_log(
+                    app.state.reviews,
+                    printed_code=(id or "").strip() or None,
+                )
             }
         if name == "ScannerCapabilities":
             if escl is not None:

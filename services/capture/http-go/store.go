@@ -50,6 +50,7 @@ type captureStore struct {
 	role          string
 	published     map[string]struct{}
 	publishedSets map[string]map[string]any
+	reviews       map[string]map[string]any
 }
 
 func newCaptureStore() *captureStore {
@@ -58,6 +59,7 @@ func newCaptureStore() *captureStore {
 		role:          "a",
 		published:     map[string]struct{}{},
 		publishedSets: map[string]map[string]any{},
+		reviews:       map[string]map[string]any{},
 	}
 }
 

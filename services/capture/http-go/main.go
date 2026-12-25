@@ -113,6 +113,7 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 	}
 	raw, _ := io.ReadAll(r.Body)
 	var wrap struct {
+		Meta map[string]any `json:"meta"`
 		Body map[string]any `json:"body"`
 	}
 	if len(raw) > 0 {
@@ -125,6 +126,13 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		wrap.Body = map[string]any{}
 	}
 	body := wrap.Body
+	actor := ""
+	if wrap.Meta != nil {
+		actor = asString(wrap.Meta["actor_key_id"], "")
+	}
+	if actor == "" {
+		actor = r.Header.Get("X-ZTE-Actor-Key-Id")
+	}
 	s.st.mu.Lock()
 	defer s.st.mu.Unlock()
 	switch name {
@@ -459,13 +467,44 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 			"@type": "ZTE.ImageCommitment", "pair_id": pairID, "png_sha256": shaA,
 			"png_sha256_a": shaA, "png_sha256_b": shaB, "committed_at": utcNow(), "wire": wa,
 		}
+		stampInventory(comm, body)
 		s.st.commitments = append(s.st.commitments, comm)
+		u := printedCodeOf(comm)
+		if u == "" {
+			u = pairID
+		}
+		ensureReview(s.st, u, wa)
 		sub := map[string]any{
 			"@type": "ZTE.ImageSubstitution", "original_png_sha256": shaA, "cleaned_png_sha256": shaA,
 			"substituted_at": utcNow(), "note": "Original is never deleted; public sees cleaned only.",
 		}
 		s.st.substitutions = append(s.st.substitutions, sub)
 		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "body": comm})
+	case "RecordBallotInterpretation":
+		printed := asString(body["printed_code"], "")
+		if printed == "" {
+			errJSON(w, http.StatusBadRequest, "missing_u", "body.printed_code required")
+			return
+		}
+		review := s.st.reviews[printed]
+		if review == nil {
+			errJSON(w, http.StatusNotFound, "unknown_sheet", "CommitImagePair first")
+			return
+		}
+		if actor == "" {
+			actor = asString(body["actor_key_id"], "")
+		}
+		marks := marksList(body["marks"])
+		code, msg := applyInterpretation(review, actor, asString(body["party_id"], ""), marks, utcNow())
+		if code != "" {
+			status := http.StatusBadRequest
+			if code == "same_party" {
+				status = http.StatusConflict
+			}
+			errJSON(w, status, code, msg)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"accepted": true, "status": "accepted", "body": review})
 	case "PublishImages":
 		setID := strings.TrimSpace(str(body["image_set_id"]))
 		if setID == "" {
@@ -527,6 +566,14 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 		}})
 	case "PrecinctClose":
 		writeJSON(w, http.StatusOK, map[string]any{"body": precinctCloseJSON(s.st)})
+	case "CardInventory":
+		writeJSON(w, http.StatusOK, map[string]any{
+			"body": cardInventoryJSON(s.st.commitments, strings.TrimSpace(r.URL.Query().Get("id"))),
+		})
+	case "AdjudicationLog":
+		writeJSON(w, http.StatusOK, map[string]any{
+			"body": adjudicationLogJSON(s.st.reviews, strings.TrimSpace(r.URL.Query().Get("id"))),
+		})
 	case "AbsenteeReconciliation":
 		id := strings.TrimSpace(r.URL.Query().Get("id"))
 		if id == "" {

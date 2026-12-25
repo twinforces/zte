@@ -128,6 +128,8 @@ export const QUERIES = [
   "BadSheetSignature",
   "ImageSubstitution",
   "PrecinctClose",
+  "CardInventory",
+  "AdjudicationLog",
   "VoterSheetJoin",
   "JoinThrottleEvent",
   "AbsenteeReconciliation",

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Card inventory and two-party adjudication log (active)
+
+**What:** Public `CardInventory` (tote, ScanStation, pass, unique U) and `AdjudicationLog` (original occupancy vs two-party bits). Clerk `/official/inventory`.
+
+**Why:** P0.1–P0.2. Lane could not answer box remakes or original vs changed marks. Scanner contest totals still refused.
+
+**How:** `inventory.py`; `ballot_review` original_marks; Python/Go/Rust capture; `test_card_inventory.py` / `test_adjudication_log.py`; shots `33-official-inventory.png`.
+
+**Hash:** pending
+
 ## Public SystemIdentification query (active)
 
 **What:** Public `GET /queries/SystemIdentification`: product, runtime, ledger, Fabric version, occupancy counter names, published style hashes.

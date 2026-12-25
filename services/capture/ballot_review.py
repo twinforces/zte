@@ -67,6 +67,49 @@ def store_oriented(store, png: bytes, book: dict | None) -> str:
     return store.put(canonicalize_png(png, book))
 
 
+def original_marks_from_wire(wire: dict | None) -> list[dict]:
+    rows: list[dict] = []
+    if not isinstance(wire, dict):
+        return rows
+    for m in wire.get("marks") or []:
+        oid = str((m or {}).get("option_id") or "").strip()
+        state = str((m or {}).get("state") or "").strip()
+        if oid and state in {"mark", "no_mark"}:
+            rows.append({"option_id": oid, "state": state})
+    return rows
+
+
+def marks_fp(marks: list | None) -> tuple:
+    return tuple(
+        sorted(
+            (
+                str(m.get("option_id") or ""),
+                str(m.get("state") or ""),
+            )
+            for m in (marks or [])
+            if isinstance(m, dict)
+        )
+    )
+
+
+def changed_bits(original: list | None, current: list | None) -> list[dict]:
+    orig = {
+        str(m.get("option_id")): str(m.get("state"))
+        for m in (original or [])
+        if isinstance(m, dict) and m.get("option_id")
+    }
+    out: list[dict] = []
+    for m in current or []:
+        if not isinstance(m, dict):
+            continue
+        oid = str(m.get("option_id") or "")
+        state = str(m.get("state") or "")
+        prev = orig.get(oid)
+        if oid and prev and prev != state:
+            out.append({"option_id": oid, "from": prev, "to": state})
+    return out
+
+
 def empty_review(
     *,
     printed_code: str,
@@ -75,6 +118,7 @@ def empty_review(
     options: list[dict],
     fills: dict[str, float] | None = None,
     mark_fill_threshold: float = 0.10,
+    original_marks: list[dict] | None = None,
 ) -> dict:
     return {
         "@type": "ZTE.BallotReview",
@@ -84,8 +128,12 @@ def empty_review(
         "options": options,
         "fills": fills or {},
         "mark_fill_threshold": mark_fill_threshold,
+        "original_marks": list(original_marks or []),
         "interpretations": [],
         "contacts": [],
+        "status": "open",
+        "changed_bits": [],
+        "disagreement": None,
     }
 
 
@@ -111,14 +159,84 @@ def apply_interpretation(review: dict, rec: dict) -> dict:
         "party_id": party,
         "marks": cleaned,
         "recorded_at": rec.get("recorded_at"),
+        "changed_bits": changed_bits(review.get("original_marks"), cleaned),
     }
     others = [
         r
         for r in (review.get("interpretations") or [])
         if r.get("actor_key_id") != actor
     ]
-    review["interpretations"] = others + [row]
+    proposed = others + [row]
+    parties = {str(r.get("party_id") or "") for r in proposed}
+    if len(proposed) >= 2 and len(parties) < 2:
+        raise ValueError("same_party|two-party boards need different party_id")
+    review["interpretations"] = proposed
+    original = review.get("original_marks") or []
+    if len(proposed) < 2:
+        review["status"] = "open"
+        review["changed_bits"] = changed_bits(original, cleaned)
+        review["disagreement"] = None
+        return review
+    fps = {marks_fp(r.get("marks")) for r in proposed}
+    if len(fps) == 1:
+        review["status"] = "agreed"
+        review["changed_bits"] = changed_bits(original, proposed[0].get("marks"))
+        review["disagreement"] = None
+        return review
+    stamp = rec.get("recorded_at")
+    review["status"] = "disagreed"
+    review["changed_bits"] = []
+    review["disagreement"] = {
+        "@type": "ZTE.AdjudicationDisagreement",
+        "printed_code": review.get("printed_code"),
+        "actor_ids": [r.get("actor_key_id") for r in proposed],
+        "party_ids": [r.get("party_id") for r in proposed],
+        "summary": "two-party occupancy split; no silent majority; paper stays",
+        "detected_at": stamp,
+    }
     return review
+
+
+def adjudication_entry(review: dict) -> dict:
+    """Public log row. Original occupancy vs readers. Paper / camera PNG stay."""
+    original = list(review.get("original_marks") or [])
+    readers = []
+    for r in review.get("interpretations") or []:
+        readers.append(
+            {
+                "actor_key_id": r.get("actor_key_id"),
+                "party_id": r.get("party_id"),
+                "marks": r.get("marks") or [],
+                "changed_bits": r.get("changed_bits")
+                or changed_bits(original, r.get("marks")),
+                "recorded_at": r.get("recorded_at"),
+            }
+        )
+    return {
+        "@type": "ZTE.AdjudicationLogEntry",
+        "printed_code": review.get("printed_code"),
+        "original_marks": original,
+        "interpretations": readers,
+        "changed_bits": review.get("changed_bits") or [],
+        "status": review.get("status") or "open",
+        "disagreement": review.get("disagreement"),
+    }
+
+
+def adjudication_log(reviews: dict, *, printed_code: str | None = None) -> dict:
+    rows = []
+    for key in sorted(reviews):
+        if printed_code and key != printed_code:
+            continue
+        rec = reviews[key]
+        if not rec.get("interpretations"):
+            continue
+        rows.append(adjudication_entry(rec))
+    return {
+        "@type": "ZTE.AdjudicationLog",
+        "entries": rows,
+        "sheet_count": len(rows),
+    }
 
 
 def record_contact(review: dict, rec: dict) -> dict:

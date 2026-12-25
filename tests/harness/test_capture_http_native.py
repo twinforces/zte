@@ -174,3 +174,79 @@ def test_commit_pair_publish_public_object(cap: str) -> None:
     public = httpx.get(f"{cap}/public/objects/{cleaned}", timeout=5)
     assert public.status_code == 200
     assert public.headers["content-type"].startswith("image/png")
+    inv = httpx.get(f"{cap}/queries/CardInventory", timeout=5)
+    assert inv.status_code == 200
+    assert inv.headers.get("cache-control") == "no-store"
+    boxes = inv.json()["body"]["boxes"]
+    assert boxes[0]["container_id"] == "unboxed"
+    assert boxes[0]["sheet_count"] == 1
+
+
+def test_card_inventory_and_two_party_log(cap: str) -> None:
+    a = httpx.put(f"{cap}/objects", content=PNG, headers={"Content-Type": "image/png"}, timeout=5)
+    sha = a.json()["png_sha256"]
+    ok = _cmd(
+        cap,
+        "CommitImagePair",
+        {
+            "png_sha256_a": sha,
+            "png_sha256_b": sha,
+            "book": {"faces": []},
+            "pair_id": "pair-box",
+            "container_id": "tote-7",
+            "device_id": "scanstation-3",
+            "scan_pass": "1",
+            "wire_a": _wire("mark"),
+            "wire_b": _wire("mark"),
+        },
+    )
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["body"]["container_id"] == "tote-7"
+    inv = httpx.get(f"{cap}/queries/CardInventory", timeout=5).json()["body"]
+    assert inv["@type"] == "ZTE.CardInventory"
+    assert inv["boxes"][0]["container_id"] == "tote-7"
+    assert "U-1" in inv["boxes"][0]["printed_codes"]
+    same = httpx.post(
+        f"{cap}/commands/RecordBallotInterpretation",
+        json={
+            "meta": {"actor_key_id": "party-a"},
+            "body": {
+                "printed_code": "U-1",
+                "party_id": "DEM",
+                "marks": [{"option_id": "dan", "state": "no_mark"}],
+            },
+        },
+        timeout=5,
+    )
+    assert same.status_code == 200, same.text
+    bad = httpx.post(
+        f"{cap}/commands/RecordBallotInterpretation",
+        json={
+            "meta": {"actor_key_id": "party-b"},
+            "body": {
+                "printed_code": "U-1",
+                "party_id": "DEM",
+                "marks": [{"option_id": "dan", "state": "mark"}],
+            },
+        },
+        timeout=5,
+    )
+    assert bad.status_code == 409
+    assert bad.json()["code"] == "same_party"
+    split = httpx.post(
+        f"{cap}/commands/RecordBallotInterpretation",
+        json={
+            "meta": {"actor_key_id": "party-b"},
+            "body": {
+                "printed_code": "U-1",
+                "party_id": "REP",
+                "marks": [{"option_id": "dan", "state": "mark"}],
+            },
+        },
+        timeout=5,
+    )
+    assert split.status_code == 200, split.text
+    assert split.json()["body"]["status"] == "disagreed"
+    log = httpx.get(f"{cap}/queries/AdjudicationLog", timeout=5).json()["body"]
+    assert log["entries"][0]["original_marks"][0]["state"] == "mark"
+    assert log["entries"][0]["status"] == "disagreed"

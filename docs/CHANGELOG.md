@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Card inventory and two-party adjudication log
+
+**What:** Public `GET /queries/CardInventory` groups committed sheets by tote, ScanStation, and pass with unique `U`s. Public `GET /queries/AdjudicationLog` keeps original occupancy, both readers, timestamps, and DETECTED splits. Same-party boards 409. Paper / camera PNG stay. Clerk desk `/official/inventory`.
+
+**Why:** EMS P0.1–P0.2. ED-1044 remake vs on-screen change needs a log, not a scanner total.
+
+**How:** `services/capture/inventory.py`; `ballot_review.py`; Python/Go/Rust; `tests/harness/test_card_inventory.py` / `test_adjudication_log.py`; stills `docs/demo/shots/33-official-inventory.png` and `34-official-hub-inventory.png`.
+
+**Hash:** pending
+
 ## 2026-12-24 — Public SystemIdentification query
 
 **What:** Public `GET /queries/SystemIdentification` returns product ZTE, runtime, ledger, Fabric version or null, C++/Go/Rust counter names, and published `yaml_sha256` style hashes. No PIV.
