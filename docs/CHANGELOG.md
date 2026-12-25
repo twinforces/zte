@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Public test report, scope, Lane 2016/2022 memos, DS850 operator TOC, Cuyahoga survey extract. Operator-guide bodies still TDP-only.
 
-**Hash:** pending
+**Hash:** `1802fa9f04694024c309664833492324a09ca248`
 
 ## 2026-12-24 — Glossary for gate and friends
 

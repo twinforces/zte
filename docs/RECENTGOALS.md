@@ -8,7 +8,7 @@
 
 **How:** [vendor-ems-lane.md](sources/vendor-ems-lane.md).
 
-**Hash:** pending
+**Hash:** `1802fa9f04694024c309664833492324a09ca248`
 
 ## Glossary for gate and friends (active)
 
