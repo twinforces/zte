@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `style_contests` columns; `_layout_contest` rotate; `test_style_rotation_and_split_hints`.
 
-**Hash:** pending
+**Hash:** `d0ec354398e345c5aac9b3e411ddcec0d3c050e5`
 
 ## 2026-12-25 — Ballot Definition JSON shop package
 

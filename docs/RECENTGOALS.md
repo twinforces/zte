@@ -8,7 +8,7 @@
 
 **How:** ledger columns; clerk fields; `test_style_rotation_and_split_hints`.
 
-**Hash:** pending
+**Hash:** `d0ec354398e345c5aac9b3e411ddcec0d3c050e5`
 
 ## Ballot Definition JSON shop package (active)
 
