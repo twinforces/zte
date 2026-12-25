@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `zte-cqrs.yaml`; registration Python/Go/Rust; `test_system_identification.py`; Lane Open Media search noted on [vendor-ems-lane.md](sources/vendor-ems-lane.md).
 
-**Hash:** pending
+**Hash:** `0d9b08e925ce5df3d75227995a8cc72add66f071`
 
 ## 2026-12-24 — EMS work order ~$80k/year
 

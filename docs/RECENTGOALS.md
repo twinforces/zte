@@ -8,7 +8,7 @@
 
 **How:** Python/Go/Rust registration; OpenAPI enum; `pytest tests/harness/test_system_identification.py`.
 
-**Hash:** pending
+**Hash:** `0d9b08e925ce5df3d75227995a8cc72add66f071`
 
 ## EMS work order ~$80k/year (active)
 
