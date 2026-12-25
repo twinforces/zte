@@ -82,6 +82,7 @@ from ballot_review import (
     record_contact,
     store_oriented,
     vote_for_map,
+    vote_variation_map,
 )
 
 SPEC_PATH = (
@@ -131,6 +132,7 @@ def _remember_review(
         ),
         original_marks=list(prior.get("original_marks") or original_marks or []),
         vote_for=prior.get("vote_for") or vote_for_map(book, vote_for),
+        vote_variation=prior.get("vote_variation") or vote_variation_map(book),
     )
     rec["interpretations"] = list(prior.get("interpretations") or [])
     rec["contacts"] = list(prior.get("contacts") or [])

@@ -2820,6 +2820,7 @@ def _layout_contest(c: dict, over: dict | None = None) -> dict | None:
         "divider_after": _merged_hint(over.get("divider_after"), c.get("divider_after")),
         "rotation_index": int(rot or 0),
         "split_of": over.get("split_of") or None,
+        "VoteVariation": c.get("VoteVariation") or "n-of-m",
         "options": options,
     }
 

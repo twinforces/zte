@@ -185,6 +185,36 @@ func voteForMap(book map[string]any, override map[string]int) map[string]int {
 	return vf
 }
 
+func voteVariationMap(book map[string]any) map[string]string {
+	vv := map[string]string{}
+	faces, _ := book["faces"].([]any)
+	for _, raw := range faces {
+		face, _ := raw.(map[string]any)
+		if face == nil {
+			continue
+		}
+		boxes, _ := face["contest_boxes"].([]any)
+		for _, bb := range boxes {
+			box, _ := bb.(map[string]any)
+			if box == nil {
+				continue
+			}
+			cid := asString(box["contest_id"], "")
+			if cid == "" {
+				continue
+			}
+			kind := asString(box["VoteVariation"], "n-of-m")
+			if kind == "" {
+				kind = "n-of-m"
+			}
+			if _, ok := vv[cid]; !ok {
+				vv[cid] = kind
+			}
+		}
+	}
+	return vv
+}
+
 func fillInt(v any) int {
 	switch t := v.(type) {
 	case int:

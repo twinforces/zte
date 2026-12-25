@@ -205,3 +205,25 @@ pub fn vote_for_map(book: &Value, override_vf: Option<&Value>) -> Map<String, Va
     }
     vf
 }
+
+pub fn vote_variation_map(book: &Value) -> Map<String, Value> {
+    let mut vv = Map::new();
+    if let Some(faces) = book.get("faces").and_then(|f| f.as_array()) {
+        for face in faces {
+            if let Some(boxes) = face.get("contest_boxes").and_then(|b| b.as_array()) {
+                for box_ in boxes {
+                    let cid = as_s(box_.get("contest_id"));
+                    if cid.is_empty() || vv.contains_key(&cid) {
+                        continue;
+                    }
+                    let mut kind = as_s(box_.get("VoteVariation"));
+                    if kind.is_empty() {
+                        kind = "n-of-m".into();
+                    }
+                    vv.insert(cid, Value::String(kind));
+                }
+            }
+        }
+    }
+    vv
+}

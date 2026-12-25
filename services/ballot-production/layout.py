@@ -681,6 +681,7 @@ def _paint_chunks(
                 "width": COL_W,
                 "height": y - box_top,
                 "header_h": hh,
+                "VoteVariation": contest.get("VoteVariation") or "n-of-m",
             }
         )
     return {

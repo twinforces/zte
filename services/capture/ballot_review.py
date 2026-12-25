@@ -67,6 +67,25 @@ def is_marginal(fill: float, threshold: float, band: float = 0.05) -> bool:
 STATION_CLASSES = ("overvote", "undervote", "unreadable", "non-vote")
 
 
+def vote_variation_map(book: dict | None, override: dict | None = None) -> dict[str, str]:
+    """Contest id → NIST VoteVariation. Oval fill is n-of-m unless the book says rcv."""
+    vv: dict[str, str] = {}
+    for face in (book or {}).get("faces") or []:
+        for box in face.get("contest_boxes") or []:
+            cid = str(box.get("contest_id") or "").strip()
+            if cid:
+                vv.setdefault(cid, str(box.get("VoteVariation") or "n-of-m"))
+        for region in face.get("selection_regions") or []:
+            cid = str(region.get("contest_id") or "").strip()
+            if cid:
+                vv.setdefault(cid, "n-of-m")
+    for cid, kind in (override or {}).items():
+        key = str(cid or "").strip()
+        if key:
+            vv[key] = str(kind or "n-of-m")
+    return vv
+
+
 def vote_for_map(book: dict | None, override: dict | None = None) -> dict[str, int]:
     vf: dict[str, int] = {}
     for face in (book or {}).get("faces") or []:
@@ -92,8 +111,12 @@ def classify_contests(
     threshold: float,
     *,
     band: float = 0.05,
+    vote_variation: dict | None = None,
 ) -> list[dict]:
-    """Contest classes for the mark station. Non-vote = a mark that lost."""
+    """Contest classes for the mark station. Non-vote = a mark that lost.
+
+    Ranked-choice contests are unreadable from oval fill. Occupancy is not RCTab.
+    """
     fills = {str(k): float(v) for k, v in (fills or {}).items()}
     by_contest: dict[str, list[str]] = {}
     for opt in options or []:
@@ -109,15 +132,21 @@ def classify_contests(
             continue
         by_contest.setdefault("_", []).append(oid)
     vf = {str(k): int(v) for k, v in (vote_for or {}).items()}
+    variations = {str(k): str(v) for k, v in (vote_variation or {}).items()}
     contests = []
     for cid in sorted(by_contest):
         oids = by_contest[cid]
         n = int(vf.get(cid) or 1)
         pairs = [(oid, float(fills.get(oid) or 0.0)) for oid in oids]
-        states = interpret_contest(pairs, vote_for=n, threshold=threshold)
+        ranked = variations.get(cid) == "rcv"
+        states = (
+            {oid: "no_mark" for oid, _ in pairs}
+            if ranked
+            else interpret_contest(pairs, vote_for=n, threshold=threshold)
+        )
         n_mark = sum(1 for s in states.values() if s == "mark")
         unread = [oid for oid, frac in pairs if is_marginal(frac, threshold, band)]
-        if unread:
+        if ranked or unread:
             contest_class = "unreadable"
         elif n_mark > n:
             contest_class = "overvote"
@@ -127,7 +156,7 @@ def classify_contests(
             contest_class = "ok"
         ovals = []
         for oid, frac in pairs:
-            if is_marginal(frac, threshold, band):
+            if ranked or is_marginal(frac, threshold, band):
                 oval_class = "unreadable"
             elif states.get(oid) == "mark":
                 oval_class = "overvote" if contest_class == "overvote" else "vote"
@@ -196,6 +225,7 @@ def marginal_mark_queue(reviews: dict, *, band: float = 0.05) -> dict:
             rec.get("vote_for") or {},
             threshold,
             band=band,
+            vote_variation=rec.get("vote_variation") or {},
         )
         classes = station_classes(contests)
         ovals = []
@@ -246,6 +276,7 @@ def close_contest_gallery(
             rec.get("vote_for") or {},
             threshold,
             band=band,
+            vote_variation=rec.get("vote_variation") or {},
         )
         for contest in classified:
             cid = str(contest.get("contest_id") or "").strip()
@@ -340,6 +371,7 @@ def empty_review(
     mark_fill_threshold: float = 0.10,
     original_marks: list[dict] | None = None,
     vote_for: dict | None = None,
+    vote_variation: dict | None = None,
 ) -> dict:
     return {
         "@type": "ZTE.BallotReview",
@@ -350,6 +382,7 @@ def empty_review(
         "fills": fills or {},
         "mark_fill_threshold": mark_fill_threshold,
         "vote_for": dict(vote_for or {}),
+        "vote_variation": dict(vote_variation or {}),
         "original_marks": list(original_marks or []),
         "interpretations": [],
         "contacts": [],

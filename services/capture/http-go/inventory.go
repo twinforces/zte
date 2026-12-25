@@ -170,6 +170,7 @@ func ensureReview(st *captureStore, printed string, wire map[string]any, png []b
 		"fills": optionFills(png, book),
 		"mark_fill_threshold": threshold,
 		"vote_for": voteForMap(book, voteFor),
+		"vote_variation": voteVariationMap(book),
 		"interpretations": []map[string]any{}, "contacts": []map[string]any{},
 		"status": "open", "changed_bits": []map[string]any{}, "disagreement": nil,
 	}

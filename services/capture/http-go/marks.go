@@ -106,7 +106,20 @@ func asIntMap(v any) map[string]int {
 	return out
 }
 
-func classifyContests(fills map[string]float64, options []map[string]any, voteFor map[string]int, threshold, band float64) []map[string]any {
+func asStrMap(v any) map[string]string {
+	out := map[string]string{}
+	switch t := v.(type) {
+	case map[string]string:
+		return t
+	case map[string]any:
+		for k, n := range t {
+			out[k] = asString(n, "")
+		}
+	}
+	return out
+}
+
+func classifyContests(fills map[string]float64, options []map[string]any, voteFor map[string]int, threshold, band float64, voteVariation map[string]string) []map[string]any {
 	byContest := map[string][]string{}
 	order := []string{}
 	seenCID := map[string]struct{}{}
@@ -170,14 +183,23 @@ func classifyContests(fills map[string]float64, options []map[string]any, voteFo
 		for _, oid := range oids {
 			pairs = append(pairs, optFill{oid: oid, fill: fills[oid]})
 		}
-		states := interpretContest(pairs, n, threshold)
+		ranked := voteVariation != nil && voteVariation[cid] == "rcv"
+		var states map[string]string
+		if ranked {
+			states = map[string]string{}
+			for _, p := range pairs {
+				states[p.oid] = "no_mark"
+			}
+		} else {
+			states = interpretContest(pairs, n, threshold)
+		}
 		nMark := 0
 		for _, st := range states {
 			if st == "mark" {
 				nMark++
 			}
 		}
-		unread := false
+		unread := ranked
 		for _, p := range pairs {
 			if isMarginal(p.fill, threshold, band) {
 				unread = true
@@ -195,7 +217,7 @@ func classifyContests(fills map[string]float64, options []map[string]any, voteFo
 		ovals := []map[string]any{}
 		for _, p := range pairs {
 			ovalClass := "empty"
-			if isMarginal(p.fill, threshold, band) {
+			if ranked || isMarginal(p.fill, threshold, band) {
 				ovalClass = "unreadable"
 			} else if states[p.oid] == "mark" {
 				if contestClass == "overvote" {
@@ -293,7 +315,7 @@ func marginalMarkQueue(reviews map[string]map[string]any, band float64) map[stri
 			threshold = 0.10
 		}
 		fills := asFillMap(rec["fills"])
-		contests := classifyContests(fills, asOptList(rec["options"]), asIntMap(rec["vote_for"]), threshold, band)
+		contests := classifyContests(fills, asOptList(rec["options"]), asIntMap(rec["vote_for"]), threshold, band, asStrMap(rec["vote_variation"]))
 		classes := stationClasses(contests)
 		ovals := []map[string]any{}
 		for _, contest := range contests {
@@ -350,7 +372,7 @@ func closeContestGallery(reviews map[string]map[string]any, contestID string, ba
 		if threshold <= 0 {
 			threshold = 0.10
 		}
-		classified := classifyContests(asFillMap(rec["fills"]), asOptList(rec["options"]), asIntMap(rec["vote_for"]), threshold, band)
+		classified := classifyContests(asFillMap(rec["fills"]), asOptList(rec["options"]), asIntMap(rec["vote_for"]), threshold, band, asStrMap(rec["vote_variation"]))
 		for _, contest := range classified {
 			cid := asString(contest["contest_id"], "")
 			if cid == "" {

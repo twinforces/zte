@@ -108,7 +108,7 @@ Do **not** clone 90 proofing reports or a tallying ScanStation. Hardware SKUs st
 
 8. Ballot Definition JSON export as the BDF analog (already the floor; shop package). Landed as `GET /export/ballot-definition.json` (`ZTE.BallotDefinitionShopPackage`). YAML forest remains authoring. Not vendor BDF.
 9. Split precincts / ballot rotation as style hints. Landed as `AssignStyleContest` `rotation_index` and `split_of`; ListBallotStyles copies `split_of`; layout rotates option order.
-10. RCV only when a jurisdiction has it (not the 2026 Lane general).
+10. RCV only when a jurisdiction has it (not the 2026 Lane general). Landed as occupancy unreadable when `VoteVariation` is `rcv`. Oval fill is not a rank. Lane 2026 seed stays n-of-m. Not RCTab.
 11. Accessible **printed** BMD path (paper out). Not DRE.
 
 **P3 — not this product**

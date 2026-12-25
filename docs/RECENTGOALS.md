@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Ranked contests stay unreadable from oval fill (active)
+
+**What:** Occupancy treats `VoteVariation: rcv` as unreadable. n-of-m kitchen and Lane seed unchanged.
+
+**Why:** P2.10 leftover. Do not count ranks from oval darkness.
+
+**How:** contest_boxes carry VoteVariation; classify in Python/Go/Rust.
+
+**Hash:** pending
+
 ## Split precinct and rotation style hints (active)
 
 **What:** Style-level `rotation_index` and `split_of` on `AssignStyleContest`. Preview oval order follows the offset.

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-25 — Ranked contests stay unreadable from oval fill
+
+**What:** If a contest `VoteVariation` is `rcv`, the mark station class is unreadable. Oval fill is not a rank. Lane 2026 stays n-of-m. Not RCTab.
+
+**Why:** P2.10. Oregon RCV is local, not the 2026 Lane general. Counting ranks from ovals would fake a method this election does not have.
+
+**How:** `vote_variation_map` from contest boxes; Python/Go/Rust classify; `test_station_classes_overvote_undervote_nonvote`.
+
+**Hash:** pending
+
 ## 2026-12-25 — Split precinct and rotation style hints
 
 **What:** `AssignStyleContest` stores `rotation_index` and `split_of`. Layout rotates option order. `ListBallotStyles` copies the parent split.

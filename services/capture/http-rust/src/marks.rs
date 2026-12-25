@@ -73,6 +73,7 @@ fn classify_contests(
     vote_for: &Map<String, Value>,
     threshold: f64,
     band: f64,
+    vote_variation: &Map<String, Value>,
 ) -> Vec<Value> {
     let mut by_contest: HashMap<String, Vec<String>> = HashMap::new();
     for opt in options {
@@ -115,9 +116,18 @@ fn classify_contests(
             .iter()
             .map(|oid| (oid.clone(), *fills.get(oid).unwrap_or(&0.0)))
             .collect();
-        let states = interpret_contest(&pairs, n, threshold);
+        let ranked = s(vote_variation.get(&cid)) == "rcv";
+        let states = if ranked {
+            let mut m = HashMap::new();
+            for (oid, _) in &pairs {
+                m.insert(oid.clone(), "no_mark".into());
+            }
+            m
+        } else {
+            interpret_contest(&pairs, n, threshold)
+        };
         let n_mark = states.values().filter(|s| *s == "mark").count() as i32;
-        let unread = pairs.iter().any(|(_, f)| is_marginal(*f, threshold, band));
+        let unread = ranked || pairs.iter().any(|(_, f)| is_marginal(*f, threshold, band));
         let contest_class = if unread {
             "unreadable"
         } else if n_mark > n {
@@ -129,7 +139,7 @@ fn classify_contests(
         };
         let mut ovals = Vec::new();
         for (oid, frac) in &pairs {
-            let oval_class = if is_marginal(*frac, threshold, band) {
+            let oval_class = if ranked || is_marginal(*frac, threshold, band) {
                 "unreadable"
             } else if states.get(oid).map(|s| s.as_str()) == Some("mark") {
                 if contest_class == "overvote" {
@@ -246,7 +256,12 @@ pub fn marginal_mark_queue(reviews: &std::collections::HashMap<String, Value>, b
             .and_then(|v| v.as_object())
             .cloned()
             .unwrap_or_default();
-        let contests = classify_contests(&fills, &options_of(rec), &vf, threshold, band);
+        let vv = rec
+            .get("vote_variation")
+            .and_then(|v| v.as_object())
+            .cloned()
+            .unwrap_or_default();
+        let contests = classify_contests(&fills, &options_of(rec), &vf, threshold, band, &vv);
         let classes = station_classes(&contests);
         let mut ovals = Vec::new();
         for contest in &contests {
@@ -325,7 +340,12 @@ pub fn close_contest_gallery(
             .and_then(|v| v.as_object())
             .cloned()
             .unwrap_or_default();
-        let classified = classify_contests(&fills, &options_of(rec), &vf, threshold, band);
+        let vv = rec
+            .get("vote_variation")
+            .and_then(|v| v.as_object())
+            .cloned()
+            .unwrap_or_default();
+        let classified = classify_contests(&fills, &options_of(rec), &vf, threshold, band, &vv);
         for contest in classified {
             let cid = s(contest.get("contest_id"));
             if cid.is_empty() {

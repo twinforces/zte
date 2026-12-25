@@ -1,7 +1,7 @@
 //! Scanning CQRS HTTP in Rust. Python is tests only.
 mod fills;
 mod marks;
-use fills::{as_f, option_fills, option_rows, vote_for_map};
+use fills::{as_f, option_fills, option_rows, vote_for_map, vote_variation_map};
 use marks::{close_contest_gallery, marginal_mark_queue};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -404,6 +404,7 @@ fn ensure_review(
             "fills": option_fills(png, book),
             "mark_fill_threshold": th,
             "vote_for": vote_for_map(book, vote_for),
+            "vote_variation": vote_variation_map(book),
             "interpretations":[],"contacts":[],
             "status":"open","changed_bits":[],"disagreement":null
         }),

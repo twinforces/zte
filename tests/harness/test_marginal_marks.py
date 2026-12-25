@@ -119,6 +119,15 @@ def test_station_classes_overvote_undervote_nonvote() -> None:
     )
     assert packed[0]["class"] == "ok"
     assert station_classes(packed) == []
+    ranked = classify_contests(
+        {"dan": 0.9, "ada": 0.0},
+        _opts(),
+        {"mayor": 1},
+        0.10,
+        vote_variation={"mayor": "rcv"},
+    )
+    assert ranked[0]["class"] == "unreadable"
+    assert "unreadable" in station_classes(ranked)
 
 
 def test_blank_contest_stays_off_the_station() -> None:
