@@ -8,7 +8,7 @@
 
 **How:** `layout.occupancy_book_png`; registration 410 `test_ballots_retired`.
 
-**Hash:** pending
+**Hash:** `737e92d5130d0092c967ae6d8f3d4b822c458f76`
 
 ## Party labels on a second line (active)
 

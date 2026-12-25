@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `occupancy_book_png`; `test_scrub.py`; `test_ballots_retired`; CHOICES / 08 / 22 / 23.
 
-**Hash:** pending
+**Hash:** `737e92d5130d0092c967ae6d8f3d4b822c458f76`
 
 ## 2026-12-24 — Party labels on a second line
 
