@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ballot_review.marginal_mark_queue`; Inventory desk; `test_marginal_marks.py`. Native capture returns an empty queue until fills exist.
 
-**Hash:** pending
+**Hash:** `7fdb95bcb7afe8ab55d2a0944258267bac3cc4a5`
 
 ## 2026-12-24 — Card inventory and two-party adjudication log
 

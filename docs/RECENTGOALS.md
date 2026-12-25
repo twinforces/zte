@@ -8,7 +8,7 @@
 
 **How:** `ballot_review.is_marginal`; `test_marginal_marks.py`; Inventory desk section.
 
-**Hash:** pending
+**Hash:** `7fdb95bcb7afe8ab55d2a0944258267bac3cc4a5`
 
 ## Card inventory and two-party adjudication log (active)
 
