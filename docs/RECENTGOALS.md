@@ -8,7 +8,7 @@
 
 **How:** [33](architecture/33-stages.md); sequences 00 and 03–07.
 
-**Hash:** pending
+**Hash:** `0e2e9bed6952eeeb6eb59fea3eaf549ebe4a5c00`
 
 ## Dual-scan is only a gate (active)
 

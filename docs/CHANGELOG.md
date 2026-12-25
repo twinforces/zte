@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `00-overall-scan-count-canary-audit.mmd`; 03 canary, 04 kitchen fixtures, 05 scan gate, 06 triple emit, 07 RLA vs OccupancyWires.
 
-**Hash:** pending
+**Hash:** `0e2e9bed6952eeeb6eb59fea3eaf549ebe4a5c00`
 
 ## 2026-12-24 — Dual-scan is only a gate
 
