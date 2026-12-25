@@ -88,6 +88,7 @@ def test_issue_ballot_sheet_signs_qr(client: TestClient) -> None:
     denied = cmd(client, "IssueBallotSheet", "party-a", {"precinct_id": "p1"})
     assert denied.status_code == 403
     out = commit_cmd(client, "IssueBallotSheet", {"precinct_id": "p1"})
+    assert out["printed_from"] == "precinct"
     assert uuid_version(out["printed_code"]) == 4
     assert out["signature_alg"] == ISSUE_KEY_ALG
     assert out["placeholder"] is True
@@ -110,3 +111,20 @@ def test_issue_ballot_sheet_signs_qr(client: TestClient) -> None:
     )
     assert checked["ok"] is True
     assert public_key_raw_hex(key) == pub["public_key_hex"]
+
+
+def test_bmd_issue_is_paper_out(client: TestClient) -> None:
+    dre = cmd(
+        client,
+        "IssueBallotSheet",
+        "gov",
+        {"precinct_id": "p1", "printed_from": "dre"},
+    )
+    assert dre.status_code == 400
+    assert dre.json()["code"] == "not_paper"
+    out = commit_cmd(
+        client,
+        "IssueBallotSheet",
+        {"precinct_id": "p1", "printed_from": "bmd"},
+    )
+    assert out["printed_from"] == "bmd"

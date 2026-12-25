@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-25 — Printed BMD path is paper out
+
+**What:** `IssueBallotSheet.printed_from` is `precinct`, `mail`, `bod`, or `bmd`. Same published Ballot Definition. `dre` is 400 `not_paper`.
+
+**Why:** P2.11. Accessible marking is a printer of the style page, not a DRE that becomes the count.
+
+**How:** `issued_sheets.printed_from`; `test_bmd_issue_is_paper_out`.
+
+**Hash:** pending
+
 ## 2026-12-25 — Ranked contests stay unreadable from oval fill
 
 **What:** If a contest `VoteVariation` is `rcv`, the mark station class is unreadable. Oval fill is not a rank. Lane 2026 stays n-of-m. Not RCTab.

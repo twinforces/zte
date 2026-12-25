@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Printed BMD path is paper out (active)
+
+**What:** Issue a BMD or BOD sheet as paper with `printed_from`. DRE refused.
+
+**Why:** P2.11 leftover. The device is not the ICD. Paper out.
+
+**How:** `IssueBallotSheet`; `test_bmd_issue_is_paper_out`.
+
+**Hash:** pending
+
 ## Ranked contests stay unreadable from oval fill (active)
 
 **What:** Occupancy treats `VoteVariation: rcv` as unreadable. n-of-m kitchen and Lane seed unchanged.

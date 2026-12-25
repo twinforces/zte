@@ -1778,6 +1778,13 @@ def _validate_election_def(ledger: Ledger, command_name: str, body: dict) -> Any
     ) and not body.get("record_id"):
         return _err("missing_field", "body.record_id required", 400)
     if command_name == "IssueBallotSheet":
+        source = str(body.get("printed_from") or "precinct").strip().lower()
+        if source not in {"precinct", "mail", "bod", "bmd"}:
+            return _err(
+                "not_paper",
+                "printed_from is precinct, mail, bod, or bmd (paper out). Not DRE.",
+                400,
+            )
         if (body.get("person_id") or body.get("voter_id") or "").strip():
             return _err(
                 "join_on_ledger",
@@ -2578,13 +2585,14 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
         now = utc_now()
         if (body.get("person_id") or body.get("voter_id") or "").strip():
             raise RuntimeError("IssuedSheet must not name a voter")
+        printed_from = str(body.get("printed_from") or "precinct").strip().lower() or "precinct"
         ledger.con.execute(
             """
             INSERT INTO issued_sheets (
               id, precinct_id, printed_code, ballot_style_id, payloads_json,
-              page_count, issued_at
+              page_count, issued_at, printed_from
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             [
                 iid,
@@ -2594,6 +2602,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 json.dumps(payloads),
                 stamped["page_count"],
                 now,
+                printed_from,
             ],
         )
         tx = ledger.append_fact(
@@ -2606,6 +2615,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 "ballot_style_id": stamped["ballot_style_id"],
                 "page_count": stamped["page_count"],
                 "payloads": payloads,
+                "printed_from": printed_from,
             },
         )
         return tx, {
@@ -2616,6 +2626,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             "page_count": stamped["page_count"],
             "signature_alg": ISSUE_KEY_ALG,
             "placeholder": True,
+            "printed_from": printed_from,
         }
     raise RuntimeError(f"cannot apply {command_name}")
 

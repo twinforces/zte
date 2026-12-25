@@ -273,6 +273,9 @@ class Ledger:
             "ALTER TABLE style_contests ADD COLUMN IF NOT EXISTS split_of VARCHAR"
         )
         self.con.execute(
+            "ALTER TABLE issued_sheets ADD COLUMN IF NOT EXISTS printed_from VARCHAR"
+        )
+        self.con.execute(
             "ALTER TABLE contest_options ADD COLUMN IF NOT EXISTS party VARCHAR"
         )
 
