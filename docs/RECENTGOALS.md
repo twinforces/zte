@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Clickable GitHub Pages walkthrough (active)
+
+**What:** [https://twinforces.github.io/zte/app/](https://twinforces.github.io/zte/app/) public board plus clerk desks. Writes alert `(this is just a demo)`. Rebuild with `./scripts/build_static_demo.sh`.
+
+**Why:** A stills gallery is not a walkthrough. Occupancy still is not in the browser.
+
+**How:** interceptor + canned fixtures; committed `docs/demo/app/`; Pages rsync already publishes `docs/demo/**`.
+
+**Hash:** pending
+
 ## Mark station, gallery, L&A, ten proofing reports (active)
 
 **What:** Two-party mark station on `/official/marks` (overvote / undervote / unreadable / non-vote). Close-contest gallery. L&A wire hashes. Ten proofing reports on `/official/proofing`.

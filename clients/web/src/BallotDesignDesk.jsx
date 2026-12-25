@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { labChrome, labSuffix } from "./labChrome.js";
+import { appHref } from "./appHref.js";
 import { getQuery, postCommand } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import { useQueries, pickKeyPaths } from "grumpy-react";
@@ -135,7 +136,7 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
       <p className="text-sm text-slate-400">
         Ballot Definition (NIST SP 1500-20) format, pagination, symbols, publish, and
         issue. Contest list lives on{" "}
-        <a className="text-emerald-400 underline" href={`/official/create${labSuffix()}`}>
+        <a className="text-emerald-400 underline" href={appHref(`/official/create${labSuffix()}`)}>
           Create
         </a>
         .

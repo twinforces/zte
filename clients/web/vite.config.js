@@ -7,8 +7,10 @@ const webRoot = path.dirname(fileURLToPath(import.meta.url));
 const REG = process.env.ZTE_REG_URL || "http://127.0.0.1:8000";
 const CAP = process.env.ZTE_CAP_URL || "http://127.0.0.1:8001";
 const COUNT = process.env.ZTE_COUNT_URL || "http://127.0.0.1:8002";
+const PAGES_BASE = process.env.ZTE_PAGES_BASE || "/";
 
 export default defineConfig({
+  base: PAGES_BASE,
   plugins: [react()],
   optimizeDeps: { include: ["grumpy-react", "grumpy-react/ui"] },
   server: {

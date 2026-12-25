@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { labChrome, labSuffix } from "./labChrome.js";
 import { officialDesk } from "./officialPath.js";
+import { appHref } from "./appHref.js";
 import { postCommand, getQuery } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import RegisterDesk from "./RegisterDesk.jsx";
@@ -189,7 +190,7 @@ function OfficialDesks() {
       )}
       <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <a
-          href={`/official/register${q}`}
+          href={appHref(`/official/register${q}`)}
           className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
         >
           <h2 className="text-lg font-medium">Register</h2>
@@ -199,7 +200,7 @@ function OfficialDesks() {
           </p>
         </a>
         <a
-          href={`/official/create${q}`}
+          href={appHref(`/official/create${q}`)}
           className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
         >
           <h2 className="text-lg font-medium">Create</h2>
@@ -209,7 +210,7 @@ function OfficialDesks() {
           </p>
         </a>
         <a
-          href={`/official/ballotdesign${q}`}
+          href={appHref(`/official/ballotdesign${q}`)}
           className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
         >
           <h2 className="text-lg font-medium">Design</h2>
@@ -219,7 +220,7 @@ function OfficialDesks() {
           </p>
         </a>
         <a
-          href={`/official/clerks${q}`}
+          href={appHref(`/official/clerks${q}`)}
           className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
         >
           <h2 className="text-lg font-medium">Clerks</h2>
@@ -229,7 +230,7 @@ function OfficialDesks() {
           </p>
         </a>
         <a
-          href={`/official/cure${q}`}
+          href={appHref(`/official/cure${q}`)}
           className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
         >
           <h2 className="text-lg font-medium">Cure</h2>
@@ -239,7 +240,7 @@ function OfficialDesks() {
           </p>
         </a>
         <a
-          href={`/official/inventory${q}`}
+          href={appHref(`/official/inventory${q}`)}
           className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
         >
           <h2 className="text-lg font-medium">Inventory</h2>
@@ -249,7 +250,7 @@ function OfficialDesks() {
           </p>
         </a>
         <a
-          href={`/official/marks${q}`}
+          href={appHref(`/official/marks${q}`)}
           className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
         >
           <h2 className="text-lg font-medium">Marks</h2>
@@ -259,7 +260,7 @@ function OfficialDesks() {
           </p>
         </a>
         <a
-          href={`/official/proofing${q}`}
+          href={appHref(`/official/proofing${q}`)}
           className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
         >
           <h2 className="text-lg font-medium">Proofing</h2>
@@ -268,7 +269,7 @@ function OfficialDesks() {
           </p>
         </a>
         <a
-          href={`/official/schema${q}`}
+          href={appHref(`/official/schema${q}`)}
           className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
         >
           <h2 className="text-lg font-medium">Catalog</h2>

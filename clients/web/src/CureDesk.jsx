@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { labChrome } from "./labChrome.js";
+import { cropSrc, objectSrc } from "./appHref.js";
 import { partyFor, postCommand, SEATS } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import { useQuery } from "grumpy-react";
@@ -364,7 +365,7 @@ function BallotCard({ sheet, actor, run }) {
         <p className="mb-2 font-mono text-sm">{sheet.printed_code}</p>
         {sha ? (
           <img
-            src={`/objects/${sha}`}
+            src={objectSrc(sha)}
             alt={`oriented ballot ${sheet.printed_code}`}
             className="max-h-[28rem] w-auto rounded-md bg-white"
           />
@@ -465,7 +466,7 @@ function WriteInCureCard({ row, actor, catalog, run }) {
           {row.ballot_id} · {row.contest_id} · {row.status}
         </p>
         <img
-          src={`/writein-crops/${row.crop_id}`}
+          src={cropSrc(row.crop_id)}
           alt={`write-in crop ${row.crop_id}`}
           className="max-h-40 w-auto rounded-md bg-white"
         />

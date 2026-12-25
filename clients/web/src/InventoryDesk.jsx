@@ -1,5 +1,6 @@
 import OfficialShell from "./OfficialShell.jsx";
 import { labChrome, labSuffix } from "./labChrome.js";
+import { appHref } from "./appHref.js";
 import { useQuery } from "grumpy-react";
 
 function markLine(marks) {
@@ -102,7 +103,7 @@ export default function InventoryDesk({ actor, setActor, log }) {
       </p>
       <p className="text-sm text-slate-300">
         {margQ.data?.sheet_count ?? 0} sheets.{" "}
-        <a className="text-emerald-400 underline" href={`/official/marks${labSuffix()}`}>
+        <a className="text-emerald-400 underline" href={appHref(`/official/marks${labSuffix()}`)}>
           Open station
         </a>
       </p>

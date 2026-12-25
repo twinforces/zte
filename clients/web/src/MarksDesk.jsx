@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { labChrome } from "./labChrome.js";
+import { objectSrc } from "./appHref.js";
 import { partyFor, postCommand, SEATS } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import { useQuery } from "grumpy-react";
@@ -110,7 +111,7 @@ export default function MarksDesk({ actor, setActor, log, note }) {
             </p>
             {o.oriented_png_sha256 ? (
               <img
-                src={`/objects/${o.oriented_png_sha256}`}
+                src={objectSrc(o.oriented_png_sha256)}
                 alt={`${o.option_id} on ${o.printed_code}`}
                 className="mt-2 max-h-40 w-auto rounded-md bg-white"
               />
@@ -168,7 +169,7 @@ function StationCard({ sheet, actor, run }) {
         </p>
         {sha ? (
           <img
-            src={`/objects/${sha}`}
+            src={objectSrc(sha)}
             alt={`oriented ballot ${sheet.printed_code}`}
             className="max-h-[28rem] w-auto rounded-md bg-white"
           />

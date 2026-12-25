@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { labChrome } from "./labChrome.js";
+import { appHref, isStaticDemo } from "./appHref.js";
+import DemoBanner from "./DemoBanner.jsx";
 import { publicBoard, screenFromPersonalStatus } from "./viewmodels/personalStatus.js";
 
 async function getQuery(name, params = {}) {
@@ -58,15 +60,22 @@ export default function App() {
       <header>
         <p className="text-xs uppercase tracking-widest text-slate-400">Public board</p>
         <h1 className="text-3xl font-semibold">Election</h1>
-        {labChrome() && (
+        <div className="mt-3">
+          <DemoBanner />
+        </div>
+        {(labChrome() || isStaticDemo()) && (
           <p className="mt-2 text-sm">
-            <a className="text-emerald-400 underline" href="/official?lab=1">
+            <a className="text-emerald-400 underline" href={appHref("/official")}>
               Official console
             </a>
-            {" · "}
-            <a className="text-emerald-400 underline" href="/docs">
-              API docs
-            </a>
+            {labChrome() && !isStaticDemo() ? (
+              <>
+                {" · "}
+                <a className="text-emerald-400 underline" href="/docs">
+                  API docs
+                </a>
+              </>
+            ) : null}
           </p>
         )}
       </header>

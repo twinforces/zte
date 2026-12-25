@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "grumpy-react";
 import { labChrome, labSuffix } from "./labChrome.js";
+import { appHref } from "./appHref.js";
+import DemoBanner from "./DemoBanner.jsx";
 import { pendingLabel } from "./endorsementPolicy.js";
 import { SEATS } from "./officialApi.js";
 import RecordHistory from "./RecordHistory.jsx";
@@ -68,6 +70,7 @@ export default function OfficialShell({
 
   return (
     <main className="mx-auto max-w-6xl space-y-8 p-6">
+      <DemoBanner />
       <header className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -83,7 +86,7 @@ export default function OfficialShell({
               {DESKS.map((d) => (
                 <a
                   key={d.id}
-                  href={`${d.href}${q}`}
+                  href={appHref(`${d.href}${q}`)}
                   className={
                     d.id === desk
                       ? "rounded-md bg-emerald-700 px-3 py-1 text-white"
@@ -136,7 +139,7 @@ export default function OfficialShell({
       {labChrome() ? (
         <p className="text-xs text-slate-500">
           There is no hard-delete control. That would be a bug.{" "}
-          <a className="underline" href={`/${q}`}>
+          <a className="underline" href={appHref(`/${q}`)}>
             Public board
           </a>
           {" · "}
@@ -146,7 +149,7 @@ export default function OfficialShell({
         </p>
       ) : (
         <p className="text-xs text-slate-500">
-          <a className="underline" href="/">
+          <a className="underline" href={appHref("/")}>
             Public board
           </a>
         </p>

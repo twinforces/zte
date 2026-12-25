@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-25 — Clickable GitHub Pages walkthrough
+
+**What:** Static Vite bundle at `/app/` on Pages. Canned GET queries. Any write (`POST`/`PUT`/…) `alert("(this is just a demo)")` and 403. Not a live election.
+
+**Why:** Stills gallery cannot be clicked. Clerks and observers need a recording they can walk, without a running stack.
+
+**How:** `VITE_STATIC_DEMO=1`; `clients/web/src/staticDemo.js`; `./scripts/build_static_demo.sh` → `docs/demo/app/`; Vite `base` `/zte/app/`; `objectSrc` for ballot PNGs.
+
+**Hash:** pending
+
 ## 2026-12-25 — Mark station, gallery, L&A, ten proofing reports
 
 **What:** `GET /queries/MarginalMarkQueue` is the two-party mark station (overvote, undervote, unreadable, non-vote). `CloseContestGallery` lists every oval in a contest including non-votes. `LogicAndAccuracy` publishes occupancy-wire hashes (zero vs test deck). `ProofingReports` is ten named Ballot Definition checks. Clerk glass `/official/marks` and `/official/proofing`.
