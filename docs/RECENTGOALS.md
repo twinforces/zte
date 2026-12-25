@@ -8,7 +8,7 @@
 
 **How:** `IssueBallotSheet`; `test_bmd_issue_is_paper_out`.
 
-**Hash:** pending
+**Hash:** `d42baedeeea19a8b8cf55bea67741b1af241974e`
 
 ## Ranked contests stay unreadable from oval fill (active)
 

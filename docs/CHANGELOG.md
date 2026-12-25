@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `issued_sheets.printed_from`; `test_bmd_issue_is_paper_out`.
 
-**Hash:** pending
+**Hash:** `d42baedeeea19a8b8cf55bea67741b1af241974e`
 
 ## 2026-12-25 — Ranked contests stay unreadable from oval fill
 
