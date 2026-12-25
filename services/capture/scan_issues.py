@@ -1,7 +1,7 @@
 """Pretend platen mistakes: a small skew and an optional upside-down feed.
 
 The virtual election skips a real ADF. These rasters still go through
-`orient.canonicalize_png` before occupancy counters see them.
+`orient.canonicalize_then_strip` before occupancy counters see them.
 """
 
 from __future__ import annotations

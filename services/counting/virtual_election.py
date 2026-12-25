@@ -24,7 +24,7 @@ from comic_voters import comic_person, comic_roll, vri_name
 from lane_county_proof import PRECINCT_STYLES, contest_by_name, parse_lane_county_proof, stamp_designer_fields
 from layout import HEIGHT, layout_style, paint_png, stamp_book
 from nist_out import counter_report, occupancy_err
-from orient import canonicalize_png
+from orient import canonicalize_then_strip
 from scan_issues import abuse_scan
 from stray import detect_stray
 from virtual_shuffle import virtual_shuffle
@@ -296,7 +296,7 @@ def paint_sheets(
             if event is None:
                 raise RuntimeError("expected stray ink on the poison sheet")
         abused, issues = abuse_scan(occupancy, seed=ballot_id)
-        canon = canonicalize_png(abused, face_book)
+        canon = canonicalize_then_strip(abused, face_book)
         path = dest / f"{ballot_id.replace('/', '-')}.png"
         scan_path = dest / f"{path.stem}.scan.png"
         scan_path.write_bytes(abused)

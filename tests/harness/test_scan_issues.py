@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from io import BytesIO
 
+import pytest
 from PIL import Image
 
 from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST
 from layout import layout_ballot, paint_book_png
-from orient import canonicalize_png
+from orient import canonicalize_png, canonicalize_then_strip, strip_overlay_png
+from qr_read import read_printed_code
 from scan_issues import abuse_scan
 from wire_read import png_to_wire
 
@@ -66,3 +68,17 @@ def test_ten_degree_and_flip_still_mark_dan() -> None:
         states = {m["option_id"]: m["state"] for m in wire["marks"]}
         assert states["dan"] == "mark", (skew, flip, states)
         assert states["ada"] == "no_mark", (skew, flip, states)
+
+
+def test_strip_after_orient_drops_u_keeps_marks() -> None:
+    book, png = _book_png()
+    u = book["printed_code"]
+    abused, _ = abuse_scan(png, seed="strip", skew=10.0, flip=False)
+    assert read_printed_code(strip_overlay_png(abused, book), book) == u
+    stripped = canonicalize_then_strip(abused, book)
+    with pytest.raises(ValueError, match="qr_unreadable"):
+        read_printed_code(stripped, book)
+    wire = png_to_wire(stripped, book, printed_code=u)
+    states = {m["option_id"]: m["state"] for m in wire["marks"]}
+    assert states["dan"] == "mark"
+    assert states["ada"] == "no_mark"

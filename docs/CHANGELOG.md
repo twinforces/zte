@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Strip overlay only after orient
+
+**What:** `canonicalize_then_strip` white-outs QR/`U` on the published grid. Virtual-election counter PNGs use that. Stripping a crooked platen first still leaves `U`.
+
+**Why:** Overlay boxes are style coordinates. A 10° feed puts the codes somewhere else.
+
+**How:** `orient.canonicalize_then_strip`; `test_strip_after_orient_drops_u_keeps_marks`.
+
+**Hash:** pending
+
 ## 2026-12-24 — Public occupancy has no QR; test ballots retired
 
 **What:** Ordinary `scrub_from_wire` paints style plus ovals only. Same marks, same bytes. HTTP `CommitTestBallot` / `RevealTestBallot` are 410. Canary claim/reveal is unchanged.

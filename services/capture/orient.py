@@ -446,6 +446,10 @@ def canonicalize_png(png: bytes, book: dict | None = None) -> bytes:
         canonicalize_image(page, faces[i] if i < len(faces) else None)
         for i, page in enumerate(pages)
     ]
+    return _stack_letter_pngs(outs)
+
+
+def _stack_letter_pngs(outs: list[Image.Image]) -> bytes:
     if len(outs) == 1:
         canvas = outs[0]
     else:
@@ -455,3 +459,36 @@ def canonicalize_png(png: bytes, book: dict | None = None) -> bytes:
     buf = BytesIO()
     canvas.save(buf, format="PNG", dpi=(300, 300))
     return buf.getvalue()
+
+
+# Residual warp after ECC. Overlay boxes are style-grid, not platen pixels.
+_STRIP_PAD = 12
+
+
+def strip_overlay_image(im: Image.Image, face: dict) -> Image.Image:
+    """White-out QR and U note. `im` must already be on the published grid."""
+    out = im.convert("L").copy()
+    d = ImageDraw.Draw(out)
+    for x0, y0, x1, y1 in overlay_rects(face or {}):
+        d.rectangle(
+            [x0 - _STRIP_PAD, y0 - _STRIP_PAD, x1 + _STRIP_PAD, y1 + _STRIP_PAD],
+            fill=255,
+        )
+    return out
+
+
+def strip_overlay_png(png: bytes, book: dict | None = None) -> bytes:
+    """Blank overlay on style-grid pages. Does not rotate. Orient first."""
+    im = Image.open(BytesIO(png)).convert("L")
+    faces = (book or {}).get("faces") or []
+    pages = _split_letter_pages(im)
+    outs = []
+    for i, page in enumerate(pages):
+        face = faces[i] if i < len(faces) else (faces[0] if faces else {})
+        outs.append(strip_overlay_image(page, face) if face else page)
+    return _stack_letter_pngs(outs)
+
+
+def canonicalize_then_strip(png: bytes, book: dict | None = None) -> bytes:
+    """Right-way-up, then drop U. The only safe strip order."""
+    return strip_overlay_png(canonicalize_png(png, book), book)

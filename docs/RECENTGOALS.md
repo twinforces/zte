@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Strip overlay only after orient (active)
+
+**What:** Drop `U` from counter rasters after canonicalize, not before.
+
+**Why:** Overlay rects are meaningless on an unoriented scan.
+
+**How:** `orient.canonicalize_then_strip`; `test_scan_issues.py`.
+
+**Hash:** pending
+
 ## Public occupancy has no QR; test ballots retired (active)
 
 **What:** Gallery rasters have no overlay `U`. Identified test ballots return 410. Canaries still bind `C||U`.
