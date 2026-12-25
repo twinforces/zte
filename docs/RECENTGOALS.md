@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Native capture oval fills (active)
+
+**What:** Go/Rust `CommitImagePair` fills ovals from PNG so `MarginalMarkQueue` is not empty. Kitchen light tick is unreadable. Dual-scan still uses matching wires.
+
+**Why:** Python-only fill left the native mark station blank. Occupancy still is not a scanner total.
+
+**How:** `fills.go` / `fills.rs`; ellipse inset 6 vs white; `test_capture_http_native.py::test_light_tick_native_is_unreadable`.
+
+**Hash:** pending
+
 ## Occupancy counter hashes on the public board (active)
 
 **What:** Public `SystemIdentification` lists C++/Go/Rust `source_sha256` and `binary_sha256`. Public board “Which software.”

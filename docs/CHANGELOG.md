@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-25 — Native capture oval fills
+
+**What:** Go and Rust capture compute oval fill from the committed PNG. `GET /queries/MarginalMarkQueue` and `CloseContestGallery` classify kitchen light ticks as unreadable. Dual-scan still compares client `wire_a` / `wire_b`. Writes stay two-party occupancy.
+
+**Why:** `/official/marks` was empty off Python. The mark station is a fill class, not a client number.
+
+**How:** White empty (255) plus ellipse inset 6; `http-go/fills.go` + `marks.go`; `http-rust` `png` crate; `test_light_tick_native_is_unreadable`.
+
+**Hash:** pending
+
 ## 2026-12-25 — Occupancy counter hashes on the public board
 
 **What:** `GET /queries/SystemIdentification` includes each occupancy counter’s `source_sha256` and `binary_sha256` (null if that binary is not on the host). The public board paints “Which software.”

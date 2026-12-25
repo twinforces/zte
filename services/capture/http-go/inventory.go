@@ -150,7 +150,7 @@ func originalMarksFromWire(wire map[string]any) []map[string]any {
 	return marksList(wire["marks"])
 }
 
-func ensureReview(st *captureStore, printed string, wire map[string]any) {
+func ensureReview(st *captureStore, printed string, wire map[string]any, png []byte, book map[string]any, voteFor map[string]int, threshold float64) {
 	if printed == "" {
 		return
 	}
@@ -160,9 +160,16 @@ func ensureReview(st *captureStore, printed string, wire map[string]any) {
 	if _, ok := st.reviews[printed]; ok {
 		return
 	}
+	if threshold <= 0 {
+		threshold = 0.10
+	}
 	st.reviews[printed] = map[string]any{
 		"@type": "ZTE.BallotReview", "printed_code": printed,
 		"original_marks": originalMarksFromWire(wire),
+		"options": optionRows(book),
+		"fills": optionFills(png, book),
+		"mark_fill_threshold": threshold,
+		"vote_for": voteForMap(book, voteFor),
 		"interpretations": []map[string]any{}, "contacts": []map[string]any{},
 		"status": "open", "changed_bits": []map[string]any{}, "disagreement": nil,
 	}

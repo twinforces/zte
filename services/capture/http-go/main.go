@@ -473,7 +473,8 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		if u == "" {
 			u = pairID
 		}
-		ensureReview(s.st, u, wa)
+		th := asFloat(body["mark_fill_threshold"], 0.10)
+		ensureReview(s.st, u, wa, s.st.objects[shaA], book, asVoteFor(body["vote_for"]), th)
 		sub := map[string]any{
 			"@type": "ZTE.ImageSubstitution", "original_png_sha256": shaA, "cleaned_png_sha256": shaA,
 			"substituted_at": utcNow(), "note": "Original is never deleted; public sees cleaned only.",
@@ -576,14 +577,11 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 		})
 	case "MarginalMarkQueue":
 		writeJSON(w, http.StatusOK, map[string]any{
-			"body": map[string]any{"@type": "ZTE.MarginalMarkQueue", "sheets": []map[string]any{}, "sheet_count": 0},
+			"body": marginalMarkQueue(s.st.reviews, 0.05),
 		})
 	case "CloseContestGallery":
 		writeJSON(w, http.StatusOK, map[string]any{
-			"body": map[string]any{
-				"@type": "ZTE.CloseContestGallery", "contest_id": strings.TrimSpace(r.URL.Query().Get("id")),
-				"contests": []string{}, "ovals": []map[string]any{}, "oval_count": 0,
-			},
+			"body": closeContestGallery(s.st.reviews, strings.TrimSpace(r.URL.Query().Get("id")), 0.05),
 		})
 	case "LogicAndAccuracy":
 		writeJSON(w, http.StatusOK, map[string]any{"body": logicAndAccuracyJSON(s.st.commitments)})

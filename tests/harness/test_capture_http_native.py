@@ -7,6 +7,7 @@ import hashlib
 import httpx
 import pytest
 
+from hand_marks import kitchen_book, light_tick_on
 from hopper import permute
 from native_cqrs import ROOT, need_bin, spawn
 
@@ -259,3 +260,50 @@ def test_card_inventory_and_two_party_log(cap: str) -> None:
     log = httpx.get(f"{cap}/queries/AdjudicationLog", timeout=5).json()["body"]
     assert log["entries"][0]["original_marks"][0]["state"] == "mark"
     assert log["entries"][0]["status"] == "disagreed"
+
+
+def test_light_tick_native_is_unreadable(cap: str) -> None:
+    book = kitchen_book()
+    png = light_tick_on(book, "ada")
+    put = httpx.put(
+        f"{cap}/objects",
+        content=png,
+        headers={"Content-Type": "image/png"},
+        timeout=30,
+    )
+    assert put.status_code == 200, put.text
+    sha = put.json()["png_sha256"]
+    u = book["printed_code"]
+    wire = {
+        "ballot_id": u,
+        "marks": [
+            {"option_id": "ada", "state": "no_mark"},
+            {"option_id": "dan", "state": "no_mark"},
+        ],
+    }
+    ok = httpx.post(
+        f"{cap}/commands/CommitImagePair",
+        json={
+            "body": {
+                "png_sha256_a": sha,
+                "png_sha256_b": sha,
+                "book": book,
+                "pair_id": u,
+                "vote_for": {"mayor": 1},
+                "wire_a": wire,
+                "wire_b": wire,
+            }
+        },
+        timeout=30,
+    )
+    assert ok.status_code == 200, ok.text
+    q = httpx.get(f"{cap}/queries/MarginalMarkQueue", timeout=30).json()["body"]
+    assert q["sheet_count"] == 1
+    assert "unreadable" in q["sheets"][0]["classes"]
+    gal = httpx.get(
+        f"{cap}/queries/CloseContestGallery",
+        params={"id": "mayor"},
+        timeout=30,
+    ).json()["body"]
+    assert gal["@type"] == "ZTE.CloseContestGallery"
+    assert gal["oval_count"] >= 2

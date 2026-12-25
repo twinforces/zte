@@ -1,4 +1,8 @@
 //! Scanning CQRS HTTP in Rust. Python is tests only.
+mod fills;
+mod marks;
+use fills::{as_f, option_fills, option_rows, vote_for_map};
+use marks::{close_contest_gallery, marginal_mark_queue};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
@@ -375,15 +379,31 @@ fn logic_and_accuracy(commits: &[Value]) -> Value {
     })
 }
 
-fn ensure_review(reviews: &mut HashMap<String, Value>, printed: &str, wire: &Value) {
+fn ensure_review(
+    reviews: &mut HashMap<String, Value>,
+    printed: &str,
+    wire: &Value,
+    png: &[u8],
+    book: &Value,
+    vote_for: Option<&Value>,
+    threshold: f64,
+) {
     if printed.is_empty() || reviews.contains_key(printed) {
         return;
+    }
+    let mut th = threshold;
+    if th <= 0.0 {
+        th = 0.10;
     }
     reviews.insert(
         printed.into(),
         json!({
             "@type":"ZTE.BallotReview","printed_code":printed,
             "original_marks": marks_list(wire.get("marks")),
+            "options": option_rows(book),
+            "fills": option_fills(png, book),
+            "mark_fill_threshold": th,
+            "vote_for": vote_for_map(book, vote_for),
             "interpretations":[],"contacts":[],
             "status":"open","changed_bits":[],"disagreement":null
         }),
@@ -994,7 +1014,10 @@ fn command(stream: &mut TcpStream, st: &Mutex<Store>, name: &str, body: &[u8]) {
             if u.is_empty() {
                 u = pair_id.clone();
             }
-            ensure_review(&mut g.reviews, &u, wa);
+            let png = g.objects.get(&sha_a).cloned().unwrap_or_default();
+            let th = as_f(b.get("mark_fill_threshold"), 0.10);
+            let book = b.get("book").cloned().unwrap_or(json!({}));
+            ensure_review(&mut g.reviews, &u, wa, &png, &book, b.get("vote_for"), th);
             g.substitutions.push(json!({
                 "@type":"ZTE.ImageSubstitution","original_png_sha256":sha_a,"cleaned_png_sha256":sha_a,
                 "substituted_at":utc_now(),"note":"Original is never deleted; public sees cleaned only."
@@ -1145,13 +1168,13 @@ fn query(stream: &mut TcpStream, st: &Mutex<Store>, name: &str, qs: &str) {
         "MarginalMarkQueue" => write_json(
             stream,
             200,
-            &json!({"body":{"@type":"ZTE.MarginalMarkQueue","sheets":[],"sheet_count":0}}),
+            &json!({"body": marginal_mark_queue(&g.reviews, 0.05)}),
             &[("Cache-Control", "no-store".into())],
         ),
         "CloseContestGallery" => write_json(
             stream,
             200,
-            &json!({"body":{"@type":"ZTE.CloseContestGallery","contest_id":q.get("id").cloned(),"contests":[],"ovals":[],"oval_count":0}}),
+            &json!({"body": close_contest_gallery(&g.reviews, q.get("id").map(|s| s.as_str()).unwrap_or(""), 0.05)}),
             &[("Cache-Control", "no-store".into())],
         ),
         "LogicAndAccuracy" => write_json(

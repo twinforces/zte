@@ -99,7 +99,7 @@ Do **not** clone 90 proofing reports or a tallying ScanStation. Hardware SKUs st
 
 **P1 — the $80k EMS desk**
 
-4. **Marginal-mark station** (extend write-in cure): overvote, undervote, unreadable, non-vote. Two different-party seats. Split is DETECTED, no silent majority. Landed as public `GET /queries/MarginalMarkQueue` plus clerk `/official/marks`. Same `RecordBallotInterpretation` two-party occupancy.
+4. **Marginal-mark station** (extend write-in cure): overvote, undervote, unreadable, non-vote. Two different-party seats. Split is DETECTED, no silent majority. Landed as public `GET /queries/MarginalMarkQueue` plus clerk `/official/marks`. Same `RecordBallotInterpretation` two-party occupancy. Go/Rust compute oval fill from the committed PNG (white empty, ellipse inset 6); dual-scan still compares client wires.
 5. **Close-contest mark gallery:** all ovals in one contest, including non-votes. Filter by contest. Dunes 1-vote races. Landed as `GET /queries/CloseContestGallery`.
 6. **Logic-and-accuracy zero + test-deck report** as a published object (hashes, not “trust the tape”). Landed as `GET /queries/LogicAndAccuracy`.
 7. **Ten proofing reports**, not ninety: contest/option roster, vote-for, page/column, oval count vs definition, similar-name emoji, language completeness, style hash, overlay `U` sample, precinct-to-style map, printer PDF hash. Landed as `GET /queries/ProofingReports` and `/official/proofing`.
