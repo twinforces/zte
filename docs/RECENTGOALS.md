@@ -8,7 +8,7 @@
 
 **How:** `MarginalMarkQueue` / `CloseContestGallery` / `LogicAndAccuracy` / `ProofingReports`; `test_marginal_marks.py` / `test_proofing_reports.py`; shots `35`–`37`.
 
-**Hash:** pending
+**Hash:** `621ffd7a103a5b61ace2c664e932370b0e03e6f0`
 
 ## Marginal-mark queue (active)
 

@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ballot_review.classify_contests`; `inventory.logic_and_accuracy`; `proofing.py`; Python/Go/Rust; `test_marginal_marks.py` / `test_proofing_reports.py`; stills `35-official-marks.png`, `36-official-proofing.png`, `37-official-hub-marks.png`. Native fills still empty until those hosts compute oval fill.
 
-**Hash:** pending
+**Hash:** `621ffd7a103a5b61ace2c664e932370b0e03e6f0`
 
 ## 2026-12-24 — Marginal-mark queue
 
