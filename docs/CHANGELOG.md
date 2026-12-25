@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `shop_package.py`; registration export; OpenAPI; `test_publish_ballot_definition_then_query`.
 
-**Hash:** pending
+**Hash:** `c6fa4a44405d6f5df3c887ebf72a0802444c34e6`
 
 ## 2026-12-25 — Native capture oval fills
 

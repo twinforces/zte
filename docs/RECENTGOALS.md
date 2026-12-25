@@ -8,7 +8,7 @@
 
 **How:** `shop_package.py`; BallotDesignDesk download; OpenAPI `exportBallotDefinitionJson`.
 
-**Hash:** pending
+**Hash:** `c6fa4a44405d6f5df3c887ebf72a0802444c34e6`
 
 ## Native capture oval fills (active)
 
