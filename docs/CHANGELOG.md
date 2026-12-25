@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Mine public Lane EMS manuals
+
+**What:** [vendor-ems-lane.md](sources/vendor-ems-lane.md) names ClearVote/ES&S capabilities from EAC/Oregon/Lane PDFs. ClearCount **2.5.8** is the EAC-certified tabulator version.
+
+**Why:** Feature-parity leftover needs vendor nouns (adjudication log, card inventory, vote visualization), not a copyrighted TDP dump.
+
+**How:** Public test report, scope, Lane 2016/2022 memos, DS850 operator TOC, Cuyahoga survey extract. Operator-guide bodies still TDP-only.
+
+**Hash:** pending
+
 ## 2026-12-24 — Glossary for gate and friends
 
 **What:** [docs/GLOSSARY.md](GLOSSARY.md) defines **gate** (yes/no door, not the count) and the other tokens that 33 / 08 / 19 keep using.

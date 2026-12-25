@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Mine public Lane EMS manuals (active)
+
+**What:** Named ES&S / ClearVote features vs ZTE have-refuse-leftover.
+
+**Why:** Overnight mine of what is actually on the open web.
+
+**How:** [vendor-ems-lane.md](sources/vendor-ems-lane.md).
+
+**Hash:** pending
+
 ## Glossary for gate and friends (active)
 
 **What:** Plain-language dictionary, **gate** first, then Scan/Count/Canary/Audit and A–Z tokens.

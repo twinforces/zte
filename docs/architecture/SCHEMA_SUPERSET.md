@@ -20,6 +20,7 @@ XML is not on the CQRS wire. JSON mapping of a published type is allowed. Copyin
 | OCVR (Oregon) | Live statewide list. Procurement/ICDs, not a public developer spec | VRI on the wire. Not Oregon’s SQL. |
 | Dominion Democracy Suite EMS | EAC/Colorado docs: election project, office, choice, ballot, voting location, tabulator on SQL Server. Domain model in client apps, not a standalone JSON schema. [2.03](https://coloradosos.gov/pubs/elections/VotingSystems/DVS-DemocracySuite517/documentation/2-03-EMSFunctionalityDescription517CO.pdf) | Map names onto ERR/Ballot Definition. Do not ingest EMS SQL as the count. Scanner still pictures. |
 | ES&S / Hart / Premier exports | Illinois EDC: Hart hierarchical XML; others delimited flats. No single public schema | Import adapters later, occupancy remains WireBallot. |
+| Lane ES&S then ClearVote | Public EAC/Oregon reports + DS850 operator guide + Lane BCC memos. Full ClearCount/Electionware manuals are TDP, not the open web. | Named-feature mine: [vendor-ems-lane.md](../sources/vendor-ems-lane.md). Do not ingest EMS SQL. |
 | OASIS EML | XML election markup; IEEE 1622 considered it | Same XML refusal. Types we keep are NIST JSON. |
 
 ## ZTE extensions (superset)

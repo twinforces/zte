@@ -30,6 +30,19 @@ ZTE uses the **JSON** schemas only. NIST also publishes XML/XSD; those are not o
 | --- | --- | --- |
 | VVSG 2.0 | U.S. Election Assistance Commission, *Voluntary Voting System Guidelines Version 2.0*, requirements (Feb 10, 2021). ZTE cites **1.1.6-G** (published mark-detection thresholds) and **1.1.6-H** (detect a 1 mm centered #2-pencil line across the contest-option position). **1.1.9** is post-election cast-ballot reporting (read vs counted, by style). VVSG 2.0 does **not** name a DPI floor. | [PDF](https://www.eac.gov/sites/default/files/TestingCertification/Voluntary_Voting_System_Guidelines_Version_2_0.pdf), [EAC VVSG page](https://www.eac.gov/voting-equipment/voluntary-voting-system-guidelines) |
 
+## Vendor EMS (Lane: ES&S then ClearVote)
+
+Feature names mined from public certificates and memos, not a dump of operator books: [vendor-ems-lane.md](vendor-ems-lane.md).
+
+| Short | Instrument | Official |
+| --- | --- | --- |
+| ClearVote 2.5 EAC | Pro V&V test report TR-01-01-CBG-07-01.03 (26 Sep 2025); certificate CBG-CV-25 (19 Nov 2025). ClearCount software **2.5.8**. | [Test report](https://www.eac.gov/sites/default/files/2025-09/ClearVote%202.5%20Test%20Report%20TR-01-01-CBG-07-01.03.pdf), [scope](https://www.eac.gov/sites/default/files/2025-11/Certificate_and_Scope_of_Conformance_CBG_CV_2.5.pdf), [EAC product page](https://www.eac.gov/voting-equipment/clearvote-25) |
+| Oregon voting systems | SOS Elections Division certified-system index (ClearVote 1.3–2.5-OR). | [Page](https://sos.oregon.gov/elections/Pages/voting-systems.aspx) |
+| Lane Clear Ballot 2016 | BCC Order 16-07-12-07; agenda memo 12 Jul 2016. $472,425. | [Memo](https://cdnsm5-hosted.civiclive.com/UserFiles/Servers/Server_3585797/File/Government/BCC/2016/2016_AGENDAS/071216agenda/T.8.B.pdf) |
+| Lane Clear Ballot 2022 | BCC Order 22-06-07-02; memo 7 Jun 2022. $323,900.07 through 7/25/2027. | [Memo](https://cdnsm5-hosted.civiclive.com/UserFiles/Servers/Server_3585797/File/Government/BCC/2022/2022_AGENDAS/060722agenda/T.5.B.2.pdf) |
+| DS850 operator | ES&S DS850 Operator’s Guide v4.0, software 2.10 (26 Feb 2014). Court/audit copies. | [PDF](https://www.auditelectionsusa.org/wp-content/uploads/2018/12/Exhibit-24.DS850-Operator%E2%80%99s-Guide-ESS-2.26.2014..pdf) |
+| ES&S EVS TDP list | EVS 6.0.2.0 Attachment C (Electionware volumes named, not hosted). | [PDF](https://www.eac.gov/sites/default/files/voting_system/files/Attachment_C_-_ES_S_EVS6020_Documentation_Listing.pdf) |
+
 ## Ballot accounting (reconciliation)
 
 These are **office procedures**, not scanner contest totals. ZTE maps them in [29-ballot-reconciliation.md](../architecture/29-ballot-reconciliation.md).
