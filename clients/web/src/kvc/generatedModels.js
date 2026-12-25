@@ -253,6 +253,8 @@ export const GENERATED_MODELS = {
   AssignStyleContest: {
     fields: {
       precinct_id: { type: "string", required: true },
+      rotation_index: { type: "number", min: 0, integer: true },
+      split_of: { type: "string" },
     },
   },
   DefineOffice: {

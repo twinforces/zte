@@ -434,3 +434,66 @@ def test_publish_ballot_definition_then_query(client: TestClient) -> None:
     assert png_a.status_code == 200
     assert png_b.status_code == 200
     assert png_a.content != png_b.content
+
+
+def test_style_rotation_and_split_hints(client: TestClient) -> None:
+    mayor = commit_cmd(
+        client,
+        "DefineContest",
+        {
+            "name": "Mayor",
+            "kind": "candidate_office",
+            "vote_for": 1,
+            "HasRotation": True,
+        },
+    )["contest_id"]
+    dan = commit_cmd(
+        client,
+        "DefineOption",
+        {
+            "contest_id": mayor,
+            "name": "Dan Sullivan",
+            "party_id": "a",
+            "sequence": ["🐴", "🍎"],
+        },
+    )["option_id"]
+    ada = commit_cmd(
+        client,
+        "DefineOption",
+        {
+            "contest_id": mayor,
+            "name": "Ada Lovelace",
+            "party_id": "a",
+            "sequence": ["🐴", "⚽"],
+        },
+    )["option_id"]
+    commit_cmd(
+        client,
+        "AssignStyleContest",
+        {
+            "precinct_id": "p1-east",
+            "contest_id": mayor,
+            "rotation_index": 1,
+            "split_of": "p1",
+        },
+    )
+    preview = client.get(
+        "/queries/BallotFacePreview",
+        params={"printed_code": "U-SPLIT", "precinct_id": "p1-east"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert preview.status_code == 200, preview.text
+    oids = [
+        r["option_id"]
+        for f in preview.json()["body"]["faces"]
+        for r in f["selection_regions"]
+        if r.get("contest_id") == mayor
+    ]
+    assert oids == [ada, dan]
+    styles = client.get(
+        "/queries/ListBallotStyles",
+        params={"precinct_id": "p1-east"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    ).json()["body"]["styles"]
+    assert styles[0]["split_of"] == "p1"
+    assert styles[0]["assignments"][0]["rotation_index"] == 1

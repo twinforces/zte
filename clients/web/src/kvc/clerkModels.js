@@ -257,6 +257,23 @@ export const CLERK_FIELDS = {
         infoContent:
           "Put on this precinct queues AssignStyleContest. The unit must exist in this Submit or already on the ledger.",
       },
+      rotation_index: {
+        label: "rotation index",
+        placeholder: "0",
+        subText: "Rotate option order this many slots on this style. 0 is catalog order.",
+        infoTitle: "Ballot rotation",
+        infoContent:
+          "Style hint, not a second contest. NIST HasRotation says the office rotates; this n is the offset for this split.",
+      },
+      split_of: {
+        request: "ListReportingUnits",
+        label: "split of",
+        placeholder: "p1",
+        subText: "Parent precinct when this style is a split.",
+        infoTitle: "Split precinct",
+        infoContent:
+          "A split is another style of the same parent geography. Paper still names this style id.",
+      },
     },
   },
   DefineOffice: {

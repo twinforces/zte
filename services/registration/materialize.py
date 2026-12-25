@@ -226,7 +226,8 @@ def _project(ledger: Any, path: str) -> int:
         """
         INSERT INTO style_contests (
           id, precinct_id, contest_id, break_before, keep_together,
-          column_break, group_label, divider_after, valid, created_at
+          column_break, group_label, divider_after, rotation_index,
+          split_of, valid, created_at
         )
         SELECT
           json_extract_string(e.body_json, '$.assignment_id'),
@@ -237,6 +238,8 @@ def _project(ledger: Any, path: str) -> int:
           json_extract(e.body_json, '$.column_break')::BOOLEAN,
           json_extract_string(e.body_json, '$.group'),
           json_extract(e.body_json, '$.divider_after')::BOOLEAN,
+          json_extract(e.body_json, '$.rotation_index')::INTEGER,
+          json_extract_string(e.body_json, '$.split_of'),
           TRUE,
           ?
         FROM fabric_export e

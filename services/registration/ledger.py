@@ -267,6 +267,12 @@ class Ledger:
             "ALTER TABLE style_contests ADD COLUMN IF NOT EXISTS column_break BOOLEAN"
         )
         self.con.execute(
+            "ALTER TABLE style_contests ADD COLUMN IF NOT EXISTS rotation_index INTEGER"
+        )
+        self.con.execute(
+            "ALTER TABLE style_contests ADD COLUMN IF NOT EXISTS split_of VARCHAR"
+        )
+        self.con.execute(
             "ALTER TABLE contest_options ADD COLUMN IF NOT EXISTS party VARCHAR"
         )
 

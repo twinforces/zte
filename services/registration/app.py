@@ -2432,6 +2432,8 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             _optional_bool(body, "column_break"),
             body.get("group") if "group" in body else None,
             _optional_bool(body, "divider_after"),
+            _optional_int(body, "rotation_index"),
+            (str(body["split_of"]).strip() or None) if "split_of" in body else None,
         )
         existing = ledger.con.execute(
             """
@@ -2447,7 +2449,8 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 """
                 UPDATE style_contests
                 SET break_before = ?, keep_together = ?, column_break = ?,
-                    group_label = ?, divider_after = ?
+                    group_label = ?, divider_after = ?, rotation_index = ?,
+                    split_of = ?
                 WHERE id = ?
                 """,
                 [*hints, sid],
@@ -2458,9 +2461,10 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
                 """
                 INSERT INTO style_contests (
                   id, precinct_id, contest_id, break_before, keep_together,
-                  column_break, group_label, divider_after, valid, created_at
+                  column_break, group_label, divider_after, rotation_index,
+                  split_of, valid, created_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?)
                 """,
                 [sid, precinct_id, contest_id, *hints, now],
             )
@@ -2763,6 +2767,12 @@ def _optional_bool(body: dict, key: str) -> bool | None:
     return bool(body[key])
 
 
+def _optional_int(body: dict, key: str) -> int | None:
+    if key not in body or body[key] is None or body[key] == "":
+        return None
+    return int(body[key])
+
+
 def _merged_hint(override, catalog):
     if override is None:
         return catalog
@@ -2786,6 +2796,11 @@ def _layout_contest(c: dict, over: dict | None = None) -> dict | None:
     if not options and not c.get("write_in"):
         return None
     over = over or {}
+    rot = over.get("rotation_index")
+    if rot and options:
+        n = int(rot) % len(options)
+        if n:
+            options = options[n:] + options[:n]
     return {
         "id": c["id"],
         "name": c["name"],
@@ -2803,6 +2818,8 @@ def _layout_contest(c: dict, over: dict | None = None) -> dict | None:
         "section": c.get("section"),
         "jurisdiction": c.get("jurisdiction"),
         "divider_after": _merged_hint(over.get("divider_after"), c.get("divider_after")),
+        "rotation_index": int(rot or 0),
+        "split_of": over.get("split_of") or None,
         "options": options,
     }
 
@@ -2811,7 +2828,7 @@ def _style_assignments(ledger: Ledger, precinct_id: str) -> list[dict]:
     rows = ledger.con.execute(
         """
         SELECT id, contest_id, break_before, keep_together, group_label,
-               divider_after, column_break
+               divider_after, column_break, rotation_index, split_of
         FROM style_contests
         WHERE precinct_id = ? AND valid = TRUE
         ORDER BY created_at
@@ -2827,6 +2844,8 @@ def _style_assignments(ledger: Ledger, precinct_id: str) -> list[dict]:
             "group": r[4],
             "divider_after": r[5],
             "column_break": r[6],
+            "rotation_index": r[7] or 0,
+            "split_of": r[8],
         }
         for r in rows
     ]
@@ -2847,7 +2866,8 @@ def _list_ballot_styles(ledger: Ledger, precinct_id: str | None) -> list[dict]:
         {
             "precinct_id": pid,
             "ballot_style_id": pid,
-            "assignments": _style_assignments(ledger, pid),
+            "assignments": (assigns := _style_assignments(ledger, pid)),
+            "split_of": next((a.get("split_of") for a in assigns if a.get("split_of")), None),
         }
         for pid in precincts
     ]

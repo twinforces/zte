@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Split precinct and rotation style hints (active)
+
+**What:** Style-level `rotation_index` and `split_of` on `AssignStyleContest`. Preview oval order follows the offset.
+
+**Why:** P2.9 leftover. Splits and rotation are paper styles, not EMS geography SQL.
+
+**How:** ledger columns; clerk fields; `test_style_rotation_and_split_hints`.
+
+**Hash:** pending
+
 ## Ballot Definition JSON shop package (active)
 
 **What:** JSON shop package at `/export/ballot-definition.json`. Hashes on publish. YAML remains the forest.

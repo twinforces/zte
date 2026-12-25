@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-25 — Split precinct and rotation style hints
+
+**What:** `AssignStyleContest` stores `rotation_index` and `split_of`. Layout rotates option order. `ListBallotStyles` copies the parent split.
+
+**Why:** P2.9. ClearDesign contest rotation and precinct splits are style facts, not a second contest and not a scanner total.
+
+**How:** `style_contests` columns; `_layout_contest` rotate; `test_style_rotation_and_split_hints`.
+
+**Hash:** pending
+
 ## 2026-12-25 — Ballot Definition JSON shop package
 
 **What:** `GET /export/ballot-definition.json` is `ZTE.BallotDefinitionShopPackage`: frozen book plus `json_sha256` / `yaml_sha256`. Clerk design desk downloads it. YAML forest stays authoring.

@@ -60,6 +60,7 @@ describe("smart fields", () => {
       MODELS.DefineOption.fields.contest_id,
       MODELS.DefineOption.fields.party_id,
       MODELS.AssignStyleContest.fields.precinct_id,
+      MODELS.AssignStyleContest.fields.split_of,
       MODELS.DefineOffice.fields.ElectionDistrictId,
       MODELS.DefineCoalition.fields.ContestIds,
       MODELS.DefineCoalition.fields.PartyIds,
@@ -79,6 +80,8 @@ describe("smart fields", () => {
     assert.match(seq.getSubText(), /Comma-separated/);
     const precinct = typeFromField(MODELS.AssignStyleContest.fields.precinct_id);
     assert.equal(precinct.getPlaceholder(), "p1");
+    const rot = typeFromField(MODELS.AssignStyleContest.fields.rotation_index);
+    assert.match(rot.getSubText(), /Rotate option order/);
     const variation = typeFromField(MODELS.DefineContest.fields.VoteVariation);
     assert.ok(variation.values.some((v) => v.value === "n-of-m"));
     const primary = typeFromField({
