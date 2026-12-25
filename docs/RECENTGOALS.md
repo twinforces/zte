@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Mark station, gallery, L&A, ten proofing reports (active)
+
+**What:** Two-party mark station on `/official/marks` (overvote / undervote / unreadable / non-vote). Close-contest gallery. L&A wire hashes. Ten proofing reports on `/official/proofing`.
+
+**Why:** P1.4–P1.7. The $80k EMS desk is classification plus published hashes, not scanner totals.
+
+**How:** `MarginalMarkQueue` / `CloseContestGallery` / `LogicAndAccuracy` / `ProofingReports`; `test_marginal_marks.py` / `test_proofing_reports.py`; shots `35`–`37`.
+
+**Hash:** pending
+
 ## Marginal-mark queue (active)
 
 **What:** Public `GET /queries/MarginalMarkQueue`: ovals whose fill sits on the mark/no-mark knob. Clerk Inventory lists them; Cure still records two-party occupancy.

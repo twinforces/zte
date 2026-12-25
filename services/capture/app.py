@@ -61,7 +61,7 @@ if str(_BB) not in sys.path:
 from board import MemoryBulletinBoard, observe_board
 from escl import EsclImagingDriver
 from hopper import LabHopperImagingDriver, observe_imaging, utc_now
-from inventory import card_inventory, stamp_inventory
+from inventory import card_inventory, logic_and_accuracy, stamp_inventory
 from twain import TwainDirectImagingDriver
 from ipp_scan import IppScanImagingDriver
 from object_store import MemoryObjectStore, observe_store, sha256_hex
@@ -73,6 +73,7 @@ from wire_read import DEFAULT_FILL, png_to_wire, wires_agree
 from ballot_review import (
     adjudication_log,
     apply_interpretation,
+    close_contest_gallery,
     empty_review,
     marginal_mark_queue,
     option_fills,
@@ -80,6 +81,7 @@ from ballot_review import (
     original_marks_from_wire,
     record_contact,
     store_oriented,
+    vote_for_map,
 )
 
 SPEC_PATH = (
@@ -111,6 +113,8 @@ def _remember_review(
     printed: str,
     camera_sha: str,
     original_marks: list | None = None,
+    vote_for: dict | None = None,
+    threshold: float = DEFAULT_FILL,
 ) -> None:
     if reviews is None or not printed:
         return
@@ -122,7 +126,11 @@ def _remember_review(
         camera_png_sha256=camera_sha,
         options=option_rows(book),
         fills=option_fills(png, book),
+        mark_fill_threshold=float(
+            prior.get("mark_fill_threshold") or threshold or DEFAULT_FILL
+        ),
         original_marks=list(prior.get("original_marks") or original_marks or []),
+        vote_for=prior.get("vote_for") or vote_for_map(book, vote_for),
     )
     rec["interpretations"] = list(prior.get("interpretations") or [])
     rec["contacts"] = list(prior.get("contacts") or [])
@@ -168,7 +176,16 @@ def try_commit_pair(
             "detected_at": utc_now(),
         }
         disagreements.append(rec)
-        _remember_review(reviews, store, png_a, book, pair_id, sha_a)
+        _remember_review(
+            reviews,
+            store,
+            png_a,
+            book,
+            pair_id,
+            sha_a,
+            vote_for=vote_for,
+            threshold=threshold,
+        )
         return {"ok": False, "code": "dual_scan_mismatch", "body": rec}
     wire_a = png_to_wire(
         png_a, book, printed_code=ua, vote_for=vote_for or {}, mark_fill_threshold=threshold
@@ -187,7 +204,16 @@ def try_commit_pair(
             "detected_at": utc_now(),
         }
         disagreements.append(rec)
-        _remember_review(reviews, store, png_a, book, ua, sha_a)
+        _remember_review(
+            reviews,
+            store,
+            png_a,
+            book,
+            ua,
+            sha_a,
+            vote_for=vote_for,
+            threshold=threshold,
+        )
         return {"ok": False, "code": "dual_scan_mismatch", "body": rec}
     dup = duplicate_sheet_event(commitments, ua, png_sha256=sha_a)
     found_dup = []
@@ -227,6 +253,8 @@ def try_commit_pair(
         ua,
         sha_a,
         original_marks=original_marks_from_wire(wire_a),
+        vote_for=vote_for,
+        threshold=threshold,
     )
     found = []
     for sha, png in ((sha_a, png_a), (sha_b, png_b)):
@@ -1240,6 +1268,15 @@ def create_app(
             }
         if name == "MarginalMarkQueue":
             return {"body": marginal_mark_queue(app.state.reviews)}
+        if name == "CloseContestGallery":
+            return {
+                "body": close_contest_gallery(
+                    app.state.reviews,
+                    contest_id=(id or "").strip() or None,
+                )
+            }
+        if name == "LogicAndAccuracy":
+            return {"body": logic_and_accuracy(list(app.state.commitments))}
         if name == "ScannerCapabilities":
             if escl is not None:
                 return {"body": escl.capabilities()}

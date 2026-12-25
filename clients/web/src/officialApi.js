@@ -3,6 +3,13 @@ import { getAuditSlot } from "./auditTrail.js";
 
 export const SEATS = ["gov", "party-a", "party-b", "civic", "auditor"];
 
+export function partyFor(actor) {
+  const a = String(actor || "");
+  if (a.includes("party-b") || a.includes("REP")) return "REP";
+  if (a.includes("party-a") || a.includes("DEM")) return "DEM";
+  return "DEM";
+}
+
 export function postCommand(name, actor, body) {
   flushOnWrite("POST");
   const why = String(getAuditSlot().why || "").trim();

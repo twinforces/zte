@@ -9,6 +9,8 @@ import BallotDesignDesk from "./BallotDesignDesk.jsx";
 import ClerksDesk from "./ClerksDesk.jsx";
 import CureDesk from "./CureDesk.jsx";
 import InventoryDesk from "./InventoryDesk.jsx";
+import MarksDesk from "./MarksDesk.jsx";
+import ProofingDesk from "./ProofingDesk.jsx";
 import SchemaDesk from "./SchemaDesk.jsx";
 import { QueryFetcherProvider } from "grumpy-react";
 import "./requestRepo.js";
@@ -145,6 +147,12 @@ function OfficialDesks() {
   if (desk === "inventory") {
     return <InventoryDesk actor={actor} setActor={setActor} log={log} />;
   }
+  if (desk === "marks") {
+    return <MarksDesk actor={actor} setActor={setActor} log={log} note={note} />;
+  }
+  if (desk === "proofing") {
+    return <ProofingDesk actor={actor} setActor={setActor} log={log} />;
+  }
   if (desk === "schema") {
     return <SchemaDesk actor={actor} setActor={setActor} log={log} note={note} />;
   }
@@ -238,6 +246,25 @@ function OfficialDesks() {
           <p className="mt-2 text-sm text-slate-400">
             Tote and ScanStation sheet counts, unique U, two-party occupancy log.
             No scanner contest totals.
+          </p>
+        </a>
+        <a
+          href={`/official/marks${q}`}
+          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
+        >
+          <h2 className="text-lg font-medium">Marks</h2>
+          <p className="mt-2 text-sm text-slate-400">
+            Two-party station for overvote, undervote, unreadable, and non-vote.
+            Close-contest gallery and L&A hashes.
+          </p>
+        </a>
+        <a
+          href={`/official/proofing${q}`}
+          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
+        >
+          <h2 className="text-lg font-medium">Proofing</h2>
+          <p className="mt-2 text-sm text-slate-400">
+            Ten named Ballot Definition checks. Not ninety vendor reports.
           </p>
         </a>
         <a

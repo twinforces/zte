@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"sort"
 	"strings"
@@ -280,5 +282,55 @@ func adjudicationLogJSON(reviews map[string]map[string]any, printed string) map[
 	}
 	return map[string]any{
 		"@type": "ZTE.AdjudicationLog", "entries": entries, "sheet_count": len(entries),
+	}
+}
+
+func wireSHA(wire map[string]any) string {
+	if wire == nil {
+		wire = map[string]any{}
+	}
+	bid := asString(wire["ballot_id"], asString(wire["id"], ""))
+	parts := []string{}
+	for _, m := range marksList(wire["marks"]) {
+		parts = append(parts, asString(m["option_id"], "")+"="+asString(m["state"], ""))
+	}
+	sort.Strings(parts)
+	sum := sha256.Sum256([]byte(bid + "|" + strings.Join(parts, ",")))
+	return hex.EncodeToString(sum[:])
+}
+
+func logicAndAccuracyJSON(commits []map[string]any) map[string]any {
+	sheets := []map[string]any{}
+	zero := true
+	h := sha256.New()
+	for _, commit := range commits {
+		wire, _ := commit["wire"].(map[string]any)
+		sha := wireSHA(wire)
+		raw, _ := hex.DecodeString(sha)
+		h.Write(raw)
+		var marks any
+		if wire != nil {
+			marks = wire["marks"]
+		}
+		for _, m := range marksList(marks) {
+			if asString(m["state"], "") == "mark" {
+				zero = false
+			}
+		}
+		sheets = append(sheets, map[string]any{
+			"printed_code": printedCodeOf(commit), "wire_sha256": sha,
+		})
+	}
+	kind := "zero"
+	if len(sheets) > 0 && !zero {
+		kind = "test_deck"
+	}
+	if len(sheets) == 0 {
+		zero = true
+	}
+	return map[string]any{
+		"@type": "ZTE.LogicAndAccuracyReport", "kind": kind, "zero": zero,
+		"sheet_count": len(sheets), "report_sha256": hex.EncodeToString(h.Sum(nil)),
+		"sheets": sheets,
 	}
 }

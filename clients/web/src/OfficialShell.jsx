@@ -26,6 +26,8 @@ const DESKS = [
   { id: "clerks", href: "/official/clerks", label: "Clerks" },
   { id: "cure", href: "/official/cure", label: "Cure" },
   { id: "inventory", href: "/official/inventory", label: "Inventory" },
+  { id: "marks", href: "/official/marks", label: "Marks" },
+  { id: "proofing", href: "/official/proofing", label: "Proofing" },
   { id: "schema", href: "/official/schema", label: "Catalog" },
 ];
 

@@ -72,10 +72,10 @@ Lane 2016: they kept talking about **ES&S ballot-on-demand** in the same memo as
 | Languages | Have a matrix; not ClearVote’s 15-language cert list. |
 | Closed primary / party catalog | Have. |
 | Statement of votes / ERR aggregates | Have from **door facts + agreed occupancy**, not ScanStation totals. |
-| Adjudication **tracking log** (original vs changed bits) | Partial: substitution, stray, write-in disagreement, RLA discrepancy. **No** ClearCount-style two-party oval UI. |
-| Card / box / ScanStation inventory | Leftover. PrecinctClose is persons/paper/processed `U`, not a vendor card-inventory report. |
-| Vote visualization of **non-votes** | Leftover (close-contest mark gallery). |
-| 70–90 proofing reports | Leftover (designer stills + tests, not that catalog). |
+| Adjudication **tracking log** (original vs changed bits) | Have: `AdjudicationLog` plus two-party mark station. |
+| Card / box / ScanStation inventory | Have: `CardInventory`. PrecinctClose is still persons/paper/processed `U`. |
+| Vote visualization of **non-votes** | Have: `CloseContestGallery`. |
+| 70–90 proofing reports | Ten named reports, not that catalog. |
 | BDF/ADF interchange | Refuse as EMS SQL/vendor file as truth. Ballot Definition JSON is the floor. |
 | RCV / IRV | Leftover. |
 | Straight party / rotation / splits | Split: party on the face; rotation/splits not table-stake. |
@@ -83,7 +83,7 @@ Lane 2016: they kept talking about **ES&S ballot-on-demand** in the same memo as
 | Scanner contest totals / Results tape as canvass | **Refuse.** |
 | BMD / ClearAccess as ground truth | Refuse DRE. Printed BMD paper is paper. |
 | Cumulative / proportional | Refuse / unused. |
-| Logic & accuracy zero report | Leftover as a named public artifact (we have commitments and LAT-shaped tests). |
+| Logic & accuracy zero report | Have: `LogicAndAccuracy` hashes of occupancy wires. |
 
 ## Work order (priority)
 
@@ -99,10 +99,10 @@ Do **not** clone 90 proofing reports or a tallying ScanStation. Hardware SKUs st
 
 **P1 — the $80k EMS desk**
 
-4. **Marginal-mark station** (extend write-in cure): overvote, undervote, unreadable, non-vote. Two different-party seats. Split is DETECTED, no silent majority. Queue landed as public `GET /queries/MarginalMarkQueue` (fills on the knob). Cure still records the two-party occupancy.
-5. **Close-contest mark gallery:** all ovals in one contest, including non-votes. Filter by contest. Dunes 1-vote races.
-6. **Logic-and-accuracy zero + test-deck report** as a published object (hashes, not “trust the tape”).
-7. **Ten proofing reports**, not ninety: contest/option roster, vote-for, page/column, oval count vs definition, similar-name emoji, language completeness, style hash, overlay `U` sample, precinct-to-style map, printer PDF hash.
+4. **Marginal-mark station** (extend write-in cure): overvote, undervote, unreadable, non-vote. Two different-party seats. Split is DETECTED, no silent majority. Landed as public `GET /queries/MarginalMarkQueue` plus clerk `/official/marks`. Same `RecordBallotInterpretation` two-party occupancy.
+5. **Close-contest mark gallery:** all ovals in one contest, including non-votes. Filter by contest. Dunes 1-vote races. Landed as `GET /queries/CloseContestGallery`.
+6. **Logic-and-accuracy zero + test-deck report** as a published object (hashes, not “trust the tape”). Landed as `GET /queries/LogicAndAccuracy`.
+7. **Ten proofing reports**, not ninety: contest/option roster, vote-for, page/column, oval count vs definition, similar-name emoji, language completeness, style hash, overlay `U` sample, precinct-to-style map, printer PDF hash. Landed as `GET /queries/ProofingReports` and `/official/proofing`.
 
 **P2 — cert-shaped later**
 

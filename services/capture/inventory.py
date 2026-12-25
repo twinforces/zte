@@ -5,6 +5,9 @@ Hopper or tote, ScanStation, pass, unique Us. Not scanner contest totals.
 
 from __future__ import annotations
 
+import hashlib
+import json
+
 
 def _s(value: object, default: str = "") -> str:
     text = str(value or "").strip()
@@ -71,4 +74,53 @@ def card_inventory(commitments: list, *, container_id: str | None = None) -> dic
         "boxes": boxes,
         "sheet_count": sum(b["sheet_count"] for b in boxes),
         "box_count": len(boxes),
+    }
+
+
+def wire_sha256(wire: dict | None) -> str:
+    payload = {
+        "ballot_id": (wire or {}).get("ballot_id") or (wire or {}).get("id") or "",
+        "marks": sorted(
+            [
+                {
+                    "option_id": str((m or {}).get("option_id") or ""),
+                    "state": str((m or {}).get("state") or ""),
+                }
+                for m in ((wire or {}).get("marks") or [])
+                if isinstance(m, dict)
+            ],
+            key=lambda r: r["option_id"],
+        ),
+    }
+    blob = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode()
+    return hashlib.sha256(blob).hexdigest()
+
+
+def logic_and_accuracy(commitments: list) -> dict:
+    """Published L&A object: hashes of occupancy wires, not a results tape."""
+    sheets = []
+    all_no_mark = True
+    digest = hashlib.sha256()
+    for commit in commitments:
+        wire = commit.get("wire") if isinstance(commit.get("wire"), dict) else {}
+        sha = wire_sha256(wire)
+        digest.update(bytes.fromhex(sha))
+        marks = wire.get("marks") or []
+        if any(str((m or {}).get("state") or "") == "mark" for m in marks):
+            all_no_mark = False
+        sheets.append(
+            {
+                "printed_code": printed_code_of(commit),
+                "wire_sha256": sha,
+            }
+        )
+    report_sha = digest.hexdigest() if sheets else hashlib.sha256(b"").hexdigest()
+    kind = "zero" if (not sheets or all_no_mark) else "test_deck"
+    return {
+        "@type": "ZTE.LogicAndAccuracyReport",
+        "kind": kind,
+        "zero": bool(not sheets or all_no_mark),
+        "sheet_count": len(sheets),
+        "report_sha256": report_sha,
+        "sheets": sheets,
     }

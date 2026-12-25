@@ -76,6 +76,7 @@ from layout import (
     style_page_png,
 )
 from primary_style import contest_visible_to_party
+from proofing import proofing_reports
 from poison import DEFAULT_KINDS, poison_pack
 from print_ipp import MemoryPrintDriver, default_print_driver, observe_print, pdf_sha256
 from sheet_sign import (
@@ -1415,6 +1416,36 @@ def create_app(
                     "@type": "ZTE.PrinterList",
                     "printers": printer.list_printers(),
                 },
+            }
+        if name == "ProofingReports":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            published = _latest_published(ledger, precinct_id)
+            jobs = []
+            for row in ledger.con.execute(
+                """
+                SELECT body_json FROM facts
+                WHERE fact_type = 'ZTE.PrintJob'
+                ORDER BY ts DESC
+                LIMIT 20
+                """
+            ).fetchall():
+                jobs.append(json.loads(row[0]))
+            contests = []
+            for c in _list_contests(ledger):
+                if not c.get("valid"):
+                    continue
+                laid = _layout_contest(c)
+                if laid:
+                    contests.append(laid)
+            return {
+                "as_of": as_of,
+                "body": proofing_reports(
+                    published=published,
+                    contests=contests,
+                    print_jobs=jobs,
+                    overlay_u=printed_code,
+                ),
             }
         if name == "CanaryEnvelopeStatus":
             if not precinct_id or not hour_window_start:

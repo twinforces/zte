@@ -14,7 +14,7 @@ from PIL import Image
 
 from layout import HEIGHT, cached_style_page
 from orient import canonicalize_png
-from wire_read import region_fill
+from wire_read import interpret_contest, region_fill
 
 
 def option_rows(book: dict) -> list[dict]:
@@ -64,37 +64,215 @@ def is_marginal(fill: float, threshold: float, band: float = 0.05) -> bool:
     return abs(frac - float(threshold)) <= float(band)
 
 
+STATION_CLASSES = ("overvote", "undervote", "unreadable", "non-vote")
+
+
+def vote_for_map(book: dict | None, override: dict | None = None) -> dict[str, int]:
+    vf: dict[str, int] = {}
+    for face in (book or {}).get("faces") or []:
+        for region in face.get("selection_regions") or []:
+            cid = str(region.get("contest_id") or "").strip()
+            if cid:
+                vf.setdefault(cid, 1)
+        for box in face.get("contest_boxes") or []:
+            cid = str(box.get("contest_id") or "").strip()
+            if cid:
+                vf.setdefault(cid, 1)
+    for cid, n in (override or {}).items():
+        key = str(cid or "").strip()
+        if key:
+            vf[key] = int(n)
+    return vf
+
+
+def classify_contests(
+    fills: dict,
+    options: list | None,
+    vote_for: dict | None,
+    threshold: float,
+    *,
+    band: float = 0.05,
+) -> list[dict]:
+    """Contest classes for the mark station. Non-vote = a mark that lost."""
+    fills = {str(k): float(v) for k, v in (fills or {}).items()}
+    by_contest: dict[str, list[str]] = {}
+    for opt in options or []:
+        oid = str((opt or {}).get("option_id") or "").strip()
+        if not oid:
+            continue
+        cid = str((opt or {}).get("contest_id") or "").strip() or "_"
+        by_contest.setdefault(cid, [])
+        if oid not in by_contest[cid]:
+            by_contest[cid].append(oid)
+    for oid in fills:
+        if any(oid in oids for oids in by_contest.values()):
+            continue
+        by_contest.setdefault("_", []).append(oid)
+    vf = {str(k): int(v) for k, v in (vote_for or {}).items()}
+    contests = []
+    for cid in sorted(by_contest):
+        oids = by_contest[cid]
+        n = int(vf.get(cid) or 1)
+        pairs = [(oid, float(fills.get(oid) or 0.0)) for oid in oids]
+        states = interpret_contest(pairs, vote_for=n, threshold=threshold)
+        n_mark = sum(1 for s in states.values() if s == "mark")
+        unread = [oid for oid, frac in pairs if is_marginal(frac, threshold, band)]
+        if unread:
+            contest_class = "unreadable"
+        elif n_mark > n:
+            contest_class = "overvote"
+        elif n_mark < n:
+            contest_class = "undervote"
+        else:
+            contest_class = "ok"
+        ovals = []
+        for oid, frac in pairs:
+            if is_marginal(frac, threshold, band):
+                oval_class = "unreadable"
+            elif states.get(oid) == "mark":
+                oval_class = "overvote" if contest_class == "overvote" else "vote"
+            elif frac >= float(threshold):
+                oval_class = "non-vote"
+            elif frac > 0:
+                oval_class = "undervote"
+            else:
+                oval_class = "empty"
+            ovals.append(
+                {
+                    "option_id": oid,
+                    "contest_id": cid if cid != "_" else None,
+                    "fill": round(frac, 4),
+                    "threshold": float(threshold),
+                    "class": oval_class,
+                }
+            )
+        contests.append(
+            {
+                "contest_id": None if cid == "_" else cid,
+                "vote_for": n,
+                "class": contest_class,
+                "mark_count": n_mark,
+                "ovals": ovals,
+            }
+        )
+    return contests
+
+
+def station_classes(contests: list) -> list[str]:
+    found: set[str] = set()
+    for contest in contests or []:
+        cls = str(contest.get("class") or "")
+        ovals = contest.get("ovals") or []
+        if cls == "overvote":
+            found.add("overvote")
+        if cls == "unreadable":
+            found.add("unreadable")
+        if cls == "undervote" and any(float(o.get("fill") or 0) > 0 for o in ovals):
+            found.add("undervote")
+        if any(o.get("class") == "non-vote" for o in ovals):
+            found.add("non-vote")
+    return [c for c in STATION_CLASSES if c in found]
+
+
+def class_counts(sheets: list) -> dict[str, int]:
+    counts = {c: 0 for c in STATION_CLASSES}
+    for sheet in sheets:
+        for cls in sheet.get("classes") or []:
+            if cls in counts:
+                counts[cls] += 1
+    return counts
+
+
 def marginal_mark_queue(reviews: dict, *, band: float = 0.05) -> dict:
+    """Sheets that need the two-party mark station, not only the fill knob."""
     sheets = []
     for key in sorted(reviews):
         rec = reviews[key]
         threshold = float(rec.get("mark_fill_threshold") or 0.10)
         fills = rec.get("fills") or {}
+        contests = classify_contests(
+            fills,
+            rec.get("options") or [],
+            rec.get("vote_for") or {},
+            threshold,
+            band=band,
+        )
+        classes = station_classes(contests)
         ovals = []
-        for oid, frac in fills.items():
-            if is_marginal(frac, threshold, band):
-                ovals.append(
-                    {
-                        "option_id": oid,
-                        "fill": float(frac),
-                        "threshold": threshold,
-                    }
-                )
-        if not ovals:
+        for contest in contests:
+            for oval in contest.get("ovals") or []:
+                if oval.get("class") == "unreadable":
+                    ovals.append(oval)
+        if not classes:
             continue
         sheets.append(
             {
                 "@type": "ZTE.MarginalMarkSheet",
                 "printed_code": rec.get("printed_code") or key,
                 "oriented_png_sha256": rec.get("oriented_png_sha256"),
+                "options": rec.get("options") or [],
+                "fills": fills,
+                "mark_fill_threshold": threshold,
+                "vote_for": rec.get("vote_for") or {},
                 "ovals": ovals,
+                "contests": contests,
+                "classes": classes,
                 "status": rec.get("status") or "open",
+                "interpretations": rec.get("interpretations") or [],
+                "disagreement": rec.get("disagreement"),
             }
         )
     return {
         "@type": "ZTE.MarginalMarkQueue",
         "sheets": sheets,
         "sheet_count": len(sheets),
+        "class_counts": class_counts(sheets),
+    }
+
+
+def close_contest_gallery(
+    reviews: dict, *, contest_id: str | None = None, band: float = 0.05
+) -> dict:
+    """Every oval in one contest, including non-votes. Filter by contest_id."""
+    wanted = str(contest_id or "").strip()
+    contests_seen: dict[str, int] = {}
+    ovals = []
+    for key in sorted(reviews):
+        rec = reviews[key]
+        threshold = float(rec.get("mark_fill_threshold") or 0.10)
+        classified = classify_contests(
+            rec.get("fills") or {},
+            rec.get("options") or [],
+            rec.get("vote_for") or {},
+            threshold,
+            band=band,
+        )
+        for contest in classified:
+            cid = str(contest.get("contest_id") or "").strip()
+            if not cid:
+                continue
+            contests_seen[cid] = int(contest.get("vote_for") or 1)
+            if wanted and cid != wanted:
+                continue
+            for oval in contest.get("ovals") or []:
+                ovals.append(
+                    {
+                        "printed_code": rec.get("printed_code") or key,
+                        "oriented_png_sha256": rec.get("oriented_png_sha256"),
+                        "contest_id": cid,
+                        "option_id": oval.get("option_id"),
+                        "fill": oval.get("fill"),
+                        "class": oval.get("class"),
+                        "threshold": oval.get("threshold"),
+                    }
+                )
+    return {
+        "@type": "ZTE.CloseContestGallery",
+        "contest_id": wanted or None,
+        "vote_for": contests_seen.get(wanted) if wanted else None,
+        "contests": sorted(contests_seen),
+        "ovals": ovals,
+        "oval_count": len(ovals),
     }
 
 
@@ -161,6 +339,7 @@ def empty_review(
     fills: dict[str, float] | None = None,
     mark_fill_threshold: float = 0.10,
     original_marks: list[dict] | None = None,
+    vote_for: dict | None = None,
 ) -> dict:
     return {
         "@type": "ZTE.BallotReview",
@@ -170,6 +349,7 @@ def empty_review(
         "options": options,
         "fills": fills or {},
         "mark_fill_threshold": mark_fill_threshold,
+        "vote_for": dict(vote_for or {}),
         "original_marks": list(original_marks or []),
         "interpretations": [],
         "contacts": [],

@@ -1,5 +1,5 @@
 import OfficialShell from "./OfficialShell.jsx";
-import { labChrome } from "./labChrome.js";
+import { labChrome, labSuffix } from "./labChrome.js";
 import { useQuery } from "grumpy-react";
 
 function markLine(marks) {
@@ -95,24 +95,32 @@ export default function InventoryDesk({ actor, setActor, log }) {
           </table>
         </div>
       )}
-      <h2 className="text-lg font-medium">Marginal marks</h2>
+      <h2 className="text-lg font-medium">Mark station</h2>
       <p className="text-sm text-slate-400">
-        Ovals whose fill sits on the mark/no-mark knob. Two parties still record
-        occupancy on Cure. No OCR.
+        Overvote, undervote, unreadable, non-vote. Two-party occupancy on the Marks
+        desk. No OCR.
+      </p>
+      <p className="text-sm text-slate-300">
+        {margQ.data?.sheet_count ?? 0} sheets.{" "}
+        <a className="text-emerald-400 underline" href={`/official/marks${labSuffix()}`}>
+          Open station
+        </a>
       </p>
       {marginal.length === 0 && (
-        <p className="text-sm text-slate-500">None near the threshold.</p>
+        <p className="text-sm text-slate-500">None in the station queue.</p>
       )}
       <ul className="space-y-1 text-sm text-slate-300">
         {marginal.map((row) => (
           <li key={row.printed_code}>
             <span className="font-mono">{row.printed_code}</span>
-            {(row.ovals || []).map((o) => (
-              <span key={o.option_id}>
-                {" "}
-                · {o.option_id} fill {o.fill} vs {o.threshold}
-              </span>
-            ))}
+            {(row.classes || []).length
+              ? ` · ${(row.classes || []).join(" · ")}`
+              : (row.ovals || []).map((o) => (
+                  <span key={o.option_id}>
+                    {" "}
+                    · {o.option_id} fill {o.fill}
+                  </span>
+                ))}
           </li>
         ))}
       </ul>

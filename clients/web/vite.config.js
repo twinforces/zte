@@ -15,7 +15,7 @@ export default defineConfig({
     fs: { allow: [webRoot, path.resolve(webRoot, "../../../grumpy-react")] },
     proxy: {
       // Vite uses node-http-proxy, not http-proxy-middleware `router`.
-      "^/queries/(MailEnvelopeQueue|BallotReviewQueue|UncountableSheets|ListCaptures|AbsenteeReconciliation|PrecinctClose|CardInventory|AdjudicationLog|MarginalMarkQueue)":
+      "^/queries/(MailEnvelopeQueue|BallotReviewQueue|UncountableSheets|ListCaptures|AbsenteeReconciliation|PrecinctClose|CardInventory|AdjudicationLog|MarginalMarkQueue|CloseContestGallery|LogicAndAccuracy)":
         CAP,
       "^/queries/(WriteInCureQueue|WriteInNameHints|WriteInMarks|WriteInDisagreement|CounterDisagreement|CounterAgreement|OccupancyWires)":
         COUNT,

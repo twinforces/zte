@@ -180,6 +180,15 @@ def test_commit_pair_publish_public_object(cap: str) -> None:
     boxes = inv.json()["body"]["boxes"]
     assert boxes[0]["container_id"] == "unboxed"
     assert boxes[0]["sheet_count"] == 1
+    gal = httpx.get(f"{cap}/queries/CloseContestGallery", timeout=5)
+    assert gal.status_code == 200
+    assert gal.json()["body"]["@type"] == "ZTE.CloseContestGallery"
+    lat = httpx.get(f"{cap}/queries/LogicAndAccuracy", timeout=5)
+    assert lat.status_code == 200
+    lat_body = lat.json()["body"]
+    assert lat_body["@type"] == "ZTE.LogicAndAccuracyReport"
+    assert lat_body["sheet_count"] == 1
+    assert len(lat_body["report_sha256"]) == 64
 
 
 def test_card_inventory_and_two_party_log(cap: str) -> None:

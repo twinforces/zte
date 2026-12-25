@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-25 — Mark station, gallery, L&A, ten proofing reports
+
+**What:** `GET /queries/MarginalMarkQueue` is the two-party mark station (overvote, undervote, unreadable, non-vote). `CloseContestGallery` lists every oval in a contest including non-votes. `LogicAndAccuracy` publishes occupancy-wire hashes (zero vs test deck). `ProofingReports` is ten named Ballot Definition checks. Clerk glass `/official/marks` and `/official/proofing`.
+
+**Why:** EMS P1.4–P1.7. Lane pays for desks that classify marks and prove L&A with hashes, not a results tape or ninety proofing reports.
+
+**How:** `ballot_review.classify_contests`; `inventory.logic_and_accuracy`; `proofing.py`; Python/Go/Rust; `test_marginal_marks.py` / `test_proofing_reports.py`; stills `35-official-marks.png`, `36-official-proofing.png`, `37-official-hub-marks.png`. Native fills still empty until those hosts compute oval fill.
+
+**Hash:** pending
+
 ## 2026-12-24 — Marginal-mark queue
 
 **What:** Public `GET /queries/MarginalMarkQueue` lists committed sheets with oval fill within 0.05 of the knob. Empty and packed ovals stay off the queue. Two-party occupancy is still `RecordBallotInterpretation`.

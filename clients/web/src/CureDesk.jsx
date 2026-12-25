@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { labChrome } from "./labChrome.js";
-import { postCommand, SEATS } from "./officialApi.js";
+import { partyFor, postCommand, SEATS } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import { useQuery } from "grumpy-react";
 import { marksFromFills } from "./marksFromFills.js";
@@ -522,9 +522,3 @@ function WriteInCureCard({ row, actor, catalog, run }) {
   );
 }
 
-function partyFor(actor) {
-  const a = String(actor || "");
-  if (a.includes("party-b") || a.includes("REP")) return "REP";
-  if (a.includes("party-a") || a.includes("DEM")) return "DEM";
-  return "DEM";
-}

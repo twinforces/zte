@@ -89,6 +89,7 @@ IMPLEMENTED_QUERIES = {
     "PublishedBallotDefinition",
     "ListPublishedBallotDefinitions",
     "ListPrinters",
+    "ProofingReports",
     "CanaryPage",
     "CanaryEnvelopeStatus",
 }

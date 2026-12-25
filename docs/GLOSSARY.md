@@ -59,7 +59,11 @@ A **yes/no door**, not a count.
 
 **Ledger.** Append-only permissioned ink. Replicates every fact it is given. Cannot throttle reads. Do not put voter→`U` here.
 
-**Marginal mark.** Oval fill sitting on the mark/no-mark knob. Two-party occupancy, not OCR. Queue is `MarginalMarkQueue`.
+**Marginal mark.** Oval fill sitting on the mark/no-mark knob. Two-party occupancy, not OCR. Queue is `MarginalMarkQueue`. Unreadable on the mark station.
+
+**Non-vote.** A mark in a contest that lost (vote-for-1 loser still above the knob). Close-contest gallery includes these ovals.
+
+**Logic and accuracy.** Published hashes of occupancy wires after a zero (all `no_mark`) or a known test deck. Not a results tape.
 
 **Mulligan.** Re-run the contest. **Government** decision, not an automatic handler. [10](architecture/10-audit-ops.md).
 

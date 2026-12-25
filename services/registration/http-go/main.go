@@ -426,6 +426,17 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 				"removed_count": removed, "cutoff_at": cutoff,
 			},
 		})
+	case "ProofingReports":
+		if actor == "" {
+			errJSON(w, http.StatusUnauthorized, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{
+			"as_of": asOf,
+			"body": map[string]any{
+				"@type": "ZTE.ProofingReports", "report_count": 0, "reports": []map[string]any{},
+			},
+		})
 	case "SystemIdentification":
 		writeJSON(w, http.StatusOK, map[string]any{
 			"as_of": asOf,

@@ -13,6 +13,8 @@ export const DESK_WHAT = {
   clerks: "Enrolling clerk card",
   cure: "Reviewing mail envelope",
   inventory: "Recording box inventory",
+  marks: "Recording ballot interpretation",
+  proofing: "Proofing ballot definition",
   schema: "Updating catalog",
 };
 

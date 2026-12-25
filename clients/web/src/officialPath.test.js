@@ -12,6 +12,8 @@ describe("officialDesk", () => {
     assert.equal(officialDesk("/official/clerks"), "clerks");
     assert.equal(officialDesk("/official/cure"), "cure");
     assert.equal(officialDesk("/official/inventory"), "inventory");
+    assert.equal(officialDesk("/official/marks"), "marks");
+    assert.equal(officialDesk("/official/proofing"), "proofing");
     assert.equal(officialDesk("/official/schema"), "schema");
   });
 

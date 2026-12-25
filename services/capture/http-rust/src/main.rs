@@ -325,6 +325,56 @@ fn card_inventory(commits: &[Value], container: &str) -> Value {
     })
 }
 
+fn wire_sha(wire: Option<&Value>) -> String {
+    let bid = as_s(wire.and_then(|w| w.get("ballot_id")).or_else(|| wire.and_then(|w| w.get("id"))), "");
+    let mut parts: Vec<String> = marks_list(wire.and_then(|w| w.get("marks")))
+        .iter()
+        .map(|m| format!("{}={}", as_s(m.get("option_id"), ""), as_s(m.get("state"), "")))
+        .collect();
+    parts.sort();
+    let mut h = Sha256::new();
+    h.update(format!("{}|{}", bid, parts.join(",")).as_bytes());
+    format!("{:x}", h.finalize())
+}
+
+fn logic_and_accuracy(commits: &[Value]) -> Value {
+    let mut sheets = Vec::new();
+    let mut zero = true;
+    let mut h = Sha256::new();
+    for c in commits {
+        let sha = wire_sha(c.get("wire"));
+        for i in (0..sha.len()).step_by(2) {
+            if i + 1 < sha.len() {
+                if let Ok(b) = u8::from_str_radix(&sha[i..i + 2], 16) {
+                    h.update([b]);
+                }
+            }
+        }
+        for m in marks_list(c.get("wire").and_then(|w| w.get("marks"))) {
+            if as_s(m.get("state"), "") == "mark" {
+                zero = false;
+            }
+        }
+        sheets.push(json!({"printed_code": printed_code_of(c), "wire_sha256": sha}));
+    }
+    if sheets.is_empty() {
+        zero = true;
+    }
+    let kind = if sheets.is_empty() || zero {
+        "zero"
+    } else {
+        "test_deck"
+    };
+    json!({
+        "@type":"ZTE.LogicAndAccuracyReport",
+        "kind":kind,
+        "zero":zero,
+        "sheet_count":sheets.len(),
+        "report_sha256":format!("{:x}", h.finalize()),
+        "sheets":sheets
+    })
+}
+
 fn ensure_review(reviews: &mut HashMap<String, Value>, printed: &str, wire: &Value) {
     if printed.is_empty() || reviews.contains_key(printed) {
         return;
@@ -1096,6 +1146,18 @@ fn query(stream: &mut TcpStream, st: &Mutex<Store>, name: &str, qs: &str) {
             stream,
             200,
             &json!({"body":{"@type":"ZTE.MarginalMarkQueue","sheets":[],"sheet_count":0}}),
+            &[("Cache-Control", "no-store".into())],
+        ),
+        "CloseContestGallery" => write_json(
+            stream,
+            200,
+            &json!({"body":{"@type":"ZTE.CloseContestGallery","contest_id":q.get("id").cloned(),"contests":[],"ovals":[],"oval_count":0}}),
+            &[("Cache-Control", "no-store".into())],
+        ),
+        "LogicAndAccuracy" => write_json(
+            stream,
+            200,
+            &json!({"body": logic_and_accuracy(&g.commitments)}),
             &[("Cache-Control", "no-store".into())],
         ),
         "AdjudicationLog" => {

@@ -408,6 +408,9 @@ paths:
               - CardInventory
               - AdjudicationLog
               - MarginalMarkQueue
+              - CloseContestGallery
+              - LogicAndAccuracy
+              - ProofingReports
               - VoterSheetJoin
               - JoinThrottleEvent
               - AbsenteeReconciliation

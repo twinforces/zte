@@ -1201,6 +1201,18 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 &[("Cache-Control", "no-store")],
             );
         }
+        "ProofingReports" => {
+            if actor.as_deref().unwrap_or("").trim().is_empty() {
+                err(stream, 401, "unknown_actor", "official query needs X-ZTE-Actor-Key-Id");
+                return;
+            }
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{"@type":"ZTE.ProofingReports","report_count":0,"reports":[]}}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
         "SystemIdentification" => {
             write_json(
                 stream,
