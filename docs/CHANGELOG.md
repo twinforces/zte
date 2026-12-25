@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `VITE_STATIC_DEMO=1`; `clients/web/src/staticDemo.js`; `./scripts/build_static_demo.sh` → `docs/demo/app/`; Vite `base` `/zte/app/`; `objectSrc` for ballot PNGs.
 
-**Hash:** pending
+**Hash:** `39a620532b2b4b1b2bf4d769db210376998ddefd`
 
 ## 2026-12-25 — Mark station, gallery, L&A, ten proofing reports
 

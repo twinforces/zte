@@ -8,7 +8,7 @@
 
 **How:** interceptor + canned fixtures; committed `docs/demo/app/`; Pages rsync already publishes `docs/demo/**`.
 
-**Hash:** pending
+**Hash:** `39a620532b2b4b1b2bf4d769db210376998ddefd`
 
 ## Mark station, gallery, L&A, ten proofing reports (active)
 
