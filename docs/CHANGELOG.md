@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `vote_variation_map` from contest boxes; Python/Go/Rust classify; `test_station_classes_overvote_undervote_nonvote`.
 
-**Hash:** pending
+**Hash:** `89cd441cbdf266210a17d164f7c22162831090db`
 
 ## 2026-12-25 — Split precinct and rotation style hints
 

@@ -8,7 +8,7 @@
 
 **How:** contest_boxes carry VoteVariation; classify in Python/Go/Rust.
 
-**Hash:** pending
+**Hash:** `89cd441cbdf266210a17d164f7c22162831090db`
 
 ## Split precinct and rotation style hints (active)
 
