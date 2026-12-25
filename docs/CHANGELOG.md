@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** How-to-read item 1; links from 00, CHOICES, 33, sequences README.
 
-**Hash:** pending
+**Hash:** `713300317c63f91b0ac8b6473ec38db84b4e23b2`
 
 ## 2026-12-24 — Scan / Count / Canary / Audit mermaid
 

@@ -8,7 +8,7 @@
 
 **How:** [GLOSSARY.md](GLOSSARY.md) as how-to-read step 1.
 
-**Hash:** pending
+**Hash:** `713300317c63f91b0ac8b6473ec38db84b4e23b2`
 
 ## Scan / Count / Canary / Audit mermaid (active)
 
