@@ -26,7 +26,7 @@ Walk-up is allowed. Prior intent is optional, not required. Coercion risk exists
 
 A canary may say how they will vote (or publish an expected `WireBallot`) and then mark the paper differently. **Paper is ground truth.** The published image and the paper match each other; they need not match the speech. That gap is not a silent steal of someone else's ballot. It is a spoiled or dishonest canary. Call it DETECTED for that sheet if you were using their speech as an oracle; do not mulligan the precinct on speech-vs-paper alone.
 
-Identified **test ballots** (external oracles, commit/reveal) stay a separate path. Do not mix them with canaries.
+Identified **test ballots** (`CommitTestBallot` / `RevealTestBallot`) are **retired**. They were a substitute canary for lab scan+count. Kitchen fixtures and poison packs still mix paper; they are not a second public linkable path.
 
 ## What this replaces
 

@@ -39,7 +39,7 @@ SHA-256 still names the **files**. Agreement names the **marks**.
 
 ## Canonical images
 
-The same wire ballot is what the cleaner renders, **on the cached style page**, not as a crop of the scan: overlay `U`/QR, filled bubbles for `mark`, empty for `no_mark`, write-in crops blank. `scrub_from_wire` in `layout.py`. That PNG is the public ordinary image. Original camera PNG stays permissioned. The style we cache for print is the same raster we stamp occupancy onto for publication.
+The same wire ballot is what the cleaner renders, **on the cached style page**, not as a crop of the scan: filled bubbles for `mark`, empty for `no_mark`, write-in crops blank, **no** overlay `U`/QR. `scrub_from_wire` / `occupancy_book_png` in `layout.py`. That PNG is the public ordinary image. Same marks yield the same bytes. Original camera PNG stays permissioned. The style we cache for print is the same raster we stamp occupancy onto for publication.
 
 ## Exhaustive image suite
 

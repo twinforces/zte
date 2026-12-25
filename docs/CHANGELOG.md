@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Public occupancy has no QR; test ballots retired
+
+**What:** Ordinary `scrub_from_wire` paints style plus ovals only. Same marks, same bytes. HTTP `CommitTestBallot` / `RevealTestBallot` are 410. Canary claim/reveal is unchanged.
+
+**Why:** A QR on the published PNG is a phone index into marks. Identified test ballots were a second linkable path for lab scan+count; canaries already cover that.
+
+**How:** `occupancy_book_png`; `test_scrub.py`; `test_ballots_retired`; CHOICES / 08 / 22 / 23.
+
+**Hash:** pending
+
 ## 2026-12-24 — Party labels on a second line
 
 **What:** Candidate affiliation prints under the name, always, like ClearVote. Same-line squeeze is gone.

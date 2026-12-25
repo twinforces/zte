@@ -180,39 +180,13 @@ def test_aliveness_query_omits_voter_id() -> None:
         assert "id" not in c["tags"]
 
 
-def test_commit_reveal_http_omits_ids() -> None:
-    obs = MemoryObservabilityDriver()
-    inner = MemoryOracleDriver()
-    client = TestClient(
-        create_app(":memory:", oracle_driver=inner, observability=obs)
-    )
-    denied = cmd(client, "CommitTestBallot", "nobody", _wire())
-    assert denied.status_code == 401
-    committed = cmd(client, "CommitTestBallot", "gov", _wire("U-secret"))
-    assert committed.status_code == 200, committed.text
-    cid = committed.json()["commit_id"]
-    early = cmd(client, "RevealTestBallot", "gov", {"commit_id": cid})
-    assert early.status_code == 409
-    assert early.json()["code"] == "early_reveal"
-    note = cmd(client, "NoteImageCommitment", "gov", {"printed_code": "U-secret"})
-    assert note.status_code == 200
-    opened = cmd(client, "RevealTestBallot", "gov", {"commit_id": cid})
-    assert opened.status_code == 200, opened.text
-    assert opened.json()["@type"] == "ZTE.TestBallotReveal"
-    assert opened.json()["wire"]["ballot_id"] == "U-secret"
-    names = [c["name"] for c in obs.counts]
-    assert "command.CommitTestBallot" in names
-    assert "command.RevealTestBallot" in names
-    assert "commit_test_ballot.OracleDriver" in names
-    assert "note_printed.OracleDriver" in names
-    assert "reveal_test_ballot.OracleDriver" in names
-    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
-    assert cid not in blob
-    assert "U-secret" not in blob
-    assert "wire-secret" not in blob
-    assert "oval-1" not in blob
-    for c in obs.counts:
-        assert "id" not in c["tags"]
+def test_identified_test_ballots_are_retired() -> None:
+    client = TestClient(create_app(":memory:"))
+    retired = cmd(client, "CommitTestBallot", "gov", _wire())
+    assert retired.status_code == 410
+    assert retired.json()["code"] == "test_ballots_retired"
+    reveal = cmd(client, "RevealTestBallot", "gov", {"commit_id": "x"})
+    assert reveal.status_code == 410
 
 
 def test_note_printed_unlocks_matching_wire() -> None:

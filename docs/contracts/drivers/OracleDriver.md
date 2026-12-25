@@ -2,7 +2,7 @@
 
 ## Why
 
-Eligibility, aliveness, canaries, and test ballots must not be solely office-controlled or the tests are self-graded.
+Eligibility, aliveness, and canaries must not be solely office-controlled or the tests are self-graded. Identified test ballots are retired.
 
 ## Contract
 
@@ -10,13 +10,10 @@ Eligibility, aliveness, canaries, and test ballots must not be solely office-con
 - Demo drivers (`ZTE_ORACLE=demo`): villain middle name → felon; residence `colocator` `PO:` → not a residence. `ConjunctionOracle` denies if either fires. Not SSA/SAVE.
 - Canary **envelope** is physical; staff record `ZTE.CanaryClaim` on `LedgerDriver`. This port does not print extra slips.
 - `reveal_canary` only after image commitment.
-- Test-ballot oracles stay on this port. Do not mix them with walk-up canaries.
-- `commit_test_ballot` -> `ZTE.TestBallotCommit` of a `ZTE.WireBallot` intent before print.
-- `note_printed(printed_code)` — same hop as canary `NoteImageCommitment`. Unknown `U` is a no-op.
-- `reveal_test_ballot` -> `ZTE.TestBallotReveal` only after image commitment exists.
+- `note_printed(printed_code)` — same hop as canary `NoteImageCommitment`. Unknown `U` is a no-op. HTTP `CommitTestBallot` / `RevealTestBallot` return 410.
 
-**Default:** `NullOracleDriver` (denies, early-reveal on test ballots). Pytest uses `MemoryOracleDriver`. Registration `create_app` installs the wrap. `GET /queries/Eligibility?id=` and `GET /queries/Aliveness?id=` are official-only and return VRI-shaped bodies. `CommitTestBallot` / `RevealTestBallot` are enrolled-seat commands. Ledger facts name the commit id, not the mark bits. `NoteImageCommitment` also `note_printed` so reveal waits on the same pair as canaries.
+**Default:** `NullOracleDriver` (denies). Pytest uses `MemoryOracleDriver`. Registration `create_app` installs the wrap. `GET /queries/Eligibility?id=` and `GET /queries/Aliveness?id=` are official-only and return VRI-shaped bodies. `NoteImageCommitment` also `note_printed` so canary reveal waits on the camera pair.
 
-Meters wrap the port as `eligibility.OracleDriver` / `alive.OracleDriver` / `commit_test_ballot.OracleDriver` / `note_image_commitment.OracleDriver` / `reveal_test_ballot.OracleDriver` (`ObservedOracleDriver`). Failures also `count({method}.OracleDriver.error)`. Voter ids, commit ids, and mark bits are not tags.
+Meters wrap the port as `eligibility.OracleDriver` / `alive.OracleDriver` / `note_image_commitment.OracleDriver` (`ObservedOracleDriver`). Failures also `count({method}.OracleDriver.error)`. Voter ids are not tags.
 
 Red-team twin: early reveal, envelope stuffing, eligibility flips without attribution.

@@ -33,7 +33,7 @@ Without `C`, `U` plus a photo of marks proves you marked a piece of paper. It do
 
 Without `U`, a stolen or leftover slip `C` is an unusable half. Staff void unused slips at hour end (they do not carry over).
 
-**Ordinary public images** must not make `U` a self-serve index into a marks table. Canonical ordinary publication is filled bubbles plus substitution metadata, not "search by printed code, here is that voter's contest." Canary pages after reveal are keyed by `checksum_id`.
+**Ordinary public images** must not make `U` a self-serve index into a marks table. Canonical ordinary publication is filled bubbles on the style page **with no QR and no `U` note**, plus substitution metadata. If the raster still has the QR, a phone scan is the index. Canary pages after reveal are keyed by `checksum_id` (`C||U`), not by grepping the gallery. Identified test ballots are retired.
 
 **Do not put the in-person join on the ledger.** `IssueBallotSheet` mints a random `U` and records precinct, style, payloads — not `person_id`. A blockchain cannot enforce a read throttle: every peer already has every fact. Same reason canary rate is a physical envelope, not chaincode coupons. Mail already binds person and paper on the envelope. Capture's `RecordBallotIssued` is a **working-set** pair for close and absentee override; it must not become `ZTE.IssuedSheet`. HTTP `VoterSheetJoin` is console-shopping detection (`join_throttle_per_hour`, start 8 → 429 and `ZTE.JoinThrottleEvent`). `ImageSet` has no `person_id`. Copying the capture pad is IRL custody.
 

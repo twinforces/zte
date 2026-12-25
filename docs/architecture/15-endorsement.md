@@ -42,7 +42,7 @@ Cells on the wire stay `pending` / `live` / `gov` / `refuse`. The published lege
 | `precinct` | Poll workers / election judges | No |
 | `party` / `observer` | Poll watchers, party observers. Some states allow **poll** challenges of a voter’s eligibility, not a party veto of NVRA registration | `SubmitObserverReport`; party `EndorsePending` only |
 | `internal_oracle` | Office list maintenance under [NVRA](https://www.justice.gov/crt/national-voter-registration-act-1993-nvra) / HAVA §303 | The word “oracle” |
-| `external_oracle` | SSA DMF and similar **feeds** already used for dead/alive. Not trusted as honest USG truth. Flag only; official still removes. Test-ballot commit/reveal is also outside the office | Role name; `CommitTestBallot` / `RevealTestBallot` |
+| `external_oracle` | SSA DMF and similar **feeds** already used for dead/alive. Not trusted as honest USG truth. Flag only; official still removes. | Role name. Identified test ballots are retired. |
 | `endorser` | Dual-control exists as two-person rules, not a job title | Seat co-sign as a role |
 | `canary` | None in EAC/HAVA | Walk-up canary envelope |
 

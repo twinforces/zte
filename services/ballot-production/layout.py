@@ -1197,6 +1197,17 @@ def paint_overlay_pdf(book: dict) -> bytes:
     return _pdf_from_rasters([render_overlay_page(f) for f in faces])
 
 
+def _stack_face_pngs(rasters: list[Image.Image]) -> bytes:
+    out = Image.new("L", (WIDTH, HEIGHT * len(rasters)), 255)
+    y = 0
+    for im in rasters:
+        out.paste(im, (0, y))
+        y += HEIGHT
+    buf = BytesIO()
+    out.save(buf, format="PNG", dpi=(DPI, DPI))
+    return buf.getvalue()
+
+
 def paint_book_png(
     book: dict, marked_option_ids: set[str] | None = None
 ) -> bytes:
@@ -1215,15 +1226,34 @@ def paint_book_png(
                 "selection_regions": [],
             }
         )
-    rasters = [_render_face(f, marked_option_ids) for f in faces]
-    out = Image.new("L", (WIDTH, HEIGHT * len(rasters)), 255)
-    y = 0
-    for im in rasters:
-        out.paste(im, (0, y))
-        y += HEIGHT
-    buf = BytesIO()
-    out.save(buf, format="PNG", dpi=(DPI, DPI))
-    return buf.getvalue()
+    return _stack_face_pngs(
+        [_render_face(f, marked_option_ids) for f in faces]
+    )
+
+
+def occupancy_book_png(
+    book: dict, marked_option_ids: set[str] | None = None
+) -> bytes:
+    """Style page plus filled ovals. No QR, no U note. Public ordinary raster."""
+    faces = book.get("faces") or []
+    if not faces:
+        return paint_png(
+            {
+                "@type": "ZTE.BallotFace",
+                "width": WIDTH,
+                "height": HEIGHT,
+                "fiducials": _fiducials(),
+                "barcode": _qr_box("ur", "empty"),
+                "barcodes": [_qr_box("ur", "empty"), _qr_box("ll", "empty")],
+                "labels": [],
+                "selection_regions": [],
+            }
+        )
+    rasters = []
+    for face in faces:
+        im = cached_style_page(face).copy()
+        rasters.append(_apply_marks(im, face, marked_option_ids))
+    return _stack_face_pngs(rasters)
 
 
 def marked_option_ids(wire: dict) -> set[str]:
@@ -1244,15 +1274,15 @@ def scrub_from_wire(
 ) -> tuple[bytes, dict]:
     """Replace a camera PNG with occupancy on the cached style page.
 
-    Public ordinary image: published style raster, overlay U/QR, fill ovals
-    from the agreed WireBallot. Not a crop or blur of the scan. Original
-    bytes stay; this is a new object. Write-in handwriting is not painted.
+    Public ordinary image: published style raster, fill ovals from the
+    agreed WireBallot. No QR and no U note — a phone must not scan U off
+    the gallery. Not a crop or blur of the scan. Original bytes stay;
+    this is a new object. Write-in handwriting is not painted.
     """
     printed = wire.get("ballot_id") or ""
-    stamped = stamp_book(style_book, printed)
-    png = paint_book_png(stamped, marked_option_ids(wire))
+    png = occupancy_book_png(style_book, marked_option_ids(wire))
     cleaned = hashlib.sha256(png).hexdigest()
-    faces = style_book.get("faces") or stamped.get("faces") or []
+    faces = style_book.get("faces") or []
     rec: dict = {
         "@type": "ZTE.ImageSubstitution",
         "original_png_sha256": original_png_sha256,
@@ -1265,7 +1295,7 @@ def scrub_from_wire(
         "style_page_sha256": [
             hashlib.sha256(style_page_png(f)).hexdigest() for f in faces
         ],
-        "note": "Original is never deleted; public sees cleaned only",
+        "note": "Original is never deleted; public occupancy has no QR",
     }
     if actor_key_id:
         rec["actor_key_id"] = actor_key_id

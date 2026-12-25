@@ -212,7 +212,7 @@ def try_commit_pair(
     store.put(cleaned)
     if found:
         sub["note"] = (
-            "Original is never deleted; public sees cleaned only. "
+            "Original is never deleted; public occupancy has no QR. "
             "Stray ink stayed on the camera PNG."
         )
     if substitutions is not None:

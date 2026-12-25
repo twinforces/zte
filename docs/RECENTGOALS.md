@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Public occupancy has no QR; test ballots retired (active)
+
+**What:** Gallery rasters have no overlay `U`. Identified test ballots return 410. Canaries still bind `C||U`.
+
+**Why:** Public QR is a receipt. Test ballots were substitute canaries.
+
+**How:** `layout.occupancy_book_png`; registration 410 `test_ballots_retired`.
+
+**Hash:** pending
+
 ## Party labels on a second line (active)
 
 **What:** Party affiliation sits under the candidate name, not beside it.

@@ -2,7 +2,7 @@
 
 ## Why
 
-If the scanner or printer can tell test ballots from ordinary ones before shuffle, the test is theater. Just-in-time injection plus physical shuffle is the point.
+If the scanner or printer can tell a canary from ordinary paper before shuffle, the test is theater. Canaries are ordinary sheets plus a slip. Identified test ballots are retired.
 
 ## Designer
 
@@ -40,11 +40,11 @@ The same subsystem enumerates wire ballots (mark/no-mark per box) and **renders 
 
 ## Printer and injector
 
-Ordinary ballots print from the Ballot Definition. Test-oracle services commit a `ZTE.WireBallot` (intent) **before** print. The injector prints that ballot into the physical stream. Scanners see paper. Reveal is after image commitment.
+Ordinary ballots print from the Ballot Definition. Canaries are ordinary paper plus a slip `C`; scanners never see a test mark. Identified test-oracle ballots are retired.
 
 **Cached style page, then overlay IDs.** Fiducials, contests, empty ovals, rules, and write-in crops are a function of the style. That raster is hashed (`style_page_hash`) and cached. Printing a sheet copies the cached page and layers QR `{U}/p{page}` plus the `U` note (`overlay_rects`). Two sheets of the same style share every pixel except that overlay. That is ordinary **variable-data printing** (PDF/VT, PPML, transactional inkjet): not a unique typeset per voter. Production shops already do this for VBM — web-fed inkjet (Canon ColorStream class, ES&S Alabama ~8 million ballots in 2024), sheetfed digital (HP Indigo / Xerox iGen, ~90–240 letter ppm), and precinct ballot-on-demand lasers (Runbeck Sentio). Offset shells plus a second inkjet pass for the barcode is the older cousin. Occupancy marks for fixtures fill after the overlay. **The style ink is itself a registration field.** Capture correlates **oval strokes** (and rules / write-in outlines) against `cached_style_page`. Oval interiors change when someone marks; they are not the warp target. Names and the two fiducials still count, but the rings are the discrete marks. Dedicated extra marks remain allowed. Dedicated extra marks remain allowed; they are not required to invent a third printed target when the face already is one. Square UL / circle LR still settle 0/180 cheaply. **PrintDriver** submits a letter PDF (one page per face) over **IPP / AirPrint** via CUPS (`lp`). Query `ListPrinters`. Command `PrintIssuedSheet` (gov clerk) reprints an already issued `U` — it does not mint. Harness uses `MemoryPrintDriver`. Live paper: `ZTE_PRINT=cups`. GET `/preview/ballot.pdf` is the **composite** raster (kitchen IPP). Shop files are GET `/preview/ballot-style.pdf` (shell, no QR) and GET `/preview/ballot-overlay.pdf` (QR and `U` note only; white is no second-pass ink). `compose_print_layers` walks the overlay in millimetres, rotation, and scale so two-pass misalignment is a pytest row, not the first paper surprise. Warp still uses oval strokes; QR on an oval is DETECTED fill, not a counted candidate. Device IPP may be XML; CQRS stays JSON. See [PrintDriver.md](../contracts/drivers/PrintDriver.md).
 
-The same cached style is the **scrub base**. A marked camera PNG is never cropped into the public image. Public ordinary publication is `scrub_from_wire`: style page + overlay `U` + occupancy from the agreed `ZTE.WireBallot`. Handwriting stays off. Record `ZTE.ImageSubstitution`. [08-capture.md](08-capture.md), [19-wire-ballot.md](19-wire-ballot.md).
+The same cached style is the **scrub base**. A marked camera PNG is never cropped into the public image. Public ordinary publication is `scrub_from_wire`: style page + occupancy from the agreed `ZTE.WireBallot`, **without** overlay `U`/QR. Handwriting stays off. Record `ZTE.ImageSubstitution`. [08-capture.md](08-capture.md), [19-wire-ballot.md](19-wire-ballot.md).
 
 **Minted `U` is random.** [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-7) embeds a timestamp; a booth photo of the QR would leak when the sheet was printed. Query `NextPrintedCode` returns [UUIDv4](https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-4). Layout rejects a UUID-shaped printed code whose version is 7. Ledger **issue facts** stay v7. [22-identity.md](22-identity.md).
 

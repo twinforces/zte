@@ -1,4 +1,4 @@
-"""Public ordinary image is the cached style plus occupancy, not a camera crop."""
+"""Public ordinary image is occupancy on the style page, with no QR overlay."""
 
 from __future__ import annotations
 
@@ -7,10 +7,9 @@ from io import BytesIO
 from PIL import Image
 
 from layout import (
-    HEIGHT,
     layout_ballot,
     layout_style,
-    overlay_rects,
+    occupancy_book_png,
     paint_book_png,
     scrub_from_wire,
     stamp_book,
@@ -72,7 +71,8 @@ def test_scrub_matches_style_plus_marks_not_a_new_geometry() -> None:
     assert rec["ballot_id"] == u
     assert rec["style_page_sha256"]
     assert rec["original_png_sha256"] != rec["cleaned_png_sha256"]
-    assert png == paint_book_png(stamped, {"dan"})
+    assert png == occupancy_book_png(template, {"dan"})
+    assert png != paint_book_png(stamped, {"dan"})
 
 
 def test_scrub_write_in_occupancy_has_no_handwriting() -> None:
@@ -124,21 +124,8 @@ def test_two_scrubbed_sheets_share_style_pixels() -> None:
         {"@type": "ZTE.WireBallot", "id": uuidv4(), "ballot_id": b_u, "marks": marks},
         original_png_sha256="22" * 32,
     )
-    ima = Image.open(BytesIO(png_a))
-    imb = Image.open(BytesIO(png_b))
-    stamped = stamp_book(template, a_u)
-    rects = overlay_rects(stamped["faces"][0])
-
-    def inside(x: int, y: int) -> bool:
-        return any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in rects)
-
-    outside = 0
-    for y in range(HEIGHT):
-        for x in range(stamped["faces"][0]["width"]):
-            if ima.getpixel((x, y)) != imb.getpixel((x, y)) and not inside(x, y):
-                outside += 1
-    assert outside == 0
-    assert png_a != png_b
+    assert png_a == png_b
+    assert png_a == occupancy_book_png(template, {"dan"})
 
 
 def test_fixture_suite_is_the_scrub_path() -> None:

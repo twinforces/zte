@@ -63,9 +63,8 @@ def test_outsiders_are_the_edge() -> None:
     assert disposition("canary", "RecordCanaryClaim") == "live"
     assert disposition("canary", "RegisterVoter") == "refuse"
     assert disposition("stranger", "RegisterVoter") == "refuse"
-    assert disposition("external_oracle", "CommitTestBallot") == "live"
-    assert disposition("internal_oracle", "CommitTestBallot") == "refuse"
-    assert disposition("official", "CommitTestBallot") == "refuse"
+    assert disposition("external_oracle", "CommitTestBallot") in (None, "refuse")
+    assert disposition("official", "CommitTestBallot") in (None, "refuse")
     assert disposition("external_oracle", "RegisterVoter") == "refuse"
 
 

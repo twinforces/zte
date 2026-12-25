@@ -46,8 +46,6 @@ export const COMMANDS = [
   "RecordCanaryClaim",
   "RevealCanary",
   "NoteImageCommitment",
-  "CommitTestBallot",
-  "RevealTestBallot",
   "CommitImagePair",
   "PairScanPasses",
   "RecordCheckIn",

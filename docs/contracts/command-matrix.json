@@ -126,14 +126,6 @@
       "default": "live",
       "commands": ["RevealCanary", "NoteImageCommitment"]
     },
-    "test_oracle": {
-      "disposition": "live",
-      "default": "refuse",
-      "roles": {
-        "external_oracle": "live"
-      },
-      "commands": ["CommitTestBallot", "RevealTestBallot"]
-    },
     "canary_envelope": {
       "disposition": "live",
       "precinct_scope": true,

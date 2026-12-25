@@ -30,7 +30,7 @@ Use `CVR.CastVoteRecordReport` as the output of `CounterDriver` and as input to 
 
 **Forbidden on `ImagingDriver`:** any CVR type, `CVR.CVRContest`, annotations that interpret marks.
 
-Ordinary CVRs must not include voter ids. After reveal, canary and identified test ballots may carry `ZTE.OracleLink` on a wrapper, not by stuffing voter ids into NIST CVR fields.
+Ordinary CVRs must not include voter ids. After reveal, canaries may carry `ZTE.OracleLink` on a wrapper, not by stuffing voter ids into NIST CVR fields. Identified test ballots are retired.
 
 ### Ballot Definition ([SP 1500-20](https://doi.org/10.6028/NIST.SP.1500-20)) — designer
 
