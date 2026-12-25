@@ -8,7 +8,7 @@
 
 **How:** `system_id.py`; native registration; `App.jsx`; still `39-public-software.png`.
 
-**Hash:** pending
+**Hash:** `bbef13951f6feefecba4263b55e65bade04d08fe`
 
 ## Clickable GitHub Pages walkthrough (active)
 

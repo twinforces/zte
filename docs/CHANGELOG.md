@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/registration/system_id.py`; Go/Rust registration copies; public board `softwareFromIdentification`; Pages `/app/` fixture; still `39-public-software.png`.
 
-**Hash:** pending
+**Hash:** `bbef13951f6feefecba4263b55e65bade04d08fe`
 
 ## 2026-12-25 — Clickable GitHub Pages walkthrough
 
