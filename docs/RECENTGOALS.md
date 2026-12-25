@@ -8,7 +8,7 @@
 
 **How:** `orient.canonicalize_then_strip`; `test_scan_issues.py`.
 
-**Hash:** pending
+**Hash:** `944a8406af533d44bc277f71e4ccbf34e00a4a42`
 
 ## Public occupancy has no QR; test ballots retired (active)
 

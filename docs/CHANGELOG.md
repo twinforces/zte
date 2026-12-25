@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `orient.canonicalize_then_strip`; `test_strip_after_orient_drops_u_keeps_marks`.
 
-**Hash:** pending
+**Hash:** `944a8406af533d44bc277f71e4ccbf34e00a4a42`
 
 ## 2026-12-24 — Public occupancy has no QR; test ballots retired
 
