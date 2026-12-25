@@ -2,7 +2,7 @@
 
 ## Why
 
-Pixels lie and cameras disagree on dust. On **election day**, **vote boxes** are the election. Two live scans agree when they produce the same `ZTE.WireBallot`: ballot style / sheet id plus a mark/no-mark bit per selection region. Broad agreement, not pixel identity.
+Pixels lie and cameras disagree on dust. Dual-scan is a **gate**: two live scans must produce the same `ZTE.WireBallot` (style / sheet id plus mark/no-mark per region) or the pair does not commit. That is not the canvass. The triple **emits** `WireBallot` from oriented, stripped camera rasters. Broad agreement, not pixel identity.
 
 **Qualification** (lab / known test ballots) is how a **scanner vendor** gets on the list. Live election day still agrees on vote boxes. Scanning and counting stay separate: any sheet-fed document scanner that meets the floor may image; counting is the independent triple, not firmware on the camera.
 
@@ -39,7 +39,7 @@ SHA-256 still names the **files**. Agreement names the **marks**.
 
 ## Canonical images
 
-The same wire ballot is what the cleaner renders, **on the cached style page**, not as a crop of the scan: filled bubbles for `mark`, empty for `no_mark`, write-in crops blank, **no** overlay `U`/QR. `scrub_from_wire` / `occupancy_book_png` in `layout.py`. That PNG is the public ordinary image. Same marks yield the same bytes. Original camera PNG stays permissioned. The style we cache for print is the same raster we stamp occupancy onto for publication.
+Live public / counter input is `canonicalize_then_strip` of a camera PNG: same paper, no QR. `occupancy_book_png` / `scrub_from_wire` paint known wires for the **fixture suite**. Do not feed capture's gate wire to the counters as the occupancy oracle. Original camera PNG stays permissioned.
 
 ## Exhaustive image suite
 

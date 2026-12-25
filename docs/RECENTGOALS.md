@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Dual-scan is only a gate (active)
+
+**What:** Two cameras must agree to commit. The count is the triple reading stripped camera rasters.
+
+**Why:** Dual-scan `WireBallot` was occupancy painted into the gallery.
+
+**How:** `canonicalize_then_strip` substitution; occupancy paint stays fixtures.
+
+**Hash:** pending
+
 ## Strip overlay only after orient (active)
 
 **What:** Drop `U` from counter rasters after canonicalize, not before.

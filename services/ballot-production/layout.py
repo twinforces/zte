@@ -1272,12 +1272,10 @@ def scrub_from_wire(
     substituted_at: str | None = None,
     actor_key_id: str | None = None,
 ) -> tuple[bytes, dict]:
-    """Replace a camera PNG with occupancy on the cached style page.
+    """Paint a known WireBallot onto the cached style page.
 
-    Public ordinary image: published style raster, fill ovals from the
-    agreed WireBallot. No QR and no U note — a phone must not scan U off
-    the gallery. Not a crop or blur of the scan. Original bytes stay;
-    this is a new object. Write-in handwriting is not painted.
+    Qualification fixtures: counters prove they read boxes. Live public
+    rasters are canonicalize_then_strip of a camera PNG, not this paint.
     """
     printed = wire.get("ballot_id") or ""
     png = occupancy_book_png(style_book, marked_option_ids(wire))

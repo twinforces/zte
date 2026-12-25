@@ -23,5 +23,5 @@ There is no role whose token makes a tally authoritative. There is no API that h
 
 - **Secret:** ordinary voter-ballot association.
 - **Permissioned:** roll facts, hardware-key enrollment, endorsement sets, oracle enrollments, **original marked ordinary ballot images**. Ledger plus object store ACLs.
-- **Public:** ERR-shaped aggregates, last-name and first-name frequencies, image commitments, **canonical** ordinary occupancy images (no QR) plus substitution metadata, post-reveal canary pages keyed by `checksum_id`, disagreement events, mulligan triggers, pending-endorsement and withholding events.
+- **Public:** ERR-shaped aggregates, last-name and first-name frequencies, image commitments, **oriented ordinary camera rasters with overlay stripped** plus substitution metadata, post-reveal canary pages keyed by `checksum_id`, disagreement events, mulligan triggers, pending-endorsement and withholding events.
 - **Operational:** GELF logs, traces, metrics. Not a substitute for EEL election events.

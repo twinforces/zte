@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Dual-scan is only a gate
+
+**What:** `CommitImagePair` still agrees two camera wires or `ScanDisagreement`. The published raster is `canonicalize_then_strip` of the camera PNG, not occupancy painted from that wire. Counters emit `WireBallot`.
+
+**Why:** Capture's box agreement was becoming the canvass. Scanning ≠ counting.
+
+**How:** `try_commit_pair`; CHOICES / 00 / 08 / 09 / 19; `test_stray_marks` public QR gone.
+
+**Hash:** pending
+
 ## 2026-12-24 — Strip overlay only after orient
 
 **What:** `canonicalize_then_strip` white-outs QR/`U` on the published grid. Virtual-election counter PNGs use that. Stripping a crooked platen first still leaves `U`.

@@ -64,7 +64,7 @@ from hopper import LabHopperImagingDriver, observe_imaging, utc_now
 from twain import TwainDirectImagingDriver
 from ipp_scan import IppScanImagingDriver
 from object_store import MemoryObjectStore, observe_store, sha256_hex
-from layout import scrub_from_wire
+from orient import canonicalize_then_strip
 from qr_auth import bad_sheet_signature, duplicate_sheet_event
 from qr_read import read_printed_code
 from stray import detect_stray
@@ -205,15 +205,26 @@ def try_commit_pair(
             found.append(ev)
             if strays is not None:
                 strays.append(ev)
-    original_sha = found[0]["png_sha256"] if found else sha_a
-    cleaned, sub = scrub_from_wire(
-        book, wire_a, original_png_sha256=original_sha, substituted_at=utc_now()
-    )
-    store.put(cleaned)
+    original_sha = sha_a
+    stripped = canonicalize_then_strip(png_a, book)
+    cleaned_sha = store.put(stripped)
+    sub = {
+        "@type": "ZTE.ImageSubstitution",
+        "original_png_sha256": original_sha,
+        "cleaned_png_sha256": cleaned_sha,
+        "substituted_at": utc_now(),
+        "ballot_id": ua,
+        "wire_id": wire_a.get("id"),
+        "ballot_style_id": book.get("ballot_style_id"),
+        "note": (
+            "Dual-scan is a gate. Public raster is oriented camera, "
+            "overlay stripped. Counters emit WireBallot."
+        ),
+    }
     if found:
         sub["note"] = (
-            "Original is never deleted; public occupancy has no QR. "
-            "Stray ink stayed on the camera PNG."
+            "Dual-scan is a gate. Public raster is oriented camera, "
+            "overlay stripped. Stray ink stayed on the camera PNG."
         )
     if substitutions is not None:
         substitutions.append(sub)
@@ -1015,7 +1026,8 @@ def create_app(
                 "substituted_at": body.get("substituted_at") or utc_now(),
                 "ballot_id": body.get("ballot_id"),
                 "note": (
-                    "Original is never deleted; public sees cleaned only."
+                    "Dual-scan is a gate. Public raster is oriented camera, "
+                    "overlay stripped."
                 ),
             }
             if existing and existing.get("cleaned_png_sha256") == cleaned:

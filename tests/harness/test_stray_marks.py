@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 
 from emoji_designer import SLOPPY_EXAMPLE_ALLOW_LIST
 from layout import HEIGHT, layout_ballot, paint_book_png
+from qr_read import read_printed_code
 from stray import STRAY_MIN_PIXELS, detect_stray
 from wire_read import png_to_wire, wires_agree
 
@@ -180,14 +181,15 @@ def test_commit_pair_records_stray_and_still_commits() -> None:
     assert r.json()["stray_marks"]
     sub = r.json()["substitution"]
     assert sub["@type"] == "ZTE.ImageSubstitution"
-    assert sub["original_png_sha256"] == b
-    assert sub["cleaned_png_sha256"] != b
-    listed_sub = client.get("/queries/ImageSubstitution", params={"id": b})
+    assert sub["original_png_sha256"] == a
+    assert sub["cleaned_png_sha256"] != a
+    listed_sub = client.get("/queries/ImageSubstitution", params={"id": a})
     assert listed_sub.status_code == 200
     assert listed_sub.json()["body"]["cleaned_png_sha256"] == sub["cleaned_png_sha256"]
     cleaned = client.get(f"/objects/{sub['cleaned_png_sha256']}")
     assert cleaned.status_code == 200
-    assert detect_stray(cleaned.content, book, book["printed_code"]) is None
+    with pytest.raises(ValueError, match="qr_unreadable"):
+        read_printed_code(cleaned.content, book)
     listed = client.get("/queries/ImageSet").json()["body"]
     assert listed["stray_marks"]
     sha = listed["stray_marks"][0]["png_sha256"]
