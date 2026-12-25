@@ -52,6 +52,6 @@ The cached style is still the **fixture** paint base (`occupancy_book_png`). Liv
 
 **Kitchen poison pack** (`poison.poison_pack`, command `PrintPoisonBatch`): extra letter PDFs that clone an issued `U` or wear a signature from a throwaway key. One pile, not a catalog of one-off atoms. Ledger fact `ZTE.PoisonSheet` (`lab: true`). These rows are **not** `issued_sheets`. Capture must shout (`ZTE.DuplicateSheetEvent`, `ZTE.BadSheetSignature`).
 
-**Publish** (`PublishBallotDefinition`) snapshots `ZTE.BallotBook` as a **template**: barcode payload is `style_id/p{page}`, not a souvenir voter `U`. Query `PublishedBallotDefinition`. On-disk export is a pretty flow YAML forest (`GET /export/ballot-definition.yaml`, wrap 100, `!ZTE.*` tags). CQRS stays compact JSON.
+**Publish** (`PublishBallotDefinition`) snapshots `ZTE.BallotBook` as a **template**: barcode payload is `style_id/p{page}`, not a souvenir voter `U`. Query `PublishedBallotDefinition`. On-disk authoring export is a pretty flow YAML forest (`GET /export/ballot-definition.yaml`, wrap 100, `!ZTE.*` tags). Shop interchange is `GET /export/ballot-definition.json` (`ZTE.BallotDefinitionShopPackage` plus `json_sha256`). That is the BDF analog. Not vendor BDF/SQL. CQRS command bodies stay compact JSON.
 
 Multiple independent test-oracle services. Collusion of a single oracle with the office is not enough to hide a missed inject.

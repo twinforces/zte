@@ -19,6 +19,7 @@ info:
     Preview stacks every paginated letter face. Layout packs races to save paper.
     PublishBallotDefinition snapshots the style (template barcode, not a souvenir U).
     GET /export/ballot-definition.yaml is the YAML forest of that snapshot.
+    GET /export/ballot-definition.json is the JSON shop package (BDF analog).
     DefineContest / DefineOption / DefineParty / DefineReportingUnit /
     SoftDeleteContest / SoftDeleteOption / SoftDeleteParty / AssignStyleContest /
     SoftDeleteStyleContest / PublishBallotDefinition / SubmitElectionDefinition
@@ -234,6 +235,35 @@ paths:
             application/yaml:
               schema:
                 type: string
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+  /export/ballot-definition.json:
+    get:
+      tags: [preview]
+      summary: JSON shop package of the latest published ballot definition
+      description: >
+        Frozen BallotBook plus yaml_sha256 and json_sha256. Shop interchange,
+        not vendor BDF/SQL. Actor header required. 404 until PublishBallotDefinition.
+      operationId: exportBallotDefinitionJson
+      parameters:
+        - in: query
+          name: precinct_id
+          schema:
+            type: string
+        - in: header
+          name: X-ZTE-Actor-Key-Id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ZTE.BallotDefinitionShopPackage
+          content:
+            application/json:
+              schema:
+                type: object
         "401":
           $ref: "#/components/responses/Error"
         "404":

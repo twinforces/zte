@@ -366,6 +366,33 @@ export default function BallotDesignDesk({ actor, setActor, log, note }) {
             >
               YAML forest
             </a>
+            <a
+              className="text-xs text-emerald-400"
+              href={`/export/ballot-definition.json?precinct_id=${encodeURIComponent(ballotPrecinct)}`}
+              onClick={(ev) => {
+                ev.preventDefault();
+                fetch(
+                  `/export/ballot-definition.json?precinct_id=${encodeURIComponent(ballotPrecinct)}`,
+                  { headers: { "X-ZTE-Actor-Key-Id": actor }, cache: "no-store" },
+                )
+                  .then(async (r) => {
+                    if (!r.ok) {
+                      const err = await r.json().catch(() => ({}));
+                      throw new Error(err.message || "export failed");
+                    }
+                    const blob = await r.blob();
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = `ballot-${ballotPrecinct}.json`;
+                    link.click();
+                    URL.revokeObjectURL(url);
+                  })
+                  .catch((e) => note(e.message));
+              }}
+            >
+              JSON shop package
+            </a>
           </div>
         </div>
         <div className="min-h-[24rem] overflow-auto rounded-md bg-white p-2">

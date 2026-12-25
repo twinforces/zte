@@ -16,7 +16,7 @@ CQRS **HTTP bodies stay JSON** (one JSON value per request). YAML is the on-disk
 
 ## Where files come from
 
-1. Ballot designer export (styles, boxes, shared contests via aliases). `PublishBallotDefinition` plus `GET /export/ballot-definition.yaml` is the first live writer (`yaml_flow.dump_forest`).
+1. Ballot designer export (styles, boxes, shared contests via aliases). `PublishBallotDefinition` plus `GET /export/ballot-definition.yaml` is the first live YAML writer (`yaml_flow.dump_forest`). `GET /export/ballot-definition.json` is the shop package (frozen book plus hashes), not a second authoring dialect.
 2. Fixture generator (wire-ballot variants; shared style nodes via aliases).
 3. Checked-in examples in git.
 

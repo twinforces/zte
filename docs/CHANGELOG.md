@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-25 — Ballot Definition JSON shop package
+
+**What:** `GET /export/ballot-definition.json` is `ZTE.BallotDefinitionShopPackage`: frozen book plus `json_sha256` / `yaml_sha256`. Clerk design desk downloads it. YAML forest stays authoring.
+
+**Why:** P2.8. ClearCount BDF is a vendor file. The shop needs the published Ballot Definition as JSON, not EMS SQL.
+
+**How:** `shop_package.py`; registration export; OpenAPI; `test_publish_ballot_definition_then_query`.
+
+**Hash:** pending
+
 ## 2026-12-25 — Native capture oval fills
 
 **What:** Go and Rust capture compute oval fill from the committed PNG. `GET /queries/MarginalMarkQueue` and `CloseContestGallery` classify kitchen light ticks as unreadable. Dual-scan still compares client `wire_a` / `wire_b`. Writes stay two-party occupancy.

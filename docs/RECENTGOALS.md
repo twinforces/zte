@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Ballot Definition JSON shop package (active)
+
+**What:** JSON shop package at `/export/ballot-definition.json`. Hashes on publish. YAML remains the forest.
+
+**Why:** P2.8 BDF analog without ingesting vendor BDF as truth.
+
+**How:** `shop_package.py`; BallotDesignDesk download; OpenAPI `exportBallotDefinitionJson`.
+
+**Hash:** pending
+
 ## Native capture oval fills (active)
 
 **What:** Go/Rust `CommitImagePair` fills ovals from PNG so `MarginalMarkQueue` is not empty. Kitchen light tick is unreadable. Dual-scan still uses matching wires.

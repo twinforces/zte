@@ -87,6 +87,12 @@ export async function handleDemoRequest(input, init, opts = {}) {
     return origFetch(sheet, { cache: "no-store" });
   }
   if (decision.kind === "export") {
+    if (parsed.pathname.endsWith(".json")) {
+      return jsonResponse(200, {
+        "@type": "ZTE.BallotDefinitionShopPackage",
+        note: DEMO_ALERT,
+      });
+    }
     return new Response("# (this is just a demo)\ntitle: ZTE Pages walkthrough\n", {
       status: 200,
       headers: {

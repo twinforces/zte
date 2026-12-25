@@ -87,6 +87,7 @@ from sheet_sign import (
     public_key_raw_hex,
 )
 from yaml_flow import dump_forest
+from shop_package import json_sha256, shop_package
 
 from election_graph import (
     GraphError,
@@ -440,6 +441,24 @@ def create_app(
         if not row:
             return _err("not_published", "PublishBallotDefinition first", 404)
         return Response(content=row["yaml"], media_type="application/yaml")
+
+    @app.get("/export/ballot-definition.json")
+    def export_ballot_definition_json(
+        precinct_id: str | None = Query(default=None),
+        x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
+    ) -> Any:
+        """JSON shop package of the latest published style. Not vendor BDF."""
+        if not ledger.seat_for_key(x_zte_actor_key_id):
+            return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+        row = _latest_published(ledger, precinct_id)
+        if not row:
+            return _err("not_published", "PublishBallotDefinition first", 404)
+        pack = shop_package(row)
+        return JSONResponse(
+            content=pack,
+            media_type="application/json",
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.post("/commands/{name}")
     def post_command(name: str, payload: dict[str, Any]) -> Any:
@@ -2530,6 +2549,7 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             "precinct_id": precinct_id,
             "page_count": book["page_count"],
             "yaml_sha256": yaml_sha,
+            "json_sha256": json_sha256(book),
         }
     if command_name == "IssueBallotSheet":
         key = ledger.ballot_issue_key
@@ -2867,6 +2887,7 @@ def _latest_published(ledger: Ledger, precinct_id: str | None) -> dict | None:
         "book": book,
         "yaml": row[4],
         "yaml_sha256": row[5],
+        "json_sha256": json_sha256(book),
         "page_count": row[6],
         "published_at": row[7],
         "template": True,

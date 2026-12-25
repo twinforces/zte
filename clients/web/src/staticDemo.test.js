@@ -17,6 +17,7 @@ describe("demoDecision", () => {
     assert.equal(demoDecision({ method: "GET", pathname: "/queries/PublicAggregates" }).kind, "query");
     assert.equal(demoDecision({ method: "GET", pathname: "/preview/ballot.png" }).kind, "media");
     assert.equal(demoDecision({ method: "GET", pathname: "/export/ballot-definition.yaml" }).kind, "export");
+    assert.equal(demoDecision({ method: "GET", pathname: "/export/ballot-definition.json" }).kind, "export");
   });
 });
 
@@ -56,5 +57,19 @@ describe("handleDemoRequest", () => {
     const data = await r.json();
     assert.equal(data.body.active_count, 1168);
     assert.equal(data.body["@type"], "ZTE.PublicAggregates");
+  });
+
+  it("returns a canned JSON shop package", async () => {
+    const r = await handleDemoRequest("/export/ballot-definition.json", { method: "GET" }, {
+      origFetch: async () => {
+        throw new Error("must not hit network");
+      },
+      alertFn: () => {
+        throw new Error("must not alert on GET");
+      },
+    });
+    assert.equal(r.status, 200);
+    const data = await r.json();
+    assert.equal(data["@type"], "ZTE.BallotDefinitionShopPackage");
   });
 });

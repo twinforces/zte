@@ -106,7 +106,7 @@ Do **not** clone 90 proofing reports or a tallying ScanStation. Hardware SKUs st
 
 **P2 — cert-shaped later**
 
-8. Ballot Definition JSON export as the BDF analog (already the floor; shop package).
+8. Ballot Definition JSON export as the BDF analog (already the floor; shop package). Landed as `GET /export/ballot-definition.json` (`ZTE.BallotDefinitionShopPackage`). YAML forest remains authoring. Not vendor BDF.
 9. Split precincts / ballot rotation as style hints.
 10. RCV only when a jurisdiction has it (not the 2026 Lane general).
 11. Accessible **printed** BMD path (paper out). Not DRE.

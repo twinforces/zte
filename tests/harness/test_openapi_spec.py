@@ -132,6 +132,7 @@ def test_fastapi_docs_serve_the_yaml() -> None:
     assert spec["paths"]["/preview/ballot-style.pdf"]["get"]["operationId"] == "previewBallotStylePdf"
     assert spec["paths"]["/preview/ballot-overlay.pdf"]["get"]["operationId"] == "previewBallotOverlayPdf"
     assert spec["paths"]["/export/ballot-definition.yaml"]["get"]["operationId"] == "exportBallotDefinitionYaml"
+    assert spec["paths"]["/export/ballot-definition.json"]["get"]["operationId"] == "exportBallotDefinitionJson"
     docs = client.get("/docs")
     assert docs.status_code == 200
 
@@ -148,6 +149,7 @@ def test_demo_swagger_page_is_the_full_contract() -> None:
     assert "/preview/ballot-overlay.pdf" in spec["paths"]
     assert "/preview/ballot.png" in spec["paths"]
     assert "/export/ballot-definition.yaml" in spec["paths"]
+    assert "/export/ballot-definition.json" in spec["paths"]
 
 
 def test_list_pending_requires_actor_and_shows_proposal(client: TestClient) -> None:

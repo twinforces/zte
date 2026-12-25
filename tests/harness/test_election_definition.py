@@ -407,6 +407,20 @@ def test_publish_ballot_definition_then_query(client: TestClient) -> None:
     )
     assert yml.status_code == 200
     assert yml.text == body["yaml"]
+    shop = client.get(
+        "/export/ballot-definition.json",
+        params={"precinct_id": "p1"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert shop.status_code == 200, shop.text
+    pack = shop.json()
+    assert pack["@type"] == "ZTE.BallotDefinitionShopPackage"
+    assert pack["definition_id"] == pub["definition_id"]
+    assert pack["book"]["template"] is True
+    assert len(pack["json_sha256"]) == 64
+    assert pack["json_sha256"] == pub["json_sha256"]
+    assert pack["json_sha256"] == body["json_sha256"]
+    assert pack["yaml_sha256"] == pub["yaml_sha256"]
     png_a = client.get(
         "/preview/ballot.png",
         params={"printed_code": "U-SHEET-A", "precinct_id": "p1"},
