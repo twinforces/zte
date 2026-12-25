@@ -2,7 +2,7 @@
 
 ## Why
 
-Pixels lie and cameras disagree on dust. Dual-scan is a **gate**: two live scans must produce the same `ZTE.WireBallot` (style / sheet id plus mark/no-mark per region) or the pair does not commit. That is not the canvass. The triple **emits** `WireBallot` from oriented, stripped camera rasters. Broad agreement, not pixel identity.
+Pixels lie and cameras disagree on dust. Dual-scan is a **gate** ([glossary](../GLOSSARY.md): yes/no door, not the count): two live scans must produce the same `ZTE.WireBallot` (style / sheet id plus mark/no-mark per region) or the pair does not commit. That is not the canvass. The triple **emits** `WireBallot` from oriented, stripped camera rasters. Broad agreement, not pixel identity.
 
 **Qualification** (lab / known test ballots) is how a **scanner vendor** gets on the list. Live election day still agrees on vote boxes. Scanning and counting stay separate: any sheet-fed document scanner that meets the floor may image; counting is the independent triple, not firmware on the camera.
 

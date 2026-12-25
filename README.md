@@ -6,18 +6,19 @@ Registration slice is in motion: CQRS HTTP, DuckDB ledger fake, public ACK web v
 
 ## How to read this repo
 
-1. [docs/architecture/CHOICES.md](docs/architecture/CHOICES.md) — canonical list of intentional picks (DuckDB, Redis, YAML, languages, …) with why and what we refused.
-2. [docs/architecture/00-invariants.md](docs/architecture/00-invariants.md) — locked rules. Do not violate them.
-3. [docs/architecture/03-nist-cdf-profile.md](docs/architecture/03-nist-cdf-profile.md) — which NIST Voting CDF types we use, and which fields are forbidden on which ports.
-4. [docs/contracts/](docs/contracts/) — driver ports, ZTE JSON Schema extensions, CQRS OpenAPI (REST + JSON only).
-5. [docs/sequences/](docs/sequences/) — message flows. Start with [00](docs/sequences/00-overall-scan-count-canary-audit.mmd) Scan / Count / Canary / Audit, then [33](docs/architecture/33-stages.md).
-6. [docs/architecture/14-open-questions.md](docs/architecture/14-open-questions.md) — remaining decisions.
-7. Notes [15](docs/architecture/15-endorsement.md)–[33](docs/architecture/33-stages.md).
-8. [docs/ORIGIN-PROMPT.md](docs/ORIGIN-PROMPT.md) — historical session prompt and leftover decisions. **Not the spec.**
-9. [docs/sources/election-infrastructure-gist.md](docs/sources/election-infrastructure-gist.md) — prior public baseline (GitHub gist) the session distilled from. **Not the spec.**
-10. [https://zero-trust-elections.grok.me](https://zero-trust-elections.grok.me) — rules and philosophy. **The Crypto Fairy** is the metaphor for behind-the-scenes who/what/where crypto. **Not the spec.**
-11. [docs/RED_TEAM.md](docs/RED_TEAM.md) — known crowd-sourced and academic attacks already run. CLI / Ringmaster: do not treat as novel.
-12. [docs/sources/REFERENCES.md](docs/sources/REFERENCES.md) — footnotes and official URLs for NIST SPs, VVSG, statutes, FIPS, RFCs, scanner specs.
+1. [docs/GLOSSARY.md](docs/GLOSSARY.md) — plain words for **gate**, `U`, `WireBallot`, and the rest.
+2. [docs/architecture/CHOICES.md](docs/architecture/CHOICES.md) — canonical list of intentional picks (DuckDB, Redis, YAML, languages, …) with why and what we refused.
+3. [docs/architecture/00-invariants.md](docs/architecture/00-invariants.md) — locked rules. Do not violate them.
+4. [docs/architecture/03-nist-cdf-profile.md](docs/architecture/03-nist-cdf-profile.md) — which NIST Voting CDF types we use, and which fields are forbidden on which ports.
+5. [docs/contracts/](docs/contracts/) — driver ports, ZTE JSON Schema extensions, CQRS OpenAPI (REST + JSON only).
+6. [docs/sequences/](docs/sequences/) — message flows. Start with [00](docs/sequences/00-overall-scan-count-canary-audit.mmd) Scan / Count / Canary / Audit, then [33](docs/architecture/33-stages.md).
+7. [docs/architecture/14-open-questions.md](docs/architecture/14-open-questions.md) — remaining decisions.
+8. Notes [15](docs/architecture/15-endorsement.md)–[33](docs/architecture/33-stages.md).
+9. [docs/ORIGIN-PROMPT.md](docs/ORIGIN-PROMPT.md) — historical session prompt and leftover decisions. **Not the spec.**
+10. [docs/sources/election-infrastructure-gist.md](docs/sources/election-infrastructure-gist.md) — prior public baseline (GitHub gist) the session distilled from. **Not the spec.**
+11. [https://zero-trust-elections.grok.me](https://zero-trust-elections.grok.me) — rules and philosophy. **The Crypto Fairy** is the metaphor for behind-the-scenes who/what/where crypto. **Not the spec.**
+12. [docs/RED_TEAM.md](docs/RED_TEAM.md) — known crowd-sourced and academic attacks already run. CLI / Ringmaster: do not treat as novel.
+13. [docs/sources/REFERENCES.md](docs/sources/REFERENCES.md) — footnotes and official URLs for NIST SPs, VVSG, statutes, FIPS, RFCs, scanner specs.
 
 Vendored, unmodified NIST JSON schemas live in [third_party/nist-cdf/](third_party/nist-cdf/NOTICE.md). Official publications and statutes: [docs/sources/REFERENCES.md](docs/sources/REFERENCES.md). XML is never on the ZTE wire. YAML is for human files only, compiled to JSON at ingest.
 
@@ -50,6 +51,7 @@ What each top-level directory is for. Nested READMEs win on detail.
 | `demo/` | GitHub Pages gallery, implementation.html, ten-ballot fixtures. |
 | `sources/` | REFERENCES, gist snapshot. Not the spec. |
 | `clients/` / `services/` | Narrative notes that pair with those trees. |
+| `GLOSSARY.md` | Plain words for gate, `U`, `WireBallot`, and other tokens. |
 | `CHANGELOG.md` / `RECENTGOALS.md` | Ringmaster hygiene. |
 | `ORIGIN-PROMPT.md` | Historical prompt. Not the spec. |
 | `RED_TEAM.md` | Known attacks. Not novel work. |

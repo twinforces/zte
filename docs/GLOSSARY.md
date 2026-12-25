@@ -1,0 +1,96 @@
+# Glossary
+
+Plain words for tokens that keep showing up in the notes. This is not the spec. Locked rules stay in [00](architecture/00-invariants.md) and [CHOICES](architecture/CHOICES.md). Four stages: [33](architecture/33-stages.md).
+
+## Gate
+
+A **yes/no door**, not a count.
+
+**Dual-scan gate:** two cameras must agree on filled vs empty vote boxes, or the pair does not commit (`ScanDisagreement`). That agreement is only permission to store the pictures. It is **not** the canvass. [19](architecture/19-wire-ballot.md), [08](architecture/08-capture.md).
+
+## Four stages
+
+| Stage | In English | Not |
+| --- | --- | --- |
+| **Scan** | Take pictures. Agree they are the same sheet. Store them. | Tally races |
+| **Count** | Three independent programs read the pictures and say which ovals are filled | The scanner firmware |
+| **Canary** | A few willing voters later prove “this paper, these marks” | A lookup by the printed code for everyone |
+| **Audit** | Humans compare paper to the agreed bits | Trusting capture’s gate wire |
+
+## A–Z
+
+**ACK.** Public “you voted, we got it.” No race contents for ordinary voters.
+
+**Ballot box.** Anything that saw the marked paper or the full scan: hopper, commodity eSCL scanner, capture RAM, permissioned original PNG. ACL on the file is not the same as the machine never seeing `U` next to ovals.
+
+**Bulletin board.** Public copy of commitments, events, aggregates. Not the permissioned ledger.
+
+**C.** High-entropy coupon on a **canary slip**, not on the ballot. Scanners never read it.
+
+**Canary.** Ordinary paper plus a scarce slip. After scan commits, the voter may reveal `C` and `U`. Public page is keyed by checksum of both, not by scanning the printed QR. [23](architecture/23-canary-oracle.md).
+
+**Canonicalize / orient.** Warp a crooked platen or ADF photo onto the style grid using fiducials so overlay boxes land on the real QR and ovals.
+
+**Canvass.** The official interpretation of marks. In ZTE that is the **triple count**, published as `OccupancyWires`, not capture’s gate JSON.
+
+**Capture.** Scanning service: cameras, commit, strip, publish. Not counting.
+
+**Commit.** Dual-scan pair accepted. Ledger/bulletin get an `ImageCommitment` (hash of the file) **before** the public picture goes out.
+
+**CounterDisagreement.** C++ / Go / Rust did not emit the same `WireBallot` list. Scanners already succeeded. Sheet may become **Uncountable**.
+
+**Crypto Fairy.** Who/what/where crypto behind the curtain (MSP, TLS). Not paper, observers, or door≈paper. [grok.me](https://zero-trust-elections.grok.me).
+
+**CVR / ERR.** NIST cast-vote-record report and election results reporting shapes. Built **from** occupancy bits. Not from a scanner total.
+
+**DETECTED.** Published fact that something failed a rule. Software names it. It does not auto-void the race.
+
+**Fiducials.** Printed registration marks (square UL, circle LR) used to orient the photo.
+
+**Fixtures / occupancy paint.** Lab draws a PNG from a **known** `WireBallot` so a counter proves it can read boxes. Not what live capture publishes.
+
+**ImageSubstitution.** Record that the public object is a new file (oriented, overlay stripped), not a silent overwrite of the camera PNG.
+
+**Join.** Named pair of **person** and sheet **`U`**. Needed at close for counts. **Not** a ledger fact. HTTP `VoterSheetJoin` is a throttled console. [22](architecture/22-identity.md).
+
+**Ledger.** Append-only permissioned ink. Replicates every fact it is given. Cannot throttle reads. Do not put voter→`U` here.
+
+**Mulligan.** Re-run the contest. **Government** decision, not an automatic handler. [10](architecture/10-audit-ops.md).
+
+**Occupancy.** Is this oval dark enough to count as filled? Bits, not names of winners.
+
+**OccupancyWires.** The agreed occupancy JSON after the triple matches. What RLA reads against paper.
+
+**Original.** Camera PNG with QR and marks. Permissioned. Never deleted. Not the public gallery file.
+
+**Overlay.** Variable ink on top of the cached **style**: unique `U`, QR, maybe page code. Style is the shared contest layout.
+
+**Paper.** Ground truth. Pictures and JSON are evidence about paper.
+
+**Poison pack.** Extra printed sheets mixed in so a camera cannot tell “this one is special.” Not a public identity.
+
+**Public raster.** Oriented camera photo with overlay **stripped** (QR/`U` white-out). Marks stay. No occupancy cartoon.
+
+**RLA.** Risk-limiting audit: draw committed sheets, humans read paper vs **OccupancyWires**.
+
+**ScanDisagreement.** Two cameras disagreed on boxes. **No commit.** Different from Uncountable (count failed after a good scan).
+
+**Selection region.** Oval (or write-in occupancy box) in the ballot definition. Ink outside is a **stray**; none are allowed.
+
+**Strip.** After orient, white-out overlay rects on the **published** copy. Do not scribble the original camera file.
+
+**Style.** Cached empty ballot face (contests, ovals, instructions). Print = style + overlay.
+
+**Toxic office.** Default threat: clerks and capture hosts may cheat or leak. No role is trusted for correctness.
+
+**U.** Random unique code printed on that sheet (UUIDv4). QR is a **signature over `U`**, not encryption. Anyone with the paper can read `U`.
+
+**UncountableSheet.** Counters (or a clerk for torn/blank stock) cannot commit a count. Cameras may already have committed.
+
+**Vote-for.** Geometry saying how many marks win in that contest. Vote-for-1 picks the most-filled oval above threshold.
+
+**WireBallot.** JSON: sheet id plus mark / no-mark per oval. Capture uses one as a **gate**. Each counter **emits** one as the canvass input. Same type, two jobs. [19](architecture/19-wire-ballot.md).
+
+**Write-in.** Occupancy oval on the wire. Handwriting is a permissioned crop for humans. No OCR.
+
+**Zero-trust (here).** Do not give the office a correctness privilege. Detection is enough; paper still wins.

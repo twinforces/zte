@@ -1,6 +1,6 @@
 # 33 — Scan, count, canary, audit
 
-Broad map, then one sequence per stage. `.mmd` copies: [00](../sequences/00-overall-scan-count-canary-audit.mmd) overall, [05](../sequences/05-dual-scan-commit-publish.mmd) Scan, [06](../sequences/06-triple-count-agree.mmd) Count, [03](../sequences/03-canary-issuance.mmd) Canary, [07](../sequences/07-rla-mulligan.mmd) Audit. Identified test ballots retired: [04](../sequences/04-test-ballot-inject.mmd). Paper is still ground truth. The capture host that saw the full PNG is still a ballot box.
+Words: [glossary](../GLOSSARY.md) (**gate** = yes/no door, not the count). Broad map, then one sequence per stage. `.mmd` copies: [00](../sequences/00-overall-scan-count-canary-audit.mmd) overall, [05](../sequences/05-dual-scan-commit-publish.mmd) Scan, [06](../sequences/06-triple-count-agree.mmd) Count, [03](../sequences/03-canary-issuance.mmd) Canary, [07](../sequences/07-rla-mulligan.mmd) Audit. Identified test ballots retired: [04](../sequences/04-test-ballot-inject.mmd). Paper is still ground truth. The capture host that saw the full PNG is still a ballot box.
 
 ## Overall
 

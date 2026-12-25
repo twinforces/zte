@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Glossary for gate and friends (active)
+
+**What:** Plain-language dictionary, **gate** first, then Scan/Count/Canary/Audit and A–Z tokens.
+
+**Why:** Docs were terminology-heavy after dual-scan-as-gate.
+
+**How:** [GLOSSARY.md](GLOSSARY.md) as how-to-read step 1.
+
+**Hash:** pending
+
 ## Scan / Count / Canary / Audit mermaid (active)
 
 **What:** Broad four-stage map, then Scan, Count, Canary, Audit sequences.

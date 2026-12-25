@@ -1,6 +1,6 @@
 # 00 — Design invariants
 
-These are load-bearing. A feature that violates one is a defect, not a product choice.
+These are load-bearing. A feature that violates one is a defect, not a product choice. Plain words for the tokens: [glossary](../GLOSSARY.md).
 
 Stack and format picks (DuckDB, Redis, YAML, languages, Fabric, …) with **why** and refused alternatives: [CHOICES.md](CHOICES.md). External standards and statutes: [REFERENCES.md](../sources/REFERENCES.md).
 

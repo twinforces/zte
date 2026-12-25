@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Glossary for gate and friends
+
+**What:** [docs/GLOSSARY.md](GLOSSARY.md) defines **gate** (yes/no door, not the count) and the other tokens that 33 / 08 / 19 keep using.
+
+**Why:** Stage mermaid and capture notes were unreadable without the session jargon.
+
+**How:** How-to-read item 1; links from 00, CHOICES, 33, sequences README.
+
+**Hash:** pending
+
 ## 2026-12-24 — Scan / Count / Canary / Audit mermaid
 
 **What:** Overall flowchart plus one sequence per stage in [33](architecture/33-stages.md) and `docs/sequences/00` plus rewritten 03–07.

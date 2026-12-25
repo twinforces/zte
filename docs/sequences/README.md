@@ -2,7 +2,7 @@
 
 Each `.mmd` is one scenario. Why notes are the first comment in the file. Render with GitHub or mermaid-cli later. No application code here.
 
-Broad Scan / Count / Canary / Audit map plus per-stage sequences: [33-stages.md](../architecture/33-stages.md).
+Words: [glossary](../GLOSSARY.md). Broad Scan / Count / Canary / Audit map plus per-stage sequences: [33-stages.md](../architecture/33-stages.md).
 
 | File | Scenario |
 | --- | --- |
