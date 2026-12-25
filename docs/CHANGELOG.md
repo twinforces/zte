@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** P0–P3. Scanner totals still refused.
 
-**Hash:** pending
+**Hash:** `9fb73519d06d56fc0a4d0d7287cdd22ecda8aa68`
 
 ## 2026-12-24 — Mine public Lane EMS manuals
 

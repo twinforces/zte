@@ -8,7 +8,7 @@
 
 **How:** [vendor-ems-lane.md](sources/vendor-ems-lane.md) work order.
 
-**Hash:** pending
+**Hash:** `9fb73519d06d56fc0a4d0d7287cdd22ecda8aa68`
 
 ## Mine public Lane EMS manuals (active)
 
