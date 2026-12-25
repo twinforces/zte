@@ -85,6 +85,36 @@ Lane 2016: they kept talking about **ES&S ballot-on-demand** in the same memo as
 | Cumulative / proportional | Refuse / unused. |
 | Logic & accuracy zero report | Leftover as a named public artifact (we have commitments and LAT-shaped tests). |
 
+## Work order (priority)
+
+Lane already pays about **$60–80k/year** for ClearVote maintenance (`22-06-07-02`: $61k–$69k/year through 2025–27). That money buys clerk desks plus logs. Nov 3 still could not produce a three-way close or say which binary counted. The product is those desks **with** the logs public.
+
+Do **not** clone 90 proofing reports or a tallying ScanStation. Hardware SKUs stay on [implementation.html#not-yet](../demo/implementation.html#not-yet). Native iOS/Kotlin last.
+
+**P0 — sell the close they cannot answer**
+
+1. **Box / card inventory** on clerk glass: hopper or tote id, sheet count, unique `U`s, ScanStation/pass. Public rollup is still persons ≈ paper ≈ processed, never scanner contest totals.
+2. **Two-party adjudication log:** original occupancy vs changed bits, both readers, timestamp. Paper stays. This is ED-1044: remake vs on-screen change.
+3. **`SystemIdentification` query:** vendor-style name, software versions, style hash, counter hashes. Cecile’s ClearCount 2.5.8 question as a first-class fact.
+
+**P1 — the $80k EMS desk**
+
+4. **Marginal-mark station** (extend write-in cure): overvote, undervote, unreadable, non-vote. Two different-party seats. Split is DETECTED, no silent majority.
+5. **Close-contest mark gallery:** all ovals in one contest, including non-votes. Filter by contest. Dunes 1-vote races.
+6. **Logic-and-accuracy zero + test-deck report** as a published object (hashes, not “trust the tape”).
+7. **Ten proofing reports**, not ninety: contest/option roster, vote-for, page/column, oval count vs definition, similar-name emoji, language completeness, style hash, overlay `U` sample, precinct-to-style map, printer PDF hash.
+
+**P2 — cert-shaped later**
+
+8. Ballot Definition JSON export as the BDF analog (already the floor; shop package).
+9. Split precincts / ballot rotation as style hints.
+10. RCV only when a jurisdiction has it (not the 2026 Lane general).
+11. Accessible **printed** BMD path (paper out). Not DRE.
+
+**P3 — not this product**
+
+Scanner Results totals. Physical outstack as the live contract. Electionware/ClearCount SQL as the canvass. OCR write-ins. 90-report vanity. Precinct ClearCast for Oregon VBM.
+
 ## Next records (if mining continues)
 
 1. Lane/Oregon public records: TDP **100004, 100013, 100070, 100021, 100041, 100046** plus “which ClearCount counted Nov 3.”

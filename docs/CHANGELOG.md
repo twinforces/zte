@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — EMS work order ~$80k/year
+
+**What:** Prioritized leftover on [vendor-ems-lane.md](sources/vendor-ems-lane.md): close/inventory/adjudication log first, then clerk EMS desk, then cert-shaped later.
+
+**Why:** Lane already pays ClearVote maintenance in that band and still cannot answer box remakes or which binary counted.
+
+**How:** P0–P3. Scanner totals still refused.
+
+**Hash:** pending
+
 ## 2026-12-24 — Mine public Lane EMS manuals
 
 **What:** [vendor-ems-lane.md](sources/vendor-ems-lane.md) names ClearVote/ES&S capabilities from EAC/Oregon/Lane PDFs. ClearCount **2.5.8** is the EAC-certified tabulator version.

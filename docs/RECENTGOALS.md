@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## EMS work order ~$80k/year (active)
+
+**What:** P0 close/inventory/adjudication/`SystemIdentification`; P1 marginal-mark station and ten proofing reports.
+
+**Why:** That is the county maintenance check, with public logs.
+
+**How:** [vendor-ems-lane.md](sources/vendor-ems-lane.md) work order.
+
+**Hash:** pending
+
 ## Mine public Lane EMS manuals (active)
 
 **What:** Named ES&S / ClearVote features vs ZTE have-refuse-leftover.
