@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** White empty (255) plus ellipse inset 6; `http-go/fills.go` + `marks.go`; `http-rust` `png` crate; `test_light_tick_native_is_unreadable`.
 
-**Hash:** pending
+**Hash:** `47e4d11245ed349d7369b0defd3abcde863dd3f7`
 
 ## 2026-12-25 — Occupancy counter hashes on the public board
 

@@ -8,7 +8,7 @@
 
 **How:** `fills.go` / `fills.rs`; ellipse inset 6 vs white; `test_capture_http_native.py::test_light_tick_native_is_unreadable`.
 
-**Hash:** pending
+**Hash:** `47e4d11245ed349d7369b0defd3abcde863dd3f7`
 
 ## Occupancy counter hashes on the public board (active)
 
