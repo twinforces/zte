@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `try_commit_pair`; CHOICES / 00 / 08 / 09 / 19; `test_stray_marks` public QR gone.
 
-**Hash:** pending
+**Hash:** `71cb26d3345ee6bcd2cfd6b794570c974abe3057`
 
 ## 2026-12-24 — Strip overlay only after orient
 

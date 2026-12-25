@@ -8,7 +8,7 @@
 
 **How:** `canonicalize_then_strip` substitution; occupancy paint stays fixtures.
 
-**Hash:** pending
+**Hash:** `71cb26d3345ee6bcd2cfd6b794570c974abe3057`
 
 ## Strip overlay only after orient (active)
 
