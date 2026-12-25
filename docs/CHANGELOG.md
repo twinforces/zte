@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `services/capture/inventory.py`; `ballot_review.py`; Python/Go/Rust; `tests/harness/test_card_inventory.py` / `test_adjudication_log.py`; stills `docs/demo/shots/33-official-inventory.png` and `34-official-hub-inventory.png`.
 
-**Hash:** pending
+**Hash:** `3dac60329be868fb072b1900d223e5129c963bd9`
 
 ## 2026-12-24 — Public SystemIdentification query
 

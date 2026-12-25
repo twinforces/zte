@@ -8,7 +8,7 @@
 
 **How:** `inventory.py`; `ballot_review` original_marks; Python/Go/Rust capture; `test_card_inventory.py` / `test_adjudication_log.py`; shots `33-official-inventory.png`.
 
-**Hash:** pending
+**Hash:** `3dac60329be868fb072b1900d223e5129c963bd9`
 
 ## Public SystemIdentification query (active)
 
