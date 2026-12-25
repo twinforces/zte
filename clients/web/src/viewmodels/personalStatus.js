@@ -39,3 +39,17 @@ export function publicBoard(aggregates, last, first) {
     first_names: first,
   };
 }
+
+export function softwareFromIdentification(body) {
+  if (!body || body["@type"] !== "ZTE.SystemIdentification") {
+    return { error: "not_identification" };
+  }
+  return {
+    product: body.product_name || body.product || "ZTE",
+    runtime: body.runtime || "",
+    ledger: body.ledger || "",
+    fabric_version: body.fabric_version || null,
+    counters: body.counters || [],
+    style_hashes: body.style_hashes || [],
+  };
+}

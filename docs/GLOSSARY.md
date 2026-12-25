@@ -91,7 +91,7 @@ A **yes/no door**, not a count.
 
 **Style.** Cached empty ballot face (contests, ovals, instructions). Print = style + overlay.
 
-**SystemIdentification.** Public query of product, ledger, Fabric version, occupancy counter names, and published style hashes. Not an EAC cert sticker. Answers “which binary counted” without a clerk memo.
+**SystemIdentification.** Public query of product, ledger, Fabric version, occupancy counter **source and binary sha256**, and published style hashes. Not an EAC cert sticker. Answers “which binary counted” without a clerk memo. The public board shows it.
 
 **Toxic office.** Default threat: clerks and capture hosts may cheat or leak. No role is trusted for correctness.
 

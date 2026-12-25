@@ -95,7 +95,7 @@ Do **not** clone 90 proofing reports or a tallying ScanStation. Hardware SKUs st
 
 1. **Box / card inventory** on clerk glass: hopper or tote id, sheet count, unique `U`s, ScanStation/pass. Public rollup is still persons ≈ paper ≈ processed, never scanner contest totals. Landed as public `GET /queries/CardInventory` and `/official/inventory`.
 2. **Two-party adjudication log:** original occupancy vs changed bits, both readers, timestamp. Paper stays. This is ED-1044: remake vs on-screen change. Landed as public `GET /queries/AdjudicationLog` (still `RecordBallotInterpretation`; same-party 409).
-3. **`SystemIdentification` query:** vendor-style name, software versions, style hash, counter hashes. Cecile’s ClearCount 2.5.8 question as a first-class fact. Landed as public `GET /queries/SystemIdentification` (counter **names**; binary hashes leftover).
+3. **`SystemIdentification` query:** vendor-style name, software versions, style hash, counter hashes. Cecile’s ClearCount 2.5.8 question as a first-class fact. Landed as public `GET /queries/SystemIdentification` with C++/Go/Rust `source_sha256` and `binary_sha256` (null if that binary is not on the host). Public board paints it.
 
 **P1 — the $80k EMS desk**
 

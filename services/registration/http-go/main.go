@@ -445,11 +445,7 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 				"product": "ZTE", "product_name": "Zero-Trust Election",
 				"service": "registration", "runtime": "go",
 				"ledger": "memory", "fabric_version": nil,
-				"counters": []map[string]any{
-					{"name": "zte-counter-cpp", "language": "C++"},
-					{"name": "zte-counter-go", "language": "Go"},
-					{"name": "zte-counter-rust", "language": "Rust"},
-				},
+				"counters": occupancyCounters(),
 				"style_hashes": []map[string]any{},
 			},
 		})

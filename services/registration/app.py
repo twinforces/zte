@@ -36,6 +36,7 @@ from uuidv7 import uuid_version, uuidv4, uuidv7
 from canary import checksum_id, coupon_sha256
 from clone_names import CLONE_NAMES, next_clone_name
 from measure_lines import MEASURE_LINES, next_measure_line
+from system_id import occupancy_counters
 
 _BALLOT_PROD = Path(__file__).resolve().parents[1] / "ballot-production"
 if str(_BALLOT_PROD) not in sys.path:
@@ -111,11 +112,6 @@ from nist_catalog import (
 # a second dialect (no hard-delete, named commands only).
 SPEC_PATH = (
     Path(__file__).resolve().parents[2] / "docs" / "contracts" / "openapi" / "zte-cqrs.yaml"
-)
-OCCUPANCY_COUNTERS = (
-    {"name": "zte-counter-cpp", "language": "C++"},
-    {"name": "zte-counter-go", "language": "Go"},
-    {"name": "zte-counter-rust", "language": "Rust"},
 )
 
 GOV_SEAT = "gov"
@@ -988,7 +984,7 @@ def create_app(
                     "runtime": "python",
                     "ledger": "fabric" if ledger.fabric is not None else "duckdb",
                     "fabric_version": FABRIC_VERSION if ledger.fabric is not None else None,
-                    "counters": list(OCCUPANCY_COUNTERS),
+                    "counters": occupancy_counters(),
                     "style_hashes": [
                         {
                             "id": r[0],

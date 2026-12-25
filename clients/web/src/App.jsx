@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { labChrome } from "./labChrome.js";
 import { appHref, isStaticDemo } from "./appHref.js";
 import DemoBanner from "./DemoBanner.jsx";
-import { publicBoard, screenFromPersonalStatus } from "./viewmodels/personalStatus.js";
+import {
+  publicBoard,
+  screenFromPersonalStatus,
+  softwareFromIdentification,
+} from "./viewmodels/personalStatus.js";
 
 async function getQuery(name, params = {}) {
   const q = new URLSearchParams(params);
@@ -18,6 +22,7 @@ async function getQuery(name, params = {}) {
 export default function App() {
   const [board, setBoard] = useState(null);
   const [boardErr, setBoardErr] = useState(null);
+  const [software, setSoftware] = useState(null);
   const [voterId, setVoterId] = useState("");
   const [ack, setAck] = useState(null);
   const [ackErr, setAckErr] = useState(null);
@@ -25,13 +30,16 @@ export default function App() {
   useEffect(() => {
     (async () => {
       try {
-        const [agg, last, first] = await Promise.all([
+        const [agg, last, first, ident] = await Promise.all([
           getQuery("PublicAggregates"),
           getQuery("LastNameFrequencies"),
           getQuery("FirstNameFrequencies"),
+          getQuery("SystemIdentification"),
         ]);
         setBoardErr(null);
         setBoard(publicBoard(agg, last.rows || [], first.rows || []));
+        const shown = softwareFromIdentification(ident);
+        setSoftware(shown.error ? null : shown);
       } catch (e) {
         setBoardErr(String(e.message || e));
       }
@@ -106,6 +114,56 @@ export default function App() {
           </div>
         )}
       </section>
+
+      {software && (
+        <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <h2 className="text-lg font-medium">Which software</h2>
+          <p className="mt-2 text-sm text-slate-400">
+            Public hashes of the occupancy counters. Not a vendor sticker. Not contest totals.
+          </p>
+          <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <dt className="text-slate-400">Product</dt>
+              <dd>{software.product}</dd>
+            </div>
+            <div>
+              <dt className="text-slate-400">Runtime</dt>
+              <dd>
+                {software.runtime}
+                {software.ledger ? ` · ${software.ledger}` : ""}
+                {software.fabric_version ? ` · Fabric ${software.fabric_version}` : ""}
+              </dd>
+            </div>
+          </dl>
+          <ul className="mt-4 space-y-3 text-sm">
+            {(software.counters || []).map((c) => (
+              <li key={c.name} className="rounded-md bg-slate-950 p-3 ring-1 ring-slate-800">
+                <p className="font-medium">
+                  {c.name} <span className="text-slate-400">{c.language}</span>
+                </p>
+                <p className="mt-1 break-all font-mono text-xs text-slate-400">
+                  source {c.source_sha256 || "not on this host"}
+                </p>
+                <p className="mt-1 break-all font-mono text-xs text-slate-400">
+                  binary {c.binary_sha256 || "not built on this host"}
+                </p>
+              </li>
+            ))}
+          </ul>
+          {(software.style_hashes || []).length > 0 && (
+            <div className="mt-4">
+              <h3 className="text-sm font-medium text-slate-300">Published style hashes</h3>
+              <ul className="mt-2 space-y-1 font-mono text-xs text-slate-400">
+                {software.style_hashes.map((row) => (
+                  <li key={row.id || row.yaml_sha256} className="break-all">
+                    {row.precinct_id} · {row.yaml_sha256}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
         <h2 className="text-lg font-medium">Your status</h2>

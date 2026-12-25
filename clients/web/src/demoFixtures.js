@@ -159,9 +159,24 @@ export const demoFixtures = {
     ledger: "none",
     fabric_version: null,
     counters: [
-      { name: "zte-counter-cpp" },
-      { name: "zte-counter-go" },
-      { name: "zte-counter-rust" },
+      {
+        name: "zte-counter-cpp",
+        language: "C++",
+        source_sha256: SHEET_SHA,
+        binary_sha256: SHEET_SHA,
+      },
+      {
+        name: "zte-counter-go",
+        language: "Go",
+        source_sha256: SHEET_SHA,
+        binary_sha256: SHEET_SHA,
+      },
+      {
+        name: "zte-counter-rust",
+        language: "Rust",
+        source_sha256: SHEET_SHA,
+        binary_sha256: SHEET_SHA,
+      },
     ],
     style_hashes: [
       {

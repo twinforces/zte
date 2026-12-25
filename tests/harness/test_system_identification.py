@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
+
 from fastapi.testclient import TestClient
 
 from app import create_app
+from system_id import COUNTERS, ROOT, occupancy_counters, sha256_file
 
 
 def test_system_identification_is_public_and_uncached() -> None:
@@ -25,7 +28,27 @@ def test_system_identification_is_public_and_uncached() -> None:
         "zte-counter-go",
         "zte-counter-rust",
     ]
+    expected = occupancy_counters()
+    for got, want in zip(body["counters"], expected, strict=True):
+        assert got["language"] == want["language"]
+        assert got["source_sha256"] == want["source_sha256"]
+        assert got["binary_sha256"] == want["binary_sha256"]
+        assert got["source_sha256"] and len(got["source_sha256"]) == 64
     assert body["style_hashes"] == []
+
+
+def test_counter_hashes_match_files_on_disk() -> None:
+    rows = occupancy_counters()
+    for spec, row in zip(COUNTERS, rows, strict=True):
+        src = ROOT / spec["source"]
+        digest = hashlib.sha256(src.read_bytes()).hexdigest()
+        assert row["source_sha256"] == digest
+        assert sha256_file(src) == digest
+        binary = ROOT / spec["binary"]
+        if binary.is_file():
+            assert row["binary_sha256"] == hashlib.sha256(binary.read_bytes()).hexdigest()
+        else:
+            assert row["binary_sha256"] is None
 
 
 def test_system_identification_does_not_need_piv() -> None:

@@ -25,6 +25,10 @@ struct Loaded {
 
 static MATRIX: OnceLock<Loaded> = OnceLock::new();
 
+pub(crate) fn repo_root() -> Option<PathBuf> {
+    find_path().and_then(|p| p.parent()?.parent()?.parent().map(|x| x.to_path_buf()))
+}
+
 fn find_path() -> Option<PathBuf> {
     if let Ok(p) = std::env::var("ZTE_COMMAND_MATRIX") {
         return Some(PathBuf::from(p));

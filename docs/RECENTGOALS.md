@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Occupancy counter hashes on the public board (active)
+
+**What:** Public `SystemIdentification` lists C++/Go/Rust `source_sha256` and `binary_sha256`. Public board “Which software.”
+
+**Why:** Finish P0.3. Observers should not need a clerk to say which occupancy binary counted.
+
+**How:** `system_id.py`; native registration; `App.jsx`; still `39-public-software.png`.
+
+**Hash:** pending
+
 ## Clickable GitHub Pages walkthrough (active)
 
 **What:** [https://twinforces.github.io/zte/app/](https://twinforces.github.io/zte/app/) public board plus clerk desks. Writes alert `(this is just a demo)`. Rebuild with `./scripts/build_static_demo.sh`.

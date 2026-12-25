@@ -85,6 +85,13 @@ def test_system_identification_is_public(reg: str) -> None:
         "zte-counter-go",
         "zte-counter-rust",
     ]
+    for c in body["counters"]:
+        src = c.get("source_sha256")
+        assert src is None or (isinstance(src, str) and len(src) == 64)
+        binary = c.get("binary_sha256")
+        assert binary is None or (isinstance(binary, str) and len(binary) == 64)
+        assert c.get("language") in ("C++", "Go", "Rust")
+    assert any(c.get("source_sha256") for c in body["counters"])
     assert body["style_hashes"] == []
 
 

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-25 — Occupancy counter hashes on the public board
+
+**What:** `GET /queries/SystemIdentification` includes each occupancy counter’s `source_sha256` and `binary_sha256` (null if that binary is not on the host). The public board paints “Which software.”
+
+**Why:** P0.3 leftover. Names are not which binary counted. Cecile’s ClearCount 2.5.8 question is a hash, not a clerk memo.
+
+**How:** `services/registration/system_id.py`; Go/Rust registration copies; public board `softwareFromIdentification`; Pages `/app/` fixture; still `39-public-software.png`.
+
+**Hash:** pending
+
 ## 2026-12-25 — Clickable GitHub Pages walkthrough
 
 **What:** Static Vite bundle at `/app/` on Pages. Canned GET queries. Any write (`POST`/`PUT`/…) `alert("(this is just a demo)")` and 403. Not a live election.

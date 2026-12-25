@@ -5,6 +5,7 @@ use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
 use std::env;
+use std::fs;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, Mutex};
@@ -79,6 +80,54 @@ fn coupon_sha(coupon: &str) -> String {
     h.update(b"ZTE.CanaryCoupon\n");
     h.update(coupon.as_bytes());
     format!("{:x}", h.finalize())
+}
+
+fn file_sha256(path: &std::path::Path) -> Value {
+    match fs::read(path) {
+        Ok(bytes) => {
+            let mut hasher = Sha256::new();
+            hasher.update(&bytes);
+            Value::String(format!("{:x}", hasher.finalize()))
+        }
+        Err(_) => Value::Null,
+    }
+}
+
+fn occupancy_counters() -> Value {
+    let root = matrix::repo_root().unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
+    let specs = [
+        (
+            "zte-counter-cpp",
+            "C++",
+            "services/counters/cpp/counter.cpp",
+            "services/counters/cpp/build/zte-counter-cpp",
+        ),
+        (
+            "zte-counter-go",
+            "Go",
+            "services/counters/go/main.go",
+            "services/counters/go/build/zte-counter-go",
+        ),
+        (
+            "zte-counter-rust",
+            "Rust",
+            "services/counters/rust/src/main.rs",
+            "services/counters/rust/target/release/zte-counter-rust",
+        ),
+    ];
+    Value::Array(
+        specs
+            .iter()
+            .map(|(name, lang, src, bin)| {
+                json!({
+                    "name": name,
+                    "language": lang,
+                    "source_sha256": file_sha256(&root.join(src)),
+                    "binary_sha256": file_sha256(&root.join(bin)),
+                })
+            })
+            .collect(),
+    )
 }
 
 fn utc_now() -> String {
@@ -1225,11 +1274,7 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                     "runtime":"rust",
                     "ledger":"memory",
                     "fabric_version":null,
-                    "counters":[
-                        {"name":"zte-counter-cpp","language":"C++"},
-                        {"name":"zte-counter-go","language":"Go"},
-                        {"name":"zte-counter-rust","language":"Rust"}
-                    ],
+                    "counters": occupancy_counters(),
                     "style_hashes":[]
                 }}),
                 &[("Cache-Control", "no-store")],
