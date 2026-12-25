@@ -1,26 +1,21 @@
-%% Why: walk-up canary; staff take a slip from this hour's envelope; page-id only after image commit.
+%% Why: walk-up canary. Slip C. Bind hash stores no U. Page after commit, keyed by checksum of C and U.
 sequenceDiagram
   autonumber
   actor Voter
   actor Staff
-  participant Envelope as HourlyEnvelope
-  participant CQRS
-  participant Ledger as LedgerDriver
-  participant Print as JITPrinter
-  participant Scan as DualScan
-  participant BB as BulletinBoardDriver
+  participant Env as Hourly envelope
+  participant Reg as Registration
+  participant Scan as Dual-scan gate
+  participant Board as Bulletin
 
   Voter->>Staff: I am a canary
-  alt Envelope empty this hour
-    Staff-->>Voter: ordinary vote ACK only
-  else Slip remains
-    Staff->>Envelope: take one slip observers watch
-    Staff->>CQRS: POST RecordCanaryClaim
-    CQRS->>Ledger: claim precinct hour slip_id no page-id
-    CQRS->>BB: public used vs remaining this hour
-    CQRS->>Print: JIT canary sheet
-    Print->>Scan: shuffled paper
-    Scan->>CQRS: POST CommitImagePair
-    CQRS->>Ledger: reveal page-id
-    CQRS->>BB: public canary page plus image
+  alt envelope empty
+    Staff-->>Voter: ordinary ACK only
+  else slip remains
+    Staff->>Env: take one C observers watch
+    Staff->>Reg: RecordCanaryClaim bind hash not U
+    Scan->>Reg: CommitImagePair
+    Voter->>Reg: RevealCanary C and U
+    Reg->>Board: CanaryPage keyed by checksum
+    Note over Board: not a self-serve index by printed U
   end

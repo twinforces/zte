@@ -1,28 +1,22 @@
-%% Why: three counters, no silent average. Public aggregates ride ERR plus last-name and first-name frequencies.
+%% Why: counters emit WireBallot from stripped camera rasters. Capture's gate wire is not the canvass.
 sequenceDiagram
   autonumber
-  participant BB as BulletinBoardDriver
-  participant C1 as CounterDriver1
-  participant C2 as CounterDriver2
-  participant C3 as CounterDriver3
-  participant CQRS
-  participant Dash as Dashboard
+  participant Board as Bulletin
+  participant C1 as Counter C++
+  participant C2 as Counter Go
+  participant C3 as Counter Rust
+  participant Count as Counting
 
-  BB-->>C1: image_set_id
-  BB-->>C2: image_set_id
-  BB-->>C3: image_set_id
-  C1->>CQRS: POST /commands/RecordCounterReport
-  C2->>CQRS: POST /commands/RecordCounterReport
-  C3->>CQRS: POST /commands/RecordCounterReport
-  Note over CQRS: NIST CVR plus ERR contest hashes
-  alt All three agree
-    CQRS->>BB: ZTE.CounterAgreement agreed
-    CQRS->>BB: ERR aggregates
-    CQRS->>BB: ZTE.LastNameFrequencyReport
-    Dash->>CQRS: GET /queries/PublicAggregates
-    CQRS-->>Dash: as_of plus body
-  else Disagreement
-    CQRS->>BB: ZTE.CounterDisagreement
-    Dash->>CQRS: GET /queries/CounterAgreement
-    CQRS-->>Dash: disagreed
+  Board-->>C1: stripped camera PNGs
+  Board-->>C2: stripped camera PNGs
+  Board-->>C3: stripped camera PNGs
+  C1->>Count: RecordCounterReport WireBallot list
+  C2->>Count: RecordCounterReport WireBallot list
+  C3->>Count: RecordCounterReport WireBallot list
+  alt three lists match
+    Count->>Board: CounterAgreement
+    Count->>Board: OccupancyWires
+  else split
+    Count->>Board: CounterDisagreement
+    Note over Count: UncountableSheet scanners already succeeded
   end

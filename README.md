@@ -10,9 +10,9 @@ Registration slice is in motion: CQRS HTTP, DuckDB ledger fake, public ACK web v
 2. [docs/architecture/00-invariants.md](docs/architecture/00-invariants.md) — locked rules. Do not violate them.
 3. [docs/architecture/03-nist-cdf-profile.md](docs/architecture/03-nist-cdf-profile.md) — which NIST Voting CDF types we use, and which fields are forbidden on which ports.
 4. [docs/contracts/](docs/contracts/) — driver ports, ZTE JSON Schema extensions, CQRS OpenAPI (REST + JSON only).
-5. [docs/sequences/](docs/sequences/) — message flows.
+5. [docs/sequences/](docs/sequences/) — message flows. Start with [00](docs/sequences/00-overall-scan-count-canary-audit.mmd) Scan / Count / Canary / Audit, then [33](docs/architecture/33-stages.md).
 6. [docs/architecture/14-open-questions.md](docs/architecture/14-open-questions.md) — remaining decisions.
-7. Notes [15](docs/architecture/15-endorsement.md)–[31](docs/architecture/31-ssl-platform.md).
+7. Notes [15](docs/architecture/15-endorsement.md)–[33](docs/architecture/33-stages.md).
 8. [docs/ORIGIN-PROMPT.md](docs/ORIGIN-PROMPT.md) — historical session prompt and leftover decisions. **Not the spec.**
 9. [docs/sources/election-infrastructure-gist.md](docs/sources/election-infrastructure-gist.md) — prior public baseline (GitHub gist) the session distilled from. **Not the spec.**
 10. [https://zero-trust-elections.grok.me](https://zero-trust-elections.grok.me) — rules and philosophy. **The Crypto Fairy** is the metaphor for behind-the-scenes who/what/where crypto. **Not the spec.**
@@ -42,7 +42,7 @@ What each top-level directory is for. Nested READMEs win on detail.
 
 | Path | Contents |
 |---|---|
-| `architecture/` | Locked notes `00`–`31`, `CHOICES.md`, invariants. Spec. |
+| `architecture/` | Locked notes `00`–`33`, `CHOICES.md`, invariants. Spec. |
 | `contracts/` | Driver ports, `zte-extensions.json`, OpenAPI YAML, gRPC proto (second binding). |
 | `sequences/` | Mermaid flows. |
 | `ops/` | Bootstrap, ssl-platform, ledger-audit, tattle JSON. |

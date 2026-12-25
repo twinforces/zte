@@ -2,6 +2,8 @@
 
 ## Why
 
+Stage map: [33](33-stages.md). Sequence: [06-triple-count-agree.mmd](../sequences/06-triple-count-agree.mmd).
+
 One counter is a vendor. Three counters that disagree are a detection. Agreement is not "the office picked a winner."
 
 **Interim milestone:** once the system can **generate official paper ballots**, hand counting is a complete election path. Paper is already ground truth. Scan, scrub, and the C++/Go/Rust triple are accelerators and detection, not a prerequisite for a canvass. Write-ins at that table are humans reading the crop, not software.

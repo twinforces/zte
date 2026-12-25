@@ -2,6 +2,8 @@
 
 ## Why
 
+Stage map: [33](33-stages.md). Sequence: [07-rla-mulligan.mmd](../sequences/07-rla-mulligan.mmd).
+
 RLA, observers, and mulligan are the human half of zero-trust. Software must make the honest path easy and the dishonest path loud.
 
 Known attacks already run: [RED_TEAM.md](../RED_TEAM.md). Lookalike **official** sequences are a designer reject ([28](28-emoji-sequences.md)). Lookalike **shirts** and sole-office paper capture are IRL. Registration and capture DETECTED rows have harness fixtures; IRL shirt / sole-office are not software tests. Count-triple DETECTED rows wait.

@@ -1,27 +1,21 @@
-%% Why: commit hashes first so later image publication cannot silently swap pixels.
+%% Why: dual-scan WireBallot is a gate. Public raster is oriented camera with overlay stripped. Capture RAM still saw U.
 sequenceDiagram
   autonumber
-  participant ScanA as ImagingDriverA
-  participant ScanB as ImagingDriverB
-  participant Agree as AgreementService
-  participant Store as ObjectStoreDriver
-  participant CQRS
-  participant Ledger as LedgerDriver
-  participant BB as BulletinBoardDriver
+  participant ADF as Generic scanner
+  participant Cap as Capture
+  participant Store as Object store
+  participant Board as Bulletin
 
-  ScanA->>Store: put_png
-  ScanB->>Store: put_png
-  ScanA->>Agree: ImageCapture plus WireBallot mark no-mark
-  ScanB->>Agree: ImageCapture plus WireBallot mark no-mark
-  alt Wire ballots differ
-    Agree->>CQRS: EEL disagreement event
-    Note over Agree: no commitment pixels do not matter
-  else Boxes agree
-    Agree->>CQRS: POST /commands/CommitImagePair
-    CQRS->>Ledger: ZTE.ImageCommitment
-    CQRS->>BB: public hash
-    Note over CQRS: later
-    CQRS->>Ledger: ZTE.ImageSubstitution original plus canonical
-    CQRS->>BB: POST /commands/PublishImages
-    Note over BB: public canonical ordinary only; full canary and test; originals stay permissioned
+  Note over ADF: ballot box custody
+  ADF->>Cap: two PNGs with QR
+  Cap->>Cap: canonicalize then read U
+  Cap->>Cap: gate WireBallot vs WireBallot
+  alt boxes differ
+    Cap->>Board: ScanDisagreement
+  else boxes agree
+    Cap->>Store: original camera PNG
+    Cap->>Store: orient then strip overlay
+    Cap->>Board: ImageCommitment
+    Cap->>Board: PublishImages stripped raster
+    Note over Cap: RAM still saw U and ovals
   end

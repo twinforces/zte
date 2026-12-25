@@ -2,6 +2,8 @@
 
 ## Why
 
+Stage map: [33](33-stages.md). Sequence: [03-canary-issuance.mmd](../sequences/03-canary-issuance.mmd). Identified test-ballot path (retired): [04-test-ballot-inject.mmd](../sequences/04-test-ballot-inject.mmd).
+
 A canary is a scarce, **willingly linkable** sheet so the public can notice missing or swapped ballots. The office must not print an unlimited stack or publish the day's list before the shutter. There is **no canary NGO**. Chaincode coupons and a Patriots virtual party were a software rate limiter. The gist already had the simpler thing: people say "I am a canary" at the precinct, and **staff meter** the rate.
 
 The meter can be **physical**: each precinct has an **envelope of canary slips allowed this hour**. When the envelope is empty, that hour is done. Observers from both parties watch the envelope the same way they watch ballot stock. Software records that a slip was used. It does not invent extra slips.

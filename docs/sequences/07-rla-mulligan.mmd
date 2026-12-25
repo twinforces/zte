@@ -1,28 +1,22 @@
-%% Why: detection is published. Mulligan is a government command. Bad actors still pay if there is no re-run.
+%% Why: RLA compares paper to agreed occupancy bits. Originals stay permissioned. Mulligan is government.
 sequenceDiagram
   autonumber
   actor Auditor
-  participant Console
-  participant CQRS
-  participant BB as BulletinBoardDriver
-  participant Ledger as LedgerDriver
-  actor Observers
+  participant Audit as Audit
+  participant Count as OccupancyWires
+  participant Store as Originals
+  actor Gov as Government
 
-  Auditor->>Console: Request RLA sample
-  Console->>CQRS: GET /queries/RLASample
-  CQRS->>BB: committed image ids
-  CQRS-->>Console: sample
-  Note over Auditor: compare paper to published images
-
-  alt Sample expands cleanly
-    Console->>CQRS: record expansion
-    CQRS->>Ledger: append RLA facts
-  else Detection
-    Observers->>CQRS: POST /commands/SubmitObserverReport
-    CQRS->>Ledger: append ZTE.DetectionEvent
-    CQRS->>BB: publish detection bad actors still pay
-    Note over CQRS: mulligan is optional government
-    actor Government
-    Government->>CQRS: POST /commands/TriggerMulligan
-    CQRS->>Ledger: append trigger if they choose a re-run
+  Auditor->>Audit: DrawRLASample public seed
+  Audit-->>Auditor: sheet ids
+  Auditor->>Count: agreed bits
+  Auditor->>Store: permissioned camera PNG
+  Note over Auditor: paper still wins
+  alt paper matches bits
+    Auditor->>Audit: RecordRLAComparison
+  else paper disagrees or readers split
+    Audit->>Audit: RLADiscrepancy or RLAPaperDisagreement
+    opt they choose a re-run
+      Gov->>Audit: TriggerMulligan
+    end
   end

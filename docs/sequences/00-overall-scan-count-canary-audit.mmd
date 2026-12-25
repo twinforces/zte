@@ -1,0 +1,28 @@
+%% Why: four stages. Scan commits files. Count is the canvass. Canary is a scarce reveal. Audit is paper vs agreed bits.
+flowchart TB
+  subgraph scan [Scan]
+    ADF[Generic scanner PNG]
+    Gate[Dual-scan gate]
+    Strip[Orient then strip overlay]
+    ADF --> Gate
+    Gate -->|boxes agree| Strip
+    Gate -->|disagree| SD[ScanDisagreement no commit]
+  end
+  subgraph count [Count]
+    Triple[C++ Go Rust]
+    Wires[OccupancyWires]
+    Triple --> Wires
+  end
+  subgraph canary [Canary]
+    Slip[Hourly slip C]
+    Reveal[Reveal after commit]
+    Slip --> Reveal
+  end
+  subgraph audit [Audit]
+    RLA[RLA vs paper]
+    Orig[Permissioned originals]
+    Orig --> RLA
+  end
+  Strip --> Triple
+  Strip --> Reveal
+  Wires --> RLA

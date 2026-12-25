@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Scan / Count / Canary / Audit mermaid (active)
+
+**What:** Broad four-stage map, then Scan, Count, Canary, Audit sequences.
+
+**Why:** Keep scanning ≠ counting visible without rereading 08/09/19.
+
+**How:** [33](architecture/33-stages.md); sequences 00 and 03–07.
+
+**Hash:** pending
+
 ## Dual-scan is only a gate (active)
 
 **What:** Two cameras must agree to commit. The count is the triple reading stripped camera rasters.

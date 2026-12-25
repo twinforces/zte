@@ -1,26 +1,14 @@
-%% Why: scanners must not know test vs ordinary before shuffle. Reveal is after image commitment.
+%% Why: identified test ballots are retired. Kitchen fixtures and poison packs mix paper. Canaries are the linkable path.
 sequenceDiagram
   autonumber
-  participant Oracle as TestOracle
-  participant CQRS
-  participant Printer
-  participant Shuffler as PhysicalShuffler
-  participant ScanA as ImagingDriverA
-  participant ScanB as ImagingDriverB
-  participant Commit as CommitmentPublisher
+  participant Kitchen as Kitchen fixtures
+  participant Shuffler as Physical shuffler
+  participant Scan as Dual-scan gate
+  participant Count as Triple count
 
-  Oracle->>CQRS: POST /commands/CommitTestBallot
-  Note over CQRS: ZTE.TestBallotCommit intent_sha256
-  CQRS-->>Oracle: accepted
-  CQRS->>Printer: JIT inject print job
-  Printer->>Shuffler: paper sheet
-  Note over Shuffler: mixed with ordinary and canary paper
-  Shuffler->>ScanA: sheet
-  Shuffler->>ScanB: same sheet
-  ScanA-->>Commit: ZTE.ImageCapture
-  ScanB-->>Commit: ZTE.ImageCapture
-  Commit->>Commit: dual agreement
-  Commit->>CQRS: POST /commands/CommitImagePair
-  Note over Oracle,Commit: still no reveal
-  Oracle->>CQRS: POST /commands/RevealTestBallot
-  Note over CQRS: only after commitment exists
+  Note over Kitchen: occupancy paint is qualification only
+  Kitchen->>Shuffler: ordinary plus poison pack
+  Shuffler->>Scan: mixed paper
+  Scan->>Scan: gate or ScanDisagreement
+  Scan->>Count: stripped camera rasters
+  Note over Kitchen,Count: no CommitTestBallot no second public link

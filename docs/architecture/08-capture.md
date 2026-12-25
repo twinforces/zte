@@ -2,6 +2,8 @@
 
 ## Why
 
+Stage map: [33](33-stages.md). Sequence: [05-dual-scan-commit-publish.mmd](../sequences/05-dual-scan-commit-publish.mmd).
+
 A scanner that tallies is an unauditable computer. ZTE scanners are cameras with clocks. **Scanning and counting are separate.** Any sheet-fed document scanner that meets the qualification floor ([19-wire-ballot.md](19-wire-ballot.md)) may image. Counting is the independent triple, not firmware on the device.
 
 ## Flow

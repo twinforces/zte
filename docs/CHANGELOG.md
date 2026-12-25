@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Scan / Count / Canary / Audit mermaid
+
+**What:** Overall flowchart plus one sequence per stage in [33](architecture/33-stages.md) and `docs/sequences/00` plus rewritten 03–07.
+
+**Why:** Dual-scan-as-gate, overlay strip, retired test ballots, and counters-emit-JSON were spreading across notes. One map is easier to keep.
+
+**How:** `00-overall-scan-count-canary-audit.mmd`; 03 canary, 04 kitchen fixtures, 05 scan gate, 06 triple emit, 07 RLA vs OccupancyWires.
+
+**Hash:** pending
+
 ## 2026-12-24 — Dual-scan is only a gate
 
 **What:** `CommitImagePair` still agrees two camera wires or `ScanDisagreement`. The published raster is `canonicalize_then_strip` of the camera PNG, not occupancy painted from that wire. Counters emit `WireBallot`.
