@@ -74,6 +74,7 @@ from ballot_review import (
     adjudication_log,
     apply_interpretation,
     empty_review,
+    marginal_mark_queue,
     option_fills,
     option_rows,
     original_marks_from_wire,
@@ -1237,6 +1238,8 @@ def create_app(
                     printed_code=(id or "").strip() or None,
                 )
             }
+        if name == "MarginalMarkQueue":
+            return {"body": marginal_mark_queue(app.state.reviews)}
         if name == "ScannerCapabilities":
             if escl is not None:
                 return {"body": escl.capabilities()}

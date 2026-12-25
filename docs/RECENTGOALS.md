@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Marginal-mark queue (active)
+
+**What:** Public `GET /queries/MarginalMarkQueue`: ovals whose fill sits on the mark/no-mark knob. Clerk Inventory lists them; Cure still records two-party occupancy.
+
+**Why:** P1.4. Close races live in light ticks, not packed ovals.
+
+**How:** `ballot_review.is_marginal`; `test_marginal_marks.py`; Inventory desk section.
+
+**Hash:** pending
+
 ## Card inventory and two-party adjudication log (active)
 
 **What:** Public `CardInventory` (tote, ScanStation, pass, unique U) and `AdjudicationLog` (original occupancy vs two-party bits). Clerk `/official/inventory`.

@@ -407,6 +407,7 @@ paths:
               - PrecinctClose
               - CardInventory
               - AdjudicationLog
+              - MarginalMarkQueue
               - VoterSheetJoin
               - JoinThrottleEvent
               - AbsenteeReconciliation

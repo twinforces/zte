@@ -59,6 +59,8 @@ A **yes/no door**, not a count.
 
 **Ledger.** Append-only permissioned ink. Replicates every fact it is given. Cannot throttle reads. Do not put voter→`U` here.
 
+**Marginal mark.** Oval fill sitting on the mark/no-mark knob. Two-party occupancy, not OCR. Queue is `MarginalMarkQueue`.
+
 **Mulligan.** Re-run the contest. **Government** decision, not an automatic handler. [10](architecture/10-audit-ops.md).
 
 **Occupancy.** Is this oval dark enough to count as filled? Bits, not names of winners.

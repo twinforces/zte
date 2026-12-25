@@ -1092,6 +1092,12 @@ fn query(stream: &mut TcpStream, st: &Mutex<Store>, name: &str, qs: &str) {
                 &[("Cache-Control", "no-store".into())],
             );
         }
+        "MarginalMarkQueue" => write_json(
+            stream,
+            200,
+            &json!({"body":{"@type":"ZTE.MarginalMarkQueue","sheets":[],"sheet_count":0}}),
+            &[("Cache-Control", "no-store".into())],
+        ),
         "AdjudicationLog" => {
             let id = q.get("id").cloned().unwrap_or_default();
             write_json(

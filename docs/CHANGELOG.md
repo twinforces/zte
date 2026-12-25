@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Marginal-mark queue
+
+**What:** Public `GET /queries/MarginalMarkQueue` lists committed sheets with oval fill within 0.05 of the knob. Empty and packed ovals stay off the queue. Two-party occupancy is still `RecordBallotInterpretation`.
+
+**Why:** EMS P1.4. Dunes 1-vote races are light ticks, not scanner totals.
+
+**How:** `ballot_review.marginal_mark_queue`; Inventory desk; `test_marginal_marks.py`. Native capture returns an empty queue until fills exist.
+
+**Hash:** pending
+
 ## 2026-12-24 — Card inventory and two-party adjudication log
 
 **What:** Public `GET /queries/CardInventory` groups committed sheets by tote, ScanStation, and pass with unique `U`s. Public `GET /queries/AdjudicationLog` keeps original occupancy, both readers, timestamps, and DETECTED splits. Same-party boards 409. Paper / camera PNG stay. Clerk desk `/official/inventory`.

@@ -56,6 +56,48 @@ def option_fills(png: bytes, book: dict) -> dict[str, float]:
     return fills
 
 
+def is_marginal(fill: float, threshold: float, band: float = 0.05) -> bool:
+    """Near the mark/no-mark knob, not empty and not packed."""
+    frac = float(fill)
+    if frac <= 0 or frac >= 1:
+        return False
+    return abs(frac - float(threshold)) <= float(band)
+
+
+def marginal_mark_queue(reviews: dict, *, band: float = 0.05) -> dict:
+    sheets = []
+    for key in sorted(reviews):
+        rec = reviews[key]
+        threshold = float(rec.get("mark_fill_threshold") or 0.10)
+        fills = rec.get("fills") or {}
+        ovals = []
+        for oid, frac in fills.items():
+            if is_marginal(frac, threshold, band):
+                ovals.append(
+                    {
+                        "option_id": oid,
+                        "fill": float(frac),
+                        "threshold": threshold,
+                    }
+                )
+        if not ovals:
+            continue
+        sheets.append(
+            {
+                "@type": "ZTE.MarginalMarkSheet",
+                "printed_code": rec.get("printed_code") or key,
+                "oriented_png_sha256": rec.get("oriented_png_sha256"),
+                "ovals": ovals,
+                "status": rec.get("status") or "open",
+            }
+        )
+    return {
+        "@type": "ZTE.MarginalMarkQueue",
+        "sheets": sheets,
+        "sheet_count": len(sheets),
+    }
+
+
 def marks_from_fills(fills: dict[str, float], threshold: float) -> dict[str, str]:
     return {
         oid: ("mark" if float(frac) >= threshold else "no_mark")

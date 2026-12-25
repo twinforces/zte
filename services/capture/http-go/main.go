@@ -574,6 +574,10 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 		writeJSON(w, http.StatusOK, map[string]any{
 			"body": adjudicationLogJSON(s.st.reviews, strings.TrimSpace(r.URL.Query().Get("id"))),
 		})
+	case "MarginalMarkQueue":
+		writeJSON(w, http.StatusOK, map[string]any{
+			"body": map[string]any{"@type": "ZTE.MarginalMarkQueue", "sheets": []map[string]any{}, "sheet_count": 0},
+		})
 	case "AbsenteeReconciliation":
 		id := strings.TrimSpace(r.URL.Query().Get("id"))
 		if id == "" {

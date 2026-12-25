@@ -17,9 +17,11 @@ export default function InventoryDesk({ actor, setActor, log }) {
   const invQ = useQuery("CardInventory", {}, actor);
   const closeQ = useQuery("PrecinctClose", {}, actor);
   const logQ = useQuery("AdjudicationLog", {}, actor);
+  const margQ = useQuery("MarginalMarkQueue", {}, actor);
   const boxes = invQ.data?.boxes || [];
   const close = closeQ.data || {};
   const entries = logQ.data?.entries || [];
+  const marginal = margQ.data?.sheets || [];
   const people = close.people || {};
   const sheets = close.sheets || {};
 
@@ -93,6 +95,27 @@ export default function InventoryDesk({ actor, setActor, log }) {
           </table>
         </div>
       )}
+      <h2 className="text-lg font-medium">Marginal marks</h2>
+      <p className="text-sm text-slate-400">
+        Ovals whose fill sits on the mark/no-mark knob. Two parties still record
+        occupancy on Cure. No OCR.
+      </p>
+      {marginal.length === 0 && (
+        <p className="text-sm text-slate-500">None near the threshold.</p>
+      )}
+      <ul className="space-y-1 text-sm text-slate-300">
+        {marginal.map((row) => (
+          <li key={row.printed_code}>
+            <span className="font-mono">{row.printed_code}</span>
+            {(row.ovals || []).map((o) => (
+              <span key={o.option_id}>
+                {" "}
+                · {o.option_id} fill {o.fill} vs {o.threshold}
+              </span>
+            ))}
+          </li>
+        ))}
+      </ul>
       <h2 className="text-lg font-medium">Adjudication log</h2>
       <p className="text-sm text-slate-400">
         Original occupancy vs two-party readings. Remake would be new paper. This is
