@@ -70,6 +70,24 @@ def _commit(base: str, given: str, family: str, precinct: str = "p1") -> str:
     return r3.json()["voter_id"]
 
 
+def test_system_identification_is_public(reg: str) -> None:
+    r = httpx.get(f"{reg}/queries/SystemIdentification", timeout=5)
+    assert r.status_code == 200
+    assert r.headers.get("cache-control") == "no-store"
+    body = r.json()["body"]
+    assert body["@type"] == "ZTE.SystemIdentification"
+    assert body["product"] == "ZTE"
+    assert body["service"] == "registration"
+    assert body["runtime"] in ("go", "rust")
+    assert body["fabric_version"] is None
+    assert [c["name"] for c in body["counters"]] == [
+        "zte-counter-cpp",
+        "zte-counter-go",
+        "zte-counter-rust",
+    ]
+    assert body["style_hashes"] == []
+
+
 def test_health_xml_hard_delete(reg: str) -> None:
     h = httpx.get(f"{reg}/health", timeout=5).json()
     assert h["ok"] is True

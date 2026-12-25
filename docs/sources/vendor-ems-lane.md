@@ -95,7 +95,7 @@ Do **not** clone 90 proofing reports or a tallying ScanStation. Hardware SKUs st
 
 1. **Box / card inventory** on clerk glass: hopper or tote id, sheet count, unique `U`s, ScanStation/pass. Public rollup is still persons ≈ paper ≈ processed, never scanner contest totals.
 2. **Two-party adjudication log:** original occupancy vs changed bits, both readers, timestamp. Paper stays. This is ED-1044: remake vs on-screen change.
-3. **`SystemIdentification` query:** vendor-style name, software versions, style hash, counter hashes. Cecile’s ClearCount 2.5.8 question as a first-class fact.
+3. **`SystemIdentification` query:** vendor-style name, software versions, style hash, counter hashes. Cecile’s ClearCount 2.5.8 question as a first-class fact. Landed as public `GET /queries/SystemIdentification` (counter **names**; binary hashes leftover).
 
 **P1 — the $80k EMS desk**
 
@@ -120,5 +120,6 @@ Scanner Results totals. Physical outstack as the live contract. Electionware/Cle
 1. Lane/Oregon public records: TDP **100004, 100013, 100070, 100021, 100041, 100046** plus “which ClearCount counted Nov 3.”
 2. ED-1044: remake = paper duplicate vs adjudication log.
 3. Electionware volumes only if someone produces Attachment C files; do not scrape paywalled ManualsLib bodies into git.
+4. Lane Open Media search: [lanecounty.ompnetwork.org/search?query=election](https://lanecounty.ompnetwork.org/search?query=election). Board packets include Elections Updates; **December 15 2026** morning meeting item **9.b** is Gong’s 191,301 report.
 
 Oregon voting-system index: [sos.oregon.gov/elections voting systems](https://sos.oregon.gov/elections/Pages/voting-systems.aspx). Schema humility: [SCHEMA_SUPERSET.md](../architecture/SCHEMA_SUPERSET.md).

@@ -111,6 +111,11 @@ from nist_catalog import (
 SPEC_PATH = (
     Path(__file__).resolve().parents[2] / "docs" / "contracts" / "openapi" / "zte-cqrs.yaml"
 )
+OCCUPANCY_COUNTERS = (
+    {"name": "zte-counter-cpp", "language": "C++"},
+    {"name": "zte-counter-go", "language": "Go"},
+    {"name": "zte-counter-rust", "language": "Rust"},
+)
 
 GOV_SEAT = "gov"
 ELECTION_DEF_COMMANDS = frozenset(
@@ -962,6 +967,37 @@ def create_app(
                     "active_count": active,
                     "removed_count": removed,
                     "cutoff_at": ledger.cutoff_at(),
+                },
+            }
+        if name == "SystemIdentification":
+            rows = ledger.con.execute(
+                """
+                SELECT id, precinct_id, ballot_style_id, yaml_sha256, published_at
+                FROM published_ballot_defs
+                ORDER BY published_at DESC, id DESC
+                """
+            ).fetchall()
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.SystemIdentification",
+                    "product": "ZTE",
+                    "product_name": "Zero-Trust Election",
+                    "service": "registration",
+                    "runtime": "python",
+                    "ledger": "fabric" if ledger.fabric is not None else "duckdb",
+                    "fabric_version": FABRIC_VERSION if ledger.fabric is not None else None,
+                    "counters": list(OCCUPANCY_COUNTERS),
+                    "style_hashes": [
+                        {
+                            "id": r[0],
+                            "precinct_id": r[1],
+                            "ballot_style_id": r[2],
+                            "yaml_sha256": r[3],
+                            "published_at": r[4],
+                        }
+                        for r in rows
+                    ],
                 },
             }
         if name == "PersonalStatus":

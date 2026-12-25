@@ -81,6 +81,8 @@ A **yes/no door**, not a count.
 
 **Style.** Cached empty ballot face (contests, ovals, instructions). Print = style + overlay.
 
+**SystemIdentification.** Public query of product, ledger, Fabric version, occupancy counter names, and published style hashes. Not an EAC cert sticker. Answers “which binary counted” without a clerk memo.
+
 **Toxic office.** Default threat: clerks and capture hosts may cheat or leak. No role is trusted for correctness.
 
 **U.** Random unique code printed on that sheet (UUIDv4). QR is a **signature over `U`**, not encryption. Anyone with the paper can read `U`.

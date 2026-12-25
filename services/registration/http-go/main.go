@@ -426,6 +426,22 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 				"removed_count": removed, "cutoff_at": cutoff,
 			},
 		})
+	case "SystemIdentification":
+		writeJSON(w, http.StatusOK, map[string]any{
+			"as_of": asOf,
+			"body": map[string]any{
+				"@type": "ZTE.SystemIdentification",
+				"product": "ZTE", "product_name": "Zero-Trust Election",
+				"service": "registration", "runtime": "go",
+				"ledger": "memory", "fabric_version": nil,
+				"counters": []map[string]any{
+					{"name": "zte-counter-cpp", "language": "C++"},
+					{"name": "zte-counter-go", "language": "Go"},
+					{"name": "zte-counter-rust", "language": "Rust"},
+				},
+				"style_hashes": []map[string]any{},
+			},
+		})
 	case "PersonalStatus":
 		if id == "" {
 			errJSON(w, http.StatusBadRequest, "missing_id", "id query required")

@@ -1201,6 +1201,28 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 &[("Cache-Control", "no-store")],
             );
         }
+        "SystemIdentification" => {
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body":{
+                    "@type":"ZTE.SystemIdentification",
+                    "product":"ZTE",
+                    "product_name":"Zero-Trust Election",
+                    "service":"registration",
+                    "runtime":"rust",
+                    "ledger":"memory",
+                    "fabric_version":null,
+                    "counters":[
+                        {"name":"zte-counter-cpp","language":"C++"},
+                        {"name":"zte-counter-go","language":"Go"},
+                        {"name":"zte-counter-rust","language":"Rust"}
+                    ],
+                    "style_hashes":[]
+                }}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
         "PersonalStatus" => {
             let id = q.get("id").cloned().unwrap_or_default();
             if id.is_empty() {

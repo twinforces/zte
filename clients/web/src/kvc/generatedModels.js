@@ -92,6 +92,7 @@ export const QUERIES = [
   "AddressUses",
   "PrecinctMirror",
   "PublicAggregates",
+  "SystemIdentification",
   "LastNameFrequencies",
   "FirstNameFrequencies",
   "CommandMatrix",

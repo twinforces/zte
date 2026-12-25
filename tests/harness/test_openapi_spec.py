@@ -64,6 +64,7 @@ IMPLEMENTED_QUERIES = {
     "AddressUses",
     "PrecinctMirror",
     "PublicAggregates",
+    "SystemIdentification",
     "LastNameFrequencies",
     "FirstNameFrequencies",
     "ListPendingProposals",

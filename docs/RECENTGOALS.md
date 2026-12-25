@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Public SystemIdentification query (active)
+
+**What:** Public `GET /queries/SystemIdentification`: product, runtime, ledger, Fabric version, occupancy counter names, published style hashes.
+
+**Why:** P0.3. Lane still cannot say which ClearCount counted Nov 3. This is that fact without a clerk memo.
+
+**How:** Python/Go/Rust registration; OpenAPI enum; `pytest tests/harness/test_system_identification.py`.
+
+**Hash:** pending
+
 ## EMS work order ~$80k/year (active)
 
 **What:** P0 close/inventory/adjudication/`SystemIdentification`; P1 marginal-mark station and ten proofing reports.

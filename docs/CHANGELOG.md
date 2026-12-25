@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-24 — Public SystemIdentification query
+
+**What:** Public `GET /queries/SystemIdentification` returns product ZTE, runtime, ledger, Fabric version or null, C++/Go/Rust counter names, and published `yaml_sha256` style hashes. No PIV.
+
+**Why:** EMS P0.3. Observers should not need a BCC packet to know which software is counting.
+
+**How:** `zte-cqrs.yaml`; registration Python/Go/Rust; `test_system_identification.py`; Lane Open Media search noted on [vendor-ems-lane.md](sources/vendor-ems-lane.md).
+
+**Hash:** pending
+
 ## 2026-12-24 — EMS work order ~$80k/year
 
 **What:** Prioritized leftover on [vendor-ems-lane.md](sources/vendor-ems-lane.md): close/inventory/adjudication log first, then clerk EMS desk, then cert-shaped later.

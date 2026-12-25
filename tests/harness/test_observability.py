@@ -112,6 +112,20 @@ def test_public_aggregates_query_meter_omits_path() -> None:
         assert "id" not in c["tags"]
 
 
+def test_system_identification_query_meter_omits_path() -> None:
+    obs = MemoryObservabilityDriver()
+    client = TestClient(create_app(":memory:", observability=obs))
+    r = client.get("/queries/SystemIdentification")
+    assert r.status_code == 200
+    names = [c["name"] for c in obs.counts]
+    assert "query.SystemIdentification" in names
+    blob = "".join(c["name"] + "".join(c["tags"].values()) for c in obs.counts)
+    assert "/queries/SystemIdentification" not in blob
+    for c in obs.counts:
+        assert "path" not in c["tags"]
+        assert "id" not in c["tags"]
+
+
 def test_first_name_frequencies_query_meter_omits_id() -> None:
     obs = MemoryObservabilityDriver()
     client = TestClient(create_app(":memory:", observability=obs))
