@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `./scripts/build_static_demo.sh`; hashed `index-D00GpiTF.js`.
 
-**Hash:** pending
+**Hash:** `9f0ee21f7cc937eca68a8dd5e073ef4c79998556`
 
 ## 2026-12-25 — Printed BMD path is paper out
 

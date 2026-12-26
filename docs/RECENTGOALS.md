@@ -8,7 +8,7 @@
 
 **How:** `./scripts/build_static_demo.sh` → `docs/demo/app/`.
 
-**Hash:** pending
+**Hash:** `9f0ee21f7cc937eca68a8dd5e073ef4c79998556`
 
 ## Printed BMD path is paper out (active)
 
