@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-25 — Rebuild Pages walkthrough
+
+**What:** Rebuilt `docs/demo/app/` so Pages `/app/` includes the JSON shop-package export and later clerk glass. Writes still alert `(this is just a demo)`.
+
+**Why:** The committed Vite bundle was one shop-package and three leftover slices behind live `clients/web`.
+
+**How:** `./scripts/build_static_demo.sh`; hashed `index-D00GpiTF.js`.
+
+**Hash:** pending
+
 ## 2026-12-25 — Printed BMD path is paper out
 
 **What:** `IssueBallotSheet.printed_from` is `precinct`, `mail`, `bod`, or `bmd`. Same published Ballot Definition. `dre` is 400 `not_paper`.

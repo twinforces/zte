@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Rebuild Pages walkthrough (active)
+
+**What:** [https://twinforces.github.io/zte/app/](https://twinforces.github.io/zte/app/) rebuilt from current clerk glass. JSON shop package download is in the static interceptor.
+
+**Why:** Pages was still the occupancy-hash bundle.
+
+**How:** `./scripts/build_static_demo.sh` → `docs/demo/app/`.
+
+**Hash:** pending
+
 ## Printed BMD path is paper out (active)
 
 **What:** Issue a BMD or BOD sheet as paper with `printed_from`. DRE refused.
