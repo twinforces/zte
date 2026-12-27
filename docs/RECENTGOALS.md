@@ -8,7 +8,7 @@
 
 **How:** Cargo exact pins on rustc 1.84; `go get` on each module. Left Pillow and crate `time` (no wheel / MSRV).
 
-**Hash:** pending
+**Hash:** `7e2d56a0f11ca2e68e04e073480fab4859826e0a`
 
 ## Rebuild Pages walkthrough (active)
 

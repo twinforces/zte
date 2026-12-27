@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Exact Cargo pins still avoid edition2024. `time` stays 0.3.36 (0.3.47 needs rustc 1.88). Pillow stays 13.0.0 (13.1.0 not on PyPI). No ImageMath in tree.
 
-**Hash:** pending
+**Hash:** `7e2d56a0f11ca2e68e04e073480fab4859826e0a`
 
 ## 2026-12-25 — Rebuild Pages walkthrough
 
