@@ -100,3 +100,47 @@ def test_second_sign_off_is_refused() -> None:
 def test_probe_requires_device_id() -> None:
     with pytest.raises(ValueError, match="missing_device"):
         probe_config(BASE, BASE, device_id="  ", probed_at=STAMP)
+
+
+def test_http_sign_off_is_a_command_not_auto_heal(client) -> None:
+    from http_helpers import cmd
+
+    expected = cmd(
+        client,
+        "RecordExpectedConfig",
+        "gov",
+        {"device_id": "station-1", "facts": BASE},
+    )
+    assert expected.status_code == 200, expected.text
+    observed = cmd(
+        client,
+        "RecordObservedConfig",
+        "gov",
+        {"device_id": "station-1", "facts": {**BASE, "firmware": "9"}},
+    )
+    assert observed.status_code == 200
+    assert observed.json()["status"] == "disagreed"
+    got = client.get(
+        "/queries/ConfigProbe",
+        params={"id": "station-1"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    )
+    assert got.status_code == 200
+    assert got.json()["body"]["status"] == "disagreed"
+    unsigned = got.json()["body"]["expected"]["firmware"]
+    assert unsigned == "1.0.0"
+    signed = cmd(
+        client,
+        "SignConfigChange",
+        "gov",
+        {"device_id": "station-1", "decision": "accept"},
+    )
+    assert signed.status_code == 200, signed.text
+    assert signed.json()["status"] == "accepted"
+    again = client.get(
+        "/queries/ConfigProbe",
+        params={"id": "station-1"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+    ).json()["body"]
+    assert again["expected"]["firmware"] == "9"
+    assert again["sign_off"]["actor_key_id"] == "gov"

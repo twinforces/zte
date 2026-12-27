@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-26 — Config sign-off is a clerk button
+
+**What:** `/official/config` shows **Accept this config** and **Refuse this config**. They POST `SignConfigChange`. Drift stays disagreed until a click.
+
+**Why:** Sign-off is a person at a desk, not SNMP auto-heal and not a hidden command.
+
+**How:** `ConfigDesk.jsx`; `RecordExpectedConfig` / `RecordObservedConfig` / `GET ConfigProbe`; buttons disabled unless `canSignOff`.
+
+**Hash:** pending
+
 ## 2026-12-26 — Config probe waits for a signed accept or refuse
 
 **What:** Allowlisted host facts compared as a config probe. Drift is disagreement until an enrolled key signs accept or refuse.

@@ -323,6 +323,9 @@ paths:
               - RecordCanaryClaim
               - RevealCanary
               - NoteImageCommitment
+              - RecordExpectedConfig
+              - RecordObservedConfig
+              - SignConfigChange
               - CommitImagePair
               - PairScanPasses
               - RecordCheckIn
@@ -400,6 +403,7 @@ paths:
               - PrecinctMirror
               - PublicAggregates
               - SystemIdentification
+              - ConfigProbe
               - LastNameFrequencies
               - FirstNameFrequencies
               - CommandMatrix

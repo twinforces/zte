@@ -13,6 +13,7 @@ import InventoryDesk from "./InventoryDesk.jsx";
 import MarksDesk from "./MarksDesk.jsx";
 import ProofingDesk from "./ProofingDesk.jsx";
 import SchemaDesk from "./SchemaDesk.jsx";
+import ConfigDesk from "./ConfigDesk.jsx";
 import { QueryFetcherProvider } from "grumpy-react";
 import "./requestRepo.js";
 import { QueryGate } from "grumpy-react/ui";
@@ -157,6 +158,9 @@ function OfficialDesks() {
   if (desk === "schema") {
     return <SchemaDesk actor={actor} setActor={setActor} log={log} note={note} />;
   }
+  if (desk === "config") {
+    return <ConfigDesk actor={actor} setActor={setActor} log={log} note={note} />;
+  }
 
   return (
     <OfficialShell desk="hub" title="Clerk desks" actor={actor} setActor={setActor} log={log}>
@@ -275,6 +279,16 @@ function OfficialDesks() {
           <h2 className="text-lg font-medium">Catalog</h2>
           <p className="mt-2 text-sm text-slate-400">
             Search, inspect, and edit every schema object from the same key list.
+          </p>
+        </a>
+        <a
+          href={appHref(`/official/config${q}`)}
+          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
+        >
+          <h2 className="text-lg font-medium">Config</h2>
+          <p className="mt-2 text-sm text-slate-400">
+            Probe host facts. Drift waits for Accept this config or Refuse this
+            config. Not auto-heal.
           </p>
         </a>
       </section>

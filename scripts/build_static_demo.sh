@@ -29,6 +29,7 @@ official/inventory
 official/marks
 official/proofing
 official/schema
+official/config
 EOF
 
 cp "$OUT/index.html" "$OUT/404.html"

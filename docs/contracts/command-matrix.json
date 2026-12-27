@@ -118,7 +118,10 @@
         "FinishPasskeyUnlock",
         "RecordElectionEvent",
         "RecordVoterParticipation",
-        "RecordBallotRequestResponse"
+        "RecordBallotRequestResponse",
+        "RecordExpectedConfig",
+        "RecordObservedConfig",
+        "SignConfigChange"
       ]
     },
     "canary_office": {

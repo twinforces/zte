@@ -37,6 +37,7 @@ from canary import checksum_id, coupon_sha256
 from clone_names import CLONE_NAMES, next_clone_name
 from measure_lines import MEASURE_LINES, next_measure_line
 from system_id import occupancy_counters
+from config_probe import probe_config, sign_config_change
 
 _BALLOT_PROD = Path(__file__).resolve().parents[1] / "ballot-production"
 if str(_BALLOT_PROD) not in sys.path:
@@ -207,6 +208,72 @@ def _ok_cmd(tx_id: str, extra: dict | None = None) -> dict:
     return body
 
 
+def _record_expected_config(app: FastAPI, ledger: Ledger, body: dict, idem: str | None) -> dict:
+    did = str(body.get("device_id") or "").strip()
+    facts = body.get("facts") if isinstance(body.get("facts"), dict) else body
+    try:
+        row = probe_config(facts, facts, device_id=did, probed_at=utc_now())
+    except ValueError as e:
+        return _err("bad_config", str(e), 400)
+    app.state.config_expected[did] = row["expected"]
+    app.state.config_probes[did] = row
+    tx = ledger.append_fact(
+        "ZTE.ExpectedConfig",
+        {
+            "@type": "ZTE.ExpectedConfig",
+            "device_id": did,
+            "facts": row["expected"],
+            "expected_sha256": row["expected_sha256"],
+        },
+    )
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    return _ok_cmd(tx, {"status": "accepted", "probe": row})
+
+
+def _record_observed_config(app: FastAPI, ledger: Ledger, body: dict, idem: str | None) -> dict:
+    did = str(body.get("device_id") or "").strip()
+    facts = body.get("facts") if isinstance(body.get("facts"), dict) else body
+    expected = app.state.config_expected.get(did) or {}
+    try:
+        row = probe_config(expected, facts, device_id=did, probed_at=utc_now())
+    except ValueError as e:
+        return _err("bad_config", str(e), 400)
+    app.state.config_probes[did] = row
+    tx = ledger.append_fact("ZTE.ConfigProbe", row)
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    extra = {"status": row["status"], "probe": row}
+    if row["status"] == "disagreed":
+        extra["code"] = "config_disagreement"
+    return _ok_cmd(tx, extra)
+
+
+def _sign_config_change(
+    app: FastAPI, ledger: Ledger, actor: str, body: dict, idem: str | None
+) -> dict:
+    did = str(body.get("device_id") or "").strip()
+    row = app.state.config_probes.get(did)
+    if row is None:
+        return _err("unknown_probe", did or "missing", 404)
+    try:
+        out = sign_config_change(
+            row,
+            actor_key_id=actor,
+            decision=str(body.get("decision") or ""),
+            signed_at=utc_now(),
+        )
+    except ValueError as e:
+        return _err("sign_off_rejected", str(e), 400)
+    app.state.config_probes[did] = out
+    if out["status"] == "accepted":
+        app.state.config_expected[did] = dict(out.get("expected") or {})
+    tx = ledger.append_fact("ZTE.ConfigSignOff", out["sign_off"] | {"device_id": did})
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    return _ok_cmd(tx, {"status": out["status"], "probe": out})
+
+
 def _oracle_record(ledger: Ledger, voter_id: str) -> dict | None:
     """VRI document the oracles may read. Civil names stay off the response."""
     row = ledger.con.execute(
@@ -274,6 +341,8 @@ def create_app(
     app.state.bus = bus
     app.state.observability = obs
     app.state.log = logsink
+    app.state.config_expected = {}
+    app.state.config_probes = {}
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -511,6 +580,9 @@ def create_app(
             "RecordElectionEvent",
             "RecordVoterParticipation",
             "RecordBallotRequestResponse",
+            "RecordExpectedConfig",
+            "RecordObservedConfig",
+            "SignConfigChange",
             "SoftDeleteContest",
             "SoftDeleteOption",
             "SoftDeleteParty",
@@ -917,6 +989,12 @@ def create_app(
             return _reveal_canary(ledger, body, idem)
         if name == "NoteImageCommitment":
             return _note_image_commitment(ledger, oracle, body, idem)
+        if name == "RecordExpectedConfig":
+            return _record_expected_config(app, ledger, body, idem)
+        if name == "RecordObservedConfig":
+            return _record_observed_config(app, ledger, body, idem)
+        if name == "SignConfigChange":
+            return _sign_config_change(app, ledger, actor, body, idem)
         if name in ("CommitTestBallot", "RevealTestBallot"):
             return _err(
                 "test_ballots_retired",
@@ -985,6 +1063,16 @@ def create_app(
                     "cutoff_at": ledger.cutoff_at(),
                 },
             }
+        if name == "ConfigProbe":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            did = (id or "").strip()
+            if not did:
+                return _err("missing_id", "id is the device_id", 400)
+            row = app.state.config_probes.get(did)
+            if row is None:
+                return _err("unknown_probe", did, 404)
+            return {"as_of": as_of, "body": row}
         if name == "SystemIdentification":
             rows = ledger.con.execute(
                 """

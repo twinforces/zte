@@ -426,6 +426,22 @@ export const demoFixtures = {
     report_sha256: SHEET_SHA,
     sheets: [{ printed_code: "U-DEMO-0001", wire_sha256: SHEET_SHA }],
   },
+  ConfigProbe: {
+    "@type": "ZTE.ConfigProbe",
+    device_id: "station-1",
+    status: "disagreed",
+    expected_sha256: SHEET_SHA,
+    observed_sha256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    expected: { firmware: "1.0.0", product: "ZTE" },
+    observed: { firmware: "9", product: "ZTE" },
+    disagreement: {
+      "@type": "ZTE.ConfigDisagreement",
+      device_id: "station-1",
+      changed_keys: ["firmware"],
+      summary: "config changed; wait for an enrolled sign-off",
+    },
+    sign_off: null,
+  },
   ProofingReports: {
     "@type": "ZTE.ProofingReports",
     report_count: 10,

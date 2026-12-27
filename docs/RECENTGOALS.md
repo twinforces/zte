@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Config sign-off is a clerk button (active)
+
+**What:** Clerk clicks Accept or Refuse on `/official/config`.
+
+**Why:** Someone has to sign off on detected change.
+
+**How:** Hub card Config; `SignConfigChange`; Pages walkthrough fixture is disagreed so the buttons show.
+
+**Hash:** pending
+
 ## Config probe waits for a signed accept or refuse (active)
 
 **What:** Detect config drift; someone with an enrolled key must sign accept or refuse.

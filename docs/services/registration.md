@@ -10,7 +10,7 @@ Fabric pin: **2.5.17** LTS ([infra/fabric/VERSION](../../infra/fabric/VERSION)).
 
 PIV: `EnrollHardwareKey` / `RevokeHardwareKey` / `GET /queries/HardwareKey` / `ListHardwareKeys`. Enrollment records `precinct_scope` (`*` or a list), **email**, and **role**. Government may map a card onto another seat. Out of scope is `403`. `CompensateCommand` / `GET /queries/Compensation` is append-only rollback. Revoke is immediate, attributed, soft-delete. Last key for a seat still revokes (`last_key_for_seat`). No clerk passwords.
 
-Config probe (not an eligibility oracle): compare allowlisted facts (`sysDescr`, firmware, product, runtime, ledger, Fabric pin). Drift is `ZTE.ConfigDisagreement`. An enrolled `actor_key_id` must `accept` or `refuse`; unsigned observed never becomes the baseline. SNMP GET is a later read-only adapter. No SET. `config_probe.py`; `pytest tests/harness/test_config_probe.py`.
+Config probe (not an eligibility oracle): compare allowlisted facts (`sysDescr`, firmware, product, runtime, ledger, Fabric pin). Drift is `ZTE.ConfigDisagreement`. An enrolled `actor_key_id` must click **Accept this config** or **Refuse this config** (`SignConfigChange`); unsigned observed never becomes the baseline. SNMP GET is a later read-only adapter. No SET. Desk `/official/config`. `config_probe.py`; `pytest tests/harness/test_config_probe.py`.
 
 Passkey PLACEHOLDER: `BeginPasskeyChallenge`, `FinishPasskeyRegister`, `FinishPasskeyUnlock`. Binds `credential_id` to an enrolled seat. **Signatures are not verified.** Not PIV. Not voter login. `/official` shows the disclaimer list.
 
