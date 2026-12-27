@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Sparse-checkout of `prompts/index.json`; `scripts/consume_cves.py`; Pillow and crate `time` deferred.
 
-**Hash:** pending
+**Hash:** `425263314701b32e968f4d5f44678de4366d7959`
 
 ## 2026-12-26 — Consume-pass lockfile bumps
 

@@ -8,7 +8,7 @@
 
 **How:** `scripts/consume_cves.py`; allowlist for Pillow 13.1.0 and time/rustc 1.88. Harness Go 1.26.12.
 
-**Hash:** pending
+**Hash:** `425263314701b32e968f4d5f44678de4366d7959`
 
 ## Consume-pass lockfile bumps (active)
 
