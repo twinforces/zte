@@ -8,7 +8,7 @@
 
 **How:** `stamp_web` on POST `/commands/*`; HistoryLine fields; clerk table columns. Not a public GET oracle.
 
-**Hash:** pending
+**Hash:** `af5212777a0b4271ef860d7c1cdeb147b63df888`
 
 ## Config sign-off is a clerk button (active)
 

@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ledger.stamp_web` from the ASGI peer and User-Agent; JSON cannot set them; `X-Forwarded-For` is ignored; queries do not append. `pytest tests/harness/test_web_client_stamp.py`.
 
-**Hash:** pending
+**Hash:** `af5212777a0b4271ef860d7c1cdeb147b63df888`
 
 ## 2026-12-26 — Config sign-off is a clerk button
 
