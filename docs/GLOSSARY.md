@@ -95,6 +95,8 @@ A **yes/no door**, not a count.
 
 **SystemIdentification.** Public query of product, ledger, Fabric version, occupancy counter **source and binary sha256**, and published style hashes. Not an EAC cert sticker. Answers “which binary counted” without a clerk memo. The public board shows it.
 
+**HardwareInventory.** Public CM-8 / VVSG 2.0 14.3-C bill of materials from typed walks (`RecordObservedConfig`). Photo `png_sha256` is evidence, not OCR. Empty firmware is Don't Know. Distinct from `CardInventory` (totes / unique U).
+
 **Toxic office.** Default threat: clerks and capture hosts may cheat or leak. No role is trusted for correctness.
 
 **U.** Random unique code printed on that sheet (UUIDv4). QR is a **signature over `U`**, not encryption. Anyone with the paper can read `U`.

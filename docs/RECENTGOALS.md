@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Hardware inventory walk and public CM-8 report (active)
+
+**What:** Public HardwareInventory plus `/official/hardware` typed walk and photo hash.
+
+**Why:** Code to VVSG 14.3-C / 3.2-E and NIST CM-8/CM-2/CM-3 instead of a vendor PDF template.
+
+**How:** Phone browser on official glass; `png_sha256` evidence; Don't Know firmware; Accept/Refuse still the clerk.
+
+**Hash:** pending
+
 ## Command facts stamp browser and IP (active)
 
 **What:** Ledger command facts carry server-seen IP and User-Agent. RecordHistory paints From / Browser.

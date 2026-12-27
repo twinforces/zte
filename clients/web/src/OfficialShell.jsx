@@ -32,6 +32,7 @@ const DESKS = [
   { id: "proofing", href: "/official/proofing", label: "Proofing" },
   { id: "schema", href: "/official/schema", label: "Catalog" },
   { id: "config", href: "/official/config", label: "Config" },
+  { id: "hardware", href: "/official/hardware", label: "Hardware" },
 ];
 
 export default function OfficialShell({

@@ -69,6 +69,7 @@ IMPLEMENTED_QUERIES = {
     "PublicAggregates",
     "SystemIdentification",
     "ConfigProbe",
+    "HardwareInventory",
     "LastNameFrequencies",
     "FirstNameFrequencies",
     "ListPendingProposals",

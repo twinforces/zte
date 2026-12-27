@@ -16,6 +16,8 @@ export const DESK_WHAT = {
   marks: "Recording ballot interpretation",
   proofing: "Proofing ballot definition",
   schema: "Updating catalog",
+  config: "Signing config change",
+  hardware: "Recording hardware inventory",
 };
 
 export const SCHEMA_WHAT = {

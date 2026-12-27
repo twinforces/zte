@@ -30,6 +30,7 @@ official/marks
 official/proofing
 official/schema
 official/config
+official/hardware
 EOF
 
 cp "$OUT/index.html" "$OUT/404.html"

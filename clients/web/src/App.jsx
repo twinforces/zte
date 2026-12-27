@@ -7,6 +7,7 @@ import {
   screenFromPersonalStatus,
   softwareFromIdentification,
 } from "./viewmodels/personalStatus.js";
+import { dontKnowFirmwareLabel, hardwareFromInventory } from "./hardwareInventory.js";
 
 async function getQuery(name, params = {}) {
   const q = new URLSearchParams(params);
@@ -23,6 +24,7 @@ export default function App() {
   const [board, setBoard] = useState(null);
   const [boardErr, setBoardErr] = useState(null);
   const [software, setSoftware] = useState(null);
+  const [hardware, setHardware] = useState(null);
   const [voterId, setVoterId] = useState("");
   const [ack, setAck] = useState(null);
   const [ackErr, setAckErr] = useState(null);
@@ -30,16 +32,19 @@ export default function App() {
   useEffect(() => {
     (async () => {
       try {
-        const [agg, last, first, ident] = await Promise.all([
+        const [agg, last, first, ident, inv] = await Promise.all([
           getQuery("PublicAggregates"),
           getQuery("LastNameFrequencies"),
           getQuery("FirstNameFrequencies"),
           getQuery("SystemIdentification"),
+          getQuery("HardwareInventory"),
         ]);
         setBoardErr(null);
         setBoard(publicBoard(agg, last.rows || [], first.rows || []));
         const shown = softwareFromIdentification(ident);
         setSoftware(shown.error ? null : shown);
+        const bom = hardwareFromInventory(inv);
+        setHardware(bom.error ? null : bom);
       } catch (e) {
         setBoardErr(String(e.message || e));
       }
@@ -162,6 +167,46 @@ export default function App() {
               </ul>
             </div>
           )}
+        </section>
+      )}
+
+      {hardware && (
+        <section className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <h2 className="text-lg font-medium">Hardware inventory</h2>
+          <p className="mt-2 text-sm text-slate-400">
+            {hardware.standard}. Typed walk plus photo hash. Not OCR. Not tote
+            counts.
+          </p>
+          {hardware.item_count === 0 && (
+            <p className="mt-4 text-sm text-slate-500">No walks published yet.</p>
+          )}
+          <ul className="mt-4 space-y-3 text-sm">
+            {(hardware.items || []).map((row) => (
+              <li
+                key={row.device_id}
+                className="rounded-md bg-slate-950 p-3 ring-1 ring-slate-800"
+              >
+                <p className="font-medium">
+                  {row.device_id}{" "}
+                  <span className="text-slate-400">
+                    {row.manufacturer || ""} {row.model || row.component_name || ""}
+                  </span>
+                </p>
+                <p className="mt-1 text-slate-400">
+                  serial {row.serial || "—"} · firmware{" "}
+                  {row.dont_know_firmware
+                    ? dontKnowFirmwareLabel()
+                    : row.firmware || "—"}{" "}
+                  · {row.status}
+                </p>
+                {row.png_sha256 && (
+                  <p className="mt-1 break-all font-mono text-xs text-slate-500">
+                    png {row.png_sha256}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

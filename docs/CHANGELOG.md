@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-27 — Hardware inventory walk and public CM-8 report
+
+**What:** Public `GET /queries/HardwareInventory` lists typed walks. `/official/hardware` collects product, serial, location, and a photo hash. Blank firmware is Don't Know. First walk stays disagreed until Accept.
+
+**Why:** Integrity observers need the required equipment report. Clerks will not type it unless the leftover of running the election is the report. SNMP cannot read kitchen firmware.
+
+**How:** `hardware_inventory.py` maps probes to VVSG 14.3-C / SP 800-53 CM-8 columns; `RecordObservedConfig` plus `png_sha256`; web desk uses the phone camera. No OCR. Not tote `CardInventory`.
+
+**Hash:** pending
+
 ## 2026-12-26 — Command facts stamp browser and IP
 
 **What:** Command HTTP stamps `client_ip` and `user_agent` on ledger facts. RecordHistory and `/official` history show From and Browser.

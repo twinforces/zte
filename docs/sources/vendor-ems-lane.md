@@ -74,6 +74,7 @@ Lane 2016: they kept talking about **ES&S ballot-on-demand** in the same memo as
 | Statement of votes / ERR aggregates | Have from **door facts + agreed occupancy**, not ScanStation totals. |
 | Adjudication **tracking log** (original vs changed bits) | Have: `AdjudicationLog` plus two-party mark station. |
 | Card / box / ScanStation inventory | Have: `CardInventory`. PrecinctClose is still persons/paper/processed `U`. |
+| Equipment / firmware inventory (VVSG 14.3-C, CM-8) | Have: public `HardwareInventory` plus `/official/hardware` typed walk and photo hash. Not SNMP SET. |
 | Vote visualization of **non-votes** | Have: `CloseContestGallery`. |
 | 70–90 proofing reports | Ten named reports, not that catalog. |
 | BDF/ADF interchange | Refuse as EMS SQL/vendor file as truth. Ballot Definition JSON is the floor. |
@@ -96,6 +97,7 @@ Do **not** clone 90 proofing reports or a tallying ScanStation. Hardware SKUs st
 1. **Box / card inventory** on clerk glass: hopper or tote id, sheet count, unique `U`s, ScanStation/pass. Public rollup is still persons ≈ paper ≈ processed, never scanner contest totals. Landed as public `GET /queries/CardInventory` and `/official/inventory`.
 2. **Two-party adjudication log:** original occupancy vs changed bits, both readers, timestamp. Paper stays. This is ED-1044: remake vs on-screen change. Landed as public `GET /queries/AdjudicationLog` (still `RecordBallotInterpretation`; same-party 409).
 3. **`SystemIdentification` query:** vendor-style name, software versions, style hash, counter hashes. Cecile’s ClearCount 2.5.8 question as a first-class fact. Landed as public `GET /queries/SystemIdentification` with C++/Go/Rust `source_sha256` and `binary_sha256` (null if that binary is not on the host). Public board paints it.
+3b. **Hardware / firmware inventory:** typed about-box walk, photo hash, Don't Know firmware, public CM-8 report. Landed as `GET /queries/HardwareInventory` and `/official/hardware`. Distinct from tote `CardInventory`.
 
 **P1 — the $80k EMS desk**
 

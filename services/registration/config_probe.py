@@ -15,9 +15,19 @@ ALLOWED_KEYS = (
     "sysObjectID",
     "firmware",
     "product",
+    "manufacturer",
+    "model",
+    "version",
+    "platform",
+    "serial",
+    "location",
+    "owner",
     "runtime",
     "ledger",
     "fabric_version",
+    "source_sha256",
+    "binary_sha256",
+    "png_sha256",
 )
 
 ACCEPT = "accept"

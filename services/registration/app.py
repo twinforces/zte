@@ -38,6 +38,7 @@ from clone_names import CLONE_NAMES, next_clone_name
 from measure_lines import MEASURE_LINES, next_measure_line
 from system_id import occupancy_counters
 from config_probe import probe_config, sign_config_change
+from hardware_inventory import hardware_inventory
 
 _BALLOT_PROD = Path(__file__).resolve().parents[1] / "ballot-production"
 if str(_BALLOT_PROD) not in sys.path:
@@ -1086,6 +1087,11 @@ def create_app(
             if row is None:
                 return _err("unknown_probe", did, 404)
             return {"as_of": as_of, "body": row}
+        if name == "HardwareInventory":
+            return {
+                "as_of": as_of,
+                "body": hardware_inventory(app.state.config_probes),
+            }
         if name == "SystemIdentification":
             rows = ledger.con.execute(
                 """

@@ -97,6 +97,7 @@ export const QUERIES = [
   "PublicAggregates",
   "SystemIdentification",
   "ConfigProbe",
+  "HardwareInventory",
   "LastNameFrequencies",
   "FirstNameFrequencies",
   "CommandMatrix",

@@ -405,6 +405,7 @@ paths:
               - PublicAggregates
               - SystemIdentification
               - ConfigProbe
+              - HardwareInventory
               - LastNameFrequencies
               - FirstNameFrequencies
               - CommandMatrix

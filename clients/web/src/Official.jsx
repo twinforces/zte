@@ -14,6 +14,7 @@ import MarksDesk from "./MarksDesk.jsx";
 import ProofingDesk from "./ProofingDesk.jsx";
 import SchemaDesk from "./SchemaDesk.jsx";
 import ConfigDesk from "./ConfigDesk.jsx";
+import HardwareDesk from "./HardwareDesk.jsx";
 import { QueryFetcherProvider } from "grumpy-react";
 import "./requestRepo.js";
 import { QueryGate } from "grumpy-react/ui";
@@ -161,6 +162,9 @@ function OfficialDesks() {
   if (desk === "config") {
     return <ConfigDesk actor={actor} setActor={setActor} log={log} note={note} />;
   }
+  if (desk === "hardware") {
+    return <HardwareDesk actor={actor} setActor={setActor} log={log} note={note} />;
+  }
 
   return (
     <OfficialShell desk="hub" title="Clerk desks" actor={actor} setActor={setActor} log={log}>
@@ -289,6 +293,16 @@ function OfficialDesks() {
           <p className="mt-2 text-sm text-slate-400">
             Probe host facts. Drift waits for Accept this config or Refuse this
             config. Not auto-heal.
+          </p>
+        </a>
+        <a
+          href={appHref(`/official/hardware${q}`)}
+          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
+        >
+          <h2 className="text-lg font-medium">Hardware</h2>
+          <p className="mt-2 text-sm text-slate-400">
+            Walk each machine. Type CM-8 fields. Photograph the glass. Public
+            VVSG 14.3-C report. Not tote inventory.
           </p>
         </a>
       </section>

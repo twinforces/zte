@@ -18,6 +18,8 @@ describe("audit trail defaults", () => {
     assert.equal(defaultWhat("inventory"), "Recording box inventory");
     assert.equal(defaultWhat("marks"), "Recording ballot interpretation");
     assert.equal(defaultWhat("proofing"), "Proofing ballot definition");
+    assert.equal(defaultWhat("config"), "Signing config change");
+    assert.equal(defaultWhat("hardware"), "Recording hardware inventory");
     assert.equal(defaultWhat("schema", "Voter"), "Updating voter info");
     assert.equal(defaultWhat("schema", "BallotDesign"), "Creating ballot");
     assert.equal(defaultWhat("schema", "ElectionEvent"), "Recording election event");
