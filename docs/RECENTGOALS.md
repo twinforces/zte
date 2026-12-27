@@ -8,7 +8,7 @@
 
 **How:** Python module plus pytest; HTTP/SNMP adapter later.
 
-**Hash:** pending
+**Hash:** `ca9ffb2d7bfa1e845460f6241b26017545c48c0f`
 
 ## Demo header names no crypto ledger (active)
 

@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `config_probe.py`; refuse keeps the old expected; accept promotes observed and keeps `previous_expected_sha256`. No live UDP. No SET.
 
-**Hash:** pending
+**Hash:** `ca9ffb2d7bfa1e845460f6241b26017545c48c0f`
 
 ## 2026-12-26 — Demo header names no crypto ledger
 
