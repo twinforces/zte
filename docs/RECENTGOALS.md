@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Consume join on GitHub Actions (active)
+
+**What:** Push/PR/nightly `consume.yml` joins scanner ids to cve-terminator.
+
+**Why:** First consume was a laptop pass. The gate belongs on GitHub.
+
+**How:** `scripts/consume_cves.py`; allowlist for Pillow 13.1.0 and time/rustc 1.88. Harness Go 1.26.12.
+
+**Hash:** pending
+
 ## Consume-pass lockfile bumps (active)
 
 **What:** Joined cve-terminator hits: rustls/ring/serde_json, Fabric grpc/`x/net`, Go 1.26.12.

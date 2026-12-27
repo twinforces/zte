@@ -1,0 +1,9 @@
+# Known-deferred scanner ids. First token is the join key. Rest is the reason.
+# Drop a line when the pin exists on this toolchain / PyPI.
+
+CVE-2026-137940  Pillow 13.1.0 is not on PyPI; ZTE does not import ImageMath
+GHSA-rr9w-vmjp-9cg9  alias of CVE-2026-137940
+
+CVE-2026-25727  crate time 0.3.47 needs rustc 1.88; ssl-platform rust-version is 1.84
+GHSA-r6v5-fh4h-64xc  alias of CVE-2026-25727
+RUSTSEC-2026-0009  alias of CVE-2026-25727

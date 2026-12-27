@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-26 — Consume join on GitHub Actions
+
+**What:** `consume.yml` runs lockfile scanners, joins `twinforces/cve-terminator`, fails on ids not in `docs/security/consume-allow.txt`. Harness Go is 1.26.12.
+
+**Why:** The mill is retrieval. CI should join this tree every push, not reread NVD.
+
+**How:** Sparse-checkout of `prompts/index.json`; `scripts/consume_cves.py`; Pillow and crate `time` deferred.
+
+**Hash:** pending
+
 ## 2026-12-26 — Consume-pass lockfile bumps
 
 **What:** rustls 0.23.49, ring 0.17.14, serde_json 1.0.157 on ssl-platform (rustc 1.84). serde_json 1.0.157 on shuffle/agree/counters. Fabric grpc 1.83.2 and x/net 0.64.0. Go modules `go 1.26.12`.

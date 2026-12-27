@@ -1,0 +1,48 @@
+# Lockfile inventory + cve-terminator join. Does not ingest NVD. Does not patch.
+name: consume
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "27 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: twinforces/cve-terminator
+          path: .ci/cve-terminator
+          sparse-checkout: |
+            cve_terminator
+            prompts/index.json
+            pyproject.toml
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: clients/web/package-lock.json
+      - name: Install mill, pip-audit, govulncheck, web lock
+        run: |
+          python3 -m pip install -e .ci/cve-terminator pip-audit
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          npm ci --prefix clients/web
+      - name: Join scanner hits
+        run: |
+          python3 scripts/consume_cves.py \
+            --mill .ci/cve-terminator \
+            --index .ci/cve-terminator/prompts/index.json \
+            --allow docs/security/consume-allow.txt

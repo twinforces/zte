@@ -30,7 +30,7 @@ macOS starting from nothing: Command Line Tools, then `brew install go rust pyth
 
 Debian/Ubuntu starting from nothing: `sudo apt install python3 python3-venv python3-pip g++ zlib1g-dev libssl-dev openssl curl`. Install Go 1.23+ and a current Rust if `apt` is behind. Distro `golang` on older Ubuntu is often too old for `zte-ssl-platform`.
 
-GitHub Actions `harness` job is this stack on `ubuntu-latest` (`ZTE_CI_REQUIRE_NATIVE=1`): a toolchain skip is a fail. Live Fabric still skips.
+GitHub Actions `harness` job is this stack on `ubuntu-latest` (`ZTE_CI_REQUIRE_NATIVE=1`): a toolchain skip is a fail. Live Fabric still skips. `consume.yml` joins scanner ids to cve-terminator; known-deferred pins are `docs/security/consume-allow.txt`.
 
 ## What this is not
 
