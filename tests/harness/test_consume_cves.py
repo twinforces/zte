@@ -7,6 +7,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from consume_cves import Finding, load_allowlist, unexpected  # noqa: E402
 
 
+def test_fabric_allowlist_has_peer_snapshot() -> None:
+    allow = load_allowlist(ROOT / "docs" / "security" / "consume-allow-fabric.txt")
+    assert "go-2026-7052" in allow
+    assert "go-2026-5942" in allow
+
+
 def test_allowlist_covers_pillow_and_time() -> None:
     allow = load_allowlist(ROOT / "docs" / "security" / "consume-allow.txt")
     pillow = Finding("GHSA-rr9w-vmjp-9cg9", "pip-audit")

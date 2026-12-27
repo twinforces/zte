@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Consume pinned Fabric (active)
+
+**What:** Recurse cve-terminator onto the Fabric 2.5.16 pin (binaries + tag source).
+
+**Why:** Chaincode was already joined. The peer/orderer tarball is the trusted blob.
+
+**How:** `consume-fabric` job; allowlist is the current GO- set, not a silence.
+
+**Hash:** pending
+
 ## Consume join on GitHub Actions (active)
 
 **What:** Push/PR/nightly `consume.yml` joins scanner ids to cve-terminator.

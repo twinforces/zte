@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-26 — Consume pinned Fabric peer and source
+
+**What:** `consume-fabric` job binary-scans Fabric 2.5.16 `peer`/`orderer` and source-scans `hyperledger/fabric` at that tag, then joins cve-terminator. Known hits listed in `consume-allow-fabric.txt`.
+
+**Why:** The lab trusts that tarball. Join the pin; do not rewrite Hyperledger.
+
+**How:** `fetch.sh` plus shallow clone `v$(VERSION)`; `consume_cves.py --skip-zte --binary --go-root`.
+
+**Hash:** pending
+
 ## 2026-12-26 — Consume join on GitHub Actions
 
 **What:** `consume.yml` runs lockfile scanners, joins `twinforces/cve-terminator`, fails on ids not in `docs/security/consume-allow.txt`. Harness Go is 1.26.12.

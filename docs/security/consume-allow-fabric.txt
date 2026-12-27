@@ -1,0 +1,35 @@
+# Known hits in the pinned Hyperledger Fabric 2.5.16 tarball and v2.5.16 source.
+# This is not a ZTE rewrite. Drop a line when VERSION / fetch.sh pin moves.
+# Snapshot: darwin-arm64 peer+orderer binaries plus github.com/hyperledger/fabric v2.5.16 (f871cf9).
+
+GO-2026-5026  fabric 2.5.16 pin
+GO-2026-5856  fabric 2.5.16 pin
+GO-2026-5942  fabric 2.5.16 peer/orderer binary
+GO-2026-5972  fabric 2.5.16 pin
+GO-2026-6061  fabric 2.5.16 pin
+GO-2026-6089  fabric 2.5.16 pin
+GO-2026-6090  fabric 2.5.16 pin
+GO-2026-6091  fabric 2.5.16 pin
+GO-2026-6218  fabric 2.5.16 pin
+GO-2026-6348  fabric 2.5.16 pin
+GO-2026-6443  fabric 2.5.16 pin
+GO-2026-6599  fabric 2.5.16 pin
+GO-2026-6600  fabric 2.5.16 pin
+GO-2026-6603  fabric 2.5.16 pin
+GO-2026-6605  fabric 2.5.16 pin
+GO-2026-6607  fabric 2.5.16 pin
+GO-2026-6608  fabric 2.5.16 pin
+GO-2026-6610  fabric 2.5.16 pin
+GO-2026-6611  fabric 2.5.16 pin
+GO-2026-6612  fabric 2.5.16 pin
+GO-2026-6613  fabric 2.5.16 pin
+GO-2026-6617  fabric 2.5.16 pin
+GO-2026-6809  fabric 2.5.16 pin
+GO-2026-6859  fabric 2.5.16 pin
+GO-2026-6865  fabric 2.5.16 pin
+GO-2026-6974  fabric 2.5.16 pin
+GO-2026-7037  fabric 2.5.16 pin
+GO-2026-7039  fabric 2.5.16 pin
+GO-2026-7049  fabric 2.5.16 pin
+GO-2026-7051  fabric 2.5.16 pin
+GO-2026-7052  fabric 2.5.16 pin

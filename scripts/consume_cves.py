@@ -112,31 +112,59 @@ def npm_audit_findings() -> list[Finding]:
     return hits
 
 
-def govulncheck_findings() -> list[Finding]:
-    """Text format only. `-json` streams every OSV row for imported modules, not version hits."""
+def _govulncheck_bin() -> str | None:
+    found = shutil.which("govulncheck")
+    if found:
+        return found
+    home_go = Path.home() / "go" / "bin" / "govulncheck"
+    return str(home_go) if home_go.is_file() else None
+
+
+def govulncheck_text(argv: list[str], *, cwd: Path | None, source: str) -> list[Finding]:
     import re
 
+    bin_path = _govulncheck_bin()
+    if not bin_path:
+        return [Finding("MISSING-GOVULNCHECK", source, "govulncheck not on PATH")]
+    r = run_cmd([bin_path, "-format", "text", *argv], cwd=cwd)
     hits: list[Finding] = []
-    seen: set[tuple[str, str]] = set()
-    bin_path = shutil.which("govulncheck")
-    if not bin_path:
-        home_go = Path.home() / "go" / "bin" / "govulncheck"
-        if home_go.is_file():
-            bin_path = str(home_go)
-    if not bin_path:
-        hits.append(Finding("MISSING-GOVULNCHECK", "govulncheck", "govulncheck not on PATH"))
-        return hits
+    seen: set[str] = set()
+    for ident in re.findall(r"https://pkg.go.dev/vuln/(GO-\d{4}-\d+)", r.stdout):
+        if ident in seen:
+            continue
+        seen.add(ident)
+        hits.append(Finding(ident, source, ""))
+    return hits
+
+
+def govulncheck_findings(*, extra_roots: list[Path] | None = None) -> list[Finding]:
+    """Text format only. `-json` streams every OSV row for imported modules, not version hits."""
+    hits: list[Finding] = []
     for mod in GO_MODULES:
         if not (mod / "go.mod").is_file():
             continue
-        r = run_cmd([bin_path, "-format", "text", "./..."], cwd=mod)
-        ids = re.findall(r"https://pkg.go.dev/vuln/(GO-\d{4}-\d+)", r.stdout)
-        for ident in ids:
-            key = (mod.name, ident)
-            if key in seen:
-                continue
-            seen.add(key)
-            hits.append(Finding(ident, f"govulncheck:{mod.name}", ""))
+        hits.extend(govulncheck_text(["./..."], cwd=mod, source=f"govulncheck:{mod.name}"))
+    for root in extra_roots or []:
+        if not (root / "go.mod").is_file():
+            continue
+        hits.extend(govulncheck_text(["./..."], cwd=root, source=f"govulncheck:{root.name}"))
+    return hits
+
+
+def govulncheck_binaries(paths: list[Path]) -> list[Finding]:
+    hits: list[Finding] = []
+    for path in paths:
+        if not path.is_file():
+            hits.append(Finding("MISSING-BINARY", f"govulncheck-binary:{path.name}", str(path)))
+            continue
+        resolved = path.resolve()
+        hits.extend(
+            govulncheck_text(
+                ["-mode=binary", str(resolved)],
+                cwd=None,
+                source=f"govulncheck-binary:{path.name}",
+            )
+        )
     return hits
 
 
@@ -257,16 +285,29 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--index", default="", help="prompts/index.json")
     p.add_argument("--allow", default=str(ALLOW))
     p.add_argument("--skip-scan", action="store_true", help="unit tests: do not shell out")
+    p.add_argument("--skip-zte", action="store_true", help="Do not scan ZTE lockfiles (Fabric-only)")
+    p.add_argument("--go-root", action="append", default=[], help="Extra Go module root (Fabric source)")
+    p.add_argument("--binary", action="append", default=[], help="Go binary for govulncheck -mode=binary")
     args = p.parse_args(argv)
     allow = load_allowlist(Path(args.allow))
-    findings = (
-        []
-        if args.skip_scan
-        else pip_audit_findings()
-        + npm_audit_findings()
-        + govulncheck_findings()
-        + osv_crate_findings()
-    )
+    extra_roots = [Path(x) for x in args.go_root]
+    binaries = [Path(x) for x in args.binary]
+    if args.skip_scan:
+        findings = []
+    elif args.skip_zte:
+        findings = []
+        for root in extra_roots:
+            if (root / "go.mod").is_file():
+                findings.extend(govulncheck_text(["./..."], cwd=root, source=f"govulncheck:{root.name}"))
+        findings += govulncheck_binaries(binaries)
+    else:
+        findings = (
+            pip_audit_findings()
+            + npm_audit_findings()
+            + govulncheck_findings(extra_roots=extra_roots)
+            + osv_crate_findings()
+            + govulncheck_binaries(binaries)
+        )
     mill = Path(args.mill) if args.mill else None
     index = Path(args.index) if args.index else None
     if mill and index and findings:
