@@ -81,6 +81,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: twinforces/grumpy-react
+          path: .ci/grumpy-react
+      - name: Sibling grumpy-react (file:../../../grumpy-react)
+        run: ln -sfn "$GITHUB_WORKSPACE/.ci/grumpy-react" "$(dirname "$GITHUB_WORKSPACE")/grumpy-react"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

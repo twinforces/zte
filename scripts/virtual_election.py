@@ -13,19 +13,39 @@ then C++/Go/Rust occupancy. --occupancy-only skips the door.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "services" / "counting"))
-sys.path.insert(0, str(ROOT / "services" / "ballot-production"))
-sys.path.insert(0, str(ROOT / "services" / "registration"))
-sys.path.insert(0, str(ROOT / "services" / "capture"))
-sys.path.insert(0, str(ROOT / "services" / "oracle"))
-sys.path.insert(0, str(ROOT / "tests" / "harness"))
+for _p in (
+    ROOT / "services" / "counting",
+    ROOT / "services" / "ballot-production",
+    ROOT / "services" / "registration",
+    ROOT / "services" / "capture",
+    ROOT / "services" / "oracle",
+    ROOT / "tests" / "harness",
+):
+    sys.path.insert(0, str(_p))
 
-from virtual_election import SHOTS, err_counts, export_demo_marked, run_election  # noqa: E402
+
+def _load_counting():
+    path = ROOT / "services" / "counting" / "virtual_election.py"
+    spec = importlib.util.spec_from_file_location("zte_counting_virtual_election", path)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_ve = _load_counting()
+SHOTS = _ve.SHOTS
+err_counts = _ve.err_counts
+export_demo_marked = _ve.export_demo_marked
+run_election = _ve.run_election
+
 from virtual_plumbing import run_plumbing  # noqa: E402
 
 

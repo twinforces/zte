@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Contracts CI collection and web sibling (active)
+
+**What:** Pytest collection survives consume tests; web job has sibling grumpy-react.
+
+**Why:** Two GitHub `contracts` jobs failed in ~40s (circular `virtual_election`, missing `grumpy-react`).
+
+**How:** Path-load consume CLI; path-load counting virtual election; checkout + symlink for `file:../../../grumpy-react`.
+
+**Hash:** pending
+
 ## Consume pinned Fabric (active)
 
 **What:** Recurse cve-terminator onto the Fabric 2.5.16 pin (binaries + tag source).

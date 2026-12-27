@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-26 — Contracts CI collection and web sibling
+
+**What:** Harness no longer dies collecting `test_virtual_election.py`. Web ViewModel CI checkouts `twinforces/grumpy-react` as the sibling `file:` path.
+
+**Why:** `test_consume_cves.py` put `scripts/` on `sys.path`, so `import virtual_election` loaded the CLI wrapper. `npm test` could not resolve `grumpy-react` on GitHub.
+
+**How:** Load `consume_cves.py` by path; CLI loads counting `virtual_election.py` by path; symlink `.ci/grumpy-react` to `../grumpy-react`.
+
+**Hash:** pending
+
 ## 2026-12-26 — Consume pinned Fabric peer and source
 
 **What:** `consume-fabric` job binary-scans Fabric 2.5.16 `peer`/`orderer` and source-scans `hyperledger/fabric` at that tag, then joins cve-terminator. Known hits listed in `consume-allow-fabric.txt`.
