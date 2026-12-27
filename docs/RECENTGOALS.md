@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Consume-pass lockfile bumps (active)
+
+**What:** Joined cve-terminator hits: rustls/ring/serde_json, Fabric grpc/`x/net`, Go 1.26.12.
+
+**Why:** Launch-day consume. Library pins, not application rewrites.
+
+**How:** Cargo exact pins on rustc 1.84; `go get` on each module. Left Pillow and crate `time` (no wheel / MSRV).
+
+**Hash:** pending
+
 ## Rebuild Pages walkthrough (active)
 
 **What:** [https://twinforces.github.io/zte/app/](https://twinforces.github.io/zte/app/) rebuilt from current clerk glass. JSON shop package download is in the static interceptor.

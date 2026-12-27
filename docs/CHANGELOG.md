@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-26 — Consume-pass lockfile bumps
+
+**What:** rustls 0.23.49, ring 0.17.14, serde_json 1.0.157 on ssl-platform (rustc 1.84). serde_json 1.0.157 on shuffle/agree/counters. Fabric grpc 1.83.2 and x/net 0.64.0. Go modules `go 1.26.12`.
+
+**Why:** First cve-terminator join against ZTE. Known crate and grpc/`x/net` ranges, plus stdlib rows on 1.25.7.
+
+**How:** Exact Cargo pins still avoid edition2024. `time` stays 0.3.36 (0.3.47 needs rustc 1.88). Pillow stays 13.0.0 (13.1.0 not on PyPI). No ImageMath in tree.
+
+**Hash:** pending
+
 ## 2026-12-25 — Rebuild Pages walkthrough
 
 **What:** Rebuilt `docs/demo/app/` so Pages `/app/` includes the JSON shop-package export and later clerk glass. Writes still alert `(this is just a demo)`.

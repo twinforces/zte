@@ -1,6 +1,6 @@
 module zte-load
 
-go 1.23
+go 1.26.12
 
 require zte-timer v0.0.0
 
