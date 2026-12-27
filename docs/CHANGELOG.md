@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** Load `consume_cves.py` by path; CLI loads counting `virtual_election.py` by path; symlink `.ci/grumpy-react` to `../grumpy-react`.
 
-**Hash:** pending
+**Hash:** `683e343559afa9bfa5c12304d32c60be98a4740e`
 
 ## 2026-12-26 — Consume pinned Fabric peer and source
 

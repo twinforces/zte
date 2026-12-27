@@ -8,7 +8,7 @@
 
 **How:** Path-load consume CLI; path-load counting virtual election; checkout + symlink for `file:../../../grumpy-react`.
 
-**Hash:** pending
+**Hash:** `683e343559afa9bfa5c12304d32c60be98a4740e`
 
 ## Consume pinned Fabric (active)
 
