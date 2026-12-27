@@ -8,7 +8,7 @@
 
 **How:** libcrypto SHA-256; Noto Color Emoji + looser ink/fill bounds; handwriting wording; install `react` next to `.ci/grumpy-react`.
 
-**Hash:** pending
+**Hash:** `d31d48c2d336e0da7b854c38475fa0d554bfcfbe`
 
 ## Pin Fabric 2.5.17 (active)
 

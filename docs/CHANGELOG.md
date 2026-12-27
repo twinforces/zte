@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** OpenSSL on non-Darwin `build.sh`; Noto 109px CBDT fallback; write-in comment spells "handwriting"; `npm install --prefix .ci/grumpy-react react`.
 
-**Hash:** pending
+**Hash:** `d31d48c2d336e0da7b854c38475fa0d554bfcfbe`
 
 ## 2026-12-26 — Pin Fabric 2.5.17
 
