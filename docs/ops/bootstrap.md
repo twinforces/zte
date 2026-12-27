@@ -28,7 +28,7 @@ cd zte
 
 macOS starting from nothing: Command Line Tools, then `brew install go rust python@3 openssl`. Node 22 if you care about `clients/web`.
 
-Debian/Ubuntu starting from nothing: `sudo apt install python3 python3-venv python3-pip g++ zlib1g-dev libssl-dev openssl curl`. Install Go 1.23+ and a current Rust if `apt` is behind. Distro `golang` on older Ubuntu is often too old for `zte-ssl-platform`.
+Debian/Ubuntu starting from nothing: `sudo apt install python3 python3-venv python3-pip g++ zlib1g-dev libssl-dev openssl curl fonts-dejavu-core fonts-noto-color-emoji`. Install Go 1.23+ and a current Rust if `apt` is behind. Distro `golang` on older Ubuntu is often too old for `zte-ssl-platform`. C++ shuffle and Boring Image Rectangles link libcrypto on Linux.
 
 GitHub Actions `harness` job is this stack on `ubuntu-latest` (`ZTE_CI_REQUIRE_NATIVE=1`): a toolchain skip is a fail. Live Fabric still skips. `consume.yml` joins ZTE lockfile ids to cve-terminator (`docs/security/consume-allow.txt`). `consume-fabric` joins the pinned Fabric 2.5.17 peer/orderer binaries and `hyperledger/fabric` tag (`docs/security/consume-allow-fabric.txt`).
 

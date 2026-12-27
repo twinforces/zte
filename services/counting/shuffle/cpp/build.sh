@@ -9,5 +9,9 @@ done
 # shellcheck disable=SC1091
 . "$ZTE/scripts/cxx.sh"
 mkdir -p "$ROOT/build"
-"$CXX" -std=c++17 -O2 -Wall -o "$ROOT/build/zte-shuffle-cpp" "$ROOT/shuffle.cpp"
+CRYPTO=""
+if [ "$(uname -s)" != Darwin ]; then
+	CRYPTO="-lcrypto"
+fi
+"$CXX" -std=c++17 -O2 -Wall -o "$ROOT/build/zte-shuffle-cpp" "$ROOT/shuffle.cpp" $CRYPTO
 echo "$ROOT/build/zte-shuffle-cpp"

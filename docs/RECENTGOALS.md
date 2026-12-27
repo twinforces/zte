@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Linux contracts harness and web peer (active)
+
+**What:** GitHub `contracts` harness and web-viewmodel pass on ubuntu-latest after the sibling-path fix.
+
+**Why:** CommonCrypto, font metrics, a banned "ocr" substring, and ESM `react` resolution from grumpy-react kept the check red.
+
+**How:** libcrypto SHA-256; Noto Color Emoji + looser ink/fill bounds; handwriting wording; install `react` next to `.ci/grumpy-react`.
+
+**Hash:** pending
+
 ## Pin Fabric 2.5.17 (active)
 
 **What:** Native lab and consume-fabric follow Hyperledger Fabric 2.5.17.

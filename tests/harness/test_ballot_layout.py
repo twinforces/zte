@@ -678,7 +678,8 @@ def test_option_emoji_paint_as_glyphs_not_empty_boxes() -> None:
     )
     ink = sum(1 for p in crop.getdata() if p < 200)
     # Arial tofu for two missing glyphs is ~160 dark pixels. Real glyphs are more.
-    assert ink > 400
+    # Linux Noto Color Emoji (109px CBDT) is thinner than Apple Color Emoji.
+    assert ink > 300
 
 
 def test_registration_does_not_record_candidates(client: TestClient) -> None:

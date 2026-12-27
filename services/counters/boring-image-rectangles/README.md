@@ -1,6 +1,6 @@
 # Boring Image Rectangles
 
-**Why:** Counters may share hashing of stored file bytes and a pixel rectangle copy. They must not share mark classification or an image codec. Scanner JPEG becomes PNG in capture. This library does not decode JPEG. LCD was a bad name.
+**Why:** Counters may share hashing of stored file bytes and a pixel rectangle copy. They must not share mark classification or an image codec. Scanner JPEG becomes PNG in capture. This library does not decode JPEG. LCD was a bad name. SHA-256 is CommonCrypto on Darwin and libcrypto on Linux.
 
 `--sha256` prints SHA-256 of the file as stored.
 

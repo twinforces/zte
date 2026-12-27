@@ -10,7 +10,11 @@ done
 # shellcheck disable=SC1091
 . "$ZTE/scripts/cxx.sh"
 mkdir -p "$ROOT/build"
+CRYPTO=""
+if [ "$(uname -s)" != Darwin ]; then
+	CRYPTO="-lcrypto"
+fi
 "$CXX" -std=c++17 -O2 -Wall \
 	-o "$ROOT/build/zte-boring-rects" \
-	"$ROOT/rects.cpp"
+	"$ROOT/rects.cpp" $CRYPTO
 echo "$ROOT/build/zte-boring-rects"

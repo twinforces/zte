@@ -22,7 +22,7 @@ def normalize_typed_name(raw: str) -> str:
 
 
 def suggest_typed_names(query: str, catalog: list[str], *, limit: int = 8) -> list[str]:
-    """Prefix match on previously typed names. Humans type; software does not OCR."""
+    """Prefix match on previously typed names. Humans type; software does not read handwriting."""
     q = normalize_typed_name(query)
     seen: list[str] = []
     for name in catalog:

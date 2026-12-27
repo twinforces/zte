@@ -1,6 +1,10 @@
 // Independent virtual shuffle. Same Fisher–Yates as Python. String items only.
 
+#if defined(__APPLE__)
 #include <CommonCrypto/CommonDigest.h>
+#else
+#include <openssl/sha.h>
+#endif
 
 #include <cstdint>
 #include <iomanip>
@@ -25,23 +29,38 @@ std::string json_escape(const std::string& s) {
   return o.str();
 }
 
-std::string sha256_hex(const std::string& bytes) {
-  unsigned char digest[CC_SHA256_DIGEST_LENGTH];
+void sha256_raw(const std::string& bytes, unsigned char* digest) {
+#if defined(__APPLE__)
   CC_SHA256(reinterpret_cast<const unsigned char*>(bytes.data()),
             static_cast<CC_LONG>(bytes.size()), digest);
+#else
+  SHA256(reinterpret_cast<const unsigned char*>(bytes.data()), bytes.size(),
+         digest);
+#endif
+}
+
+constexpr int kSha256Len =
+#if defined(__APPLE__)
+    CC_SHA256_DIGEST_LENGTH;
+#else
+    SHA256_DIGEST_LENGTH;
+#endif
+
+std::string sha256_hex(const std::string& bytes) {
+  unsigned char digest[kSha256Len];
+  sha256_raw(bytes, digest);
   std::ostringstream out;
   out << std::hex << std::setfill('0');
-  for (int i = 0; i < CC_SHA256_DIGEST_LENGTH; ++i) {
+  for (int i = 0; i < kSha256Len; ++i) {
     out << std::setw(2) << static_cast<int>(digest[i]);
   }
   return out.str();
 }
 
 std::vector<unsigned char> sha256_bytes(const std::string& bytes) {
-  unsigned char digest[CC_SHA256_DIGEST_LENGTH];
-  CC_SHA256(reinterpret_cast<const unsigned char*>(bytes.data()),
-            static_cast<CC_LONG>(bytes.size()), digest);
-  return std::vector<unsigned char>(digest, digest + CC_SHA256_DIGEST_LENGTH);
+  unsigned char digest[kSha256Len];
+  sha256_raw(bytes, digest);
+  return std::vector<unsigned char>(digest, digest + kSha256Len);
 }
 
 uint64_t be64(const std::vector<unsigned char>& d) {

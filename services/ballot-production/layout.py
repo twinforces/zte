@@ -135,6 +135,8 @@ def _emoji_font(size: int) -> ImageFont.ImageFont | None:
     for path, px in (
         ("/System/Library/Fonts/Apple Color Emoji.ttc", apple),
         ("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", size),
+        # CBDT strike; Pillow rejects most other sizes.
+        ("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", 109),
         ("/usr/share/fonts/truetype/noto/NotoEmoji-Regular.ttf", size),
     ):
         if Path(path).is_file():

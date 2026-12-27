@@ -2,7 +2,11 @@
 // packed grayscale rectangle. No mark classification. No JPEG decode.
 // Counters must not call this to decide mark/no-mark or to rasterize a camera.
 
+#if defined(__APPLE__)
 #include <CommonCrypto/CommonDigest.h>
+#else
+#include <openssl/sha.h>
+#endif
 
 #include <cstdint>
 #include <cstdlib>
@@ -27,11 +31,18 @@ std::vector<std::uint8_t> read_all(const std::string& path) {
 }
 
 std::string sha256_hex(const std::vector<std::uint8_t>& bytes) {
+#if defined(__APPLE__)
   unsigned char digest[CC_SHA256_DIGEST_LENGTH];
   CC_SHA256(bytes.data(), static_cast<CC_LONG>(bytes.size()), digest);
+  const int n = CC_SHA256_DIGEST_LENGTH;
+#else
+  unsigned char digest[SHA256_DIGEST_LENGTH];
+  SHA256(bytes.data(), bytes.size(), digest);
+  const int n = SHA256_DIGEST_LENGTH;
+#endif
   std::ostringstream out;
   out << std::hex << std::setfill('0');
-  for (int i = 0; i < CC_SHA256_DIGEST_LENGTH; ++i) {
+  for (int i = 0; i < n; ++i) {
     out << std::setw(2) << static_cast<int>(digest[i]);
   }
   return out.str();

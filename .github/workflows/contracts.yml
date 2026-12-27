@@ -52,7 +52,7 @@ jobs:
       - name: C++ and OpenSSL headers
         run: |
           sudo apt-get update
-          sudo apt-get install -y g++ zlib1g-dev libssl-dev pkg-config
+          sudo apt-get install -y g++ zlib1g-dev libssl-dev pkg-config fonts-dejavu-core fonts-noto-color-emoji
       - name: Doctor (must be green on this runner)
         run: ./scripts/doctor.sh
       - name: Install and test (native builds, not skips)
@@ -94,4 +94,6 @@ jobs:
         working-directory: clients/web
         run: |
           npm install
+          # QueryFetcher.js resolves react from grumpy-react's tree, not clients/web.
+          npm install --prefix "$GITHUB_WORKSPACE/.ci/grumpy-react" --no-save --no-package-lock react@18.3.1
           npm test

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-26 — Linux contracts harness and web peer
+
+**What:** Ubuntu contracts jobs build C++ SHA-256 with libcrypto, paint Noto Color Emoji, and install the `react` peer beside the grumpy-react checkout.
+
+**Why:** After collection and the sibling symlink, harness still had six fails (Darwin-only CommonCrypto, Arial vs DejaVu fill, a docstring containing "ocr") and web-viewmodel still missed `react` from `QueryFetcher.js`.
+
+**How:** OpenSSL on non-Darwin `build.sh`; Noto 109px CBDT fallback; write-in comment spells "handwriting"; `npm install --prefix .ci/grumpy-react react`.
+
+**Hash:** pending
+
 ## 2026-12-26 — Pin Fabric 2.5.17
 
 **What:** Lab pin is Hyperledger Fabric 2.5.17. `infra/fabric/VERSION` is the single `fabric_version` string. consume-fabric uses Go 1.27.5.
