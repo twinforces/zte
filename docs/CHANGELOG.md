@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-26 — Config probe waits for a signed accept or refuse
+
+**What:** Allowlisted host facts compared as a config probe. Drift is disagreement until an enrolled key signs accept or refuse.
+
+**Why:** SNMP-shaped inventory is a second sight on boxes, not a voter oracle and not a silent CMDB. Unsigned firmware must not become the new truth.
+
+**How:** `config_probe.py`; refuse keeps the old expected; accept promotes observed and keeps `previous_expected_sha256`. No live UDP. No SET.
+
+**Hash:** pending
+
 ## 2026-12-26 — Demo header names no crypto ledger
 
 **What:** Pages `/app/` banner is exactly `DEMO ENVIRONMENT ONLY (NO CRYPTO LEDGER)`.

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Config probe waits for a signed accept or refuse (active)
+
+**What:** Detect config drift; someone with an enrolled key must sign accept or refuse.
+
+**Why:** A probe without sign-off is auto-heal. A SET is a remote patch channel.
+
+**How:** Python module plus pytest; HTTP/SNMP adapter later.
+
+**Hash:** pending
+
 ## Demo header names no crypto ledger (active)
 
 **What:** Walkthrough chrome is `DEMO ENVIRONMENT ONLY (NO CRYPTO LEDGER)`.
