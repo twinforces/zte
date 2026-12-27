@@ -8,7 +8,7 @@
 
 **How:** `consume-fabric` job; allowlist is the current GO- set, not a silence.
 
-**Hash:** pending
+**Hash:** `c5950d6b6bac523e192a007987d72830c47f5c56`
 
 ## Consume join on GitHub Actions (active)
 

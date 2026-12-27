@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `fetch.sh` plus shallow clone `v$(VERSION)`; `consume_cves.py --skip-zte --binary --go-root`.
 
-**Hash:** pending
+**Hash:** `c5950d6b6bac523e192a007987d72830c47f5c56`
 
 ## 2026-12-26 — Consume join on GitHub Actions
 
