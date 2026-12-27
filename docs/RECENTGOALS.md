@@ -8,7 +8,7 @@
 
 **How:** Shared constant plus louder `DemoBanner`. Passkey PLACEHOLDER wall still lab-only until a live demo host exists.
 
-**Hash:** pending
+**Hash:** `44091650b120d08b254b28b7c696b6bddb59b102`
 
 ## Linux contracts harness and web peer (active)
 

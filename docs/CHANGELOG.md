@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `DEMO_ENVIRONMENT_HEADER` in `staticDemo.js`; `DemoBanner.jsx` paints it bold. Write alert stays `(this is just a demo)`.
 
-**Hash:** pending
+**Hash:** `44091650b120d08b254b28b7c696b6bddb59b102`
 
 ## 2026-12-26 — Linux contracts harness and web peer
 
