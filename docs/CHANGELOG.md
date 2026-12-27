@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-26 — Pin Fabric 2.5.17
+
+**What:** Lab pin is Hyperledger Fabric 2.5.17. `infra/fabric/VERSION` is the single `fabric_version` string. consume-fabric uses Go 1.27.5.
+
+**Why:** 2.5.16 binaries dinged on already-public Go stdlib / grpc / x/net. 2.5.17 (17 Dec 2026) rebuilds with Go 1.27.5 and gRPC 1.86. Stay on 2.5 LTS; do not float to 3.x.
+
+**How:** New tarball sha256s in `fetch.sh`. Wipe `channel-artifacts/zte.block` on pin bump. Re-join consume-allow-fabric (binary scan clean).
+
+**Hash:** pending
+
 ## 2026-12-26 — Contracts CI collection and web sibling
 
 **What:** Harness no longer dies collecting `test_virtual_election.py`. Web ViewModel CI checkouts `twinforces/grumpy-react` as the sibling `file:` path.

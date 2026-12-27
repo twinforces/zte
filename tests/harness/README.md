@@ -8,7 +8,7 @@
 - `test_capture_http_native.py` — Go / Rust scanning HTTP (PNG hopper, door logs).
 - `test_registration_attacks.py` — toxic-office DETECTED / patched rows (hard-delete, skip 3-of-5, freeze, ACK leak, last-name cohort).
 - `test_personal_status_vm.py` — ACK ViewModel refuses PII.
-- `test_fabric_ledger.py` — Fabric 2.5.16 pin and no `hard_delete` method (mock gateway).
+- `test_fabric_ledger.py` — Fabric 2.5.17 pin and no `hard_delete` method (mock gateway).
 - `test_lane_county_proof.py` / `test_lane_county_designer.py` — Lane County Nov 3 2026 E-019 proof catalog; Dunes City / Oakridge / Westfir styles via DefineContest.
 - `test_comic_voters.py` / `test_demo_oracles.py` — First Hero|Villain Last roll; felon and PO-box oracles; IRS 990 Lane fixture.
 

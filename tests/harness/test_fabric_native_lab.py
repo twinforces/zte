@@ -20,7 +20,7 @@ def _load_gateway():
 
 def test_native_lab_pin_matches_version_file() -> None:
     gw = _load_gateway()
-    assert VERSION == "2.5.16"
+    assert VERSION == "2.5.17"
     assert gw.PIN == VERSION
 
 
@@ -43,5 +43,5 @@ def test_fetch_script_does_not_pull_docker() -> None:
     text = (ROOT / "infra" / "fabric" / "native" / "fetch.sh").read_text()
     assert "docker hub" not in text.lower()
     assert "docker pull" not in text.lower()
-    assert "2.5.16" in text
+    assert "2.5.17" in text
     assert "github.com/hyperledger/fabric/releases" in text

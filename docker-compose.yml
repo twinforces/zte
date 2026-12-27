@@ -1,7 +1,7 @@
 # Named infrastructure only. No ZTE application services yet.
 # Default: Redis, OpenSearch, Grafana, Tempo. Graylog is profile `logs`.
 
-# Ledger: Hyperledger Fabric 2.5.16 LTS (infra/fabric/VERSION). Native lab
+# Ledger: Hyperledger Fabric 2.5.17 LTS (infra/fabric/VERSION). Native lab
 # (no Docker): infra/fabric/native/. Thin driver: fabric_ledger.py.
 
 services:

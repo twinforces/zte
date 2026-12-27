@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-org Fabric 2.5.16 on localhost. No Docker.
+# One-org Fabric (see ../VERSION) on localhost. No Docker.
 # MSP/TLS here is cryptogen lab dust, not election security.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -192,6 +192,6 @@ export CORE_PEER_TLS_KEY_FILE="$PEER_TLS/server.key"
 spawn "$RUN/gateway.log" python3 "$ROOT/gateway.py" >"$RUN/gateway.pid"
 wait_port 7474
 
-echo "native Fabric 2.5.16 lab is up"
+echo "native Fabric $(tr -d '[:space:]' < "$ROOT/../VERSION") lab is up"
 echo "gateway http://127.0.0.1:7474  (FabricLedgerDriver)"
 echo "this is not dual-control and not PIV"

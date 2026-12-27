@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download pinned Fabric 2.5.16 native binaries. No Docker images.
+# Download pinned Fabric native binaries (see ../VERSION). No Docker images.
 # Darwin and Linux. Windows is not this lab.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -18,11 +18,11 @@ case "$OS-$ARCH" in
 esac
 TAR="hyperledger-fabric-${PLAT}-${VER}.tar.gz"
 URL="https://github.com/hyperledger/fabric/releases/download/v${VER}/${TAR}"
-# v2.5.16 GitHub release tarballs, sha256 of the gzip.
-WANT_darwin_arm64="9f226e9c7e40f81b4f76db349438f8742beeb43d88519b73f2095e4f65f3ab42"
-WANT_darwin_amd64="18acff3d9b782ddfc11b285af85f6e9f4a8d47504d8e6d230d1993f8e08833a6"
-WANT_linux_amd64="18c91e7f2f11b601e6622cc70454d568af897707ee9adf111e9fa91a233881bf"
-WANT_linux_arm64="c3c1809afab1998e9f2dd37ccd7fc5fa97658cdeaaa9ca0de29e896bf6dee029"
+# v2.5.17 GitHub release tarballs, sha256 of the gzip.
+WANT_darwin_arm64="a18b15544cfc96fe00575fbc1528b1a272f846b756e4101b5744d601ffe71665"
+WANT_darwin_amd64="2c163cb1578c9e932469f98c0bad9fa8b4ddd7a7ab367896f6668e5883dde97b"
+WANT_linux_amd64="a02488a6c08992f841f0b100c3654fb71f234a9daff67a3bb476fa3b6d59221c"
+WANT_linux_arm64="56d56e1942346b49dd8f84e70bf62dbeb43403e5a5d90e9026069686d366ca4d"
 eval "WANT=\$WANT_${PLAT//-/_}"
 
 digest() {

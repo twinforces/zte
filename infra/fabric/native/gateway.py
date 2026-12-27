@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 FORBIDDEN = {
     "HardDelete",
@@ -20,7 +21,7 @@ FORBIDDEN = {
     "Delete",
     "delete",
 }
-PIN = "2.5.16"
+PIN = (Path(__file__).resolve().parents[1] / "VERSION").read_text(encoding="utf-8").strip()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -46,7 +47,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         payload = self._read()
         if payload.get("fabric_version") != PIN:
-            self._send(400, {"error": "fabric_version must be 2.5.16"})
+            self._send(400, {"error": f"fabric_version must be {PIN}"})
             return
         fn = payload.get("function") or ""
         if fn in FORBIDDEN:

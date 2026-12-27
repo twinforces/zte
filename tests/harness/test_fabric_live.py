@@ -45,5 +45,5 @@ def test_live_peer_append_and_query() -> None:
     assert fid in ids
 
 
-def test_live_peer_still_pins_2_5_16() -> None:
-    assert FABRIC_VERSION == "2.5.16"
+def test_live_peer_still_pins_lts() -> None:
+    assert FABRIC_VERSION == "2.5.17"

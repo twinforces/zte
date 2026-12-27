@@ -25,7 +25,7 @@ class _Transport(httpx.BaseTransport):
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         self.calls.append(request)
         payload = json.loads(request.content.decode())
-        assert payload["fabric_version"] == "2.5.16"
+        assert payload["fabric_version"] == FABRIC_VERSION
         if request.url.path.endswith("/invoke"):
             key = payload.get("idempotency_key")
             if key and key in self.keys:
@@ -41,8 +41,8 @@ class _Transport(httpx.BaseTransport):
         return httpx.Response(200, json={"result": self.facts[fid]})
 
 
-def test_pin_is_2_5_16_lts() -> None:
-    assert FABRIC_VERSION == "2.5.16"
+def test_pin_matches_version_file() -> None:
+    assert FABRIC_VERSION == "2.5.17"
 
 
 def test_no_hard_delete_method_on_fabric_or_duckdb() -> None:

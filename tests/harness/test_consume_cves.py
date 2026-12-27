@@ -21,10 +21,13 @@ load_allowlist = _consume.load_allowlist
 unexpected = _consume.unexpected
 
 
-def test_fabric_allowlist_has_peer_snapshot() -> None:
+def test_fabric_allowlist_matches_current_pin() -> None:
+    pin = (ROOT / "infra" / "fabric" / "VERSION").read_text(encoding="utf-8").strip()
+    text = (ROOT / "docs" / "security" / "consume-allow-fabric.txt").read_text(encoding="utf-8")
+    assert pin == "2.5.17"
+    assert pin in text.splitlines()[0]
     allow = load_allowlist(ROOT / "docs" / "security" / "consume-allow-fabric.txt")
-    assert "go-2026-7052" in allow
-    assert "go-2026-5942" in allow
+    assert "govulncheck-failed" not in allow
 
 
 def test_allowlist_covers_pillow_and_time() -> None:

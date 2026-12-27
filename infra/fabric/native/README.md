@@ -1,4 +1,4 @@
-# Native Fabric 2.5.16 lab
+# Native Fabric 2.5.17 lab
 
 One orderer, one peer, chaincode as a process, HTTP gateway. **No Docker.**
 
@@ -10,8 +10,8 @@ This is so `FabricLedgerDriver` can talk to a real `peer`. Cryptogen MSP is a te
 ./down.sh
 ```
 
-`uname` picks the Hyperledger 2.5.16 tarball. Digests are pinned in `fetch.sh`. Windows is not this lab.
+`uname` picks the Hyperledger 2.5.17 tarball. Digests are pinned in `fetch.sh`. Windows is not this lab.
 
-Gateway contract is the existing driver: `POST /invoke` and `POST /query` with `fabric_version: "2.5.16"`. Chaincode `AppendFact` / `GetFact` / `ListFacts`. Names like `HardDelete` return `hard_delete_forbidden`. Re-run `./up.sh` after chaincode changes.
+Gateway contract is the existing driver: `POST /invoke` and `POST /query` with `fabric_version` matching `infra/fabric/VERSION`. Chaincode `AppendFact` / `GetFact` / `ListFacts`. Names like `HardDelete` return `hard_delete_forbidden`. Re-run `./up.sh` after chaincode changes. After a pin bump, delete `channel-artifacts/zte.block` so genesis is regenerated.
 
 Registration uvicorn defaults to this gateway (`ZTE_LEDGER=fabric`). DuckDB is rebuilt from `ListFacts` at boot. Laptop Jepsen: `pytest tests/harness/test_jepsen_ledger.py` (DuckDB fake + partition nemesis). Live gateway: `pytest tests/harness/test_fabric_live.py` (skips when `:7474` is down).

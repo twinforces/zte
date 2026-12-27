@@ -12,7 +12,7 @@ Linux is already GitHub Actions (`ubuntu-latest`) and a likely precinct/office O
 
 1. **Doctor** — python3 ≥ 3.11, go ≥ 1.23, rustc/cargo, clang++ **or** g++, openssl. Node/npm for the ACK web tests. Docker only if you want OpenSearch/Compose Grafana. C++ occupancy wants `zlib.h` (`zlib1g-dev` on Debian).
 2. **Bootstrap** — `.venv`, `pip install -r requirements.txt`, `npm install` in `clients/web`, every `build.sh` under counters / agree / shuffle / Timer / CQRS HTTP / load / ledger-audit / ssl-platform, then `zte-ssl-platform`, then `pytest`.
-3. **Fabric (opt-in)** — `./scripts/bootstrap.sh --with-fabric` runs `infra/fabric/native/fetch.sh` and `up.sh`. Pinned 2.5.16 tarball for darwin-arm64, darwin-amd64, linux-amd64, linux-arm64. That is the laptop Crypto Fairy, not election-night ink.
+3. **Fabric (opt-in)** — `./scripts/bootstrap.sh --with-fabric` runs `infra/fabric/native/fetch.sh` and `up.sh`. Pinned 2.5.17 tarball for darwin-arm64, darwin-amd64, linux-amd64, linux-arm64. That is the laptop Crypto Fairy, not election-night ink.
 4. **Compose (not bootstrap)** — `docker compose up -d` for OpenSearch/Graylog/Grafana when you want those sinks. Observability default is Null.
 
 ## Run
@@ -24,13 +24,13 @@ cd zte
 ./scripts/bootstrap.sh
 ```
 
-`--no-test` stops after builds and the TLS check. `--with-fabric` pulls the pinned 2.5.16 native tarball for this `uname`.
+`--no-test` stops after builds and the TLS check. `--with-fabric` pulls the pinned 2.5.17 native tarball for this `uname`.
 
 macOS starting from nothing: Command Line Tools, then `brew install go rust python@3 openssl`. Node 22 if you care about `clients/web`.
 
 Debian/Ubuntu starting from nothing: `sudo apt install python3 python3-venv python3-pip g++ zlib1g-dev libssl-dev openssl curl`. Install Go 1.23+ and a current Rust if `apt` is behind. Distro `golang` on older Ubuntu is often too old for `zte-ssl-platform`.
 
-GitHub Actions `harness` job is this stack on `ubuntu-latest` (`ZTE_CI_REQUIRE_NATIVE=1`): a toolchain skip is a fail. Live Fabric still skips. `consume.yml` joins ZTE lockfile ids to cve-terminator (`docs/security/consume-allow.txt`). `consume-fabric` joins the pinned Fabric 2.5.16 peer/orderer binaries and `hyperledger/fabric` tag (`docs/security/consume-allow-fabric.txt`).
+GitHub Actions `harness` job is this stack on `ubuntu-latest` (`ZTE_CI_REQUIRE_NATIVE=1`): a toolchain skip is a fail. Live Fabric still skips. `consume.yml` joins ZTE lockfile ids to cve-terminator (`docs/security/consume-allow.txt`). `consume-fabric` joins the pinned Fabric 2.5.17 peer/orderer binaries and `hyperledger/fabric` tag (`docs/security/consume-allow-fabric.txt`).
 
 ## What this is not
 

@@ -67,7 +67,7 @@ def test_system_identification_names_fabric_when_pointed_at_gateway() -> None:
     client = TestClient(create_app(":memory:", fabric_gateway="http://127.0.0.1:7474"))
     body = client.get("/queries/SystemIdentification").json()["body"]
     assert body["ledger"] == "fabric"
-    assert body["fabric_version"] == "2.5.16"
+    assert body["fabric_version"] == "2.5.17"
 
 
 def test_system_identification_lists_published_style_hashes() -> None:

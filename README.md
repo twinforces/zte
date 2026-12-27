@@ -2,7 +2,7 @@
 
 Paper is ground truth. The election office is a potentially toxic actor by default. Ordinary ballots stay secret. Scanners produce images only. Counting is separate and triple. Detection is enough: software names the cheat and the actors; a mulligan is a government decision; bad actors still pay.
 
-Registration slice is in motion: CQRS HTTP, DuckDB ledger fake, public ACK web view, Fabric 2.5.16 pin. Print is IPP/AirPrint. Capture is eSCL/AirScan plus a lab PNG hopper. C++ / Go / Rust occupancy counters read the public fixture PNGs; counting maps those bits to NIST CVR/ERR hashes. Load-bearing counting, voter-list, and scanning HTTP is Go and Rust. Vote-for-1 is per-binary when geometry has `vote_for`. Read the docs and contracts before extending the roll.
+Registration slice is in motion: CQRS HTTP, DuckDB ledger fake, public ACK web view, Fabric 2.5.17 pin. Print is IPP/AirPrint. Capture is eSCL/AirScan plus a lab PNG hopper. C++ / Go / Rust occupancy counters read the public fixture PNGs; counting maps those bits to NIST CVR/ERR hashes. Load-bearing counting, voter-list, and scanning HTTP is Go and Rust. Vote-for-1 is per-binary when geometry has `vote_for`. Read the docs and contracts before extending the roll.
 
 ## How to read this repo
 
@@ -30,7 +30,7 @@ What each top-level directory is for. Nested READMEs win on detail.
 |---|---|
 | `clients/` | UIs. `web/` React ACK + `/official`. `ios/` SwiftUI Simulator screenshots (no App Store). `console/` notes. `mobile/` Android/Kotlin still later. |
 | `docs/` | Spec, ops, hygiene, demo site. See table below. |
-| `infra/` | Optional machines: Compose, native Fabric 2.5.16, native Grafana, GitHub Actions notes. |
+| `infra/` | Optional machines: Compose, native Fabric 2.5.17, native Grafana, GitHub Actions notes. |
 | `scripts/` | `doctor.sh`, `bootstrap.sh`, `cxx.sh`, OpenAPI HTML generator, demo seed / ten-ballot / collator helpers. |
 | `services/` | CQRS HTTP, drivers, counters, load cannon, auditor, TLS platform. See table below. |
 | `tests/harness/` | Python pytest: contracts, attacks, Jepsen-on-the-port, polyglot occupancy, native HTTP. |
@@ -83,7 +83,7 @@ What each top-level directory is for. Nested READMEs win on detail.
 
 | Path | Contents |
 |---|---|
-| `fabric/` | Pin 2.5.16. `native/fetch.sh` Darwin+Linux tarballs. Laptop Crypto Fairy, not election-night ink. |
+| `fabric/` | Pin 2.5.17. `native/fetch.sh` Darwin+Linux tarballs. Laptop Crypto Fairy, not election-night ink. |
 | `grafana/native/` | Grafana without Docker. |
 | `compose/` | Notes for the root Compose file. |
 | `github-actions/` | What CI actually runs. |

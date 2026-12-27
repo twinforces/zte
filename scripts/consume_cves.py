@@ -134,6 +134,13 @@ def govulncheck_text(argv: list[str], *, cwd: Path | None, source: str) -> list[
             continue
         seen.add(ident)
         hits.append(Finding(ident, source, ""))
+    err = (r.stderr or "") + (r.stdout or "")
+    if r.returncode not in (0, 3) and not hits:
+        # 3 = vulns found in some govulncheck versions; 0 = clean.
+        reason = "govulncheck failed"
+        if "requires newer Go version" in err:
+            reason = "govulncheck Go too old for this module"
+        hits.append(Finding("GOVULNCHECK-FAILED", source, reason))
     return hits
 
 

@@ -25,7 +25,7 @@ def test_health_names_fabric_when_pointed_at_gateway() -> None:
     )
     body = r.json()
     assert body["ledger"] == "fabric"
-    assert body["fabric_version"] == "2.5.16"
+    assert body["fabric_version"] == "2.5.17"
 
 
 def test_get_queries_are_not_cached(client: TestClient) -> None:

@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Pin Fabric 2.5.17 (active)
+
+**What:** Native lab and consume-fabric follow Hyperledger Fabric 2.5.17.
+
+**Why:** The 2.5.16 GO- allowlist was toolchain, not Fabric code. 2.5.17 is the LTS rebuild.
+
+**How:** `VERSION` + `fetch.sh` digests; gateway and `FabricLedgerDriver` read the version file; empty `consume-allow-fabric.txt` body until a new GO- appears.
+
+**Hash:** pending
+
 ## Contracts CI collection and web sibling (active)
 
 **What:** Pytest collection survives consume tests; web job has sibling grumpy-react.

@@ -5,13 +5,14 @@ of append-only dual-control ink, not a private dialect. Why HTTP to a
 gateway: the Go SDK is not the product; tests mock this port. Why no
 hard_delete method: that method would be a bug.
 
-Pin: infra/fabric/VERSION (Hyperledger Fabric 2.5.16 LTS).
+Pin: infra/fabric/VERSION (Hyperledger Fabric 2.5 LTS).
 Jepsen talks to this port (`tests/harness/test_jepsen_ledger.py`); the laptop fake is DuckLedgerDriver.
 """
 
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -19,7 +20,9 @@ import httpx
 from uuidv7 import uuidv7
 
 # Keep in lockstep with infra/fabric/VERSION
-FABRIC_VERSION = "2.5.16"
+FABRIC_VERSION = (
+    Path(__file__).resolve().parents[2] / "infra" / "fabric" / "VERSION"
+).read_text(encoding="utf-8").strip()
 
 
 class FabricLedgerDriver:
