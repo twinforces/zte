@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `hardware_inventory.py` maps probes to VVSG 14.3-C / SP 800-53 CM-8 columns; `RecordObservedConfig` plus `png_sha256`; web desk uses the phone camera. No OCR. Not tote `CardInventory`.
 
-**Hash:** \`46361ff26a3d2cd930a33aed69bb25913df2c0df\`
+**Hash:** `46361ff26a3d2cd930a33aed69bb25913df2c0df`
 
 ## 2026-12-26 — Command facts stamp browser and IP
 

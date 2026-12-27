@@ -8,7 +8,7 @@
 
 **How:** Phone browser on official glass; `png_sha256` evidence; Don't Know firmware; Accept/Refuse still the clerk.
 
-**Hash:** \`46361ff26a3d2cd930a33aed69bb25913df2c0df\`
+**Hash:** `46361ff26a3d2cd930a33aed69bb25913df2c0df`
 
 ## Command facts stamp browser and IP (active)
 
