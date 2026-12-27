@@ -8,7 +8,7 @@
 
 **How:** Hub card Config; `SignConfigChange`; Pages walkthrough fixture is disagreed so the buttons show.
 
-**Hash:** pending
+**Hash:** `0ab9647d142ed32d7c35b7bc638107e054c4c81b`
 
 ## Config probe waits for a signed accept or refuse (active)
 

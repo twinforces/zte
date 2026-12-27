@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `ConfigDesk.jsx`; `RecordExpectedConfig` / `RecordObservedConfig` / `GET ConfigProbe`; buttons disabled unless `canSignOff`.
 
-**Hash:** pending
+**Hash:** `0ab9647d142ed32d7c35b7bc638107e054c4c81b`
 
 ## 2026-12-26 — Config probe waits for a signed accept or refuse
 
