@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-26 — Command facts stamp browser and IP
+
+**What:** Command HTTP stamps `client_ip` and `user_agent` on ledger facts. RecordHistory and `/official` history show From and Browser.
+
+**Why:** The clerk glass is a box. Inventory of who clicked should include which browser spoke, not only which card.
+
+**How:** `ledger.stamp_web` from the ASGI peer and User-Agent; JSON cannot set them; `X-Forwarded-For` is ignored; queries do not append. `pytest tests/harness/test_web_client_stamp.py`.
+
+**Hash:** pending
+
 ## 2026-12-26 — Config sign-off is a clerk button
 
 **What:** `/official/config` shows **Accept this config** and **Refuse this config**. They POST `SignConfigChange`. Drift stays disagreed until a click.

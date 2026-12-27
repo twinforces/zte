@@ -27,7 +27,8 @@ export default function RecordHistory({ actor, recordId = "", note }) {
       <h2 className="text-lg font-medium">Record history</h2>
       <p className="text-sm text-slate-400">
         Who (card), what (fact type), when (UTC), why (session copy or command
-        reason). Facts that mention this id. Not an overwrite of one Fabric key.
+        reason), from (server-seen IP), browser (User-Agent). Facts that mention
+        this id. Not an overwrite of one Fabric key. Queries do not write.
       </p>
       <form onSubmit={onSubmit} className="flex flex-wrap gap-2">
         <input
@@ -52,7 +53,9 @@ export default function RecordHistory({ actor, recordId = "", note }) {
                 <th className="py-1 pr-3">When</th>
                 <th className="py-1 pr-3">Who</th>
                 <th className="py-1 pr-3">What</th>
-                <th className="py-1">Why</th>
+                <th className="py-1 pr-3">Why</th>
+                <th className="py-1 pr-3">From</th>
+                <th className="py-1">Browser</th>
               </tr>
             </thead>
             <tbody>
@@ -61,7 +64,9 @@ export default function RecordHistory({ actor, recordId = "", note }) {
                   <td className="py-2 pr-3 font-mono text-xs">{line.when || "—"}</td>
                   <td className="py-2 pr-3">{line.who || "—"}</td>
                   <td className="py-2 pr-3">{line.what || "—"}</td>
-                  <td className="py-2">{line.why || "—"}</td>
+                  <td className="py-2 pr-3">{line.why || "—"}</td>
+                  <td className="py-2 pr-3 font-mono text-xs">{line.client_ip || "—"}</td>
+                  <td className="py-2 font-mono text-xs break-all">{line.user_agent || "—"}</td>
                 </tr>
               ))}
             </tbody>

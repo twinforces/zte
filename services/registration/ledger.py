@@ -8,7 +8,9 @@ is the cache. There is no hard_delete on purpose — that method would be a bug.
 
 from __future__ import annotations
 
+import ipaddress
 import json
+import re
 from contextvars import ContextVar
 from datetime import datetime, timezone
 
@@ -20,6 +22,36 @@ from uuidv7 import uuidv7
 UTC = timezone.utc
 _ACTOR: ContextVar[str | None] = ContextVar("zte_ledger_actor", default=None)
 _WHY: ContextVar[str | None] = ContextVar("zte_ledger_why", default=None)
+_CLIENT_IP: ContextVar[str | None] = ContextVar("zte_ledger_client_ip", default=None)
+_USER_AGENT: ContextVar[str | None] = ContextVar("zte_ledger_user_agent", default=None)
+
+_UA_MAX = 256
+_HOST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,251}$")
+
+
+def sanitize_client_ip(raw: str | None) -> str | None:
+    """ASGI peer host. Not X-Forwarded-For. Not a voter id."""
+    text = (raw or "").strip()
+    if not text or len(text) > 253:
+        return None
+    try:
+        return str(ipaddress.ip_address(text.split("%", 1)[0]))
+    except ValueError:
+        pass
+    if _HOST_RE.fullmatch(text):
+        return text
+    return None
+
+
+def sanitize_user_agent(raw: str | None) -> str | None:
+    """Browser string from the User-Agent header. ASCII, truncated."""
+    if not raw:
+        return None
+    cleaned = "".join(ch if 32 <= ord(ch) < 127 else " " for ch in raw)
+    cleaned = " ".join(cleaned.split())
+    if not cleaned:
+        return None
+    return cleaned[:_UA_MAX]
 
 # Slice-1 seats. Labels are jurisdiction data; tests need a stable five.
 BOOTSTRAP_SEATS = (
@@ -303,6 +335,11 @@ class Ledger:
         text = (why or "").strip() or None
         _WHY.set(text)
 
+    def stamp_web(self, client_ip: str | None, user_agent: str | None) -> None:
+        """HTTP-observed client. Command JSON cannot set these."""
+        _CLIENT_IP.set(sanitize_client_ip(client_ip))
+        _USER_AGENT.set(sanitize_user_agent(user_agent))
+
     def record_history(self, record_id: str) -> list[dict]:
         """Facts that are this id, or mention it. Fabric does not overwrite one key."""
         needle = f'"{record_id}"'
@@ -327,6 +364,8 @@ class Ledger:
                     "what": body.get("@type") or ftype,
                     "when": body.get("at") or ts,
                     "why": why,
+                    "client_ip": body.get("client_ip"),
+                    "user_agent": body.get("user_agent"),
                     "body": body,
                 }
             )
@@ -345,6 +384,16 @@ class Ledger:
         why = body.get("why") or _WHY.get()
         if why and "why" not in body:
             body["why"] = why
+        ip = _CLIENT_IP.get()
+        ua = _USER_AGENT.get()
+        if ip:
+            body["client_ip"] = ip
+        else:
+            body.pop("client_ip", None)
+        if ua:
+            body["user_agent"] = ua
+        else:
+            body.pop("user_agent", None)
         ink = {**body, "fact_type": fact_type}
         if self._tx_fabric is not None:
             self._tx_fabric.append(ink)

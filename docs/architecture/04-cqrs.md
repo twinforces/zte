@@ -29,6 +29,7 @@ Worth doing **later**, not instead:
 - Errors use the shared envelope (`ZTE.Error`).
 - Read models for the public may lag; the bulletin board says `as_of` on every aggregate.
 - **Every Command is a transaction** (table stake). One POST: preflight, then append/enqueue all side effects or withhold. Nested helpers (`SubmitElectionDefinition`) share that outer transaction. Do not ask the browser to sequence commands. A closed laptop after Submit is the expected client. Failure is withhold, not hard-delete. [20-yaml.md](20-yaml.md), [election_graph.md](../services/election_graph.md).
+- Command HTTP stamps `client_ip` (ASGI peer, not `X-Forwarded-For`) and `user_agent` onto facts. The browser does not send those as truth. Queries never append them. This is clerk-glass inventory, not a voter lookup oracle.
 - **Graph writes:** `SubmitElectionDefinition` is the multi-object case of that rule: one JSON forest of definition leaves, including pointers to objects that only exist in this request.
 
 ## Command vs query ownership (sketch)

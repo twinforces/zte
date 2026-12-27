@@ -370,6 +370,19 @@ def create_app(
             raise
 
     @app.middleware("http")
+    async def stamp_web_client(request, call_next):
+        path = str(request.url.path)
+        if request.method == "POST" and "/commands/" in path:
+            host = request.client.host if request.client else None
+            ledger.stamp_web(host, request.headers.get("user-agent"))
+        else:
+            ledger.stamp_web(None, None)
+        try:
+            return await call_next(request)
+        finally:
+            ledger.stamp_web(None, None)
+
+    @app.middleware("http")
     async def no_store_gets(request, call_next):
         # Browser GET cache of ListPending/ListContests would hide new pending rows.
         response = await observe_http(obs, request, call_next, log=logsink)

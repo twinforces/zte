@@ -81,6 +81,8 @@ A **yes/no door**, not a count.
 
 **Public raster.** Oriented camera photo with overlay **stripped** (QR/`U` white-out). Marks stay. No occupancy cartoon.
 
+**Record history.** Official join of facts that mention a record id: who (card), what, when, why, from (server-seen IP), browser (User-Agent). Not Fabric key versioning. Queries do not write.
+
 **RLA.** Risk-limiting audit: draw committed sheets, humans read paper vs **OccupancyWires**.
 
 **ScanDisagreement.** Two cameras disagreed on boxes. **No commit.** Different from Uncountable (count failed after a good scan).

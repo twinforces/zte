@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Command facts stamp browser and IP (active)
+
+**What:** Ledger command facts carry server-seen IP and User-Agent. RecordHistory paints From / Browser.
+
+**Why:** Lane-shaped inventory includes which glass issued the command.
+
+**How:** `stamp_web` on POST `/commands/*`; HistoryLine fields; clerk table columns. Not a public GET oracle.
+
+**Hash:** pending
+
 ## Config sign-off is a clerk button (active)
 
 **What:** Clerk clicks Accept or Refuse on `/official/config`.

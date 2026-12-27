@@ -9,7 +9,7 @@ Crypto is a black box. `RevokeHardwareKey` is the password change. mTLS (with re
 ## What we build
 
 - **SLO meters** stay `command.Op` with no ids. p95 and `error_rate` are health.
-- **Audit meters:** the same command nests `by_actor` keyed by enrolled `actor_key_id` from `X-ZTE-Actor-Key-Id`. Hostname-shaped: tens to hundreds of PIVs, not voters. Bad charset or length > 128 is dropped. Queries never get `by_actor`.
+- **Audit meters:** the same command nests `by_actor` keyed by enrolled `actor_key_id` from `X-ZTE-Actor-Key-Id`. Hostname-shaped: tens to hundreds of PIVs, not voters. Bad charset or length > 128 is dropped. Queries never get `by_actor`. Peer IP and User-Agent live on command facts, not as meter tags.
 - **Auditor** (`zte-ledger-audit`): last command wins per key; extra store keys are `uncommanded`. Exit 1 when drifted. One Go verifier. Not a third copy of command policy.
 - **Tattle:** grafana-relay `-tattle` pages `counter − timeshift` vs a closed `[min, max]`. **The chart comes first.** Guessing max is how you page all night.
 

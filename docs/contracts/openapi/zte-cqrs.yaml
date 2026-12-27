@@ -31,8 +31,9 @@ info:
     are per precinct ballot style; catalog contests hold defaults. Parties are
     this election's catalog, not a builtin Democrat/Republican table.
     RecordElectionEvent / RecordVoterParticipation / RecordBallotRequestResponse
-    are live enrolled facts. RecordHistory is the official who/what/when/why
-    join over facts that mention a record id. Refusals: docs/architecture/NIST_NO.md.
+    are live enrolled facts.     RecordHistory is the official who/what/when/why
+    join over facts that mention a record id, plus server-stamped client_ip and
+    user_agent from the command HTTP. Queries never write those. Refusals: docs/architecture/NIST_NO.md.
   contact:
     name: twinforces/zte
 servers:
@@ -561,6 +562,32 @@ components:
         why:
           type: string
           description: Clerk session reason. Stamped on facts. Does not replace body.reason.
+    ZTE.HistoryLine:
+      type: object
+      properties:
+        "@type":
+          type: string
+          enum: ["ZTE.HistoryLine"]
+        fact_id:
+          type: string
+        who:
+          type: string
+        what:
+          type: string
+        when:
+          type: string
+          format: date-time
+        why:
+          type: string
+        client_ip:
+          type: string
+          description: Server-seen ASGI peer. Not X-Forwarded-For. Not client JSON.
+        user_agent:
+          type: string
+          description: Truncated ASCII User-Agent from the command HTTP. Not client JSON.
+        body:
+          type: object
+          additionalProperties: true
     CommandResult:
       type: object
       required: ["accepted"]
