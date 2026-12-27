@@ -4,6 +4,7 @@ import { isStaticDemo, sheetPngHref } from "./appHref.js";
 import { demoFixtures, lookupFixture } from "./demoFixtures.js";
 
 export const DEMO_ALERT = "(this is just a demo)";
+export const DEMO_ENVIRONMENT_HEADER = "DEMO ENVIRONMENT ONLY (NO CRYPTO LEDGER)";
 
 export function queryNameFromPath(pathname) {
   const m = String(pathname || "").match(/\/queries\/([^/?#]+)/);

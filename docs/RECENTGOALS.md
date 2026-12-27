@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Demo header names no crypto ledger (active)
+
+**What:** Walkthrough chrome is `DEMO ENVIRONMENT ONLY (NO CRYPTO LEDGER)`.
+
+**Why:** Spell that this host is not the permissioned ledger.
+
+**How:** Shared constant plus louder `DemoBanner`. Passkey PLACEHOLDER wall still lab-only until a live demo host exists.
+
+**Hash:** pending
+
 ## Linux contracts harness and web peer (active)
 
 **What:** GitHub `contracts` harness and web-viewmodel pass on ubuntu-latest after the sibling-path fix.

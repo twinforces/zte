@@ -2,10 +2,20 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   DEMO_ALERT,
+  DEMO_ENVIRONMENT_HEADER,
   demoDecision,
   handleDemoRequest,
   queryNameFromPath,
 } from "./staticDemo.js";
+
+describe("demo chrome", () => {
+  it("names the hosted toy without a crypto ledger", () => {
+    assert.equal(
+      DEMO_ENVIRONMENT_HEADER,
+      "DEMO ENVIRONMENT ONLY (NO CRYPTO LEDGER)",
+    );
+  });
+});
 
 describe("demoDecision", () => {
   it("treats commands as writes", () => {

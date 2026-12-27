@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-26 — Demo header names no crypto ledger
+
+**What:** Pages `/app/` banner is exactly `DEMO ENVIRONMENT ONLY (NO CRYPTO LEDGER)`.
+
+**Why:** A hosted toy (Cursor Postgres, DuckDB cache) must not look like Fabric ink. Quiet clerk glass stays the product default; this chrome is the walkthrough.
+
+**How:** `DEMO_ENVIRONMENT_HEADER` in `staticDemo.js`; `DemoBanner.jsx` paints it bold. Write alert stays `(this is just a demo)`.
+
+**Hash:** pending
+
 ## 2026-12-26 — Linux contracts harness and web peer
 
 **What:** Ubuntu contracts jobs build C++ SHA-256 with libcrypto, paint Noto Color Emoji, and install the `react` peer beside the grumpy-react checkout.
