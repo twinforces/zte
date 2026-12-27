@@ -8,7 +8,7 @@
 
 **How:** `VERSION` + `fetch.sh` digests; gateway and `FabricLedgerDriver` read the version file; empty `consume-allow-fabric.txt` body until a new GO- appears.
 
-**Hash:** pending
+**Hash:** `fb3778f33dd54bc6edd1fc44ed8baf9492df90ee`
 
 ## Contracts CI collection and web sibling (active)
 

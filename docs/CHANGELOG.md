@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** New tarball sha256s in `fetch.sh`. Wipe `channel-artifacts/zte.block` on pin bump. Re-join consume-allow-fabric (binary scan clean).
 
-**Hash:** pending
+**Hash:** `fb3778f33dd54bc6edd1fc44ed8baf9492df90ee`
 
 ## 2026-12-26 — Contracts CI collection and web sibling
 
