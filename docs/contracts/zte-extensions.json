@@ -234,14 +234,20 @@
       "properties": {
         "@type": { "const": "ZTE.HardwareKeyEnrollment" },
         "key_id": { "type": "string" },
-        "role": { "enum": ["official", "auditor", "oracle", "observer"] },
+        "seat_id": { "type": "string" },
+        "role": { "type": "string" },
+        "email": { "type": ["string", "null"] },
+        "precinct_scope": { "type": "string" },
+        "vouched_by": { "type": ["string", "null"] },
+        "may_enroll": { "type": ["string", "null"] },
+        "may_commands": { "type": ["string", "null"] },
         "enrolled_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
         "attestation": {
           "type": "object",
           "additionalProperties": false,
           "required": ["protocol"],
           "properties": {
-            "protocol": { "enum": ["fido2", "piv"] },
+            "protocol": { "enum": ["fido2", "piv", "named_vouch"] },
             "aaguid": { "type": "string" },
             "fips": { "type": "boolean" }
           }
@@ -279,7 +285,13 @@
         "enrolled_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
         "revoked_at": { "$ref": "#/definitions/ZTE.UtcInstant" },
         "revoked_by": { "type": "string" },
-        "reason": { "type": "string" }
+        "reason": { "type": "string" },
+        "precinct_scope": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "vouched_by": { "type": ["string", "null"] },
+        "may_enroll": { "type": ["string", "null"] },
+        "may_commands": { "type": ["string", "null"] }
       }
     },
     "ZTE.CounterReport": {

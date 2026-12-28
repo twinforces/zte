@@ -130,6 +130,7 @@ def test_enroll_maps_card_to_seat_and_email(client: TestClient) -> None:
         {"key_id": "civic-bill", "seat_id": "gov", "email": "bill@example.test"},
     )
     assert denied.status_code == 403
+    assert denied.json()["code"] == "cannot_enroll"
     extra = cmd(
         client,
         "EnrollHardwareKey",

@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { labChrome, labSuffix } from "./labChrome.js";
 import { officialDesk } from "./officialPath.js";
 import { appHref } from "./appHref.js";
-import { postCommand, getQuery } from "./officialApi.js";
+import { getQuery } from "./officialApi.js";
 import OfficialShell from "./OfficialShell.jsx";
 import RegisterDesk from "./RegisterDesk.jsx";
 import CreateDesk from "./CreateDesk.jsx";
@@ -18,13 +18,6 @@ import HardwareDesk from "./HardwareDesk.jsx";
 import { QueryFetcherProvider } from "grumpy-react";
 import "./requestRepo.js";
 import { QueryGate } from "grumpy-react/ui";
-import {
-  PASSKEY_DISCLAIMERS,
-  b64urlToBuf,
-  bufToB64url,
-  decodeClientDataJson,
-  webauthnAvailable,
-} from "./passkeyPlaceholder.js";
 
 const CREATE_CATALOG = [
   { name: "ListContests" },
@@ -49,80 +42,8 @@ function OfficialDesks() {
   const desk = officialDesk() || "hub";
   const [actor, setActor] = useState("gov");
   const [log, setLog] = useState("");
-  const [passkeyDisclaimers, setPasskeyDisclaimers] = useState(PASSKEY_DISCLAIMERS);
   const note = useCallback((msg) => setLog(String(msg)), []);
   const q = labSuffix();
-
-  async function onBindPasskey() {
-    if (!webauthnAvailable()) {
-      note("WebAuthn unavailable. PLACEHOLDER still refuses to pretend this is PIV.");
-      return;
-    }
-    try {
-      const begin = await postCommand("BeginPasskeyChallenge", actor, {
-        placeholder: true,
-      });
-      if (begin.disclaimers) setPasskeyDisclaimers(begin.disclaimers);
-      const cred = await navigator.credentials.create({
-        publicKey: {
-          challenge: b64urlToBuf(begin.challenge),
-          rp: begin.rp,
-          user: {
-            id: new TextEncoder().encode(`zte-placeholder:${actor}`),
-            name: actor,
-            displayName: `ZTE PLACEHOLDER seat ${actor} — not PIV`,
-          },
-          pubKeyCredParams: begin.pub_key_cred_params,
-          timeout: begin.timeout_ms,
-          authenticatorSelection: {
-            residentKey: "preferred",
-            userVerification: "preferred",
-          },
-          attestation: "none",
-        },
-      });
-      const finished = await postCommand("FinishPasskeyRegister", actor, {
-        credential_id: bufToB64url(cred.rawId),
-        client_data_json: decodeClientDataJson(cred),
-      });
-      note(
-        `PLACEHOLDER bound credential to ${finished.key_id}; signature_verified=${finished.signature_verified}`,
-      );
-    } catch (e) {
-      note(e.message);
-    }
-  }
-
-  async function onUnlockPasskey() {
-    if (!webauthnAvailable()) {
-      note("WebAuthn unavailable. PLACEHOLDER still refuses to pretend this is PIV.");
-      return;
-    }
-    try {
-      const begin = await postCommand("BeginPasskeyChallenge", actor, {
-        placeholder: true,
-      });
-      if (begin.disclaimers) setPasskeyDisclaimers(begin.disclaimers);
-      const cred = await navigator.credentials.get({
-        publicKey: {
-          challenge: b64urlToBuf(begin.challenge),
-          timeout: begin.timeout_ms,
-          userVerification: "preferred",
-          rpId: begin.rp.id,
-        },
-      });
-      const finished = await postCommand("FinishPasskeyUnlock", actor, {
-        credential_id: bufToB64url(cred.rawId),
-        client_data_json: decodeClientDataJson(cred),
-      });
-      if (finished.actor_key_id) setActor(finished.actor_key_id);
-      note(
-        `PLACEHOLDER unlocked seat ${finished.actor_key_id}; signature_verified=${finished.signature_verified}`,
-      );
-    } catch (e) {
-      note(e.message);
-    }
-  }
 
   if (desk === "register") {
     return <RegisterDesk actor={actor} setActor={setActor} log={log} note={note} />;
@@ -168,34 +89,6 @@ function OfficialDesks() {
 
   return (
     <OfficialShell desk="hub" title="Clerk desks" actor={actor} setActor={setActor} log={log}>
-      {labChrome() && (
-        <section className="rounded-xl border border-amber-700 bg-amber-950/40 p-5 space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
-            Passkey PLACEHOLDER — not PIV, not voter login
-          </p>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-amber-100">
-            {passkeyDisclaimers.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className="rounded-md bg-amber-600 px-4 py-2 text-sm text-white"
-              onClick={onBindPasskey}
-            >
-              Bind passkey to {actor} (demo)
-            </button>
-            <button
-              type="button"
-              className="rounded-md bg-slate-800 px-4 py-2 text-sm text-amber-100 ring-1 ring-amber-700"
-              onClick={onUnlockPasskey}
-            >
-              Unlock with passkey (demo)
-            </button>
-          </div>
-        </section>
-      )}
       <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <a
           href={appHref(`/official/register${q}`)}
@@ -233,8 +126,8 @@ function OfficialDesks() {
         >
           <h2 className="text-lg font-medium">Clerks</h2>
           <p className="mt-2 text-sm text-slate-400">
-            Map a hardware card to a seat, role, and email. Revoke the card. No
-            passwords.
+            Named vouch: who said this key exists, which commands it may issue.
+            Revoke the card. No passwords.
           </p>
         </a>
         <a

@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-28 — Named vouch instead of passkeys
+
+**What:** `EnrollHardwareKey` records who vouched (`vouched_by`), which roles the child may enroll, and which commands they may issue. Clerks desk is a vouch form. Hub no longer binds passkeys.
+
+**Why:** The office has to run, and Users/Groups/Roles suck. A named tree scales: Director blesses front desk to add voters; the ballot builder does not get that command. Hidden Trust Over IP vetting is a different problem.
+
+**How:** `vouch.py`; matrix is the ceiling; subset on the key; party may enroll observers in a smaller map; revoke does not cascade. `pytest tests/harness/test_named_vouch.py`.
+
+**Hash:** pending
+
 ## 2026-12-27 — Hardware inventory walk and public CM-8 report
 
 **What:** Public `GET /queries/HardwareInventory` lists typed walks. `/official/hardware` collects product, serial, location, and a photo hash. Blank firmware is Don't Know. First walk stays disagreed until Accept.

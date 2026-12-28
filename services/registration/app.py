@@ -39,6 +39,7 @@ from measure_lines import MEASURE_LINES, next_measure_line
 from system_id import occupancy_counters
 from config_probe import probe_config, sign_config_change
 from hardware_inventory import hardware_inventory
+from vouch import VouchError, check_vouch, command_granted, is_gov_root, join_names
 
 _BALLOT_PROD = Path(__file__).resolve().parents[1] / "ballot-production"
 if str(_BALLOT_PROD) not in sys.path:
@@ -571,6 +572,12 @@ def create_app(
                     f"role cannot issue {name}",
                     403,
                 )
+            if not command_granted(ledger.key_dict(actor), name):
+                return _err(
+                    "command_not_granted",
+                    f"vouch does not grant {name}",
+                    403,
+                )
         if name in (
             "RegisterVoter",
             "SoftDeleteVoter",
@@ -701,9 +708,15 @@ def create_app(
             )
 
         if name == "EnrollHardwareKey":
-            kid = (body.get("key_id") or "").strip()
-            if not kid:
-                return _err("missing_field", "body.key_id required", 400)
+            actor_row = ledger.key_dict(actor)
+            try:
+                vouched = check_vouch(actor_row, body)
+            except VouchError as e:
+                status = 401 if e.code == "unknown_actor" else 403
+                if e.code == "missing_field":
+                    status = 400
+                return _err(e.code, e.message, status)
+            kid = vouched["key_id"]
             target_seat = (body.get("seat_id") or "").strip() or seat
             if target_seat != seat and seat != GOV_SEAT:
                 return _err(
@@ -711,19 +724,26 @@ def create_app(
                     "mapping a card onto another seat needs the government seat",
                     403,
                 )
-            email = (body.get("email") or "").strip()
-            role = (body.get("role") or "official").strip() or "official"
+            email = vouched["email"]
+            role = vouched["role"]
+            scope = vouched["precinct_scope"]
             try:
-                scope = (body.get("precinct_scope") or "*").strip() or "*"
                 ledger.enroll_key(
                     kid,
                     target_seat,
                     precinct_scope=scope,
                     email=email,
                     role=role,
+                    vouched_by=vouched["vouched_by"],
+                    may_enroll=join_names(vouched["may_enroll"]),
+                    may_commands=join_names(vouched["may_commands"]),
                 )
             except KeyError:
                 return _err("duplicate_key", "key_id already enrolled or revoked", 409)
+            attest = body.get("attestation") or {
+                "protocol": "named_vouch" if vouched["vouched_by"] else "piv",
+                "fips": not bool(vouched["vouched_by"]),
+            }
             tx = ledger.append_fact(
                 "ZTE.HardwareKeyEnrollment",
                 {
@@ -733,9 +753,11 @@ def create_app(
                     "role": role,
                     "email": email or None,
                     "precinct_scope": scope,
+                    "vouched_by": vouched["vouched_by"],
+                    "may_enroll": join_names(vouched["may_enroll"]),
+                    "may_commands": join_names(vouched["may_commands"]),
                     "enrolled_at": utc_now(),
-                    "attestation": body.get("attestation")
-                    or {"protocol": "piv", "fips": True},
+                    "attestation": attest,
                 },
             )
             if idem:
@@ -748,6 +770,9 @@ def create_app(
                     "role": role,
                     "email": email or None,
                     "precinct_scope": scope,
+                    "vouched_by": vouched["vouched_by"],
+                    "may_enroll": join_names(vouched["may_enroll"]),
+                    "may_commands": join_names(vouched["may_commands"]),
                 },
             )
 
@@ -758,6 +783,17 @@ def create_app(
                 return _err("missing_field", "body.key_id required", 400)
             if not reason:
                 return _err("missing_field", "body.reason required", 400)
+            actor_row = ledger.key_dict(actor)
+            target = ledger.key_dict(kid)
+            if target is None:
+                return _err("unknown_key", "key_id is not enrolled", 404)
+            if not is_gov_root(actor_row) and target.get("vouched_by") != actor:
+                if actor_row and actor_row.get("seat_id") != GOV_SEAT:
+                    return _err(
+                        "not_your_vouch",
+                        "only the voucher or government may revoke this key",
+                        403,
+                    )
             try:
                 info = ledger.revoke_key(kid, actor, reason)
             except KeyError:
@@ -1164,23 +1200,14 @@ def create_app(
                 return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
             if not id:
                 return _err("missing_id", "query id is the key_id", 400)
-            row = ledger.key_row(id)
-            if row is None:
+            packed = ledger.key_dict(id)
+            if packed is None:
                 return _err("unknown_key", id, 404)
             return {
                 "as_of": as_of,
                 "body": {
                     "@type": "ZTE.HardwareKey",
-                    "key_id": row[0],
-                    "seat_id": row[1],
-                    "valid": bool(row[2]),
-                    "enrolled_at": row[3],
-                    "revoked_at": row[4],
-                    "revoked_by": row[5],
-                    "reason": row[6],
-                    "precinct_scope": row[7] or "*",
-                    "email": row[8] or "",
-                    "role": row[9] or "official",
+                    **packed,
                 },
             }
         if name == "ListHardwareKeys":

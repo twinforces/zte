@@ -97,7 +97,10 @@ class Ledger:
               reason VARCHAR,
               precinct_scope VARCHAR NOT NULL DEFAULT '*',
               email VARCHAR,
-              role VARCHAR
+              role VARCHAR,
+              vouched_by VARCHAR,
+              may_enroll VARCHAR,
+              may_commands VARCHAR
             );
             CREATE TABLE IF NOT EXISTS proposals (
               id VARCHAR PRIMARY KEY,
@@ -280,6 +283,15 @@ class Ledger:
         )
         self.con.execute(
             "UPDATE hardware_keys SET role = 'official' WHERE role IS NULL OR role = ''"
+        )
+        self.con.execute(
+            "ALTER TABLE hardware_keys ADD COLUMN IF NOT EXISTS vouched_by VARCHAR"
+        )
+        self.con.execute(
+            "ALTER TABLE hardware_keys ADD COLUMN IF NOT EXISTS may_enroll VARCHAR"
+        )
+        self.con.execute(
+            "ALTER TABLE hardware_keys ADD COLUMN IF NOT EXISTS may_commands VARCHAR"
         )
         self.con.execute(
             """
@@ -496,6 +508,9 @@ class Ledger:
         precinct_scope: str = "*",
         email: str = "",
         role: str = "official",
+        vouched_by: str | None = None,
+        may_enroll: str | None = None,
+        may_commands: str | None = None,
     ) -> None:
         row = self.con.execute(
             "SELECT key_id FROM hardware_keys WHERE key_id = ?", [key_id]
@@ -506,10 +521,21 @@ class Ledger:
         self.con.execute(
             """
             INSERT INTO hardware_keys
-              (key_id, seat_id, valid, enrolled_at, precinct_scope, email, role)
-            VALUES (?, ?, TRUE, ?, ?, ?, ?)
+              (key_id, seat_id, valid, enrolled_at, precinct_scope, email, role,
+               vouched_by, may_enroll, may_commands)
+            VALUES (?, ?, TRUE, ?, ?, ?, ?, ?, ?, ?)
             """,
-            [key_id, seat_id, utc_now(), scope, email or None, role or "official"],
+            [
+                key_id,
+                seat_id,
+                utc_now(),
+                scope,
+                email or None,
+                role or "official",
+                vouched_by or None,
+                may_enroll or None,
+                may_commands or None,
+            ],
         )
 
     def precinct_scope(self, key_id: str | None) -> str:
@@ -548,35 +574,45 @@ class Ledger:
         return self.con.execute(
             """
             SELECT key_id, seat_id, valid, enrolled_at, revoked_at, revoked_by, reason,
-                   precinct_scope, email, role
+                   precinct_scope, email, role, vouched_by, may_enroll, may_commands
             FROM hardware_keys WHERE key_id = ?
             """,
             [key_id],
         ).fetchone()
 
+    def pack_key(self, row: tuple | None) -> dict | None:
+        if row is None:
+            return None
+        return {
+            "key_id": row[0],
+            "seat_id": row[1],
+            "valid": bool(row[2]),
+            "enrolled_at": row[3],
+            "revoked_at": row[4],
+            "revoked_by": row[5],
+            "reason": row[6],
+            "precinct_scope": row[7] or "*",
+            "email": row[8] or "",
+            "role": row[9] or "official",
+            "vouched_by": row[10] or None,
+            "may_enroll": row[11] or None,
+            "may_commands": row[12] or None,
+        }
+
+    def key_dict(self, key_id: str | None) -> dict | None:
+        if not key_id:
+            return None
+        return self.pack_key(self.key_row(key_id))
+
     def list_keys(self) -> list[dict]:
         rows = self.con.execute(
             """
             SELECT key_id, seat_id, valid, enrolled_at, revoked_at, revoked_by, reason,
-                   precinct_scope, email, role
+                   precinct_scope, email, role, vouched_by, may_enroll, may_commands
             FROM hardware_keys ORDER BY enrolled_at
             """
         ).fetchall()
-        return [
-            {
-                "key_id": r[0],
-                "seat_id": r[1],
-                "valid": bool(r[2]),
-                "enrolled_at": r[3],
-                "revoked_at": r[4],
-                "revoked_by": r[5],
-                "reason": r[6],
-                "precinct_scope": r[7] or "*",
-                "email": r[8] or "",
-                "role": r[9] or "official",
-            }
-            for r in rows
-        ]
+        return [self.pack_key(r) for r in rows if r]
 
     def revoke_key(self, key_id: str, by: str, reason: str) -> dict:
         row = self.key_row(key_id)

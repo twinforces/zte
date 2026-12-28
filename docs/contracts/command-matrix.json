@@ -74,10 +74,21 @@
       },
       "commands": ["EndorsePending"]
     },
-    "keys": {
+    "enroll_key": {
       "disposition": "live",
       "default": "live",
-      "commands": ["EnrollHardwareKey", "RevokeHardwareKey"]
+      "roles": {
+        "party": "live"
+      },
+      "commands": ["EnrollHardwareKey"]
+    },
+    "revoke_key": {
+      "disposition": "live",
+      "default": "live",
+      "roles": {
+        "party": "live"
+      },
+      "commands": ["RevokeHardwareKey"]
     },
     "gov_clerk": {
       "disposition": "gov",

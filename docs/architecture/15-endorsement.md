@@ -22,7 +22,7 @@ Dual Go and Rust implementations **refuse the same matrix**. Cedar or Rego may a
 
 The published file is [command-matrix.json](../contracts/command-matrix.json). Clerks read it as `GET /queries/CommandMatrix` (`m`/`n` plus role × command cells). Do not hardcode “3 of 5” in UI copy.
 
-**Officialdom shares one allow-list.** `official`, `clerk` (alias), `registrar`, `internal_oracle` (`oracle` alias), `board`, `endorser`, and `auditor` get the command default. Do not refuse one government job so another government job can type. **Edge roles are people outside that office:** `precinct`, `party`, `canary`, `observer`, `external_oracle`. Unknown roles are refuse.
+**Officialdom shares one allow-list.** `official`, `clerk` (alias), `registrar`, `internal_oracle` (`oracle` alias), `board`, `endorser`, and `auditor` get the command default. Do not refuse one government job so another government job can type. **Edge roles are people outside that office:** `precinct`, `party`, `canary`, `observer`, `external_oracle`. Unknown roles are refuse. Fine grain is a **named vouch subset** on the key (`may_commands`), not a second job-title product: the Director may bless front desk to add voters and withhold that command from the ballot builder. Both can still be `official` on `gov`.
 
 A **party** card cannot `RegisterVoter` or `SoftDeleteVoter`. NVRA registration is the official. Party seats still `EndorsePending` on an office proposal (withholding is public, not a poll-book challenge form). There is no party command that contests an application.
 

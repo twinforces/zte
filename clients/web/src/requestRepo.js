@@ -70,6 +70,9 @@ export const KEY_PATHS = [
   "email",
   "role",
   { key: "precinct_scope", title: "scope" },
+  { key: "vouched_by", title: "vouched by" },
+  { key: "may_enroll", title: "may enroll" },
+  { key: "may_commands", title: "may commands" },
 ];
 export const PENDING_PATHS = [
   "id",

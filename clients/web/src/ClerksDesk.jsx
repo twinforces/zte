@@ -14,6 +14,8 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("official");
   const [scope, setScope] = useState("*");
+  const [mayEnroll, setMayEnroll] = useState("");
+  const [mayCommands, setMayCommands] = useState("");
   const [revokeId, setRevokeId] = useState("");
   const [revokeReason, setRevokeReason] = useState("stolen");
   const keysQ = useQuery("ListHardwareKeys", {}, actor);
@@ -49,8 +51,10 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
         email: email.trim(),
         role: role.trim() || "official",
         precinct_scope: scope.trim() || "*",
+        may_enroll: mayEnroll.trim(),
+        may_commands: mayCommands.trim(),
       });
-      note(`enrolled ${r.key_id} → ${r.seat_id} ${r.email || ""}`);
+      note(`vouched ${r.key_id} by ${r.vouched_by || actor}`);
       setKeyId("");
       setEmail("");
       await refresh();
@@ -77,10 +81,10 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
     <OfficialShell desk="clerks" title="Clerk cards" actor={actor} setActor={setActor} log={log}>
       {labChrome() && (
         <p className="text-sm text-slate-400">
-          Hardware card to seat, role, and email. No clerk passwords. Revoke is the password change.
-          Officialdom shares the office column. Internal oracle is the office list-maintenance
-          desk. External oracle is an untrusted feed (SSA death data already used; not USG
-          truth). Party cards endorse pending office proposals; they cannot register a voter.
+          Named vouch on the ledger. The Director (or a chair they delegated) is why this key
+          exists. Command matrix is the ceiling; may_commands is the subset. No clerk passwords.
+          Revoke is the password change and does not cascade. Party may vouch observers in a
+          smaller map; they cannot register a voter.
         </p>
       )}
       {legend && <p className="text-sm text-slate-300">{legend}</p>}
@@ -117,7 +121,7 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
         </div>
       )}
       <form onSubmit={onEnroll} className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-3">
-        <h2 className="text-lg font-medium">Enroll card</h2>
+        <h2 className="text-lg font-medium">Vouch for a key</h2>
         <input
           className={inp}
           placeholder="key id (card serial)"
@@ -152,8 +156,20 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
           value={scope}
           onChange={(e) => setScope(e.target.value)}
         />
+        <input
+          className={inp}
+          placeholder="may enroll (roles this key may vouch, blank = none)"
+          value={mayEnroll}
+          onChange={(e) => setMayEnroll(e.target.value)}
+        />
+        <input
+          className={inp}
+          placeholder="may commands (subset, blank = full role ceiling)"
+          value={mayCommands}
+          onChange={(e) => setMayCommands(e.target.value)}
+        />
         <button type="submit" className="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white">
-          Enroll
+          Vouch
         </button>
       </form>
       <ul className="space-y-2 text-sm">
@@ -165,6 +181,10 @@ export default function ClerksDesk({ actor, setActor, log, note }) {
             </span>
             <span className="block font-mono text-xs text-slate-500">
               {k.email || "no email"} · scope {k.precinct_scope || "*"}
+            </span>
+            <span className="block text-xs text-slate-500">
+              vouched by {k.vouched_by || "root"} · enroll {k.may_enroll || "—"} · commands{" "}
+              {k.may_commands || "role default"}
             </span>
           </li>
         ))}

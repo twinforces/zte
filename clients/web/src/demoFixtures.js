@@ -41,6 +41,9 @@ const keys = [
     role: "official",
     precinct_scope: "*",
     enrolled_at: DEMO_AT,
+    vouched_by: null,
+    may_enroll: "official,party,observer,precinct",
+    may_commands: null,
   },
   {
     key_id: "party-a",

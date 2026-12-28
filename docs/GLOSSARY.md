@@ -97,6 +97,8 @@ A **yes/no door**, not a count.
 
 **HardwareInventory.** Public CM-8 / VVSG 2.0 14.3-C bill of materials from typed walks (`RecordObservedConfig`). Photo `png_sha256` is evidence, not OCR. Empty firmware is Don't Know. Distinct from `CardInventory` (totes / unique U).
 
+**Named vouch.** Ledger fact that a live key is why another key exists (`vouched_by` on `ZTE.HardwareKeyEnrollment`). The command matrix is the ceiling; `may_commands` and `may_enroll` are subsets. Not hidden Trust Over IP vetting. Not a Users/Groups admin. Revoke does not cascade.
+
 **Toxic office.** Default threat: clerks and capture hosts may cheat or leak. No role is trusted for correctness.
 
 **U.** Random unique code printed on that sheet (UUIDv4). QR is a **signature over `U`**, not encryption. Anyone with the paper can read `U`.

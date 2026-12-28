@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Named vouch instead of passkeys (active)
+
+**What:** Ledger named vouch as the enrollment process. Command subset per key.
+
+**Why:** Issuance is a sentence someone signs. Authorization stays the published matrix.
+
+**How:** `/official/clerks` vouch form; `vouched_by` on `ZTE.HardwareKeyEnrollment`; no iCloud writer protocol.
+
+**Hash:** pending
+
 ## Hardware inventory walk and public CM-8 report (active)
 
 **What:** Public HardwareInventory plus `/official/hardware` typed walk and photo hash.
