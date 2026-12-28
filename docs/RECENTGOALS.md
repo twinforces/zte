@@ -8,7 +8,7 @@
 
 **How:** `vouch.go` / `vouch.rs`; `test_named_vouch_tree_and_command_subset` on both binaries.
 
-**Hash:** pending
+**Hash:** `6b092f2a14b28e74c27339c622302de2000f1962`
 
 ## Named vouch instead of passkeys (active)
 

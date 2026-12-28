@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `http-go/vouch.go` and `http-rust/src/vouch.rs`; `command_not_granted` after the matrix cell; civic steal is `cannot_enroll`. `pytest tests/harness/test_registration_http_native.py`.
 
-**Hash:** pending
+**Hash:** `6b092f2a14b28e74c27339c622302de2000f1962`
 
 ## 2026-12-28 — Named vouch instead of passkeys
 
