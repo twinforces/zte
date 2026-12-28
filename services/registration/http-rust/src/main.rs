@@ -1,5 +1,6 @@
 //! Voter-list CQRS HTTP in Rust. Python is tests only.
 mod matrix;
+mod vouch;
 
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
@@ -39,6 +40,9 @@ struct HwKey {
     scope: String,
     email: String,
     role: String,
+    vouched_by: Option<String>,
+    may_enroll: Option<String>,
+    may_commands: Option<String>,
 }
 
 struct Revoked {
@@ -215,6 +219,9 @@ fn new_ledger() -> Ledger {
                 scope: "*".into(),
                 email: String::new(),
                 role: "official".into(),
+                vouched_by: None,
+                may_enroll: None,
+                may_commands: None,
             },
         );
     }
@@ -480,9 +487,17 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
         err(stream, 401, "unknown_actor", "actor_key_id is not an enrolled seat");
         return;
     }
-    if !seat.is_empty() && matrix::role_refused(&role_of(&l, &actor), name) {
-        err(stream, 403, "unauthorized_role", &format!("role cannot issue {name}"));
-        return;
+    if !seat.is_empty() {
+        if matrix::role_refused(&role_of(&l, &actor), name) {
+            err(stream, 403, "unauthorized_role", &format!("role cannot issue {name}"));
+            return;
+        }
+        if let Some(k) = l.keys.get(&actor) {
+            if !vouch::command_granted(k, name) {
+                err(stream, 403, "command_not_granted", &format!("vouch does not grant {name}"));
+                return;
+            }
+        }
     }
     match name {
         "RegisterVoter" => {
@@ -649,18 +664,25 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
             write_json(stream, 200, &out, &[]);
         }
         "EnrollHardwareKey" => {
-            let kid = s(b.get("key_id"));
-            if kid.is_empty() {
-                err(stream, 400, "missing_field", "body.key_id required");
+            let Some(actor_key) = l.keys.get(&actor) else {
+                err(stream, 401, "unknown_actor", "actor_key_id is not an enrolled seat");
                 return;
-            }
-            if l.keys.contains_key(&kid) {
+            };
+            let vouched = match vouch::check_vouch(&actor, actor_key, &b) {
+                Ok(v) => v,
+                Err(e) => {
+                    let status = match e.code {
+                        "unknown_actor" => 401,
+                        "missing_field" => 400,
+                        _ => 403,
+                    };
+                    err(stream, status, e.code, &e.message);
+                    return;
+                }
+            };
+            if l.keys.contains_key(&vouched.key_id) {
                 err(stream, 409, "duplicate_key", "key_id already enrolled or revoked");
                 return;
-            }
-            let mut scope = s(b.get("precinct_scope"));
-            if scope.is_empty() {
-                scope = "*".into();
             }
             let mut target = s(b.get("seat_id"));
             if target.is_empty() {
@@ -670,22 +692,27 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                 err(stream, 403, "gov_required", "mapping a card onto another seat needs the government seat");
                 return;
             }
-            let email = s(b.get("email"));
-            let mut role = s(b.get("role"));
-            if role.is_empty() {
-                role = "official".into();
-            }
+            let kid = vouched.key_id.clone();
             l.keys.insert(
                 kid.clone(),
                 HwKey {
                     seat: target.clone(),
                     valid: true,
-                    scope: scope.clone(),
-                    email: email.clone(),
-                    role: role.clone(),
+                    scope: vouched.scope.clone(),
+                    email: vouched.email.clone(),
+                    role: vouched.role.clone(),
+                    vouched_by: Some(vouched.vouched_by.clone()),
+                    may_enroll: vouched.may_enroll.clone(),
+                    may_commands: vouched.may_commands.clone(),
                 },
             );
-            let out = json!({"accepted":true,"ledger_tx_id":uuidv7(),"key_id":kid,"seat_id":target,"email":email,"role":role,"precinct_scope":scope});
+            let out = json!({
+                "accepted":true,"ledger_tx_id":uuidv7(),"key_id":kid,"seat_id":target,
+                "email":vouched.email,"role":vouched.role,"precinct_scope":vouched.scope,
+                "vouched_by":vouched.vouched_by,
+                "may_enroll":vouched.may_enroll,
+                "may_commands":vouched.may_commands
+            });
             if !idem.is_empty() {
                 l.idem.insert(idem, out.clone());
             }
@@ -706,6 +733,14 @@ fn command(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, body: &[u8])
                 err(stream, 404, "unknown_key", "key_id is not enrolled");
                 return;
             };
+            let actor_key = l.keys.get(&actor);
+            let gov_root = actor_key.map(vouch::is_gov_root).unwrap_or(false);
+            let gov_seat = actor_key.map(|k| k.seat == "gov").unwrap_or(false);
+            let named = cur.vouched_by.as_deref() == Some(actor.as_str());
+            if !gov_root && !named && !gov_seat {
+                err(stream, 403, "not_your_vouch", "only the voucher or government may revoke this key");
+                return;
+            }
             let last = cur.valid && live_count(&l, &cur.seat) == 1;
             let already = !cur.valid;
             l.keys.get_mut(&kid).unwrap().valid = false;
@@ -1317,7 +1352,7 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                 Some(k) => write_json(
                     stream,
                     200,
-                    &json!({"as_of":as_of,"body":{"@type":"ZTE.HardwareKey","key_id":id,"seat_id":k.seat,"valid":k.valid,"precinct_scope":k.scope,"email":k.email,"role":k.role}}),
+                    &json!({"as_of":as_of,"body":vouch::query_key(&id, k)}),
                     &[("Cache-Control", "no-store")],
                 ),
                 None => err(stream, 404, "unknown_key", &id),
@@ -1332,12 +1367,7 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
             let rows: Vec<Value> = l
                 .keys
                 .iter()
-                .map(|(id, k)| {
-                    json!({
-                        "key_id":id,"seat_id":k.seat,"valid":k.valid,
-                        "precinct_scope":k.scope,"email":k.email,"role":k.role
-                    })
-                })
+                .map(|(id, k)| vouch::pack_key(id, k))
                 .collect();
             write_json(
                 stream,

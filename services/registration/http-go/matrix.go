@@ -152,6 +152,22 @@ func roleRefused(role, command string) bool {
 	return commandDisposition(role, command) == "refuse"
 }
 
+func matrixRoles() []string {
+	return loadCommandMatrix().Roles
+}
+
+func commandsCeiling(role string) map[string]bool {
+	loadCommandMatrix()
+	out := map[string]bool{}
+	for name := range cmdIndex {
+		d := commandDisposition(role, name)
+		if d != "" && d != "refuse" {
+			out[name] = true
+		}
+	}
+	return out
+}
+
 func matrixQueryBody() map[string]any {
 	m := loadCommandMatrix()
 	pol := m.Policy

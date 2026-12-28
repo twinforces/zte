@@ -87,9 +87,15 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		errJSON(w, http.StatusUnauthorized, "unknown_actor", "actor_key_id is not an enrolled seat")
 		return
 	}
-	if seat != "" && roleRefused(s.ledger.roleFor(actor), name) {
-		errJSON(w, http.StatusForbidden, "unauthorized_role", "role cannot issue "+name)
-		return
+	if seat != "" {
+		if roleRefused(s.ledger.roleFor(actor), name) {
+			errJSON(w, http.StatusForbidden, "unauthorized_role", "role cannot issue "+name)
+			return
+		}
+		if !commandGranted(s.ledger.keys[actor].asMap(actor), name) {
+			errJSON(w, http.StatusForbidden, "command_not_granted", "vouch does not grant "+name)
+			return
+		}
 	}
 	switch name {
 	case "RegisterVoter":
@@ -152,11 +158,19 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		}
 		writeJSON(w, http.StatusOK, out)
 	case "EnrollHardwareKey":
-		kid := str(env.Body["key_id"])
-		if kid == "" {
-			errJSON(w, http.StatusBadRequest, "missing_field", "body.key_id required")
+		vouched, verr := checkVouch(s.ledger.keys[actor].asMap(actor), env.Body)
+		if verr != nil {
+			status := http.StatusForbidden
+			if verr.Code == "unknown_actor" {
+				status = http.StatusUnauthorized
+			}
+			if verr.Code == "missing_field" {
+				status = http.StatusBadRequest
+			}
+			errJSON(w, status, verr.Code, verr.Message)
 			return
 		}
+		kid := vouched.KeyID
 		if _, ok := s.ledger.keys[kid]; ok {
 			errJSON(w, http.StatusConflict, "duplicate_key", "key_id already enrolled or revoked")
 			return
@@ -169,18 +183,24 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 			errJSON(w, http.StatusForbidden, "gov_required", "mapping a card onto another seat needs the government seat")
 			return
 		}
-		scope := str(env.Body["precinct_scope"])
-		if scope == "" {
-			scope = "*"
+		s.ledger.keys[kid] = &hwKey{
+			Seat:        target,
+			Valid:       true,
+			Scope:       vouched.Scope,
+			Email:       vouched.Email,
+			Role:        vouched.Role,
+			VouchedBy:   vouched.VouchedBy,
+			MayEnroll:   joinNamesPtr(vouched.MayEnroll, vouched.MayEnrollSet),
+			MayCommands: joinNamesPtr(vouched.MayCommands, vouched.MayCommandsSet),
 		}
-		email := str(env.Body["email"])
-		role := str(env.Body["role"])
-		if role == "" {
-			role = "official"
-		}
-		s.ledger.keys[kid] = &hwKey{Seat: target, Valid: true, Scope: scope, Email: email, Role: role}
 		tx := uuidv7()
-		out := map[string]any{"accepted": true, "ledger_tx_id": tx, "key_id": kid, "seat_id": target, "email": email, "role": role, "precinct_scope": scope}
+		out := map[string]any{
+			"accepted": true, "ledger_tx_id": tx, "key_id": kid, "seat_id": target,
+			"email": vouched.Email, "role": vouched.Role, "precinct_scope": vouched.Scope,
+			"vouched_by": vouched.VouchedBy,
+			"may_enroll": joinNames(vouched.MayEnroll, vouched.MayEnrollSet),
+			"may_commands": joinNames(vouched.MayCommands, vouched.MayCommandsSet),
+		}
 		if idem != "" {
 			s.ledger.idem[idem] = out
 		}
@@ -200,6 +220,13 @@ func (s *server) command(w http.ResponseWriter, r *http.Request, name string) {
 		if k == nil {
 			errJSON(w, http.StatusNotFound, "unknown_key", "key_id is not enrolled")
 			return
+		}
+		actorRow := s.ledger.keys[actor].asMap(actor)
+		if !isGovRoot(actorRow) && k.VouchedBy != actor {
+			if actorRow == nil || str(actorRow["seat_id"]) != "gov" {
+				errJSON(w, http.StatusForbidden, "not_your_vouch", "only the voucher or government may revoke this key")
+				return
+			}
 		}
 		last := k.Valid && s.ledger.liveCount(k.Seat) == 1
 		already := !k.Valid
@@ -485,10 +512,7 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"as_of": asOf,
-			"body": map[string]any{
-				"@type": "ZTE.HardwareKey", "key_id": id, "seat_id": k.Seat, "valid": k.Valid,
-				"precinct_scope": k.Scope, "email": k.Email, "role": k.Role,
-			},
+			"body":  k.queryMap(id),
 		})
 	case "ListHardwareKeys":
 		if s.ledger.seatFor(actor) == "" {
@@ -497,10 +521,7 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 		}
 		rows := []map[string]any{}
 		for id, k := range s.ledger.keys {
-			rows = append(rows, map[string]any{
-				"key_id": id, "seat_id": k.Seat, "valid": k.Valid, "precinct_scope": k.Scope,
-				"email": k.Email, "role": k.Role,
-			})
+			rows = append(rows, k.asMap(id))
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"as_of": asOf, "body": map[string]any{"@type": "ZTE.HardwareKeyList", "keys": rows}})
 	case "Compensation":

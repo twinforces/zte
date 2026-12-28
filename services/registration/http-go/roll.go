@@ -31,11 +31,14 @@ type proposal struct {
 }
 
 type hwKey struct {
-	Seat  string
-	Valid bool
-	Scope string
-	Email string
-	Role  string
+	Seat        string
+	Valid       bool
+	Scope       string
+	Email       string
+	Role        string
+	VouchedBy   string
+	MayEnroll   *string
+	MayCommands *string
 }
 
 type ledger struct {

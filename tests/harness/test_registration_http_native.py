@@ -351,6 +351,7 @@ def test_define_party_and_enroll_email(reg: str) -> None:
         {"key_id": "civic-bill", "seat_id": "gov", "email": "bill@example.test"},
     )
     assert steal.status_code == 403
+    assert steal.json()["code"] == "cannot_enroll"
     matrix = httpx.get(
         f"{reg}/queries/CommandMatrix",
         headers={"X-ZTE-Actor-Key-Id": "gov"},
@@ -495,3 +496,106 @@ def test_submit_election_definition_all_or_none(reg: str) -> None:
     )
     names = [c["name"] for c in listed.json()["body"]["contests"]]
     assert "US Senate" in names
+
+
+def test_named_vouch_tree_and_command_subset(reg: str) -> None:
+    front = _cmd(
+        reg,
+        "EnrollHardwareKey",
+        "gov",
+        {
+            "key_id": "front-desk",
+            "seat_id": "gov",
+            "role": "official",
+            "email": "desk@lane.example.test",
+            "precinct_scope": "springfield",
+            "may_commands": ["RegisterVoter", "SoftDeleteVoter"],
+        },
+    )
+    assert front.status_code == 200, front.text
+    assert front.json()["vouched_by"] == "gov"
+    typeset = _cmd(
+        reg,
+        "DefineContest",
+        "front-desk",
+        {"name": "Mayor", "kind": "candidate_office", "vote_for": 1},
+    )
+    assert typeset.status_code == 403
+    assert typeset.json()["code"] == "command_not_granted"
+    chair = _cmd(
+        reg,
+        "EnrollHardwareKey",
+        "gov",
+        {
+            "key_id": "dem-chair",
+            "seat_id": "party-a",
+            "role": "party",
+            "precinct_scope": "springfield",
+            "may_enroll": ["observer", "precinct"],
+            "may_commands": ["EnrollHardwareKey", "EndorsePending", "RevokeHardwareKey"],
+        },
+    )
+    assert chair.status_code == 200, chair.text
+    official = _cmd(
+        reg,
+        "EnrollHardwareKey",
+        "dem-chair",
+        {"key_id": "sneaky", "role": "official"},
+    )
+    assert official.status_code == 403
+    assert official.json()["code"] == "cannot_enroll"
+    widen = _cmd(
+        reg,
+        "EnrollHardwareKey",
+        "dem-chair",
+        {
+            "key_id": "wide",
+            "role": "observer",
+            "precinct_scope": "*",
+        },
+    )
+    assert widen.status_code == 403
+    assert widen.json()["code"] == "scope_widen"
+    watcher = _cmd(
+        reg,
+        "EnrollHardwareKey",
+        "dem-chair",
+        {
+            "key_id": "charlie",
+            "seat_id": "party-a",
+            "role": "observer",
+            "precinct_scope": "springfield",
+        },
+    )
+    assert watcher.status_code == 200, watcher.text
+    assert watcher.json()["vouched_by"] == "dem-chair"
+    listed = httpx.get(
+        f"{reg}/queries/ListHardwareKeys",
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    ).json()["body"]["keys"]
+    by_id = {k["key_id"]: k for k in listed}
+    assert by_id["charlie"]["vouched_by"] == "dem-chair"
+    assert by_id["front-desk"]["may_commands"] == "RegisterVoter,SoftDeleteVoter"
+    gone = _cmd(
+        reg,
+        "RevokeHardwareKey",
+        "gov",
+        {"key_id": "dem-chair", "reason": "left the county"},
+    )
+    assert gone.status_code == 200, gone.text
+    still = httpx.get(
+        f"{reg}/queries/HardwareKey",
+        params={"id": "charlie"},
+        headers={"X-ZTE-Actor-Key-Id": "gov"},
+        timeout=5,
+    ).json()["body"]
+    assert still["valid"] is True
+    assert still["vouched_by"] == "dem-chair"
+    again = _cmd(
+        reg,
+        "EnrollHardwareKey",
+        "dem-chair",
+        {"key_id": "delta", "role": "observer", "precinct_scope": "springfield"},
+    )
+    assert again.status_code == 401

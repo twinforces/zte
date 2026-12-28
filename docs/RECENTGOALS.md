@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Named vouch on Go and Rust HTTP (active)
+
+**What:** Native registration HTTP stores the named vouch on the key, not only Python DuckDB.
+
+**Why:** Dual Go/Rust refuse the same matrix JSON. FastAPI is tests.
+
+**How:** `vouch.go` / `vouch.rs`; `test_named_vouch_tree_and_command_subset` on both binaries.
+
+**Hash:** pending
+
 ## Named vouch instead of passkeys (active)
 
 **What:** Ledger named vouch as the enrollment process. Command subset per key.

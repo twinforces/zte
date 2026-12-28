@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-28 — Named vouch on Go and Rust HTTP
+
+**What:** Registration Go and Rust carry `vouched_by`, `may_enroll`, and `may_commands` on in-memory keys. Enroll, revoke, and HardwareKey queries match Python.
+
+**Why:** FastAPI is the pytest host. Load-bearing CQRS HTTP is native. A subset on the card is not real until both binaries refuse the same way.
+
+**How:** `http-go/vouch.go` and `http-rust/src/vouch.rs`; `command_not_granted` after the matrix cell; civic steal is `cannot_enroll`. `pytest tests/harness/test_registration_http_native.py`.
+
+**Hash:** pending
+
 ## 2026-12-28 — Named vouch instead of passkeys
 
 **What:** `EnrollHardwareKey` records who vouched (`vouched_by`), which roles the child may enroll, and which commands they may issue. Clerks desk is a vouch form. Hub no longer binds passkeys.

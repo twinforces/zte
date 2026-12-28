@@ -169,6 +169,19 @@ pub fn role_refused(role: &str, command: &str) -> bool {
     matches!(disposition(role, command).as_deref(), Some("refuse"))
 }
 
+pub fn all_roles() -> Vec<String> {
+    loaded().roles.clone()
+}
+
+pub fn commands_ceiling(role: &str) -> std::collections::HashSet<String> {
+    loaded()
+        .index
+        .keys()
+        .filter(|name| !matches!(disposition(role, name).as_deref(), Some("refuse") | None))
+        .cloned()
+        .collect()
+}
+
 pub fn query_body() -> Value {
     let loaded = loaded();
     let mut cells = Map::new();
