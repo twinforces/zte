@@ -8,7 +8,7 @@
 
 **How:** `/official/clerks` vouch form; `vouched_by` on `ZTE.HardwareKeyEnrollment`; no iCloud writer protocol.
 
-**Hash:** pending
+**Hash:** `0320279c752b0183a66324cbd4ca850312e8da8d`
 
 ## Hardware inventory walk and public CM-8 report (active)
 

@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `vouch.py`; matrix is the ceiling; subset on the key; party may enroll observers in a smaller map; revoke does not cascade. `pytest tests/harness/test_named_vouch.py`.
 
-**Hash:** pending
+**Hash:** `0320279c752b0183a66324cbd4ca850312e8da8d`
 
 ## 2026-12-27 — Hardware inventory walk and public CM-8 report
 
