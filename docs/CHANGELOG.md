@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `docs/contracts/phase-checklists.json` plus `overlays/phase-checklists-nh.json`; `checklists.py`; L&A hashes stay `LogicAndAccuracy`. `pytest tests/harness/test_phase_checklists.py`.
 
-**Hash:** pending
+**Hash:** `b2e3decb06ff1802d35841efd637c9576ce37f47`
 
 ## 2026-12-28 — Named vouch on Go and Rust HTTP
 

@@ -8,7 +8,7 @@
 
 **How:** `/official/checklists`; `CheckPhaseItem`; NH overlay file.
 
-**Hash:** pending
+**Hash:** `b2e3decb06ff1802d35841efd637c9576ce37f47`
 
 ## Named vouch on Go and Rust HTTP (active)
 
