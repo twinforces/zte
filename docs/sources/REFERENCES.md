@@ -28,7 +28,8 @@ ZTE uses the **JSON** schemas only. NIST also publishes XML/XSD; those are not o
 
 | Short | Instrument | Official |
 | --- | --- | --- |
-| VVSG 2.0 | U.S. Election Assistance Commission, *Voluntary Voting System Guidelines Version 2.0*, requirements (Feb 10, 2021). ZTE cites **1.1.6-G** (published mark-detection thresholds) and **1.1.6-H** (detect a 1 mm centered #2-pencil line across the contest-option position). **1.1.9** is post-election cast-ballot reporting (read vs counted, by style). VVSG 2.0 does **not** name a DPI floor. | [PDF](https://www.eac.gov/sites/default/files/TestingCertification/Voluntary_Voting_System_Guidelines_Version_2_0.pdf), [EAC VVSG page](https://www.eac.gov/voting-equipment/voluntary-voting-system-guidelines) |
+| VVSG 2.0 | U.S. Election Assistance Commission, *Voluntary Voting System Guidelines Version 2.0*, requirements (Feb 10, 2021). 336 pages. ZTE cites **1.1.6-G** (published mark-detection thresholds) and **1.1.6-H** (detect a 1 mm centered #2-pencil line across the contest-option position). **1.1.9** is post-election cast-ballot reporting (read vs counted, by style). **3.2-E** is software identification the clerk can read. **14.3-C** is equipment inventory. **9.1.1-A.1** paper SI is in; cryptographic E2E as SI is refused. VVSG 2.0 does **not** name a DPI floor. Do not vendor this PDF. | [PDF](https://www.eac.gov/sites/default/files/TestingCertification/Voluntary_Voting_System_Guidelines_Version_2_0.pdf), [EAC VVSG page](https://www.eac.gov/voting-equipment/voluntary-voting-system-guidelines) |
+| VVSG 2.0 TA 1.4 | U.S. Election Assistance Commission, *VVSG 2.0 Test Assertions* Version 1.4 (30 Jan 2026). ZTE maps TA ids to pytest pass / na / refuse in [vvsg-2.0-ta.json](../contracts/vvsg-2.0-ta.json). Not a VSTL. Do not vendor this PDF. | [PDF](https://www.eac.gov/sites/default/files/2026-01/VVSG_2.0_Test_Assertions_v1.4.pdf) |
 
 ## Vendor EMS (Lane: ES&S then ClearVote)
 

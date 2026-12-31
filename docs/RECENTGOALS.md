@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## VVSG 2.0 TA map and signed hash in glass (active)
+
+**What:** TA 1.4 mapping plus clerk-glass `report_sha256`. Graylog remains the error funnel.
+
+**Why:** VVSG + steal item 1. Not a VSTL. COTS scanners do not GELF.
+
+**How:** `SignedHashValidation`; `vvsg-2.0-ta.json`; OfficialShell; public board hex.
+
+**Hash:** pending
+
 ## Phase checklists as overlay data (active)
 
 **What:** Five-phase clerk checklists. County overlay is JSON, not a fork.

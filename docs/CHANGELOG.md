@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-31 — VVSG 2.0 TA map and signed hash in glass
+
+**What:** Test Assertions v1.4 map to pytest pass / na / refuse. Public `GET /queries/SignedHashValidation` paints TA3.2-E `report_sha256` on every clerk desk and the public board. Empty binary is Don't Know. Ops errors stay Graylog; COTS cameras stay image-only.
+
+**Why:** Steal the vendor hash-check job without becoming a VSTL. Paper SI is in; cryptographic E2E receipts are refused. A Fujitsu will not speak GELF.
+
+**How:** `docs/contracts/vvsg-2.0-ta.json`; `signed_hash.py`; OfficialShell panel; cite the 336-page VVSG 2.0 PDF and TA 1.4 without vendoring them. `pytest tests/harness/test_vvsg_2_0_ta.py tests/harness/test_signed_hash.py`.
+
+**Hash:** pending
+
 ## 2026-12-31 — Phase checklists as overlay data
 
 **What:** Product JSON for five election-phase checklists. County overlay files add, hide, or replace items. Public `GET /queries/PhaseChecklists`. `CheckPhaseItem` records who claimed a tick. Clerk `/official/checklists`.

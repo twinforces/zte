@@ -405,6 +405,7 @@ paths:
               - PrecinctMirror
               - PublicAggregates
               - SystemIdentification
+              - SignedHashValidation
               - ConfigProbe
               - HardwareInventory
               - PhaseChecklists

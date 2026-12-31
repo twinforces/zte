@@ -69,6 +69,7 @@ IMPLEMENTED_QUERIES = {
     "PrecinctMirror",
     "PublicAggregates",
     "SystemIdentification",
+    "SignedHashValidation",
     "ConfigProbe",
     "HardwareInventory",
     "PhaseChecklists",

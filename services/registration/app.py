@@ -37,6 +37,7 @@ from canary import checksum_id, coupon_sha256
 from clone_names import CLONE_NAMES, next_clone_name
 from measure_lines import MEASURE_LINES, next_measure_line
 from system_id import occupancy_counters
+from signed_hash import signed_hash_validation
 from config_probe import probe_config, sign_config_change
 from hardware_inventory import hardware_inventory
 from checklists import ChecklistError, public_checklists, resolve_item, check_key
@@ -1213,6 +1214,19 @@ def create_app(
                         for r in rows
                     ],
                 },
+            }
+        if name == "SignedHashValidation":
+            rows = ledger.con.execute(
+                """
+                SELECT id, yaml_sha256
+                FROM published_ballot_defs
+                ORDER BY published_at DESC, id DESC
+                """
+            ).fetchall()
+            styles = [{"id": r[0], "yaml_sha256": r[1]} for r in rows]
+            return {
+                "as_of": as_of,
+                "body": signed_hash_validation(style_hashes=styles),
             }
         if name == "PersonalStatus":
             if not id:

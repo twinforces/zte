@@ -191,6 +191,23 @@ export const demoFixtures = {
       },
     ],
   },
+  SignedHashValidation: {
+    "@type": "ZTE.SignedHashValidation",
+    standard: "VVSG 2.0 TA3.2-E",
+    product: "ZTE",
+    report_sha256: SHEET_SHA,
+    components: [
+      {
+        name: "zte-counter-cpp",
+        language: "C++",
+        source_sha256: SHEET_SHA,
+        binary_sha256: SHEET_SHA,
+      },
+    ],
+    style_hashes: [{ id: "def-demo", yaml_sha256: SHEET_SHA }],
+    dont_know_binaries: [],
+    note: "Hex of SHA-256 of canonical component hashes. Empty binary is Don't Know.",
+  },
   CommandMatrix: commandMatrix,
   ListHardwareKeys: { "@type": "ZTE.HardwareKeyList", keys },
   ListPendingProposals: {

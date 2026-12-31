@@ -97,6 +97,45 @@ fn file_sha256(path: &std::path::Path) -> Value {
     }
 }
 
+fn signed_hash_body() -> Value {
+    let counters = occupancy_counters();
+    let mut components = Vec::new();
+    let mut missing = Vec::new();
+    if let Value::Array(rows) = &counters {
+        for c in rows {
+            let name = c.get("name").and_then(Value::as_str).unwrap_or("").to_string();
+            if c.get("binary_sha256").map(Value::is_null).unwrap_or(true) {
+                missing.push(name.clone());
+            }
+            components.push(json!({
+                "name": name,
+                "language": c.get("language").cloned().unwrap_or(Value::Null),
+                "source_sha256": c.get("source_sha256").cloned().unwrap_or(Value::Null),
+                "binary_sha256": c.get("binary_sha256").cloned().unwrap_or(Value::Null),
+            }));
+        }
+    }
+    let payload = json!({
+        "product": "ZTE",
+        "components": components,
+        "style_hashes": [],
+    });
+    let raw = serde_json::to_vec(&payload).unwrap_or_else(|_| b"{}".to_vec());
+    let mut hasher = Sha256::new();
+    hasher.update(&raw);
+    let report = format!("{:x}", hasher.finalize());
+    json!({
+        "@type": "ZTE.SignedHashValidation",
+        "standard": "VVSG 2.0 TA3.2-E",
+        "product": "ZTE",
+        "report_sha256": report,
+        "components": components,
+        "style_hashes": [],
+        "dont_know_binaries": missing,
+        "note": "Hex of SHA-256 of canonical component hashes. Empty binary is Don't Know, not a failed gather. Not check.voting.works.",
+    })
+}
+
 fn occupancy_counters() -> Value {
     let root = matrix::repo_root().unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
     let specs = [
@@ -1312,6 +1351,14 @@ fn query(stream: &mut TcpStream, led: &Mutex<Ledger>, name: &str, qs: &str, acto
                     "counters": occupancy_counters(),
                     "style_hashes":[]
                 }}),
+                &[("Cache-Control", "no-store")],
+            );
+        }
+        "SignedHashValidation" => {
+            write_json(
+                stream,
+                200,
+                &json!({"as_of":as_of,"body": signed_hash_body()}),
                 &[("Cache-Control", "no-store")],
             );
         }

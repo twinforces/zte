@@ -15,6 +15,7 @@ import {
   whyIsCustom,
   writeStoredWhy,
 } from "./auditTrail.js";
+import { panelFromSignedHash } from "./signedHashValidation.js";
 
 const trailInp =
   "w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700";
@@ -47,6 +48,8 @@ export default function OfficialShell({
 }) {
   const q = labSuffix();
   const matrixQ = useQuery("CommandMatrix", {}, actor);
+  const hashQ = useQuery("SignedHashValidation", {}, actor);
+  const hash = panelFromSignedHash(hashQ.data);
   const policy = matrixQ.data?.endorsement_policy;
   const what = defaultWhat(desk, schemaName);
   const storage = typeof sessionStorage === "undefined" ? null : sessionStorage;
@@ -135,6 +138,20 @@ export default function OfficialShell({
             />
           </label>
         </div>
+        {hash && !hash.error && (
+          <section className="rounded-lg border border-slate-800 bg-slate-950 p-3">
+            <h2 className="text-xs uppercase tracking-widest text-amber-400">
+              Signed hash validation
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">{hash.standard}</p>
+            <p className="mt-1 break-all font-mono text-xs text-slate-300">{hash.report_sha256}</p>
+            {hash.dont_know_binaries.length > 0 && (
+              <p className="mt-1 text-xs text-slate-500">
+                Don't Know binaries: {hash.dont_know_binaries.join(", ")}
+              </p>
+            )}
+          </section>
+        )}
       </header>
       {labChrome() && log ? <p className="text-sm text-emerald-400">{log}</p> : null}
       {children}

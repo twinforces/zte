@@ -8,6 +8,7 @@ import {
   softwareFromIdentification,
 } from "./viewmodels/personalStatus.js";
 import { dontKnowFirmwareLabel, hardwareFromInventory } from "./hardwareInventory.js";
+import { panelFromSignedHash } from "./signedHashValidation.js";
 
 async function getQuery(name, params = {}) {
   const q = new URLSearchParams(params);
@@ -24,6 +25,7 @@ export default function App() {
   const [board, setBoard] = useState(null);
   const [boardErr, setBoardErr] = useState(null);
   const [software, setSoftware] = useState(null);
+  const [signedHash, setSignedHash] = useState(null);
   const [hardware, setHardware] = useState(null);
   const [voterId, setVoterId] = useState("");
   const [ack, setAck] = useState(null);
@@ -32,17 +34,20 @@ export default function App() {
   useEffect(() => {
     (async () => {
       try {
-        const [agg, last, first, ident, inv] = await Promise.all([
+        const [agg, last, first, ident, hashes, inv] = await Promise.all([
           getQuery("PublicAggregates"),
           getQuery("LastNameFrequencies"),
           getQuery("FirstNameFrequencies"),
           getQuery("SystemIdentification"),
+          getQuery("SignedHashValidation"),
           getQuery("HardwareInventory"),
         ]);
         setBoardErr(null);
         setBoard(publicBoard(agg, last.rows || [], first.rows || []));
         const shown = softwareFromIdentification(ident);
         setSoftware(shown.error ? null : shown);
+        const digest = panelFromSignedHash(hashes);
+        setSignedHash(digest.error ? null : digest);
         const bom = hardwareFromInventory(inv);
         setHardware(bom.error ? null : bom);
       } catch (e) {
@@ -126,6 +131,11 @@ export default function App() {
           <p className="mt-2 text-sm text-slate-400">
             Public hashes of the occupancy counters. Not a vendor sticker. Not contest totals.
           </p>
+          {signedHash && (
+            <p className="mt-2 break-all font-mono text-xs text-slate-400">
+              report_sha256 {signedHash.report_sha256}
+            </p>
+          )}
           <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
             <div>
               <dt className="text-slate-400">Product</dt>

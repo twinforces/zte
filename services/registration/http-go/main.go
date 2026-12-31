@@ -476,6 +476,11 @@ func (s *server) query(w http.ResponseWriter, r *http.Request, name string) {
 				"style_hashes": []map[string]any{},
 			},
 		})
+	case "SignedHashValidation":
+		writeJSON(w, http.StatusOK, map[string]any{
+			"as_of": asOf,
+			"body":  signedHashBody(),
+		})
 	case "PersonalStatus":
 		if id == "" {
 			errJSON(w, http.StatusBadRequest, "missing_id", "id query required")

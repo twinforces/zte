@@ -95,6 +95,23 @@ def test_system_identification_is_public(reg: str) -> None:
     assert body["style_hashes"] == []
 
 
+def test_signed_hash_is_public(reg: str) -> None:
+    r = httpx.get(f"{reg}/queries/SignedHashValidation", timeout=5)
+    assert r.status_code == 200
+    assert r.headers.get("cache-control") == "no-store"
+    body = r.json()["body"]
+    assert body["@type"] == "ZTE.SignedHashValidation"
+    assert body["standard"] == "VVSG 2.0 TA3.2-E"
+    assert len(body["report_sha256"]) == 64
+    assert [c["name"] for c in body["components"]] == [
+        "zte-counter-cpp",
+        "zte-counter-go",
+        "zte-counter-rust",
+    ]
+    missing = [c["name"] for c in body["components"] if not c.get("binary_sha256")]
+    assert body["dont_know_binaries"] == missing
+
+
 def test_health_xml_hard_delete(reg: str) -> None:
     h = httpx.get(f"{reg}/health", timeout=5).json()
     assert h["ok"] is True

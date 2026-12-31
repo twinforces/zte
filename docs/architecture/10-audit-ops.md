@@ -32,6 +32,10 @@ A **mulligan** (re-run the race) is a **government decision**, not an automatic 
 
 Five product phases: pre-election, logic and accuracy, poll worker, election night, retain and remove. County copy is an overlay file (`docs/contracts/overlays/phase-checklists-nh.json`), not a fork of the product. `GET /queries/PhaseChecklists` is public. `POST /commands/CheckPhaseItem` records who/when/why. A tick is a named claim. It does not prove the work happened. A toxic captain's false list is DETECTED the same as any other false report. L&A hashes stay `LogicAndAccuracy`; the checklist is the human procedure around those hashes. Clerk glass: `/official/checklists`. `pytest tests/harness/test_phase_checklists.py`.
 
+## Signed hash and VVSG map
+
+`GET /queries/SignedHashValidation` is public TA3.2-E hex (`report_sha256` of occupancy and published style hashes). Empty binary is Don't Know. OfficialShell shows it on every desk. Test Assertions v1.4 live in [vvsg-2.0-ta.json](../contracts/vvsg-2.0-ta.json): pytest pass, na, or refuse. ZTE is not a VSTL. `pytest tests/harness/test_signed_hash.py tests/harness/test_vvsg_2_0_ta.py`.
+
 ## Observer/captain intake
 
 Dual-party reports. Stored, listed on the bulletin board at a non-identifying summary grain, full text permissioned. Command body is `SubmitObserverReport`. `GET /queries/ObserverReportIndex` is counts, never `text`. Do not invent extra observer-body types. Slice: `services/audit/app.py`. `pytest tests/harness/test_observer_report.py`.

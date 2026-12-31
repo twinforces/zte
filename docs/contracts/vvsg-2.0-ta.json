@@ -1,0 +1,119 @@
+{
+  "@type": "ZTE.Vvsg20TestAssertions",
+  "assertions_version": "1.4",
+  "assertions_url": "https://www.eac.gov/sites/default/files/2026-01/VVSG_2.0_Test_Assertions_v1.4.pdf",
+  "requirements_url": "https://www.eac.gov/sites/default/files/TestingCertification/Voluntary_Voting_System_Guidelines_Version_2_0.pdf",
+  "landing_url": "https://www.eac.gov/voting-equipment/voluntary-voting-system-guidelines",
+  "note": "ZTE is not a VSTL. Rows map Test Assertions v1.4 to pytest, na, or refuse. Do not vendor the PDFs. EMI, ATI lab theater, and cryptographic E2E receipts stay out of this product.",
+  "rows": [
+    {
+      "id": "TA9.1.1-A.1 1",
+      "clause": "9.1.1-A.1",
+      "topic": "Software independence via voter-verifiable paper",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_sheet_sign.py::test_bmd_issue_is_paper_out"
+      ]
+    },
+    {
+      "id": "TA9.1.1-A.1 2",
+      "clause": "9.1.1-A.1",
+      "topic": "Software independence via cryptographic end-to-end verifiable protocol",
+      "disposition": "refuse",
+      "why": "Paper is SI. ACK is not a receipt. Fabric MSP is the Crypto Fairy, not a public E2E offer."
+    },
+    {
+      "id": "TA9.1.6",
+      "clause": "9.1.6",
+      "topic": "Cryptographic voter receipts",
+      "disposition": "refuse",
+      "why": "Mail is already a receipt. An ACK or crypto souvenir must not become one."
+    },
+    {
+      "id": "TA1.1.6-G",
+      "clause": "1.1.6-G",
+      "topic": "Published mark-detection thresholds",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_marginal_marks.py::test_is_marginal_is_the_knob_not_empty"
+      ]
+    },
+    {
+      "id": "TA1.1.6-H",
+      "clause": "1.1.6-H",
+      "topic": "Detect a 1 mm centered number-2 pencil line",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_marginal_marks.py::test_light_tick_http_is_unreadable",
+        "tests/harness/test_capture_http_native.py::test_light_tick_native_is_unreadable"
+      ]
+    },
+    {
+      "id": "TA3.2-E",
+      "clause": "3.2-E",
+      "topic": "Signed software identification the clerk can read in glass",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_system_identification.py::test_system_identification_is_public_and_uncached",
+        "tests/harness/test_signed_hash.py::test_signed_hash_is_public_and_dont_know_empty_binary"
+      ]
+    },
+    {
+      "id": "TA14.3-C",
+      "clause": "14.3-C",
+      "topic": "Equipment and firmware inventory",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_hardware_inventory.py::test_report_row_null_firmware_is_dont_know"
+      ]
+    },
+    {
+      "id": "TA1.1.9",
+      "clause": "1.1.9",
+      "topic": "Post-election cast-ballot reporting without scanner contest totals",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_card_inventory.py::test_card_inventory_groups_tote_station_and_us"
+      ]
+    },
+    {
+      "id": "TA9.1.5-G",
+      "clause": "9.1.5-G",
+      "topic": "Unique sheet identifier U is not a voter-linkable receipt on the public board",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_sheet_sign.py::test_issue_ballot_sheet_must_not_name_a_voter"
+      ]
+    },
+    {
+      "id": "Principle-10-11-ops-log",
+      "clause": "10 / 11",
+      "topic": "Operational logs to Graylog; election events stay EEL",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_observability.py::test_system_identification_query_meter_omits_path"
+      ]
+    },
+    {
+      "id": "EMI-EMC",
+      "clause": "Principle 4 / electromagnetic",
+      "topic": "VSTL EMI and EMC chamber work",
+      "disposition": "na",
+      "why": "ZTE is not a VSTL. Kitchen scanners are cameras. No chamber product."
+    },
+    {
+      "id": "ATI-BMD-theater",
+      "clause": "usability / ATI",
+      "topic": "BMD poll-open accessibility theater as a certified SKU",
+      "disposition": "na",
+      "why": "Paper-out BMD issue is in-scope. A VSTL ATI lab is not this repo."
+    },
+    {
+      "id": "per-device-error-catalog",
+      "clause": "ops / logging",
+      "topic": "Vendor per-device error book as clerk product",
+      "disposition": "refuse",
+      "why": "Ops errors funnel GELF to Graylog. A Fujitsu or Ricoh eSCL camera does not speak GELF. Capture HTTP 5xx and ScanDisagreement log; the SKU emits images only."
+    }
+  ]
+}

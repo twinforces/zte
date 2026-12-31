@@ -97,6 +97,7 @@ export const QUERIES = [
   "PrecinctMirror",
   "PublicAggregates",
   "SystemIdentification",
+  "SignedHashValidation",
   "ConfigProbe",
   "HardwareInventory",
   "PhaseChecklists",

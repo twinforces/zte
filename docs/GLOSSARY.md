@@ -97,6 +97,8 @@ A **yes/no door**, not a count.
 
 **SystemIdentification.** Public query of product, ledger, Fabric version, occupancy counter **source and binary sha256**, and published style hashes. Not an EAC cert sticker. Answers “which binary counted” without a clerk memo. The public board shows it.
 
+**SignedHashValidation.** Public TA3.2-E digest (`report_sha256`) of those occupancy hashes plus published style yaml hashes. Hex in clerk glass. Empty binary is Don't Know. Not check.voting.works.
+
 **HardwareInventory.** Public CM-8 / VVSG 2.0 14.3-C bill of materials from typed walks (`RecordObservedConfig`). Photo `png_sha256` is evidence, not OCR. Empty firmware is Don't Know. Distinct from `CardInventory` (totes / unique U).
 
 **Named vouch.** Ledger fact that a live key is why another key exists (`vouched_by` on `ZTE.HardwareKeyEnrollment`). The command matrix is the ceiling; `may_commands` and `may_enroll` are subsets. Not hidden Trust Over IP vetting. Not a Users/Groups admin. Revoke does not cascade.
