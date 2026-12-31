@@ -13,6 +13,7 @@ export function officialDesk(pathname = typeof window !== "undefined" ? window.l
   if (p.endsWith("/official/schema")) return "schema";
   if (p.endsWith("/official/config")) return "config";
   if (p.endsWith("/official/hardware")) return "hardware";
+  if (p.endsWith("/official/checklists")) return "checklists";
   if (p.endsWith("/official")) return "hub";
   return null;
 }

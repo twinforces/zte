@@ -1,0 +1,137 @@
+{
+  "@type": "ZTE.PhaseChecklistTemplate",
+  "overlay_id": "product",
+  "label": "Product",
+  "phases": [
+    {
+      "id": "pre_election",
+      "label": "Pre-election",
+      "items": [
+        {
+          "id": "pe-stock-count",
+          "text": "Count blank stock before open. Hands and seals. Not a scanner total."
+        },
+        {
+          "id": "pe-seals",
+          "text": "Record tote and container seals. Empty firmware on a box is Don't Know."
+        },
+        {
+          "id": "pe-config",
+          "text": "Accept or refuse probed config. Drift waits. Not auto-heal."
+        },
+        {
+          "id": "pe-publish",
+          "text": "PublishBallotDefinition freeze. Unpublished paint is not official."
+        },
+        {
+          "id": "pe-cutoff",
+          "text": "Publish the roll cutoff. The mirror is check-in only."
+        },
+        {
+          "id": "pe-media",
+          "text": "Load the precinct package on sneakernet. A closed LAN does not join other LANs."
+        }
+      ]
+    },
+    {
+      "id": "logic_and_accuracy",
+      "label": "Logic and accuracy",
+      "items": [
+        {
+          "id": "la-zero",
+          "text": "Run a zero deck. Publish LogicAndAccuracy hashes. Not a results tape."
+        },
+        {
+          "id": "la-deck",
+          "text": "Test deck from an external oracle plus the physical shuffler. Scanners must not know which sheets are tests."
+        },
+        {
+          "id": "la-cleanup",
+          "text": "Remove L&A sheets from live inventory. Lab poison is not issued stock."
+        },
+        {
+          "id": "la-hash-match",
+          "text": "Compare published hashes to the deck you ran. A clerk-picked list that does not match is DETECTED."
+        }
+      ]
+    },
+    {
+      "id": "poll_worker",
+      "label": "Poll worker",
+      "items": [
+        {
+          "id": "pw-box",
+          "text": "Set up the ballot box and seals. Write the seal ids."
+        },
+        {
+          "id": "pw-open",
+          "text": "Open polls. Committed sheet count starts at zero."
+        },
+        {
+          "id": "pw-assist",
+          "text": "Assisted marking is VRA section 208: voter-chosen assistant, both-party observers, log it."
+        },
+        {
+          "id": "pw-spoil",
+          "text": "A spoiled sheet gets a new sheet. Do not mark over the original."
+        },
+        {
+          "id": "pw-close",
+          "text": "Close after the configured poll-close time. The time gate is a knob, not a count."
+        },
+        {
+          "id": "pw-pack",
+          "text": "Pack up. Seals on. Count unused stock."
+        }
+      ]
+    },
+    {
+      "id": "election_night",
+      "label": "Election night",
+      "items": [
+        {
+          "id": "en-sheets",
+          "text": "Sheet identity: supplied = counted commitments + spoiled or voided + provisional held + unused. Not contest totals."
+        },
+        {
+          "id": "en-people",
+          "text": "People identity: one person = one successful vote. Walk-aways are logs."
+        },
+        {
+          "id": "en-mail",
+          "text": "Night mail is preliminary. In-person overrides mail. ReconcileAbsentee publishes the delta."
+        },
+        {
+          "id": "en-adjudication",
+          "text": "Two-party occupancy on the mark station. A split is DETECTED. Paper stays."
+        },
+        {
+          "id": "en-writeins",
+          "text": "Write-in crops against the pre-registered list. No OCR."
+        }
+      ]
+    },
+    {
+      "id": "retain_remove",
+      "label": "Retain and remove",
+      "items": [
+        {
+          "id": "rr-retain",
+          "text": "Keep original camera PNG and ledger facts for the retention period. Soft-delete only."
+        },
+        {
+          "id": "rr-working",
+          "text": "Remove working copies from capture pads and USB. That is not destroying originals."
+        },
+        {
+          "id": "rr-hashes",
+          "text": "Publish remaining file hashes. A signed hash check is inventory, not a tally."
+        },
+        {
+          "id": "rr-seals",
+          "text": "Break-seal log on retained containers."
+        }
+      ]
+    }
+  ]
+}

@@ -10,7 +10,7 @@ The U.S. Election Assistance Commission treats ballot reconciliation as **accoun
 
 Democracy Fund’s *Knowing It’s Right* part 4 calls the same practice **ballot accounting**: two or more independent records must agree; unexplained remainder is the fraud signal, not a rounding error. Categories they keep: in-person issued/counted/spoiled; provisional issued/received/counted/rejected; mail requested/received/duplicated/counted/rejected; UOCAVA/FWAB; poll-book vote credit.
 
-Brennan Center (2008) polling-place checklist: count blank stock **before open**; **zero tape** on each machine; after close, unused + spoiled + provisional + voted must equal stock sent; poll-book signatures vs machine public count; explain walk-aways.
+Brennan Center (2008) polling-place checklist: count blank stock **before open**; **zero tape** on each machine; after close, unused + spoiled + provisional + voted must equal stock sent; poll-book signatures vs machine public count; explain walk-aways. Those jobs live on the product phase checklists (pre-election, L&A hashes instead of a results tape, poll worker, election night sheet identity). County wording is an overlay file, not a second product.
 
 ## The identity they actually run
 

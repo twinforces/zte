@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-31 — Phase checklists as overlay data
+
+**What:** Product JSON for five election-phase checklists. County overlay files add, hide, or replace items. Public `GET /queries/PhaseChecklists`. `CheckPhaseItem` records who claimed a tick. Clerk `/official/checklists`.
+
+**Why:** Steal vendor phase books without forking the product. New Hampshire is data. A checked box is not the canvass.
+
+**How:** `docs/contracts/phase-checklists.json` plus `overlays/phase-checklists-nh.json`; `checklists.py`; L&A hashes stay `LogicAndAccuracy`. `pytest tests/harness/test_phase_checklists.py`.
+
+**Hash:** pending
+
 ## 2026-12-28 — Named vouch on Go and Rust HTTP
 
 **What:** Registration Go and Rust carry `vouched_by`, `may_enroll`, and `may_commands` on in-memory keys. Enroll, revoke, and HardwareKey queries match Python.

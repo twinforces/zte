@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Phase checklists as overlay data (active)
+
+**What:** Five-phase clerk checklists. County overlay is JSON, not a fork.
+
+**Why:** Pre-election, L&A, poll worker, election night, retain/remove. A tick names the actor.
+
+**How:** `/official/checklists`; `CheckPhaseItem`; NH overlay file.
+
+**Hash:** pending
+
 ## Named vouch on Go and Rust HTTP (active)
 
 **What:** Native registration HTTP stores the named vouch on the key, not only Python DuckDB.

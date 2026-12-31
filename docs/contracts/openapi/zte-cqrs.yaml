@@ -327,6 +327,7 @@ paths:
               - RecordExpectedConfig
               - RecordObservedConfig
               - SignConfigChange
+              - CheckPhaseItem
               - CommitImagePair
               - PairScanPasses
               - RecordCheckIn
@@ -406,6 +407,7 @@ paths:
               - SystemIdentification
               - ConfigProbe
               - HardwareInventory
+              - PhaseChecklists
               - LastNameFrequencies
               - FirstNameFrequencies
               - CommandMatrix
@@ -484,6 +486,11 @@ paths:
           name: precinct_id
           schema:
             type: string
+        - in: query
+          name: overlay
+          schema:
+            type: string
+          description: County checklist overlay id (nh). Omit or product for the template.
         - in: query
           name: printed_code
           schema:

@@ -1,0 +1,28 @@
+{
+  "@type": "ZTE.PhaseChecklistOverlay",
+  "overlay_id": "nh",
+  "label": "New Hampshire",
+  "phases": {
+    "logic_and_accuracy": {
+      "add": [
+        {
+          "id": "nh-moderator-hashes",
+          "text": "Moderator reads the published LogicAndAccuracy hashes aloud before open. Still not a results tape."
+        }
+      ]
+    },
+    "poll_worker": {
+      "replace": {
+        "pw-open": {
+          "text": "Moderator opens polls. Committed sheet count starts at zero. NH overlay copy; product job is unchanged."
+        }
+      },
+      "add": [
+        {
+          "id": "nh-moderator-close",
+          "text": "Moderator closes polls after the configured time and signs the sheet-identity remainder."
+        }
+      ]
+    }
+  }
+}

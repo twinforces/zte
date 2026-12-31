@@ -17,6 +17,7 @@ describe("officialDesk", () => {
     assert.equal(officialDesk("/official/schema"), "schema");
     assert.equal(officialDesk("/official/config"), "config");
     assert.equal(officialDesk("/official/hardware"), "hardware");
+    assert.equal(officialDesk("/official/checklists"), "checklists");
     assert.equal(officialDesk("/zte/app/official"), "hub");
     assert.equal(officialDesk("/zte/app/official/marks"), "marks");
   });

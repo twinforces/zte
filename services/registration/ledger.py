@@ -347,6 +347,9 @@ class Ledger:
         text = (why or "").strip() or None
         _WHY.set(text)
 
+    def current_why(self) -> str:
+        return _WHY.get() or ""
+
     def stamp_web(self, client_ip: str | None, user_agent: str | None) -> None:
         """HTTP-observed client. Command JSON cannot set these."""
         _CLIENT_IP.set(sanitize_client_ip(client_ip))

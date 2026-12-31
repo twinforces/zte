@@ -25,6 +25,8 @@ A **yes/no door**, not a count.
 
 **Card inventory.** Sheets in a tote or hopper, by ScanStation and pass, with unique `U`s. Persons ≈ paper ≈ processed. Not scanner contest totals.
 
+**Phase checklist.** Five election-phase lists (pre-election, L&A, poll worker, election night, retain and remove). Product JSON plus a county overlay file. A tick names who claimed the work; it is not proof.
+
 **Ballot box.** Anything that saw the marked paper or the full scan: hopper, commodity eSCL scanner, capture RAM, permissioned original PNG. ACL on the file is not the same as the machine never seeing `U` next to ovals.
 
 **Bulletin board.** Public copy of commitments, events, aggregates. Not the permissioned ledger.

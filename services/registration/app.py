@@ -39,6 +39,7 @@ from measure_lines import MEASURE_LINES, next_measure_line
 from system_id import occupancy_counters
 from config_probe import probe_config, sign_config_change
 from hardware_inventory import hardware_inventory
+from checklists import ChecklistError, public_checklists, resolve_item, check_key
 from vouch import VouchError, check_vouch, command_granted, is_gov_root, join_names
 
 _BALLOT_PROD = Path(__file__).resolve().parents[1] / "ballot-production"
@@ -153,6 +154,7 @@ SCOPE_COMMANDS = frozenset(
         "LoadCanaryEnvelope",
         "RecordCanaryClaim",
         "RecordVoterParticipation",
+        "CheckPhaseItem",
     }
 )
 
@@ -276,6 +278,44 @@ def _sign_config_change(
     return _ok_cmd(tx, {"status": out["status"], "probe": out})
 
 
+def _check_phase_item(
+    app: FastAPI, ledger: Ledger, actor: str, body: dict, idem: str | None
+) -> Any:
+    overlay = str(body.get("overlay_id") or "product").strip().lower() or "product"
+    precinct = str(body.get("precinct_id") or "*").strip() or "*"
+    phase_id = str(body.get("phase_id") or "").strip()
+    item_id = str(body.get("item_id") or "").strip()
+    checked = body.get("checked", True)
+    if isinstance(checked, str):
+        checked = checked.strip().lower() not in ("0", "false", "no")
+    else:
+        checked = bool(checked)
+    try:
+        lists = public_checklists(overlay_id=overlay)
+        resolve_item(lists, phase_id, item_id)
+    except ChecklistError as e:
+        msg = str(e)
+        code = "unknown_overlay" if "overlay" in msg else "unknown_item"
+        status = 400 if code == "unknown_overlay" else 404
+        return _err(code, msg, status)
+    fact = {
+        "@type": "ZTE.PhaseChecklistCheck",
+        "overlay_id": lists["overlay_id"],
+        "precinct_id": precinct,
+        "phase_id": phase_id,
+        "item_id": item_id,
+        "checked": checked,
+        "actor_key_id": actor,
+        "at": utc_now(),
+        "why": ledger.current_why(),
+    }
+    app.state.phase_checks[check_key(lists["overlay_id"], precinct, phase_id, item_id)] = fact
+    tx = ledger.append_fact("ZTE.PhaseChecklistCheck", fact)
+    if idem:
+        ledger.remember_idempotency(idem, tx)
+    return _ok_cmd(tx, {"checked": checked, "check": fact})
+
+
 def _oracle_record(ledger: Ledger, voter_id: str) -> dict | None:
     """VRI document the oracles may read. Civil names stay off the response."""
     row = ledger.con.execute(
@@ -345,6 +385,7 @@ def create_app(
     app.state.log = logsink
     app.state.config_expected = {}
     app.state.config_probes = {}
+    app.state.phase_checks = {}
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -604,6 +645,7 @@ def create_app(
             "RecordExpectedConfig",
             "RecordObservedConfig",
             "SignConfigChange",
+            "CheckPhaseItem",
             "SoftDeleteContest",
             "SoftDeleteOption",
             "SoftDeleteParty",
@@ -1045,6 +1087,8 @@ def create_app(
             return _record_observed_config(app, ledger, body, idem)
         if name == "SignConfigChange":
             return _sign_config_change(app, ledger, actor, body, idem)
+        if name == "CheckPhaseItem":
+            return _check_phase_item(app, ledger, actor, body, idem)
         if name in ("CommitTestBallot", "RevealTestBallot"):
             return _err(
                 "test_ballots_retired",
@@ -1062,6 +1106,7 @@ def create_app(
         printed_code: str | None = Query(default=None),
         party_id: str | None = Query(default=None),
         hour_window_start: str | None = Query(default=None),
+        overlay: str | None = Query(default=None),
         x_zte_actor_key_id: str | None = Header(default=None, alias="X-ZTE-Actor-Key-Id"),
     ) -> Any:
         as_of = utc_now()
@@ -1128,6 +1173,16 @@ def create_app(
                 "as_of": as_of,
                 "body": hardware_inventory(app.state.config_probes),
             }
+        if name == "PhaseChecklists":
+            try:
+                body = public_checklists(
+                    overlay_id=overlay,
+                    precinct_id=precinct_id or "*",
+                    checks=app.state.phase_checks,
+                )
+            except ChecklistError as e:
+                return _err("unknown_overlay", str(e), 400)
+            return {"as_of": as_of, "body": body}
         if name == "SystemIdentification":
             rows = ledger.con.execute(
                 """

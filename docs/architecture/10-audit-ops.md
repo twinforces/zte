@@ -28,6 +28,10 @@ A **mulligan** (re-run the race) is a **government decision**, not an automatic 
 
 **Bad actors still pay** even if there is no re-run. The double-cost fine (and any smaller statutory penalty) is policy collection, not a "we skipped the mulligan so nobody owes." Amounts stay out of code. [18-policy-out-of-band.md](18-policy-out-of-band.md).
 
+## Phase checklists
+
+Five product phases: pre-election, logic and accuracy, poll worker, election night, retain and remove. County copy is an overlay file (`docs/contracts/overlays/phase-checklists-nh.json`), not a fork of the product. `GET /queries/PhaseChecklists` is public. `POST /commands/CheckPhaseItem` records who/when/why. A tick is a named claim. It does not prove the work happened. A toxic captain's false list is DETECTED the same as any other false report. L&A hashes stay `LogicAndAccuracy`; the checklist is the human procedure around those hashes. Clerk glass: `/official/checklists`. `pytest tests/harness/test_phase_checklists.py`.
+
 ## Observer/captain intake
 
 Dual-party reports. Stored, listed on the bulletin board at a non-identifying summary grain, full text permissioned. Command body is `SubmitObserverReport`. `GET /queries/ObserverReportIndex` is counts, never `text`. Do not invent extra observer-body types. Slice: `services/audit/app.py`. `pytest tests/harness/test_observer_report.py`.

@@ -135,6 +135,15 @@
         "SignConfigChange"
       ]
     },
+    "phase_checklist": {
+      "disposition": "live",
+      "precinct_scope": true,
+      "default": "live",
+      "roles": {
+        "precinct": "live"
+      },
+      "commands": ["CheckPhaseItem"]
+    },
     "canary_office": {
       "disposition": "live",
       "default": "live",

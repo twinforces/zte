@@ -18,6 +18,7 @@ export const DESK_WHAT = {
   schema: "Updating catalog",
   config: "Signing config change",
   hardware: "Recording hardware inventory",
+  checklists: "Recording phase checklist",
 };
 
 export const SCHEMA_WHAT = {
