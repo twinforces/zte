@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `docs/contracts/vvsg-2.0-ta.json`; `signed_hash.py`; OfficialShell panel; cite the 336-page VVSG 2.0 PDF and TA 1.4 without vendoring them. `pytest tests/harness/test_vvsg_2_0_ta.py tests/harness/test_signed_hash.py`.
 
-**Hash:** pending
+**Hash:** `41bd917a7105ac2fb9d302efad0ad1f4aebc5edd`
 
 ## 2026-12-31 — Phase checklists as overlay data
 

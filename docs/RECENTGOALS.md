@@ -8,7 +8,7 @@
 
 **How:** `SignedHashValidation`; `vvsg-2.0-ta.json`; OfficialShell; public board hex.
 
-**Hash:** pending
+**Hash:** `41bd917a7105ac2fb9d302efad0ad1f4aebc5edd`
 
 ## Phase checklists as overlay data (active)
 
