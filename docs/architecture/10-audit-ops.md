@@ -34,7 +34,7 @@ Five product phases: pre-election, logic and accuracy, poll worker, election nig
 
 ## Signed hash and VVSG map
 
-`GET /queries/SignedHashValidation` is public TA3.2-E hex (`report_sha256` of occupancy and published style hashes). Empty binary is Don't Know. OfficialShell shows it on every desk. Test Assertions v1.4 live in [vvsg-2.0-ta.json](../contracts/vvsg-2.0-ta.json): pytest pass, na, or refuse. ZTE is not a VSTL. `pytest tests/harness/test_signed_hash.py tests/harness/test_vvsg_2_0_ta.py`.
+`GET /queries/SignedHashValidation` is public TA3.2-E hex (`report_sha256` of occupancy and published style hashes). Empty binary is Don't Know. OfficialShell shows it on every desk. `GET /queries/SoftwareInventory` is 3.2-D installed software. Test Assertions v1.4 live in [vvsg-2.0-ta.json](../contracts/vvsg-2.0-ta.json): pytest pass, na, refuse, or **dont_know**. Exodus 20:7: do not swear we certified 326 pages. ZTE is not a VSTL. Closed LAN: [closed-lan.json](../contracts/closed-lan.json). TDP maps: [tdp](../tdp/README.md). `pytest tests/harness/test_signed_hash.py tests/harness/test_vvsg_2_0_ta.py tests/harness/test_software_inventory.py tests/harness/test_closed_lan.py tests/harness/test_generate_test_deck.py`.
 
 ## Observer/captain intake
 

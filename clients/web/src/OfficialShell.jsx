@@ -16,26 +16,11 @@ import {
   writeStoredWhy,
 } from "./auditTrail.js";
 import { panelFromSignedHash } from "./signedHashValidation.js";
+import { DESKS, roleFromKey, visibleDesks } from "./deskAccess.js";
 
 const trailInp =
   "w-full rounded-md bg-slate-950 px-3 py-2 text-sm ring-1 ring-slate-700";
 const trailRo = `${trailInp} text-slate-400`;
-
-const DESKS = [
-  { id: "hub", href: "/official", label: "Desks" },
-  { id: "register", href: "/official/register", label: "Register" },
-  { id: "create", href: "/official/create", label: "Create" },
-  { id: "ballotdesign", href: "/official/ballotdesign", label: "Design" },
-  { id: "clerks", href: "/official/clerks", label: "Clerks" },
-  { id: "cure", href: "/official/cure", label: "Cure" },
-  { id: "inventory", href: "/official/inventory", label: "Inventory" },
-  { id: "marks", href: "/official/marks", label: "Marks" },
-  { id: "proofing", href: "/official/proofing", label: "Proofing" },
-  { id: "schema", href: "/official/schema", label: "Catalog" },
-  { id: "config", href: "/official/config", label: "Config" },
-  { id: "hardware", href: "/official/hardware", label: "Hardware" },
-  { id: "checklists", href: "/official/checklists", label: "Checklists" },
-];
 
 export default function OfficialShell({
   desk,
@@ -48,6 +33,9 @@ export default function OfficialShell({
 }) {
   const q = labSuffix();
   const matrixQ = useQuery("CommandMatrix", {}, actor);
+  const keyQ = useQuery("HardwareKey", { id: actor }, actor);
+  const role = roleFromKey(keyQ.data).role || "official";
+  const navDesks = visibleDesks(matrixQ.data, role);
   const hashQ = useQuery("SignedHashValidation", {}, actor);
   const hash = panelFromSignedHash(hashQ.data);
   const policy = matrixQ.data?.endorsement_policy;
@@ -89,7 +77,7 @@ export default function OfficialShell({
               </p>
             )}
             <nav className="mt-4 flex flex-wrap gap-2 text-sm">
-              {DESKS.map((d) => (
+              {navDesks.map((d) => (
                 <a
                   key={d.id}
                   href={appHref(`${d.href}${q}`)}

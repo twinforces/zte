@@ -8,7 +8,7 @@
     "build": "vite build",
     "build:pages": "bash ../../scripts/build_static_demo.sh",
     "preview": "vite preview",
-    "test": "node --test src/viewmodels/personalStatus.test.js src/viewmodels/canaryPage.test.js src/passkeyPlaceholder.test.js src/labChrome.test.js src/officialPath.test.js src/vriForm.test.js src/groupContests.test.js src/kvc/clerkModels.test.js src/schemaCatalog.test.js src/auditTrail.test.js src/pendingInbox.test.js src/optionSequence.test.js src/precinctUnits.test.js src/marksFromFills.test.js src/writeInNames.test.js src/appHref.test.js src/staticDemo.test.js src/configProbe.test.js src/hardwareInventory.test.js src/phaseChecklists.test.js src/signedHashValidation.test.js"
+    "test": "node --test src/viewmodels/personalStatus.test.js src/viewmodels/canaryPage.test.js src/passkeyPlaceholder.test.js src/labChrome.test.js src/officialPath.test.js src/vriForm.test.js src/groupContests.test.js src/kvc/clerkModels.test.js src/schemaCatalog.test.js src/auditTrail.test.js src/pendingInbox.test.js src/optionSequence.test.js src/precinctUnits.test.js src/marksFromFills.test.js src/writeInNames.test.js src/appHref.test.js src/staticDemo.test.js src/configProbe.test.js src/hardwareInventory.test.js src/phaseChecklists.test.js src/signedHashValidation.test.js src/deskAccess.test.js"
   },
   "dependencies": {
     "grumpy-react": "file:../../../grumpy-react",

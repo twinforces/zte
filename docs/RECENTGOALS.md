@@ -1,5 +1,15 @@
 # RECENTGOALS
 
+## Leftover steal: hub, BOM, closed LAN, test deck, TDP (active)
+
+**What:** Role-filtered desks, 3.2-D software BOM, 14.2-E closed LAN, scanner-blind test deck, five TDP books. Don't Know TA rows.
+
+**Why:** Exodus 20:7 humility plus 2026 slurping of the 326-page VVSG. Not a VSTL SKU.
+
+**How:** `deskAccess.js`; `SoftwareInventory`; `GenerateTestDeck`; `docs/tdp/`; `dont_know` in `vvsg-2.0-ta.json`.
+
+**Hash:** pending
+
 ## VVSG 2.0 TA map and signed hash in glass (active)
 
 **What:** TA 1.4 mapping plus clerk-glass `report_sha256`. Graylog remains the error funnel.

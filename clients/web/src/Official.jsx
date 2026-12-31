@@ -16,9 +16,10 @@ import SchemaDesk from "./SchemaDesk.jsx";
 import ConfigDesk from "./ConfigDesk.jsx";
 import HardwareDesk from "./HardwareDesk.jsx";
 import ChecklistDesk from "./ChecklistDesk.jsx";
-import { QueryFetcherProvider } from "grumpy-react";
+import { QueryFetcherProvider, useQuery } from "grumpy-react";
 import "./requestRepo.js";
 import { QueryGate } from "grumpy-react/ui";
+import { roleFromKey, visibleDesks } from "./deskAccess.js";
 
 const CREATE_CATALOG = [
   { name: "ListContests" },
@@ -93,126 +94,28 @@ function OfficialDesks() {
 
   return (
     <OfficialShell desk="hub" title="Clerk desks" actor={actor} setActor={setActor} log={log}>
-      <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <a
-          href={appHref(`/official/register${q}`)}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
-        >
-          <h2 className="text-lg font-medium">Register</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Voter Records Interchange: name, address, ids, classifications, freeze,
-            precinct mirror. Correction is a new line.
-          </p>
-        </a>
-        <a
-          href={appHref(`/official/create${q}`)}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
-        >
-          <h2 className="text-lg font-medium">Create</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Election Results Reporting contests: vote variation, votes allowed,
-            district, options. Government seat.
-          </p>
-        </a>
-        <a
-          href={appHref(`/official/ballotdesign${q}`)}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
-        >
-          <h2 className="text-lg font-medium">Design</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Ballot Definition format (edges, orientation, OMR), face, publish,
-            issue signed sheets.
-          </p>
-        </a>
-        <a
-          href={appHref(`/official/clerks${q}`)}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
-        >
-          <h2 className="text-lg font-medium">Clerks</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Named vouch: who said this key exists, which commands it may issue.
-            Revoke the card. No passwords.
-          </p>
-        </a>
-        <a
-          href={appHref(`/official/cure${q}`)}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
-        >
-          <h2 className="text-lg font-medium">Cure</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Envelope signature review. Obvious match is one official. Mismatch is
-            two parties. Then the 21-day cure.
-          </p>
-        </a>
-        <a
-          href={appHref(`/official/inventory${q}`)}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
-        >
-          <h2 className="text-lg font-medium">Inventory</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Tote and ScanStation sheet counts, unique U, two-party occupancy log.
-            No scanner contest totals.
-          </p>
-        </a>
-        <a
-          href={appHref(`/official/marks${q}`)}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
-        >
-          <h2 className="text-lg font-medium">Marks</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Two-party station for overvote, undervote, unreadable, and non-vote.
-            Close-contest gallery and L&A hashes.
-          </p>
-        </a>
-        <a
-          href={appHref(`/official/proofing${q}`)}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
-        >
-          <h2 className="text-lg font-medium">Proofing</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Ten named Ballot Definition checks. Not ninety vendor reports.
-          </p>
-        </a>
-        <a
-          href={appHref(`/official/schema${q}`)}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
-        >
-          <h2 className="text-lg font-medium">Catalog</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Search, inspect, and edit every schema object from the same key list.
-          </p>
-        </a>
-        <a
-          href={appHref(`/official/config${q}`)}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
-        >
-          <h2 className="text-lg font-medium">Config</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Probe host facts. Drift waits for Accept this config or Refuse this
-            config. Not auto-heal.
-          </p>
-        </a>
-        <a
-          href={appHref(`/official/hardware${q}`)}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
-        >
-          <h2 className="text-lg font-medium">Hardware</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Walk each machine. Type CM-8 fields. Photograph the glass. Public
-            VVSG 14.3-C report. Not tote inventory.
-          </p>
-        </a>
-        <a
-          href={appHref(`/official/checklists${q}`)}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
-        >
-          <h2 className="text-lg font-medium">Checklists</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Pre-election, L&A, poll worker, election night, retain and remove.
-            County overlay is data. A tick is not proof.
-          </p>
-        </a>
-      </section>
+      <HubTiles actor={actor} q={q} />
     </OfficialShell>
+  );
+}
+
+function HubTiles({ actor, q }) {
+  const matrixQ = useQuery("CommandMatrix", {}, actor);
+  const keyQ = useQuery("HardwareKey", { id: actor }, actor);
+  const role = roleFromKey(keyQ.data).role || "official";
+  const desks = visibleDesks(matrixQ.data, role).filter((d) => d.id !== "hub");
+  return (
+    <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      {desks.map((d) => (
+        <a
+          key={d.id}
+          href={appHref(`${d.href}${q}`)}
+          className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:ring-1 hover:ring-emerald-600"
+        >
+          <h2 className="text-lg font-medium">{d.label}</h2>
+          <p className="mt-2 text-sm text-slate-400">{d.blurb}</p>
+        </a>
+      ))}
+    </section>
   );
 }

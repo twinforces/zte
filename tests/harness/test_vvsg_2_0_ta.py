@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACT = ROOT / "docs" / "contracts" / "vvsg-2.0-ta.json"
-DISPOSITIONS = {"pass", "na", "refuse"}
+DISPOSITIONS = {"pass", "na", "refuse", "dont_know"}
 
 
 def _mapping() -> dict:
@@ -61,3 +61,12 @@ def test_paper_si_passes_and_e2e_receipts_are_refused() -> None:
     assert by_id["per-device-error-catalog"]["disposition"] == "refuse"
     assert "GELF" in by_id["per-device-error-catalog"]["why"]
     assert by_id["EMI-EMC"]["disposition"] == "na"
+    assert by_id["TA3.2-D"]["disposition"] == "pass"
+    assert by_id["TA14.2-E"]["disposition"] == "pass"
+    assert by_id["TA-L&A-test-deck-scanner-blind"]["disposition"] == "pass"
+    assert by_id["TA15-delete-audit-trail"]["disposition"] == "refuse"
+    assert by_id["TA14.2-C-wireless"]["disposition"] == "dont_know"
+    assert by_id["TA13-MFA-admin"]["disposition"] == "dont_know"
+    assert by_id["TA14-secure-boot"]["disposition"] == "dont_know"
+    assert "dont_know" in _mapping()["note"]
+    assert "exodus 20:7" in _mapping()["note"].lower()

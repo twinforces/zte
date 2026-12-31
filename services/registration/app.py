@@ -38,6 +38,7 @@ from clone_names import CLONE_NAMES, next_clone_name
 from measure_lines import MEASURE_LINES, next_measure_line
 from system_id import occupancy_counters
 from signed_hash import signed_hash_validation
+from software_bom import software_inventory
 from config_probe import probe_config, sign_config_change
 from hardware_inventory import hardware_inventory
 from checklists import ChecklistError, public_checklists, resolve_item, check_key
@@ -133,6 +134,7 @@ ELECTION_DEF_COMMANDS = frozenset(
         "SoftDeleteStyleContest",
         "PublishBallotDefinition",
         "IssueBallotSheet",
+        "GenerateTestDeck",
         "SubmitElectionDefinition",
         *GOV_CATALOG_COMMANDS,
     }
@@ -151,6 +153,7 @@ SCOPE_COMMANDS = frozenset(
         "SoftDeleteStyleContest",
         "PublishBallotDefinition",
         "IssueBallotSheet",
+        "GenerateTestDeck",
         "PrintIssuedBatch",
         "LoadCanaryEnvelope",
         "RecordCanaryClaim",
@@ -655,6 +658,7 @@ def create_app(
             "SoftDeleteStyleContest",
             "PublishBallotDefinition",
             "IssueBallotSheet",
+            "GenerateTestDeck",
             "PrintIssuedSheet",
             "PrintIssuedBatch",
             "PrintPoisonBatch",
@@ -1227,6 +1231,49 @@ def create_app(
             return {
                 "as_of": as_of,
                 "body": signed_hash_validation(style_hashes=styles),
+            }
+        if name == "SoftwareInventory":
+            return {
+                "as_of": as_of,
+                "body": software_inventory(
+                    runtime="python",
+                    ledger="fabric" if ledger.fabric is not None else "duckdb",
+                    fabric_version=FABRIC_VERSION if ledger.fabric is not None else None,
+                ),
+            }
+        if name == "MarkThresholdReport":
+            knob = json.loads(
+                (
+                    Path(__file__).resolve().parents[2]
+                    / "docs"
+                    / "contracts"
+                    / "mark-threshold.json"
+                ).read_text()
+            )
+            return {"as_of": as_of, "body": knob}
+        if name == "TestDeck":
+            if not ledger.seat_for_key(x_zte_actor_key_id):
+                return _err("unknown_actor", "official query needs X-ZTE-Actor-Key-Id", 401)
+            if not id:
+                return _err("missing_id", "id is the deck_id", 400)
+            row = ledger.con.execute(
+                "SELECT id, precinct_id, pattern, sheets_json, created_at FROM test_decks WHERE id = ?",
+                [id],
+            ).fetchone()
+            if not row:
+                return _err("not_found", "no such test deck", 404)
+            return {
+                "as_of": as_of,
+                "body": {
+                    "@type": "ZTE.TestDeck",
+                    "deck_id": row[0],
+                    "precinct_id": row[1],
+                    "pattern": row[2],
+                    "sheets": json.loads(row[3]),
+                    "created_at": row[4],
+                    "scanner_blind": True,
+                    "note": "Ordinary issued sheets. Do not tag tests to the scanner.",
+                },
             }
         if name == "PersonalStatus":
             if not id:
@@ -1994,6 +2041,21 @@ def _validate_election_def(ledger: Ledger, command_name: str, body: dict) -> Any
                 "IssuedSheet must not name a voter; a ledger cannot throttle that join",
                 400,
             )
+    if command_name == "GenerateTestDeck":
+        if body.get("tag_scanner") or body.get("test") is True:
+            return _err(
+                "scanner_must_stay_blind",
+                "GenerateTestDeck issues ordinary sheets. Do not tell the scanner they are tests.",
+                400,
+            )
+        try:
+            n = int(body.get("count") or 0)
+        except (TypeError, ValueError):
+            n = 0
+        if n < 1 or n > 50:
+            return _err("bad_count", "count is 1 through 50", 400)
+        if not (body.get("precinct_id") or "").strip():
+            return _err("missing_field", "body.precinct_id required", 400)
     return None
 
 
@@ -2830,6 +2892,54 @@ def _apply(ledger: Ledger, command_name: str, body: dict) -> tuple[str, dict]:
             "signature_alg": ISSUE_KEY_ALG,
             "placeholder": True,
             "printed_from": printed_from,
+        }
+    if command_name == "GenerateTestDeck":
+        precinct_id = (body.get("precinct_id") or "").strip()
+        n = int(body.get("count") or 0)
+        pattern = str(body.get("pattern") or "zero").strip() or "zero"
+        sheets = []
+        last_tx = ""
+        for _ in range(n):
+            last_tx, extra = _apply(
+                ledger,
+                "IssueBallotSheet",
+                {"precinct_id": precinct_id, "printed_from": "precinct"},
+            )
+            sheets.append(
+                {
+                    "issue_id": extra["issue_id"],
+                    "printed_code": extra["printed_code"],
+                    "printed_from": extra["printed_from"],
+                }
+            )
+        deck_id = uuidv7()
+        now = utc_now()
+        ledger.con.execute(
+            """
+            INSERT INTO test_decks (id, precinct_id, pattern, sheets_json, created_at)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            [deck_id, precinct_id, pattern, json.dumps(sheets), now],
+        )
+        last_tx = ledger.append_fact(
+            "ZTE.TestDeck",
+            {
+                "@type": "ZTE.TestDeck",
+                "id": deck_id,
+                "precinct_id": precinct_id,
+                "pattern": pattern,
+                "count": n,
+                "scanner_blind": True,
+                "printed_codes": [s["printed_code"] for s in sheets],
+            },
+        )
+        return last_tx, {
+            "deck_id": deck_id,
+            "precinct_id": precinct_id,
+            "pattern": pattern,
+            "count": n,
+            "scanner_blind": True,
+            "sheets": sheets,
         }
     raise RuntimeError(f"cannot apply {command_name}")
 

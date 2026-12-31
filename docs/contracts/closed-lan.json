@@ -1,0 +1,19 @@
+{
+  "@type": "ZTE.ClosedLanInvariant",
+  "standard": "VVSG 2.0 14.2-E",
+  "note": "A voting system must not join an external network or an e-pollbook. Laptop Compose is a lab. County air gap is sneakernet. Default GELF is Null. Kitchen eSCL may use a printer LAN; that radio is not the tally. Don't Know whether a county Wi-Fi camera meets 14.2-C.",
+  "compose_file": "docker-compose.yml",
+  "forbid_network_mode_host": true,
+  "forbidden_service_names": ["epollbook", "e-pollbook", "cellular-modem"],
+  "forbidden_substrings": [
+    "https://check.voting.works",
+    "http://check.voting.works",
+    "https://amazonaws.com",
+    "https://googleapis.com"
+  ],
+  "scan_roots": [
+    "services",
+    "clients/web/src",
+    "docs/contracts"
+  ]
+}

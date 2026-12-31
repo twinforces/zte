@@ -207,6 +207,13 @@ class Ledger:
               page_count INTEGER NOT NULL,
               published_at VARCHAR NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS test_decks (
+              id VARCHAR PRIMARY KEY,
+              precinct_id VARCHAR NOT NULL,
+              pattern VARCHAR NOT NULL,
+              sheets_json VARCHAR NOT NULL,
+              created_at VARCHAR NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS issued_sheets (
               id VARCHAR PRIMARY KEY,
               precinct_id VARCHAR NOT NULL,

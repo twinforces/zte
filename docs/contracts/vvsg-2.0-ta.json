@@ -4,7 +4,7 @@
   "assertions_url": "https://www.eac.gov/sites/default/files/2026-01/VVSG_2.0_Test_Assertions_v1.4.pdf",
   "requirements_url": "https://www.eac.gov/sites/default/files/TestingCertification/Voluntary_Voting_System_Guidelines_Version_2_0.pdf",
   "landing_url": "https://www.eac.gov/voting-equipment/voluntary-voting-system-guidelines",
-  "note": "ZTE is not a VSTL. Rows map Test Assertions v1.4 to pytest, na, or refuse. Do not vendor the PDFs. EMI, ATI lab theater, and cryptographic E2E receipts stay out of this product.",
+  "note": "ZTE is not a VSTL. Rows map Test Assertions v1.4 to pytest, na, refuse, or dont_know. Do not vendor the PDFs. EMI, ATI lab theater, and cryptographic E2E receipts stay out of this product. Exodus 20:7: do not swear we certified 326 pages. A slurped gap we have not implemented is Don't Know.",
   "rows": [
     {
       "id": "TA9.1.1-A.1 1",
@@ -114,6 +114,91 @@
       "topic": "Vendor per-device error book as clerk product",
       "disposition": "refuse",
       "why": "Ops errors funnel GELF to Graylog. A Fujitsu or Ricoh eSCL camera does not speak GELF. Capture HTTP 5xx and ScanDisagreement log; the SKU emits images only."
+    },
+    {
+      "id": "TA3.2-D",
+      "clause": "3.2-D",
+      "topic": "Installed software identification (COTS BOM)",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_software_inventory.py::test_software_inventory_is_public",
+        "tests/harness/test_software_inventory.py::test_occupancy_binaries_can_be_dont_know"
+      ]
+    },
+    {
+      "id": "TA14.2-E",
+      "clause": "14.2-E",
+      "topic": "Voting system does not join an external network or e-pollbook",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_closed_lan.py::test_compose_is_lab_not_an_epollbook_uplink",
+        "tests/harness/test_closed_lan.py::test_product_tree_does_not_call_vendor_hash_urls"
+      ]
+    },
+    {
+      "id": "TA-L&A-test-deck-scanner-blind",
+      "clause": "L&A / test deck",
+      "topic": "Logic and accuracy decks are ordinary issued sheets; scanners stay blind",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_generate_test_deck.py::test_tagging_the_scanner_is_refused",
+        "tests/harness/test_generate_test_deck.py::test_deck_issues_ordinary_sheets_without_a_test_flag"
+      ]
+    },
+    {
+      "id": "TA-form-code",
+      "clause": "barcodes / form identification",
+      "topic": "Press form code is style ink; overlay is signed U",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_ballot_layout.py::test_form_code_is_style_ink_not_overlay"
+      ]
+    },
+    {
+      "id": "TA9.4-RLA",
+      "clause": "9.4 / audits",
+      "topic": "Risk-limiting comparison of paper vs occupancy",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_rla_sample.py::test_paper_matches_cvr_and_mismatch_is_detected"
+      ]
+    },
+    {
+      "id": "TA9.1.5-ACK",
+      "clause": "9.1.5",
+      "topic": "Personal ACK is not a ballot and carries no marks",
+      "disposition": "pass",
+      "tests": [
+        "tests/harness/test_registration_attacks.py::test_ack_never_carries_marks_or_names"
+      ]
+    },
+    {
+      "id": "TA15-delete-audit-trail",
+      "clause": "15 / audit trail",
+      "topic": "Administrator with MFA may delete the audit trail",
+      "disposition": "refuse",
+      "why": "Hard-delete is a bug. Soft-delete only. VVSG's admin-with-MFA erase is the opposite of append-only ink."
+    },
+    {
+      "id": "TA14.2-C-wireless",
+      "clause": "14.2-C",
+      "topic": "Wireless radios on kitchen cameras",
+      "disposition": "dont_know",
+      "why": "Exodus 20:7. Closed LAN is 14.2-E pytest. Whether a county Wi-Fi eSCL camera meets 14.2-C radio limits is Don't Know."
+    },
+    {
+      "id": "TA13-MFA-admin",
+      "clause": "13 / access control",
+      "topic": "Multi-factor authentication for every administrator task",
+      "disposition": "dont_know",
+      "why": "Writers are named PIV-shaped keys. We have not implemented a VVSG MFA matrix for every admin task."
+    },
+    {
+      "id": "TA14-secure-boot",
+      "clause": "14 / boot integrity",
+      "topic": "Measured or secure boot of every box",
+      "disposition": "dont_know",
+      "why": "SignedHashValidation names binaries we hashed. We have not measured UEFI or TPM boot of kitchen PCs. Empty firmware stays Don't Know."
     }
   ]
 }

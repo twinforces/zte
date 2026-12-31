@@ -2,6 +2,16 @@
 
 Long-term history. What / Why / How + git hash.
 
+## 2026-12-31 — Leftover steal: hub, BOM, closed LAN, test deck, TDP
+
+**What:** Role-filtered hub tiles. Public `SoftwareInventory` (3.2-D). Closed-LAN pytest (14.2-E). `GenerateTestDeck` issues ordinary sheets. Five TDP maps plus CDF/logs/barcodes. TA map gains pass / refuse / **dont_know** rows slurped from the 326-page VVSG.
+
+**Why:** Steal vendor leftover jobs without becoming a VSTL. Exodus 20:7: do not swear we certified the book. 2026: AI can still slurp the gaps.
+
+**How:** `deskAccess.js`; `software_bom.py`; `closed-lan.json`; `docs/tdp/`; expand `vvsg-2.0-ta.json`. `pytest tests/harness/test_closed_lan.py tests/harness/test_software_inventory.py tests/harness/test_generate_test_deck.py tests/harness/test_vvsg_2_0_ta.py`; `npm test` deskAccess.
+
+**Hash:** pending
+
 ## 2026-12-31 — VVSG 2.0 TA map and signed hash in glass
 
 **What:** Test Assertions v1.4 map to pytest pass / na / refuse. Public `GET /queries/SignedHashValidation` paints TA3.2-E `report_sha256` on every clerk desk and the public board. Empty binary is Don't Know. Ops errors stay Graylog; COTS cameras stay image-only.

@@ -210,6 +210,46 @@ export const demoFixtures = {
   },
   CommandMatrix: commandMatrix,
   ListHardwareKeys: { "@type": "ZTE.HardwareKeyList", keys },
+  SoftwareInventory: {
+    "@type": "ZTE.SoftwareInventory",
+    standard: "VVSG 2.0 3.2-D",
+    item_count: 2,
+    dont_know_binaries: [],
+    items: [
+      {
+        name: "zte-counter-cpp",
+        language: "C++",
+        kind: "occupancy_counter",
+        source_sha256: SHEET_SHA,
+        binary_sha256: SHEET_SHA,
+        dont_know_binary: false,
+      },
+      {
+        name: "python",
+        language: "Python",
+        kind: "harness_runtime",
+        version: "3.12",
+        dont_know_binary: false,
+      },
+    ],
+    note: "Installed software we can name. Empty binary is Don't Know.",
+  },
+  MarkThresholdReport: {
+    "@type": "ZTE.MarkThresholdReport",
+    standard: "VVSG 2.0 1.1.6-G",
+    mark_fill_threshold: 0.1,
+    mark_fill_tie_epsilon: 0.05,
+    note: "Ad hoc public report of the published mark-detection knobs.",
+  },
+  TestDeck: {
+    "@type": "ZTE.TestDeck",
+    deck_id: "deck-demo",
+    precinct_id: "dunes",
+    pattern: "zero",
+    scanner_blind: true,
+    sheets: [{ printed_code: "U-DEMO-0001", printed_from: "precinct" }],
+    note: "Ordinary issued sheets. Do not tag tests to the scanner.",
+  },
   ListPendingProposals: {
     "@type": "ZTE.PendingProposalList",
     proposals: [
@@ -620,6 +660,26 @@ export const demoFixtures = {
 
 export function lookupFixture(name, searchParams, fixtures = demoFixtures) {
   const q = new URLSearchParams(searchParams || "");
+  if (name === "HardwareKey") {
+    const id = String(q.get("id") || "").trim();
+    const row = (fixtures.ListHardwareKeys?.keys || []).find((k) => k.key_id === id);
+    if (!row) {
+      return {
+        error: true,
+        status: 404,
+        code: "not_found",
+        message: "no such hardware key",
+      };
+    }
+    return { body: { "@type": "ZTE.HardwareKey", ...row } };
+  }
+  if (name === "TestDeck") {
+    const id = String(q.get("id") || "").trim();
+    if (!id) {
+      return { error: true, status: 400, code: "missing_id", message: "id is the deck_id" };
+    }
+    return { body: { ...fixtures.TestDeck, deck_id: id } };
+  }
   if (name === "PersonalStatus") {
     if (!String(q.get("id") || "").trim()) {
       return { error: true, status: 400, code: "missing_id", message: "id query required" };

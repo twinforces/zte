@@ -114,6 +114,7 @@
         "SoftDeleteStyleContest",
         "PublishBallotDefinition",
         "IssueBallotSheet",
+        "GenerateTestDeck",
         "PrintIssuedSheet",
         "PrintIssuedBatch",
         "PrintPoisonBatch"

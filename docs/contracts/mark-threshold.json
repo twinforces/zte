@@ -1,0 +1,7 @@
+{
+  "@type": "ZTE.MarkThresholdReport",
+  "standard": "VVSG 2.0 1.1.6-G",
+  "mark_fill_threshold": 0.1,
+  "mark_fill_tie_epsilon": 0.05,
+  "note": "Ad hoc public report of the published mark-detection knobs. Not compiled as law. Tie epsilon is half the threshold. Don't Know if 10 percent is too noisy until real ballots say so."
+}

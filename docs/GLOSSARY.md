@@ -101,6 +101,16 @@ A **yes/no door**, not a count.
 
 **HardwareInventory.** Public CM-8 / VVSG 2.0 14.3-C bill of materials from typed walks (`RecordObservedConfig`). Photo `png_sha256` is evidence, not OCR. Empty firmware is Don't Know. Distinct from `CardInventory` (totes / unique U).
 
+**SoftwareInventory.** Public VVSG 2.0 3.2-D installed-software list (`GET /queries/SoftwareInventory`). Occupancy binaries plus harness runtime. Empty binary is Don't Know. Distinct from HardwareInventory (boxes) and SignedHashValidation (one hex).
+
+**GenerateTestDeck.** Government command that issues ordinary L&A sheets. The scanner is not told they are tests. `tag_scanner` is refused.
+
+**Don't Know (TA).** A VVSG Test Assertion row we slurped and have not implemented. Honest silence (Exodus 20:7). Not a pass and not a refuse.
+
+**Closed LAN.** VVSG 14.2-E invariant: the voting system does not join an e-pollbook or the internet. Lab Compose is not a county air gap. Kitchen eSCL radio is Don't Know for 14.2-C.
+
+**TDP books.** Five maps (admin, user, operator, maintenance, BOM) plus a public CDF/logs/barcodes booklet. Not a VSTL technical data package freeze.
+
 **Named vouch.** Ledger fact that a live key is why another key exists (`vouched_by` on `ZTE.HardwareKeyEnrollment`). The command matrix is the ceiling; `may_commands` and `may_enroll` are subsets. Not hidden Trust Over IP vetting. Not a Users/Groups admin. Revoke does not cascade.
 
 **Toxic office.** Default threat: clerks and capture hosts may cheat or leak. No role is trusted for correctness.

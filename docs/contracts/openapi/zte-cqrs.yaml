@@ -313,6 +313,7 @@ paths:
               - SoftDeleteStyleContest
               - PublishBallotDefinition
               - IssueBallotSheet
+              - GenerateTestDeck
               - PrintIssuedSheet
               - PrintIssuedBatch
               - PrintPoisonBatch
@@ -406,6 +407,9 @@ paths:
               - PublicAggregates
               - SystemIdentification
               - SignedHashValidation
+              - SoftwareInventory
+              - MarkThresholdReport
+              - TestDeck
               - ConfigProbe
               - HardwareInventory
               - PhaseChecklists
