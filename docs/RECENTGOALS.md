@@ -8,7 +8,7 @@
 
 **How:** `deskAccess.js`; `SoftwareInventory`; `GenerateTestDeck`; `docs/tdp/`; `dont_know` in `vvsg-2.0-ta.json`.
 
-**Hash:** pending
+**Hash:** `da7efca43e917bd6239bcdb43cd1797abde311e6`
 
 ## VVSG 2.0 TA map and signed hash in glass (active)
 

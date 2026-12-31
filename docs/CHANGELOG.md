@@ -10,7 +10,7 @@ Long-term history. What / Why / How + git hash.
 
 **How:** `deskAccess.js`; `software_bom.py`; `closed-lan.json`; `docs/tdp/`; expand `vvsg-2.0-ta.json`. `pytest tests/harness/test_closed_lan.py tests/harness/test_software_inventory.py tests/harness/test_generate_test_deck.py tests/harness/test_vvsg_2_0_ta.py`; `npm test` deskAccess.
 
-**Hash:** pending
+**Hash:** `da7efca43e917bd6239bcdb43cd1797abde311e6`
 
 ## 2026-12-31 — VVSG 2.0 TA map and signed hash in glass
 
